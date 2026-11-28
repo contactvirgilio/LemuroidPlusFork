@@ -508,7 +508,9 @@ fun ButtonMappingEditor(
                     val discardLabel = stringResource(com.swordfish.lemuroid.R.string.bm_discard)
                     val options =
                         buildList {
-                            add(saveSystemLabel to { saveSystem() })
+                            // In-game, plain arcade games (not Neo Geo / CPS2) differ too much: per game only (owner, 2026-11-28).
+                            val perGameOnly = fileName != null && systemId in setOf("fbneo", "mame2003plus")
+                            if (!perGameOnly) add(saveSystemLabel to { saveSystem() })
                             if (fileName != null) add(saveGameLabel to { saveGame() })
                             add(discardLabel to { onDone() })
                         }
