@@ -212,7 +212,7 @@ fun ButtonMappingSettingsScreen(
 fun ButtonMappingEditor(
     modifier: Modifier = Modifier,
     spec: ControllerSpec,
-    // The mapping id first (a system, or "neogeo" / "cps2"); a system save goes to all of them.
+    // The mapping id first (a system, or "neogeo" / "cps1" / "cps2" / "cps3"); a system save goes to all of them.
     systemIds: List<String>,
     fileName: String?,
     translate: suspend (KeyEvent) -> Int,
@@ -508,7 +508,7 @@ fun ButtonMappingEditor(
                     val discardLabel = stringResource(com.swordfish.lemuroid.R.string.bm_discard)
                     val options =
                         buildList {
-                            // In-game, plain arcade games (not Neo Geo / CPS2) differ too much: per game only (owner, 2026-11-28).
+                            // In-game, plain arcade games (not Neo Geo / CPS1-3) differ too much: per game only (owner, 2026-11-28).
                             val perGameOnly = fileName != null && systemId in setOf("fbneo", "mame2003plus")
                             if (!perGameOnly) add(saveSystemLabel to { saveSystem() })
                             if (fileName != null) add(saveGameLabel to { saveGame() })
@@ -1025,6 +1025,11 @@ object ControllerSpecs {
                 listOf(round("A", B, RED), round("B", A, YELLOW), round("C", Y, GREEN), round("D", X, BLUE)) + arcadeCoinStart,
             ),
             ControllerSpec(
+                "CPS1",
+                listOf("cps1"),
+                listOf(round("1", B), round("2", A), round("3", Y), round("4", X), round("5", L1), round("6", R1)) + arcadeCoinStart,
+            ),
+            ControllerSpec(
                 "CPS2",
                 listOf("cps2"),
                 listOf(
@@ -1035,6 +1040,11 @@ object ControllerSpecs {
                     round("5", A, BLUE, "Medium kick"),
                     round("6", R1, BLUE, "Heavy kick"),
                 ) + arcadeCoinStart,
+            ),
+            ControllerSpec(
+                "CPS3",
+                listOf("cps3"),
+                listOf(round("1", B), round("2", A), round("3", Y), round("4", X), round("5", L1), round("6", R1)) + arcadeCoinStart,
             ),
             ControllerSpec(
                 "Arcade",

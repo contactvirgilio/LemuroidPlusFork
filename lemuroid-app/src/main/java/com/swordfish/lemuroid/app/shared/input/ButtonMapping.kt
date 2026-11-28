@@ -23,7 +23,7 @@ object ButtonMapping {
     fun systemKey(systemId: String) = "sys:$systemId"
 
     /**
-     * The id mappings are kept under: the game's system, except Neo Geo and CPS2 games, which run on
+     * The id mappings are kept under: the game's system, except Neo Geo and CPS1-3 games, which run on
      * the arcade cores but have their own button layouts (and their own tile in Settings).
      */
     fun mappingId(
@@ -33,6 +33,9 @@ object ButtonMapping {
         if (systemId != "fbneo" && systemId != "mame2003plus") return systemId
         return when {
             com.swordfish.lemuroid.app.shared.game.NeoGeoSets.isNeoGeo(fileName) -> "neogeo"
+            // Exact CPS1/CPS3 sets first: "sfzch" (CPS Changer, CPS1) would match the CPS2 "sfz" family.
+            com.swordfish.lemuroid.app.shared.game.CpsMappingSets.isCps1(fileName) -> "cps1"
+            com.swordfish.lemuroid.app.shared.game.CpsMappingSets.isCps3(fileName) -> "cps3"
             com.swordfish.lemuroid.app.shared.game.Cps2Sets.isCps2(fileName) -> "cps2"
             else -> systemId
         }
@@ -288,7 +291,7 @@ object ButtonMapping {
     }
 
     /** Arcade cores (incl. Neo Geo / CPS2 on FBNeo): the only ones whose button names we show (owner, 2026-11-28). */
-    private val NAMED_BUTTON_SYSTEMS = setOf("fbneo", "mame2003plus", "neogeo", "cps2")
+    private val NAMED_BUTTON_SYSTEMS = setOf("fbneo", "mame2003plus", "neogeo", "cps1", "cps2", "cps3")
 
     fun showsButtonNames(systemId: String): Boolean = systemId in NAMED_BUTTON_SYSTEMS
 
