@@ -140,7 +140,8 @@ class GameViewModelSaves(
                         val clean = name.replace(Regex("^(P1|Player ?1)\\s+", RegexOption.IGNORE_CASE), "").trim()
                         if (clean.isEmpty()) null else key to clean
                     }.toMap()
-            val named = mappingId.applyNeoGeoTable(appContext, game.fileName, names)
+            val named =
+                mappingId.applyArcadeTable(appContext, game.fileName, mappingId.applyNeoGeoTable(appContext, game.fileName, names))
             if (named.isNotEmpty()) {
                 mappingId.saveButtonNames(appContext, game.fileName, named)
                 onButtons(mappingId.usedFireButtons(named))

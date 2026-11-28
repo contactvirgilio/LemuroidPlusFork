@@ -378,4 +378,30 @@ object ButtonMapping {
             if (label.isEmpty()) null else key to label
         }.toMap()
     }
+
+    /**
+     * Other arcade games (not Neo Geo) that only report "Button 1".."Button 6" get real names from
+     * assets/arcade_buttons.txt (controls.xml, clones take their parent's). Rename only: nothing is hidden, and
+     * games that already report real names (CPS1-3) are left alone (owner, 2026-11-28).
+     */
+    fun applyArcadeTable(
+        context: Context,
+        fileName: String,
+        names: Map<Int, String>,
+    ): Map<Int, String> {
+        val generic = Regex("Button ([1-6])")
+        if (names.values.none { generic.matches(it) }) return names
+        val rom = fileName.substringBeforeLast('.').lowercase()
+        val entry =
+            runCatching {
+                context.assets.open("arcade_buttons.txt").bufferedReader().useLines { lines ->
+                    lines.firstOrNull { !it.startsWith("#") && it.substringBefore('|') == rom }
+                }
+            }.getOrNull() ?: return names
+        val labels = entry.split('|').drop(1)
+        return names.mapValues { (_, name) ->
+            val index = generic.matchEntire(name)?.groupValues?.get(1)?.toInt() ?: return@mapValues name
+            labels.getOrNull(index - 1)?.takeIf { it.isNotEmpty() } ?: name
+        }
+    }
 }

@@ -1,0 +1,5900 @@
+# rom|button1|...|button6 for arcade games that only report "Button N".
+# From controls.xml (SirPoonga 0.141.1 + AndyHazz extras); FBNeo clones take their parent's names.
+005|Fire
+10yard|Pass/Hike|Lateral
+10yard85|Pass/Hike|Lateral
+10yardj|Pass / Hike|Lateral
+1941|Fire|Loop
+1941j|Fire|Loop
+1941r1|Fire|Loop
+1941u|Fire|Loop
+1942|Fire|Loop
+1942a|Fire|Loop
+1942abl|Fire|Loop
+1942b|Fire|Loop
+1942c64|Fire|Loop
+1942h|Fire|Loop
+1942w|Fire|Loop
+1943|Fire|Special
+1943b|Fire|Special
+1943b2|Fire|Special
+1943bj|Fire|Special
+1943j|Fire|Special
+1943ja|Fire|Special
+1943jah|Fire|Special
+1943jaha|Fire|Special
+1943kai|A|B
+1943u|Fire|Special
+1943ua|Fire|Special
+1944|Shoot|Bomb
+1944ad|Shoot|Bomb
+1944d|Shoot|Bomb
+1944j|Shoot|Bomb
+1944u|Shoot|Bomb
+19xx|Shoot|Bomb
+19xxa|Shoot|Bomb
+19xxar1|Shoot|Bomb
+19xxb|Shoot|Bomb
+19xxd|Shoot|Bomb
+19xxh|Shoot|Bomb
+19xxj|Shoot|Bomb
+19xxjr1|Shoot|Bomb
+19xxjr2|Shoot|Bomb
+19xxu|Shoot|Bomb
+280zzzap|Accel|Shift
+280zzzapa|Accel|Shift
+39in1|A|B|C
+3stooges|Slap / Throw
+3stoogesa|Slap / Throw
+3wonders|Attack|Jump|??
+3wondersb|Attack|Jump|??
+3wondersh|Attack|Jump|??
+3wondersha|Attack|Jump|??
+3wondersr1|Attack|Jump|??
+3wondersu|Attack|Jump|??
+40love|Back Hand|Light Swing|??|Hard Swing
+4dwarrio|Fire|Bomb
+4enraya|Down|Shot
+4enrayaa|Down|Shot
+4in1|Fire
+600|Bug Bomb
+64street|Attack|Jump
+64streetj|Attack|Jump
+64streetja|Attack|Jump
+720|Kick|Jump
+720g|Kick|Jump
+720gr1|Kick|Jump
+720r1|Kick|Jump
+720r2|Kick|Jump
+720r3|Kick|Jump
+800fath|Gun/Torpedo
+800fatha|Gun/Torpedo
+88games|Run|Jump|Run
+8ballact|Cue Ball
+8bpm|Cue Ball
+99lstwar|Fire|Bomb
+99lstwara|Fire|Bomb
+99lstwarb|Fire|Bomb
+99lstwark|Fire|Bomb
+a51site4|Fire
+aafb|Action
+aafbb|Action
+aafbc|Action
+aafbd2p|Action
+abaseb|Action
+abcop|Accel|Jump
+abcopd|Accel|Jump
+abcopj|Accel|Jump
+abcopjd|Accel|Jump
+ablast|Bomb|Jump
+aburner2|Fire|Vulcan|Unknown
+aburner2g|Fire|Vulcan|Unknown
+ace|Fire
+aceattaca|1|2|3|4|5|6
+acrobatm|Fire|Bomb
+actfancr|Fire|Jump
+actfancr1|Fire|Jump
+actfancr2|Fire|Jump
+actfancrj|Fire|Jump
+adarvzon|Drop Gap
+aerfboo2|Fire|Bomb
+aerfboot|Fire|Bomb
+aeroboto|Laser / Hold for Energy|Jump Button / Hold to Transform
+aerofgt|Fire|Bomb
+aerofgtb|Fire|Bomb
+aerofgtc|Fire|Bomb
+aerolitol|FIRE|THRUST|HYPER SPACE
+aerolitos|FIRE|THRUST|HYPER SPACE
+afighter|1|2|3
+afightera|1|2|3
+afighterb|1|2|3
+afighterc|1|2|3
+afighterd|1|2|3
+afightere|1|2|3
+afighterf|1|2|3
+afighterg|1|2|3
+afighterh|1|2|3
+agallet|Shot|Bomb
+agalleta|Shot|Bomb
+agalletah|Shot|Bomb
+agalletaj|Shot|Bomb
+agalletak|Shot|Bomb
+agalletat|Shot|Bomb
+agalletau|Shot|Bomb
+agalleth|Shot|Bomb
+agalletj|Shot|Bomb
+agalletk|Shot|Bomb
+agallett|Shot|Bomb
+agalletu|Shot|Bomb
+agentx1|Light Fuse
+agentx2|Light Fuse
+agentx3|Light Fuse
+agentx4|Light Fuse
+airbustr|Fire|Fire
+airbustrb|Fire|Fire
+airbustrj|Fire|Fire
+airduel|Gun|Guided Bomb|Unknown|Unknown
+airdueljm72|Gun|Guided Bomb|Unknown|Unknown
+airduelm72|Gun|Guided Bomb|Unknown|Unknown
+airduelu|Gun|Guided Bomb|Unknown|Unknown
+airwolf|Fire|Bomb
+airwolfa|Fire|Bomb
+ajax|Machine Gun|Missle|Super Weapon
+ajaxj|Machine Gun|Missle|Super Weapon
+akkanvdr|Fire|Special Weapon
+akumajou|Attack|Jump
+akumajoun|Attack|Jump
+alexkidd|Attack|Jump|Unknown
+alexkidd1|Attack|Jump|Unknown
+alibaba|Drop
+alibabab|Drop
+alien3|Fire|Secondary Weapon
+alien3j|Fire|Secondary Weapon
+alien3u|Fire|Secondary Weapon
+alieninv|Fire
+alieninvp2|Fire
+aliens|Shoot 1|Shoot 2
+aliens2|Shoot 1|Shoot 2
+aliens3|Shoot 1|Shoot 2
+aliens4|Shoot 1|Shoot 2
+aliensa|Shoot 1|Shoot 2
+aliensec|Fire
+aliensj|Shoot 1|Shoot 2
+aliensj2|Shoot 1|Shoot 2
+aliensu|Shoot 1|Shoot 2
+aliensu2|Shoot 1|Shoot 2
+aliensyn|Fire
+aliensyn2|Fire
+aliensyn3|Fire
+aliensyn5|Fire
+aliensyn7|Fire
+aliensynj|Fire
+aliensynjo|Fire
+alleymas|Left|Right
+alphaho|Accelerate
+alphamis|Laser|Missile|Power Up
+alphaone|Fire/Jump|Shield
+alphaonea|Fire/Jump|Shield
+alpine|Ski Faster
+alpinea|Ski Faster
+alpinerd|Decision|Left (Select)|Right (Select)
+altbeast|Punch|Kick|Jump
+altbeast2|Punch|Kick|Jump
+altbeast4|Punch|Kick|Jump
+altbeast5|Punch|Kick|Jump
+altbeast5d|Punch|Kick|Jump
+altbeast6|Punch|Kick|Jump
+altbeastj|Punch|Kick|Jump
+altbeastj1|Punch|Kick|Jump
+altbeastj3|Punch|Kick|Jump
+altbeastj3d|Punch|Kick|Jump
+amatelas|Fire|Bomb
+amazon|Fire|Bomb
+amazont|Fire|Bomb
+ambush|Fire|Thruster
+ambushh|Fire|Thruster
+ambushj|Fire|Thruster
+ambushv|Fire|Thruster
+amerdart|Lock
+amidar|Jump
+amidar1|Jump
+amidarb|Jump
+amidaro|Jump
+amidars|Jump
+amidaru|Jump
+amigo|Jump
+amspdwy|Accelerate
+amspdwya|Accelerate
+anteater|Tongue Return
+anteaterg|Tongue Return
+anteateruk|Tongue Return
+apb|Siren / Start|Fire
+apb1|Siren / Start|Fire
+apb2|Siren / Start|Fire
+apb3|Siren / Start|Fire
+apb4|Siren / Start|Fire
+apb5|Siren / Start|Fire
+apb6|Siren / Start|Fire
+apbf|Siren / Start|Fire
+apbg|Siren / Start|Fire
+aponow|Bomb
+aquajack|Machine Gun|Jump|Vulcan|Thrust
+aquajackj|Machine Gun|Jump|Vulcan|Thrust
+aquajacku|Machine Gun|Jump|Vulcan|Thrust
+aquarium|Rotate Right|Rotate Left
+aquariumj|Rotate Right|Rotate Left
+aquarush|Left|Middle|Right
+arabfgt|Attack|Jump
+arabfgtj|Attack|Jump
+arabfgtu|Attack|Jump
+arabian|Kick
+arabiana|Kick
+arabianm|Attack|Jump||Magic
+arabianmj|Attack|Jump||Magic
+arabianmu|Attack|Jump||Magic
+arbalest|Fire|Special
+arcadecl|Fire / Left Missile|Fire / Center Missile|Fire / Right Missile
+archrivl|Shoot/Jump|Pass/Punch
+archrivla|Shoot/Jump|Pass/Punch
+archrivlb|Shoot/Jump|Pass/Punch
+area51|Fire
+area51mx|Fire
+area88|Fire|Special Weapon
+area88r|Fire|Special Weapon
+argus|Fire|Laser
+arian|Laser|Missile|Power Up
+ark1ball|Fire
+ark1balla|Fire
+arkaboot|Fire
+arkangc|Fire
+arkangc2|Fire
+arkanoid|Fire
+arkanoidj|Fire
+arkanoidja|Fire
+arkanoidjb|Fire
+arkanoidjbl|Fire
+arkanoidjbl2|Fire
+arkanoidpe|Fire
+arkanoidu|Fire
+arkanoiduo|Fire
+arkarea|Fire|Direction
+arkatayt|Fire
+arkbloc2|Fire
+arkblock|Fire
+arkgcbl|Fire
+arkgcbla|Fire
+arknoid2|Fire
+arknoid2b|Fire
+arknoid2j|Fire
+arknoid2u|Fire
+arkretrn|Serve
+arkretrnj|Serve
+arkretrnu|Serve
+arktayt2|Fire
+arlingtn|WIN|PLACE|SHOW|COLLECT
+arlingtna|WIN|PLACE|SHOW|COLLECT
+arlingtni|WIN|PLACE|SHOW|COLLECT
+armedf|Fire|Special|Unknown
+armedff|Fire|Special|Unknown
+armora|Fire|Forward
+armorap|Fire|Forward
+armorar|Fire|Forward
+armorcar|Sawhorse|2nd Gear
+armorcar2|Sawhorse|2nd Gear
+armwrest|Power
+ashnojoe|Left Punch|Right Punch
+ashura|Fire|Bomb
+ashuraj|Fire|Bomb
+ashurau|Fire|Bomb
+asideral|Firing Button
+aso|Laser|Missile|Power Up
+asonson|Fire
+assault|Fire
+assaultj|Fire
+assaultp|Fire
+astdelux|FIRE|THRUST|SHIELDS
+astdelux1|FIRE|THRUST|SHIELDS
+astdelux2|FIRE|THRUST|SHIELDS
+asterix|Attack|Jump
+asterixaad|Attack|Jump
+asterixeaa|Attack|Jump
+asterixeac|Attack|Jump
+asterixj|Attack|Jump
+asterock|FIRE|THRUST|HYPER SPACE
+asterockv|FIRE|THRUST|HYPER SPACE
+asteroid|FIRE|THRUST|HYPER SPACE
+asteroid1|FIRE|THRUST|HYPER SPACE
+asteroid2|FIRE|THRUST|HYPER SPACE
+asteroidb1|FIRE|THRUST|HYPER SPACE
+asteroidb2|FIRE|THRUST|HYPER SPACE
+astinvad|FIRE
+astorm|Attack|Roll|Special
+astorm3|Attack|Roll|Special
+astorm3d|Attack|Roll|Special
+astormj|Attack|Roll|Special
+astormjd|Attack|Roll|Special
+astormu|Attack|Roll|Special
+astormud|Attack|Roll|Special
+astrians|Fire
+astrob|Fire|Warp
+astrob2|Fire|Warp
+astrob2a|Fire|Warp
+astrob2b|Fire|Warp
+astrob2h|Fire|Warp
+astrobf|Fire|Warp
+astrobg|Fire|Warp
+astrof|Missile
+astrofl|Fire|Transform
+astyanax|Attack|Jump|Thunder Attack
+astyanaxa|Attack|Jump|Thunder Attack
+asuka|Fire|Bomb
+asukaj|Fire|Bomb
+asukaja|Fire|Bomb
+asurabld|Quick Attack|Medium Attack|Strong Attack
+asylum|Attack|Jump
+ataqandr|Fire
+atarifb|Play Select:  Press to Pass / Kick
+ataxx|Select
+ataxxa|Select
+ataxxe|Select
+ataxxj|Select
+atehate|1|2|3|4
+atetris|Rotate
+atetrisa|Rotate
+atetrisb|Rotate
+atetrisb2|Rotate
+atetrisc|Rotate
+atetrisc2|Rotate
+athena|Jump|Attack
+athenab|Jump|Attack
+atlantis|Fire|Bomb
+atlantis2|Fire|Bomb
+atlantisb|Fire|Bomb
+atlantol|Run|Jump/Throw|Run
+atombjt|Jump|Flap
+atomboy|Jump
+atomboya|Jump
+atomicp|Rotate|Special
+atompunk|Bomb|Remote Bomb
+attackf|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+aurail|Fire|Sepcial|Shield
+aurail1|Fire|Sepcial|Shield
+aurail1d|Fire|Sepcial|Shield
+aurailj|Fire|Sepcial|Shield
+aurailjd|Fire|Sepcial|Shield
+avalnche|Serve
+avefenix|Fire|Force Field
+avefenixl|Fire|Force Field
+avefenixrf|Fire|Force Field
+avengers|Punch|Kick
+avengersa|Punch|Kick
+avengersb|Punch|Kick
+avengersc|Punch|Kick
+avengrs|Light Punch|Heavy Punch|Light Kick|Heavy Kick
+avsp|Shoot|Attack|Jump (Dash)
+avspa|Shoot|Attack|Jump (Dash)
+avspd|Shoot|Attack|Jump (Dash)
+avsph|Shoot|Attack|Jump (Dash)
+avspirit|A|B
+avspj|Shoot|Attack|Jump (Dash)
+avspu|Shoot|Attack|Jump (Dash)
+aztarac|Fire|Radar
+azurian|Fire
+baddudes|Attack|Jump
+badlands|Gas|Fire
+bagman|Action
+bagmanf|Action
+bagmanj|Action
+bagmanm2|Action
+bagmanm3|Action
+bagmanmc|Action
+bagmans|Action
+bagmans3|Action
+bagmans4|Action
+bagnard|Action
+bagnarda|Action
+bagnardi|Action
+bagnardio|Action
+bakutotu|Fire|Fire|Fire
+ballbomb|Fire
+ballbros|Rotate|Unknown|Unknown
+balonfgt|B|A
+baluba|Jump
+bang|Fire
+banga|Fire
+bangb|Fire
+bangball|Throw
+bangj|Fire
+bangja|Fire
+bangjb|Fire
+bankp|Shoot Door 1|Shoot Door 2|Shoot Door 3
+bankpt|Shoot Door 1|Shoot Door 2|Shoot Door 3
+baraduke|Fire
+barrier|Beginner|Intermediate|Expert
+basketbal|Shoot/Jump|Pass/Punch
+batlbubl|Throw
+batlzone|Fire Front|Mayday|Back
+batman|Action|Jump
+batman2|Fire|Force Field
+batrider|Shot|Bomb
+batriderc|Shot|Bomb
+batriderhk|Shot|Bomb
+batriderj|Shot|Bomb
+batriderja|Shot|Bomb
+batriderk|Shot|Bomb
+batridert|Shot|Bomb
+batrideru|Shot|Bomb
+batsugun|Shoot|Bomb
+batsuguna|Shoot|Bomb
+batsugunb|Shoot|Bomb
+batsugunc|Shoot|Bomb
+batsugunsp|Shoot|Bomb
+battlane|Fire|Missile
+battlane2|Fire|Missile
+battlane3|Fire|Missile
+battlcry|Punch|Kick|Jump
+battleg|Fire|Special|Tail Gun
+battlera|Fire|Jump|Grenade
+battlex|Fire
+battlnts|Shoot
+battlntsa|Shoot
+battlntsj|Shoot
+battroad|FrontGun|Side Guns|??
+bayroute|Fire|Jump
+bayroute1|Fire|Jump
+bayrouted|Fire|Jump
+bayroutej|Fire|Jump
+bayroutejd|Fire|Jump
+bbakraid|Fire|Special|Tail Gun
+bbakraidc|Fire|Special|Tail Gun
+bbakraidj|Fire|Special|Tail Gun
+bbakraidja|Fire|Special|Tail Gun
+bbbxing|Head|Body|UpperCut
+bbmanw|Bomb|??
+bbmanwj|Bomb|??
+bbmanwja|Bomb|??
+bbredux|Bubble|Jump
+bbros|Fire
+bbusters|Fire|Grenade
+bbustersj|Fire|Grenade
+bbustersja|Fire|Grenade
+bbustersu|Fire|Grenade
+bbustersua|Fire|Grenade
+bchopper|Fire|Special
+bcrusher|Punch|Kick
+bcruzm12|Fire
+beaminv|Fire
+beastfp|Ceiling|Tickler
+beastfpa|Ceiling|Tickler
+beathead|Jump|Big Jump
+bel|Fire|Grenade
+benberob|Water|Jump
+berabohm|Attack|Hard Attack|Jump|High Jump
+berabohmb|Attack|Hard Attack|Jump|High Jump
+berlwall|Dig|Fill|Mystery
+berlwallk|Dig|Fill|Mystery
+berlwallt|Dig|Fill|Mystery
+bermudat|Fire|??
+bermudata|Fire|Select
+bermudatj|Fire|??
+berzerk|Fire
+berzerka|Fire
+berzerkb|Fire
+berzerkf|Fire
+berzerkg|Fire
+berzerks|Fire
+bestleag|A|B|C
+bestleaw|A|B|C
+bigbang|Shot|Bomb
+bigbanga|Shot|Bomb
+bigevglf|Club Select|Club Select (2P)
+bigkarnk|Shot|Jump
+bigkarnka|Shot|Jump
+bigkong|Jump
+bigprowr|Execute Manuver|Move Selection
+bigprowra|Execute Manuver|Move Selection
+bigrun|Accelerate|Brake|Low|High|Horn
+bigrunu|Accelerate|Brake|Low|High|Horn
+bigstrik|A|B|C
+bigstrkb|A|B|C
+bigstrkba|A|B|C
+bigtwin|Grab
+bigtwinb|Grab
+bigtwinc|Grab
+billiard|Shoot
+bioatack|Fire
+biofreak|Left Punch|Right Punch|Fire/Shield|Left Kick|Right Kick|Hover
+biomtoy|Fire|Jump
+biomtoya|Fire|Jump
+biomtoyb|Fire|Jump
+biomtoyc|Fire|Jump
+bionicc|Fire|Bionic Reach
+bionicc1|Fire|Bionic Reach
+bionicc2|Fire|Bionic Reach
+bioniccbl|Fire|Bionic Reach
+bioniccbl2|Fire|Bionic Reach
+bioplayc|Fire|Jump
+bioship|Fire|Cursor
+birdtry|Swing|Options
+birdtrya|Swing|Options
+birdtryb|Swing|Options
+bjtwin|Jump|Flap
+bjtwina|Jump|Flap
+bjtwinp|Jump|Flap
+bjtwinpa|Jump|Flap
+bkraidj|A|B|C
+bkrtmaq|1|2|3|4
+bladestl|Shoot|Pass / Face-Off|FIGHT!
+bladestle|Shoot|Pass / Face-Off|FIGHT!
+bladestll|Shoot|Pass / Face-Off|FIGHT!
+blandia|Attack High|Attack Middle|Attack Low
+blandiap|Attack High|Attack Middle|Attack Low
+blasted|Fire
+blaster|Blast|Thrust|Unknown
+blasterkit|Blast|Thrust|Unknown
+blastero|Blast|Thrust|Unknown
+blasto|Fire
+blastoff|Fire|Change Weapon|NA
+blazeon|Normal Shot|Special Weapon / Attack
+blazeonj|Normal Shot|Special Weapon / Attack
+blazer|Gun|Missle
+blitz|Turbo|Jump/Tackle|Pass/Change Player
+blkbustr|Magic Ball
+blkdrgon|Mace|Jump
+blkdrgonb|Mace|Jump
+blkheart|Fire A|Fire B
+blkheartj|Fire A|Fire B
+blkhole|Shoot
+blkpnthr|Attack|Jump
+blktiger|Mace|Jump
+blktigera|Mace|Jump
+blktigerb1|Mace|Jump
+blktigerb2|Mace|Jump
+blktigerb3|Mace|Jump
+block|Serve
+blockbl|Serve
+blockhl|Shoot
+blockj|Serve
+blockout|A Button|B Button|C Button|Drop
+blockout2|A Button|B Button|C Button|Drop
+blockout3|A Button|B Button|C Button|Drop
+blockoutj|A Button|B Button|C Button|Drop
+blockr1|Serve
+blockr2|Serve
+bloodbro|Fire|Roll|Dynamite
+bloodbroj|Fire|Roll|Dynamite
+bloodbroja|Fire|Roll|Dynamite
+bloodbrok|Fire|Roll|Dynamite
+bloodbrom|Fire|Roll|Dynamite
+bloodbrou|Fire|Roll|Dynamite
+bloodstm|LightPunch|HardPunch|LightKick|HardKick|Dodge|??
+bloodstm104|LightPunch|HardPunch|LightKick|HardKick|Dodge|??
+bloodstm110|LightPunch|HardPunch|LightKick|HardKick|Dodge|??
+bloodstm210|LightPunch|HardPunch|LightKick|HardKick|Dodge|??
+bloodstm216|LightPunch|HardPunch|LightKick|HardKick|Dodge|??
+bloodstm220|LightPunch|HardPunch|LightKick|HardKick|Dodge|??
+bloodstm221|LightPunch|HardPunch|LightKick|HardKick|Dodge|??
+blox16b|Rotate
+bloxeed|Rotate
+bloxeeda|Rotate
+bloxeedc|Rotate
+bloxeedd|Rotate
+bloxeedu|Rotate
+blstroid|Fire|Thrust|Transform:  Armor, Shots, Speed
+blstroid2|Fire|Thrust|Transform:  Armor, Shots, Speed
+blstroid3|Fire|Thrust|Transform:  Armor, Shots, Speed
+blstroidg|Fire|Thrust|Transform:  Armor, Shots, Speed
+blstroidh|Fire|Thrust|Transform:  Armor, Shots, Speed
+blswhstl|Fire|Fire
+blswhstla|Fire|Fire
+bluehawk|Fire|Bomb
+bluehawkn|Fire|Bomb
+bluehawkna|Fire|Bomb
+blueprnt|Run
+blueprntj|Run
+blzntrnd|Quick|Powerful|Ropes
+bm1stmix|White 1|Black 1|White 2|Black 2|White 3
+bm2ndmix|White 1|Black 1|White 2|Black 2|White 3
+bm4thmix|White 1|Black 1|White 2|Black 2|White 3
+bm5thmix|White 1|Black 1|White 2|Black 2|White 3
+bm6thmix|White 1|Black 1|White 2|Black 2|White 3
+bmaster|Attack|Jump
+bmcompm2|White 1|Black 1|White 2|Black 2|White 3
+bmcompmx|White 1|Black 1|White 2|Black 2|White 3
+bmcorerm|White 1|Black 1|White 2|Black 2|White 3
+bmdct|White 1|Black 1|White 2|Black 2|White 3
+bnglngby|B|A
+bnj|Jump
+bnzabros|Shoot|Jump
+bnzabrosj|Shoot|Jump
+boblbobl|Bubble|Jump
+boblcave|Bubble|Jump
+bodyslam|Punch|Kick|Help
+bogeyman|A|B
+bombbee|Serve
+bomber|Laser|Bombs
+bombjack|Jump
+bombjack2|Jump
+bombjackbl|Jump
+bombjackt|Jump
+bombrman|Bomb|Remote Bomb
+bonzeadv|Throw|Jump
+bonzeadvo|Throw|Jump
+bonzeadvp|Throw|Jump
+bonzeadvp2|Throw|Jump
+bonzeadvu|Throw|Jump
+boobhack|Dig/Fill Hole|Bomb
+boogwing|Fire|Bomb
+boogwinga|Fire|Bomb
+boogwingu|Fire|Bomb
+boomrang|Throw|??
+boomranga|Throw|??
+boothill|Fire
+borench|SetBumper|Speed
+borencha|SetBumper|Speed
+borenchj|SetBumper|Speed
+bosco|Fire
+bosco1|Fire
+bosco1o|Fire
+bosco3|Fire
+bosco87|Fire
+bosco87m|Fire
+boscomd|Fire
+boscomdo|Fire
+bottom9|A|B
+bottom9n|A|B
+bounty|Accelerate|Fire
+bounty2|Accelerate|Fire
+bowler|Straight/Hook|??
+boxingb|Rocket|Punch
+boxyboy|Yes/No|Pull
+boxyboya|Yes/No|Pull
+bradley|Fire|Armor Piercing (Single Shot)|High Explosive (Single Shot)|Armor Piercing (Low Rate)|High Explosive (Low Rate)|Armor Piercing (High Rate)
+brain|Fire|Bomb
+breywood|Shoot|Select Weapon
+brival|Quick Punch|Middle Punch|Fierce Punch|Quick Kick|Middle Kick|Fierce Kick
+brivalj|Quick Punch|Middle Punch|Fierce Punch|Quick Kick|Middle Kick|Fierce Kick
+brix|Make Brick
+brkthru|Attack|Fire
+brkthruj|Attack|Fire
+brkthrut|Attack|Fire
+brkthruu|Attack|Fire
+brubber|Jump
+brutforc|Action|Jump
+bshark|Fire
+bsharkj|Fire
+bsharkjjs|Fire
+bsharku|Fire
+bsharkuo|Fire
+bsktball|Shoot & Jump
+bssoccer|Shoot|Short Pass|Long Pass
+bssoccera|Shoot|Short Pass|Long Pass
+btime|Pepper
+btime2|Pepper
+btime3|Pepper
+btimem|Pepper
+btlecity|B|A
+btlfield|Fire|Hyper Weapon
+btlfieldb|Fire|Hyper Weapon
+btlkroad|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+btlkroadk|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+btoads|Start / Attack|Jump
+bub68705|Bubble|Jump
+bub68705a|Bubble|Jump
+bubblem|Bubble|Jump
+bubblembe|Bubble|Jump
+bubblemj|Bubble|Jump
+bubblemu|Bubble|Jump
+bublbob2|Bubble|Jump
+bublbob2o|Bubble|Jump
+bublbob2p|Bubble|Jump
+bublbobl|Bubble|Jump
+bublbobl1|Bubble|Jump
+bublboblb|Bubble|Jump
+bublboblp|Bubble|Jump
+bublboblr|Bubble|Jump
+bublboblr1|Bubble|Jump
+bublboblu|Bubble|Jump
+bublbust|Shoot
+bublcave|Bubble|Jump
+bublcave10|Bubble|Jump
+bublcave11|Bubble|Jump
+bubsymphe|Bubble|Jump
+bubsymphj|Bubble|Jump
+bubsymphu|Bubble|Jump
+buckrog|Fire|Slow|Fast
+buckrogn|Fire|Slow|Fast
+buckrogn2|Fire|Slow|Fast
+bucky|Fire|Jump|Special Weapons
+buckyaa|Fire|Jump|Special Weapons
+buckyaab|Fire|Jump|Special Weapons
+buckyea|Fire|Jump|Special Weapons
+buckyjaa|Fire|Jump|Special Weapons
+buckyuab|Fire|Jump|Special Weapons
+buggychl|Accelerate|H / L
+buggychlt|Accelerate|H / L
+bullet||Dual Joysticks
+bulletd||Dual Joysticks
+bullfgt|Cape|Stab
+bumba|Speed
+buraiken|Punch|Kick
+burglarx|Fart|Head Butt
+burnforc|Fire|Missle|Fire
+burnforco|Fire|Missle|Fire
+butasan|Throw|Duck
+butasanj|Throw|Duck
+buzzard|Fire/Missle|Bomb/Missle
+bwing|Fire|Special
+bzone|Fire
+bzonea|Fire
+bzonec|Fire
+cabal|Fire|Grenade
+cabala|Fire|Grenade
+cabalexsv|Fire|Grenade
+cabaluk|Fire|Grenade
+cabalukj|Fire|Grenade
+cabalus|Fire|Grenade
+cabalus2|Fire|Grenade
+cachat|-90deg|+90deg
+cactus|Throw/Fire|Jump
+cadash|Attack|Jump
+cadashf|Attack|Jump
+cadashg|Attack|Jump
+cadashgo|Attack|Jump
+cadashi|Attack|Jump
+cadashj|Attack|Jump
+cadashj1|Attack|Jump
+cadashjo|Attack|Jump
+cadashp|Attack|Jump
+cadashs|Attack|Jump
+cadashso|Attack|Jump
+cadashu|Attack|Jump
+cadashu1|Attack|Jump
+cairblad|Fire|Missle|Fire
+calibr50|Rapid Fire|Grenade
+calipso|Fire
+calorie|Fire
+calorieb|Fire
+cameltry|Jump / Speedup
+cameltrya|Jump / Speedup
+cameltryau|Jump / Speedup
+cameltryj|Jump / Speedup
+cameltryu|Jump / Speedup
+candory|Jump
+canyon|Fire
+canyonp|Fire
+capbowl|Hook Left|Hook Right
+capbowl2|Hook Left|Hook Right
+capbowl3|Hook Left|Hook Right
+capbowl4|Hook Left|Hook Right
+capitol|Fire|Warp
+captaven|Start / Attack|Jump
+captavena|Start / Attack|Jump
+captavene|Start / Attack|Jump
+captavenj|Start / Attack|Jump
+captavenu|Start / Attack|Jump
+captavenua|Start / Attack|Jump
+captavenuu|Start / Attack|Jump
+captc1v4|Attack|Jump
+captcm2y|Attack|Jump
+captcmcr|Attack|Jump
+captcmdw|Attack|Jump
+captcmjy|Attack|Jump
+captcmjyb|Attack|Jump
+captcmmy|Attack|Jump
+captcmsc|Attack|Jump
+captcmsh|Attack|Jump
+captcmwx|Attack|Jump
+captcmzs|Attack|Jump
+captcmzt|Attack|Jump
+captcomm|Attack|Jump
+captcommb|Attack|Jump
+captcommb2|Attack|Jump
+captcommb3|Attack|Jump
+captcommc|Attack|Jump
+captcommj|Attack|Jump
+captcommjr1|Attack|Jump
+captcommr1|Attack|Jump
+captcommu|Attack|Jump
+captre|Attack|Jump
+carjmbre|Speed Up
+carnevil|Trigger|Reload
+carnival|Shoot
+carnivalc|Shoot
+carnivalmm|Shoot
+catch22|Fire
+catt|Fire|Jump/Throw
+cavelon|Shoot|Magic Sword
+cavenger|Fire|Bomb
+cawing|Fire|Special Weapon
+cawingb2|Fire|Special Weapon
+cawingbl|Fire|Special Weapon
+cawingj|Fire|Special Weapon
+cawingjr|Fire|Special Weapon
+cawingr1|Fire|Special Weapon
+cawingu|Fire|Special Weapon
+cawingur1|Fire|Special Weapon
+cbasebal|Swing/Throw|Look/Run|Time
+cbombers|Accelerate|Brake|Nitro|Change Gear
+cbombersj|Accelerate|Brake|Nitro|Change Gear
+cbombersp|Accelerate|Brake|Nitro|Change Gear
+cbuster|Fight|Jump|Pick Up
+cbusterj|Fight|Jump|Pick Up
+cbusterw|Fight|Jump|Pick Up
+ccastles|Jump
+ccastles1|Jump
+ccastles2|Jump
+ccastles3|Jump
+ccastlesf|Jump
+ccastlesg|Jump
+ccastlesj|Jump
+ccastlesp|Jump
+cchasm|Fire|Thrust|Shields
+cdiscon1|Special
+centiped|Fire
+centiped3|Fire
+cgangpzl|RotateCCW|RotateCW|??
+cgangpzlj|RotateCCW|RotateCW|??
+chaknpop|Bomb|Bomb
+challeng|Fire|Bomb|Warp
+chameleo|Tongue
+champbas|A: Change Batter, Pitcher|B: Bat, Extra Bases - Pitch, Throw Ball|C: Steal, Run Back
+champbasj|A: Change Batter, Pitcher|B: Bat, Extra Bases - Pitch, Throw Ball|C: Steal, Run Back
+champbasja|A: Change Batter, Pitcher|B: Bat, Extra Bases - Pitch, Throw Ball|C: Steal, Run Back
+champbasjb|A: Change Batter, Pitcher|B: Bat, Extra Bases - Pitch, Throw Ball|C: Steal, Run Back
+champwr|Kick|Punch
+champwrj|Kick|Punch
+champwru|Kick|Punch
+chasehq|Accel|Brakes|Nitro|Low Gear
+chasehqj|Accel|Brakes|Nitro|Low Gear
+chasehqju|Accel|Brakes|Nitro|Low Gear
+chasehqu|Accel|Brakes|Nitro|Low Gear
+chboxing|Punch|Change Punch Type
+checkman|Slide left|Slide right
+checkmanf|Slide left|Slide right
+checkmanj|Slide left|Slide right
+cheekyms|Hammer
+cheesech|Spray|Turbo
+chelnov|Shoot|Jump|Twist
+chelnovj|Shoot|Jump|Twist
+chelnovu|Shoot|Jump|Twist
+cheyenne|Fire
+chiller|Fire
+chimerab|Fire|Super Weapon
+chimeraba|Fire|Super Weapon
+chinagat|Attack|Jump
+chinatwn|Select/Pump
+chinhero|Punch|Tumbling Kick|Jump
+chinhero2|Punch|Tumbling Kick|Jump
+chinhero3|Punch|Tumbling Kick|Jump
+chinherot|Punch|Tumbling Kick|Jump
+choplift|Fire|Rotate
+chopliftbl|Fire|Rotate
+chopliftu|Fire|Rotate
+chopper|Shoot|Special Weapon
+choppera|Shoot|Special Weapon
+chopperb|Shoot|Special Weapon
+chplft|Fire|Rotate
+chqflag|Accel|Brake|Shift
+chqflagj|Accel|Brake|Shift
+chukatai|Fire|??
+chukataij|Fire|??
+chukataija|Fire|??
+chukataiu|Fire|??
+chwrestl|Execute Manuver|Move Selection
+circusc|Jump
+circusc2|Jump
+circusc3|Jump
+circusc4|Jump
+circuscc|Jump
+circusce|Jump
+cischeat|Accelerate|Brake|Low|Hi|Horn
+cityatta|Fire|Warp
+citybomb|Fire|Jump|Brakes
+citybombj|Fire|Jump|Brakes
+citycon|Shoot|Jump
+citycona|Shoot|Jump
+cityconbl|Shoot|Jump
+ckong|Jump
+ckongalc|Jump
+ckongdks|Jump
+ckongg|Jump
+ckongmc|Jump
+ckongo|Jump
+ckongs|Jump
+clbowl|Hook Left|Hook Right
+cleopatr|Rotate
+cleopatro|Rotate
+cloak|Light Fuse
+cloakfr|Light Fuse
+cloakgr|Light Fuse
+cloaksp|Light Fuse
+cloud9|Fire
+clshroad|Punch|Jump
+clshroadd|Punch|Jump
+clshroads|Punch|Jump
+cltchitr|A|B|C
+cltchitrd|A|B|C
+cltchitrj|A|B|C
+cltchitrjd|A|B|C
+cluclu|B|A
+cninja|Attack|Jump
+cninja1|Attack|Jump
+cninjaa|Attack|Jump
+cninjabl|Attack|Jump
+cninjau|Attack|Jump
+cobracom|Fire|Bomb
+cobracoma|Fire|Bomb
+cobracomb|Fire|Bomb
+cobracomib|Fire|Bomb
+cobracomj|Fire|Bomb
+cobracomjbl|Fire|Bomb
+colision|Speed
+colony7|Fire|Mega - Blaster|Eradicator
+colony7a|Fire|Mega - Blaster|Eradicator
+column2j|Rotate
+columns|Switch Pieces
+columns2|Rotate
+columnsj|Switch Pieces
+columnsu|Switch Pieces
+combasc|Attack|Jump
+combat|Fire
+combatsct|1|2
+commando|Machine Gun|Grenade
+commandob|Machine Gun|Grenade
+commandob2|Machine Gun|Grenade
+commandob3|Machine Gun|Grenade
+commandoj|Machine Gun|Grenade
+commandou|Machine Gun|Grenade
+commandou2|Machine Gun|Grenade
+commandw|1|2|3|4
+commsega|Machine Gun|Grenade
+complexx|Jump
+condor|Fire|Force Field
+condorbem|Fire|Force Field
+condorn|Fire|Force Field
+condorva|Fire|Force Field
+congo|Jump
+congoa|Jump
+contcirc|Accel|Brakes||Low Gear
+contcircj|Accel|Brakes||Low Gear
+contcircu|Accel|Brakes||Low Gear
+contcircua|Accel|Brakes||Low Gear
+contra|Shoot|Jump
+contra1|Shoot|Jump
+contrab|Shoot|Jump
+contrabj|Shoot|Jump
+contrabj1|Shoot|Jump
+contrae|Shoot|Jump
+contraj|Shoot|Jump
+contraj1|Shoot|Jump
+cookbib2|Shoot|??
+cookbib2a|Shoot|??
+cookbib2b|Shoot|??
+cookbib2c|Shoot|??
+cop01|Shoot|Thrust
+cop01a|Shoot|Thrust
+cosmccop|Fire|Laser
+cosmica|Fire
+cosmica1|Fire
+cosmica22|Fire
+cosmica23|Fire
+cosmica2a|Fire
+cosmicbat|Fire
+cosmicg|Fire
+cosmicin|Fire
+cosmicm2|Fire
+cosmicmo|Fire
+cosmogng|Fire
+cosmogngj|Fire
+cosmos|Fire|SlowMo
+cottong|Speed
+countryc|Select Club
+cprogolf|Take Shot
+cprogolf18|Take Shot
+cprogolfj|Take Shot
+cracksht|Fire
+crash|Fast
+crasha|Fast
+crashrd|Speed Boost
+crater|Fire (Trigger)|Shield|??
+crazyblk|Magic Ball
+crazycop|Shoot|Super Shot
+crgolf|Swing|Address Up|Address Down|Address Left|Address Right|Club Select
+crimec|Shoot|Jump
+crimecj|Shoot|Jump
+crimecu|Shoot|Jump
+crimfght|Punch|Kick
+crimfghtj|Punch|Kick
+crimfghtu|Punch|Kick
+crkdown|Machine Gun|Super Bomb
+crkdownj|Machine Gun|Super Bomb
+crkdownu|Machine Gun|Super Bomb
+crospang|Pick/Place|??
+crossbld|Attack|Jump
+crossbow|Fire
+crshrace|Gas Pedal|Brakes|Horn
+crshrace2|Gas Pedal|Brakes|Horn
+crshrace2a|Gas Pedal|Brakes|Horn
+cruisin|Shoot|Jump
+cryptklr|Fire|Reload
+crzrally|Low Gear|High Gear
+crzrallya|Low Gear|High Gear
+crzrallyg|Low Gear|High Gear
+crzrallyrf|Low Gear|High Gear
+cshift|Blue Things|Red Things
+csilver|Attack|Jump
+csilverj|Attack|Jump
+csilverja|Attack|Jump
+cstlevna|B|A
+csweetht|Special
+ctribe|Punch|Kick
+ctribeb|Punch|Kick
+ctribeb2|Punch|Kick
+ctribej|Punch|Kick
+ctribeu1|Punch|Kick
+ctribeua|Punch|Kick
+cuebrick|Move|Speed Up|Stop Ball
+cuebrickj|Move|Speed Up|Stop Ball
+curvebal|Swing|Bunt
+cutieq|Serve
+cybattlr|Fire|Spin
+cyberbal|Action
+cybots|Attack 1|Attack 2|Boost|Weapons
+cybotsam|Attack 1|Attack 2|Boost|Weapons
+cybotsj|Attack 1|Attack 2|Boost|Weapons
+cybotsjd|Attack 1|Attack 2|Boost|Weapons
+cybotsre|Attack 1|Attack 2|Boost|Weapons
+cybotsu|Attack 1|Attack 2|Boost|Weapons
+cybotsud|Attack 1|Attack 2|Boost|Weapons
+cybsled|Fire|Missile|View Point|unknown
+dadandrn|Light|Meduim|Heavy
+daikaiju|Laser|Breath Fire
+daimakai|Fire|Jump
+daimakaib|Fire|Jump
+daimakaiknight|Fire|Jump
+daimakaimaiden|Fire|Jump
+daimakair|Fire|Jump
+daioh|Laser Shot|Ion Shot|Missile Shot|Fire Bomb|Mega Beam|Atomic Bomb
+daioha|Laser Shot|Ion Shot|Missile Shot|Fire Bomb|Mega Beam|Atomic Bomb
+daiohc|Laser Shot|Ion Shot|Missile Shot|Fire Bomb|Mega Beam|Atomic Bomb
+daiohp|Laser Shot|Ion Shot|Missile Shot|Fire Bomb|Mega Beam|Atomic Bomb
+daiohp2|Laser Shot|Ion Shot|Missile Shot|Fire Bomb|Mega Beam|Atomic Bomb
+dairesya|Attack|Crouch|Special Weapon
+daisenpu|Fire|Bomb
+daitorid|Select
+daitorida|Select
+dangar|Fire|Transform|??
+dangara|Fire|Transform|??
+dangarb|Fire|Transform|??
+dangarbt|Fire|Transform|??
+dangarj|Fire|Transform|??
+dangerz|Machine Gun|Heat - Seaking Missile
+dangerz0|Machine Gun|Heat - Seaking Missile
+dangseed|Fire|Smart Weapon
+darius|Missle|Bomb|Arm
+darius2|Missle|Bomb|Arm
+darius2d|Missle|Bomb|Arm
+darius2do|Missle|Bomb|Arm
+dariuse|Missle|Bomb|Arm
+dariusg|Normal Attack|Special Attack
+dariusgj|Normal Attack|Special Attack
+dariusgu|Normal Attack|Special Attack
+dariusj|Missle|Bomb|Arm
+dariuso|Missle|Bomb|Arm
+dariusu|Missle|Bomb|Arm
+darkadv|??|Shoot|Jump
+darkedge|Light Punch|Heavy Punch|Jump|Light Kick|Heavy Kick
+darkedgej|Light Punch|Heavy Punch|Jump|Light Kick|Heavy Kick
+darkmist|Attack|Magic
+darkplnt|Fire|Thrust|Laser
+darkseal|Attack|Magic
+darkseal1|Attack|Magic
+darkseal2|Attack|Magic
+darksealj|Attack|Magic
+darktowr|Swing Club|Jump
+darkwar|Fire|??
+darthvdr|Fire
+darwin|Fire|Bomb
+dassault|Fire|Bomb
+dassault4|Fire|Bomb
+dazzler|Snake
+dblaxle|Accel|Brakes|Nitro|Low Gear
+dblaxleu|Accel|Brakes|Nitro|Low Gear
+dblaxleua|Accel|Brakes|Nitro|Low Gear
+dblaxleul|Accel|Brakes|Nitro|Low Gear
+dbreed|Attack|Jump
+dbreedjm72|Attack|Jump
+dbreedm72|Attack|Jump
+dbz|Punch|Kick|SpecialAttack
+dbz2|LowPunch|HighPunch|LowKick|HighKick
+dbza|Punch|Kick|SpecialAttack
+dbzvrvs|Left Punch|Right Punch|Jump
+dcon|Fire|Missle
+ddaydoo|Fire
+ddcrew2|Attack|Jump
+ddonpach|Shots/Laser|Bomber
+ddonpacha|Shots/Laser|Bomber
+ddonpachj|Shots/Laser|Bomber
+ddragon|Kick|Jump|Punch
+ddragon2|Attack Left|Jump|Attack Right
+ddragon2b2|Attack Left|Jump|Attack Right
+ddragon2bl|Attack Left|Jump|Attack Right
+ddragon2j|Attack Left|Jump|Attack Right
+ddragon2u|Attack Left|Jump|Attack Right
+ddragon3|Punch|Jump|Kick
+ddragon3b|Punch|Jump|Kick
+ddragon3j|Punch|Jump|Kick
+ddragon3p|Punch|Jump|Kick
+ddragona|Kick|Jump|Punch
+ddragonbl|Kick|Jump|Punch
+ddragonbl2|Kick|Jump|Punch
+ddragonbla|Kick|Jump|Punch
+ddragonj|Kick|Jump|Punch
+ddragonja|Kick|Jump|Punch
+ddragonu|Kick|Jump|Punch
+ddragonua|Kick|Jump|Punch
+ddragonub|Kick|Jump|Punch
+ddream95|Shoot/Jump|Pass/Steal
+ddribble|Dribble|Shoot|Pass
+ddribblep|Dribble|Shoot|Pass
+ddsom|Attack|Jump|Select|Magic
+ddsom1v4|Attack|Jump|Select|Magic
+ddsoma|Attack|Jump|Select|Magic
+ddsomar1|Attack|Jump|Select|Magic
+ddsomb|Attack|Jump|Select|Magic
+ddsomcfs|Attack|Jump|Select|Magic
+ddsomh|Attack|Jump|Select|Magic
+ddsomj|Attack|Jump|Select|Magic
+ddsomjc|Attack|Jump|Select|Magic
+ddsomjr1|Attack|Jump|Select|Magic
+ddsomjr2|Attack|Jump|Select|Magic
+ddsomr1|Attack|Jump|Select|Magic
+ddsomr2|Attack|Jump|Select|Magic
+ddsomr3|Attack|Jump|Select|Magic
+ddsomu|Attack|Jump|Select|Magic
+ddsomud|Attack|Jump|Select|Magic
+ddsomudp|Attack|Jump|Select|Magic
+ddsomur1|Attack|Jump|Select|Magic
+ddtod|Attack|Jump|Magic|Select
+ddtoda|Attack|Jump|Magic|Select
+ddtodar1|Attack|Jump|Magic|Select
+ddtodd|Attack|Jump|Magic|Select
+ddtoddp|Attack|Jump|Magic|Select
+ddtodh|Attack|Jump|Magic|Select
+ddtodhr1|Attack|Jump|Magic|Select
+ddtodhr2|Attack|Jump|Magic|Select
+ddtodj|Attack|Jump|Magic|Select
+ddtodjr1|Attack|Jump|Magic|Select
+ddtodjr2|Attack|Jump|Magic|Select
+ddtodr1|Attack|Jump|Magic|Select
+ddtodu|Attack|Jump|Magic|Select
+ddtodur1|Attack|Jump|Magic|Select
+ddungeon|??|Dynamite|??
+ddungeone|??|Dynamite|??
+ddux|Action|Jump
+ddux1|Action|Jump
+dduxbl|Action|Jump
+dduxd|Action|Jump
+dduxj|Action|Jump
+dduxjd|Action|Jump
+deadang|Fire|Grenade
+deadconx|Shoot|Dive-n-Roll
+deadconxj|Shoot|Dive-n-Roll
+deathbrd|Attack|Jump
+defcmnd|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defence|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defender|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defenderb|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defenderg|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defenderj|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defenderom|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defenderw|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+defense|Fire
+defenseb|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+deltrace|Fire|Thrust
+demoderb|Forward|Reverse
+demoderbc|Forward|Reverse
+demoderm|Forward|Reverse
+demon|Fire|Walk|Panic Bomb
+demoneye|Fire
+demonwld|Single Shot|Jump|Rapid Fire
+demonwld1|Single Shot|Jump|Rapid Fire
+demonwld2|Single Shot|Jump|Rapid Fire
+demonwld3|Single Shot|Jump|Rapid Fire
+demonwld4|Single Shot|Jump|Rapid Fire
+demonwld5|Single Shot|Jump|Rapid Fire
+depthch|Fire Left Charge|Fire Right Charge
+depthcho|Fire Left Charge|Fire Right Charge
+desertbr|Fire|Invincible Running
+desertbrd|Fire|Invincible Running
+desertbrj|Fire|Invincible Running
+desertbrjd|Fire|Invincible Running
+desertgu|Fire
+desertwr|Fire|Up/Dn
+desterth|Fire
+destroyr|Release Charge|Slow
+detatwin|Fire|Fire
+devilfsh|Drop bait
+devilfshg|Drop bait
+devilfshgb|Drop bait
+devilw|??|Shoot|Jump
+devstors|Shoot|Weapon
+devstors2|Shoot|Weapon
+devstorsv|Shoot|Weapon
+devstorsx|Shoot|Weapon
+devzone|Fire
+devzone2|Fire
+dfeveron|Fire|Disco Bomb
+dharma|Push
+dharmag|Push
+dharmaj|Push
+dharmak|Push
+diamond|??
+digdug|Pump
+digdug1|Pump
+digdug2|Pump|Drill
+digdug2o|Pump|Drill
+digdugat|Pump
+digdugat1|Pump
+digger|Dig|Fill
+digsid|Pump
+dimahoo|Shoot|Bomb
+dimahoou|Shoot|Bomb
+dimahoud|Shoot|Bomb
+dingo|Fruit
+dino|Attack|Jump
+dino1v3|Attack|Jump
+dino3j|Attack|Jump
+dinoa|Attack|Jump
+dinods|Attack|Jump
+dinodw|Attack|Jump
+dinoeh|Attack|Jump
+dinofw|Attack|Jump
+dinoh|Attack|Jump
+dinohc|Attack|Jump
+dinohunt|Attack|Jump
+dinoj|Attack|Jump
+dinojd|Attack|Jump
+dinojj|Attack|Jump
+dinokr|Attack|Jump
+dinoly|Attack|Jump
+dinopic|Attack|Jump
+dinopic2|Attack|Jump
+dinopic3|Attack|Jump
+dinopic4|Attack|Jump
+dinopic5|Attack|Jump
+dinoplus|Attack|Jump
+dinore|Attack|Jump
+dinorex|Bite|Kick
+dinorexj|Bite|Kick
+dinorexu|Bite|Kick
+dinosdj|Attack|Jump
+dinosj|Attack|Jump
+dinoss|Attack|Jump
+dinosyn|Attack|Jump
+dinot|Attack|Jump
+dinotj|Attack|Jump
+dinotpic|Attack|Jump
+dinotw|Attack|Jump
+dinou|Attack|Jump
+dinowj|Attack|Jump
+dinoxz|Attack|Jump
+dinoyz|Attack|Jump
+disco|Freeze Ruffian
+discof|Freeze Ruffian
+diverboy|Dive|??
+dkaccel|Jump
+dkbowser|Jump
+dkcbarrel|Jump
+dkchrmx|Jump
+dkchrte|Jump
+dkduel|Jump
+dkfreerun|Jump
+dkgensan|Hammer|Jump
+dkgensana|Hammer|Jump
+dkgensanm72|Hammer|Jump
+dkgensanm82|Hammer|Jump
+dkhrthnt|Jump
+dking|Jump
+dkingjr|JUMP
+dkong|Jump
+dkong3|SPRAY
+dkong3abl|SPRAY
+dkong3b|SPRAY
+dkong3j|SPRAY
+dkong40y|Jump
+dkongbp|Jump
+dkongbp1|Jump
+dkongchm|Jump
+dkongchm1|Jump
+dkongf|Jump
+dkonghrd|Jump
+dkongitd|Jump
+dkongj|Jump
+dkongjnrj|JUMP
+dkongjo|Jump
+dkongjo1|Jump
+dkongjr|JUMP
+dkongjr2|JUMP
+dkongjrb|JUMP
+dkongjrj|JUMP
+dkongjrm|JUMP
+dkongo|Jump
+dkongotr|Jump
+dkongp|Jump
+dkongpac|Jump
+dkongpe|Jump
+dkongran1|Jump
+dkongrev|Jump
+dkongss|Jump
+dkongst|Jump
+dkongst2|Jump
+dkongte|Jump
+dkongtj|Jump
+dkongx|Jump
+dkongx11|Jump
+dkpace|Jump
+dkpmx|Jump
+dkrainbow|Jump
+dkrdemo|Jump
+dkremix|Jump
+dkrndmzr|Jump
+dkspkyrmx|Jump
+dkspkyte|Jump
+dktrainer|Jump
+dkwizardry|Jump
+dland|Bubble|Jump
+dleague|Pitch/Throw|Bat|??
+dleaguej|Pitch/Throw|Bat|??
+dngrtrck|Smoke Screen
+docastle|Fire
+docastle2|Fire
+docastleo|Fire
+dockman|Catch/Throw
+dockmanb|Catch/Throw
+dockmanc|Catch/Throw
+dogfgt|Fire|Jump|Parachute
+dogfgtj|Fire|Jump|Parachute
+dogfgtu|Fire|Jump|Parachute
+dogfight|Fire
+dogosokb|Fire|Grenade
+dogosoke|Fire|Grenade
+dogpatch|Fire
+dogyuun|Shot|Bomb/SpeedUp|UnitBeam/Separate
+dogyuuna|Shot|Bomb/SpeedUp|UnitBeam/Separate
+dogyuunb|Shot|Bomb/SpeedUp|UnitBeam/Separate
+dogyuunt|Shot|Bomb/SpeedUp|UnitBeam/Separate
+dokaben|PickTile|??
+dokidoki|Melt Ice|Jump
+domino|Swat
+dominoa|Swat
+dommy|Shot
+dondokod|Hammer/Toss|Jump
+dondokodj|Hammer/Toss|Jump
+dondokodu|Hammer/Toss|Jump
+donpachi|Shots|Bombers
+donpachihk|Shots|Bombers
+donpachij|Shots|Bombers
+donpachijs|Shots|Bombers
+donpachikr|Shots|Bombers
+dorodon|??|??
+dorodon2|??|??
+dorunrun|Fire
+dorunrun2|Fire
+dorunrunc|Fire
+dorunrunca|Fire
+dotrikun|Speed Up|Pause
+dotrikun2|Speed Up|Pause
+dotriman|Speed Up|Pause
+dotron|Throw|Deflect|Aim Up|Aim Down
+dotrona|Throw|Deflect|Aim Up|Aim Down
+dotrone|Throw|Deflect|Aim Up|Aim Down
+dotronep|Throw|Deflect|Aim Up|Aim Down
+douni|Fire
+dowild|Run
+downtown|Punch|Kick
+downtown2|Punch|Kick
+downtownj|Punch|Kick
+downtownp|Punch|Kick
+dplay|Hit|Outfield Left|Outfield Right
+dragnblz|Shot|Magic Bomb|Dragon
+dragngun|Fire|Dragon Bomb
+dragngunj|Fire|Dragon Bomb
+dragrace|Accelerate|1|2|3|4
+dremshpr|Pick Square
+drgnbstr|Attack|Magic
+drgninja|Attack|Jump
+drgninjab|Attack|Jump
+drgninjab2|Attack|Jump
+drgnmst|Quick Punch|Hard Punch|Quick Kick|Hard Kick
+drgnmst2|Quick Punch|Hard Punch|Quick Kick|Hard Kick
+drgnunit|Attack|Jump|Shield
+drifto94|Accel|Reverse
+drivfrcb|Accel
+drivfrcg|Accel
+drivfrcp|Accel
+drivfrcsg|Accel
+drivfrcsgb|Accel
+drivfrct|Accel
+drmario|B|A
+drmicro|Fire
+drtoppel|Fire|Select
+drtoppela|Fire|Select
+drtoppelj|Fire|Select
+drtoppelu|Fire|Select
+dsaber|Shots|Bombs
+dsabera|Shots|Bombs
+dsaberj|Shots|Bombs
+dsoccr94|Shoot|Pass
+dsoccr94j|Shoot|Pass
+dsoccr94k|Shoot|Pass
+dspirit|Fire|Bomb|Unknown
+dspirit1|Fire|Bomb|Unknown
+dspirit2|Fire|Bomb|Unknown
+dstlk|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+dstlka|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+dstlkb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+dstlkh|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+dstlku|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+dstlku1d|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+dstlkur1|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+dualaslt|Fire|Take Off/Land
+duckhunt|B|A
+dumpmtmt|Punch|Kick|Help
+dungeonm|Attack|Jump|??|??
+dungeonmu|1|2|3|4
+dunkmnia|??|Shoot/Block|Pass
+dunkshot|Shoot/Jump|Pass/Steal
+dunkshota|Shoot/Jump|Pass/Steal
+dunkshoto|Shoot/Jump|Pass/Steal
+dyger|Guns|Bombs|Bombs
+dygera|Guns|Bombs|Bombs
+dynablst|Bomb|Remote Bomb
+dynamcop|Punch|Kick|Jump
+dynamski|Speed Up|Jump
+dynduke|Fire|Punch|Kick
+dyndukea|Fire|Punch|Kick
+dyndukej|Fire|Punch|Kick
+dyndukeja|Fire|Punch|Kick
+dyndukeu|Fire|Punch|Kick
+eagle|Fire
+eagle2|Fire
+eagle3|Fire
+earthjkr|A-Shoot|B-Bomb
+earthjkra|A-Shoot|B-Bomb
+earthjkrb|A-Shoot|B-Bomb
+earthjkrp|A-Shoot|B-Bomb
+ebases|Bat/Throw/Pitch
+ecofghtr|Rotate CCW|Shot|Rotate CW
+ecofghtra|Rotate CCW|Shot|Rotate CW
+ecofghtrd|Rotate CCW|Shot|Rotate CW
+ecofghtrh|Rotate CCW|Shot|Rotate CW
+ecofghtru|Rotate CCW|Shot|Rotate CW
+ecofghtru1|Rotate CCW|Shot|Rotate CW
+edf|Fire|Special Weapon
+edfa|Fire|Special Weapon
+edfb|Fire|Special Weapon
+edfbl|Fire|Special Weapon
+edfp|Fire|Special Weapon
+edfu|Fire|Special Weapon
+edrandy|Attack|Jump
+edrandy1|Attack|Jump
+edrandy2|Attack|Jump
+edrandyj|Attack|Jump
+eggor|Fire
+eggs|Kick/Throw Eyes
+eggventr|Fire
+eightfrc|Shots|Special Bombs
+einning|Hit|Outfield Left|Outfield Right
+elevator|Fire|Jump/Kick
+elevatora|Fire|Jump/Kick
+elevatorb|Fire|Jump/Kick
+elim2|Fire|Thrust
+elim2a|Fire|Thrust
+elim2c|Fire|Thrust
+elim4|Fire|Thrust
+elim4p|Fire|Thrust
+elvact2u|Fire|Jump
+elvactr|Fire|Jump
+elvactrj|Fire|Jump
+emeralda|Rotate|Rotate|Rotate
+emeraldah|Rotate|Rotate|Rotate
+emeraldaj|Rotate|Rotate|Rotate
+emeraldajb|Rotate|Rotate|Rotate
+emeraldajd|Rotate|Rotate|Rotate
+empcity|Shoot|Block
+empcityfr|Shoot|Block
+empcityi|Shoot|Block
+empcityj|Shoot|Block
+empcityu|Shoot|Block
+endurobl|Accelerate|Brake
+enduror|Accelerate|Brake
+enduror1|Accelerate|Brake
+enduror1d|Accelerate|Brake
+endurora|Accelerate|Brake
+endurorb|Accelerate|Brake
+endurord|Accelerate|Brake
+enforce|Cannon|Machine Gun
+enforcej|Cannon|Machine Gun
+enforceja|Cannon|Machine Gun
+enigma2|Fire|Thrust
+eprom|Fire|Jump / Start|Duck
+equites|Fire(Ground)|Fire(Air)
+equitess|Fire(Ground)|Fire(Air)
+esb|Fire|Fire / Shoot TOW Cable|Fire / Shoot TOW Cable|Fire
+esckids|Run|Jump
+esckidsj|Run|Jump
+escmars|Fire
+espial|Fire
+espialj|Fire
+espialn|Fire
+espialu|Fire
+esprade|Fire|Special Weapon|Force Field
+espradej|Fire|Special Weapon|Force Field
+espradejo|Fire|Special Weapon|Force Field
+eswat|Shoot|Jump|Special Weapons
+eswatbl|Shoot|Jump|Special Weapons
+eswatd|Shoot|Jump|Special Weapons
+eswatj|Shoot|Jump|Special Weapons
+eswatj1|Shoot|Jump|Special Weapons
+eswatj1d|Shoot|Jump|Special Weapons
+eswatjd|Shoot|Jump|Special Weapons
+eswatu|Shoot|Jump|Special Weapons
+eswatud|Shoot|Jump|Special Weapons
+eto|Rotate left|Rotate Right
+etoa|Rotate left|Rotate Right
+evilston|Attack|Jump
+excitebk|B|A
+excthour|Action Punch|Action Kick
+exctleag|1|2|3|4|5|6
+exctleagd|1|2|3|4|5|6
+exctsccr|Pass|Kick
+exctsccra|Pass|Kick
+exctsccrb|Pass|Kick
+exctsccrj|Pass|Kick
+exctsccrjo|Pass|Kick
+exctsccru|Pass|Kick
+exedexes|Fire|Bomb
+exedexesrt|Fire|Bomb
+exerion|Fast Fire|Fire
+exerionb|Fast Fire|Fire
+exeriont|Fast Fire|Fire
+exerizer|Fire|Missle
+exerizerb|Fire|Missle
+exodus|Shoot
+explorer|Laser|Bombs
+explorer2|Laser|Bombs
+exprraid|Punch|Kick
+exprraidbl|Punch|Kick
+exprraidi|Punch|Kick
+exprraidu|Punch|Kick
+extdwnhl|Action
+exterm|Fire / Grap|Pound
+extrmatn|Fire|??
+extrmatnj|Fire|??
+extrmatnu|Fire|??
+extrmatnur|Fire|??
+exvania|Chain|Bomb|??
+exvaniaj|Chain|Bomb|??
+exzisus|Fire|Launch Robots
+exzisusa|Fire|Launch Robots
+exzisust|Fire|Launch Robots
+eyes|Fire
+eyes2|Fire
+eyesb|Fire
+eyeszac|Fire
+eyeszacb|Fire
+f1dream|1st Gear|2nd Gear
+f1dreama|1st Gear|2nd Gear
+f1dreamb|1st Gear|2nd Gear
+f1dreamba|1st Gear|2nd Gear
+f1en|Gear Down|Gear Up
+f1enj|Gear Down|Gear Up
+f1enu|Gear Down|Gear Up
+f1gp|Accelerator|Brakes
+f1gp2|Accelerator|Brakes
+f1gpa|Accelerator|Brakes
+f1gpstar|Accelerate|Brake|Lo|Hi
+f1gpstar2|Accelerate|Brake|Lo|Hi
+f1gpstar3|Accelerate|Brake|Lo|Hi
+fa|Fire|Bomb
+faceoff|Stick
+falcon|Fire|Force Field
+falconz|Fire|Force Field
+fantazia|Fire
+fantland|Fire|Jump
+fantlanda|Fire|Jump
+fantzn2x|Fire|Bomb
+fantzn2xp|Fire|Bomb
+fantzn2xps2|Fire|Bomb
+fantznps2|Fire|Bomb
+fantznta|Fire|Bomb
+fantzone|Fire|Bomb
+fantzone1|Fire|Bomb
+fantzonee|Fire|Bomb
+fantzoneno|Fire|Bomb
+fantzonenu|Fire|Bomb
+fantzonep|Fire|Bomb
+fantzonepr|Fire|Bomb
+fantzoneta|Fire|Bomb
+farmer|Attack
+fastlane|Speed|Bonus Action
+fax|A|B|C|D
+fax2|A|B|C|D
+fcrash|Attack|Jump
+fenix|Fire|Force Field
+fenixexpl|Fire|Force Field
+fenixn|Fire|Force Field
+ffantasy|Attack|Jump
+ffantasya|Attack|Jump
+ffantasyb|Attack|Jump
+ffantasyj|Attack|Jump
+ffigh1v2|Attack|Jump
+ffight|Attack|Jump
+ffighta|Attack|Jump
+ffightae|Attack|Jump
+ffightaemgc|Attack|Jump
+ffightbl|Attack|Jump
+ffightbla|Attack|Jump
+ffightdw|Attack|Jump
+ffightfw|Attack|Jump
+ffightj|Attack|Jump
+ffightj1|Attack|Jump
+ffightj2|Attack|Jump
+ffightj3|Attack|Jump
+ffightj4|Attack|Jump
+ffightjh|Attack|Jump
+ffightjs01|Attack|Jump
+ffightu|Attack|Jump
+ffightu1|Attack|Jump
+ffightu2|Attack|Jump
+ffightua|Attack|Jump
+ffightub|Attack|Jump
+ffightuc|Attack|Jump
+ffightus01|Attack|Jump
+fghtatck|Fire|Bomb
+fghthist|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthista|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistb|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistj|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistja|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistjb|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistu|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistua|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistub|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fghthistuc|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+fhawk|Guns|Missles
+fhawkj|Guns|Missles
+fieldday|Left|Action|Right
+fightrol|Jump|Punch
+finalap2|High / Low
+finalap2j|High / Low
+finalap2jb|High / Low
+finalap3|High/Low
+finalap3a|High/Low
+finalap3bl|High/Low
+finalap3j|High/Low
+finalap3jc|High/Low
+finalapr|High/Low
+finalb|Weak|Medium Strength|Duck
+finalbj|Weak|Medium Strength|Duck
+finalbu|Weak|Medium Strength|Duck
+finalizr|Fire|Shield
+finalizra|Fire|Shield
+finalizrb|Fire|Shield
+finallap|High/Low
+finallapc|High/Low
+finallapd|High/Low
+finallapjb|High/Low
+finallapjc|High/Low
+finehour|Fire|??|Jet Pack
+finger|Fire|Special Weapon
+firebarr|Fire|Super Bomb
+firebatl|Fire|Bomb
+firebeas|Left|Right
+fireshrk|Fire|Bomb
+fireshrka|Fire|Bomb
+fireshrkd|Fire|Bomb
+fireshrkdh|Fire|Bomb
+firetrap|Fire
+firetrapa|Fire
+firetrapbl|Fire
+firetrapj|Fire
+firetrk|Accelerate|Horn|Track Select
+fitegolf|Swing|??
+fitegolfu|Swing|??
+fitegolfua|Swing|??
+fitter|Cube Color Select
+fitterbl|Cube Color Select
+fiveside|1
+flashgal|Attack|Jump
+flashgala|Attack|Jump
+flashgalk|Attack|Jump
+flicky|Jump
+flickya|Jump
+flickyb|Jump
+flickyg|Jump
+flickyo|Jump
+flickys1|Jump
+flickys2|Jump
+flickys2g|Jump
+flickyup|Jump
+flickyupa|Jump
+flipull|Fire
+flkatck|Air - to - Air|Air - to - Ground
+flkatcka|Air - to - Air|Air - to - Ground
+floritas|Fire
+floritasm|Fire
+flower|Fire|??|Cutter
+flowerj|Fire|??|Cutter
+flowerjb|Fire|??|Cutter
+flstory|Fire|Jump
+flstoryo|Fire|Jump
+fncywld|Fire|Jump|??
+fncywlda|Fire|Jump|??
+fnkyfish|Fire
+fnshark|Fire|Bomb
+foodf|Throw
+foodf1|Throw
+foodf2|Throw
+foodfc|Throw
+footchmp|Pass/Steal|Kick
+forcebrk|Attack|Fire
+forgottn|Push to Fire
+forgottna|Push to Fire
+forgottnj|Push to Fire
+forgottnu|Push to Fire
+forgottnua|Push to Fire
+forgottnuaa|Push to Fire
+forgottnuc|Push to Fire
+forgottnue|Push to Fire
+formatz|Laser / Hold for Energy|Jump Button / Hold to Transform
+fourtrax|High/Low
+fourtraxa|High/Low
+fourtraxj|High/Low
+fpoint|Left|Right|Left
+fpoint1|Left|Right|Left
+fpoint1d|Left|Right|Left
+fpointbj|Left|Right|Left
+fpointbl|Left|Right|Left
+fpointd|Left|Right|Left
+freeze|Flame Thrower|Jet Pack
+freezeat|Fire
+frenzy|Fire
+frogs|Tongue|Jump
+frontlin|Fire|Tank/Grenade
+frontlina|Fire|Tank/Grenade
+fround|Face|Body|Guard
+froundl|Face|Body|Guard
+fshark|Fire|Bomb
+fsharkb|Fire|Bomb
+fsharkbt|Fire|Bomb
+fspiderb|Fire|Jump|??
+fstarfrc|Fire|Bomb
+fstarfrcj|Fire|Bomb
+fstarfrcja|Fire|Bomb
+fstarfrcw|Fire|Bomb
+fullthrl|Accelerate|Brake|Nitro|Hi / Lo
+funkyjet|Knockout|Change Position
+funkyjeta|Knockout|Change Position
+funkyjeta2|Knockout|Change Position
+funkyjetj|Knockout|Change Position
+funnymou|Balloon
+futspy|Fire|Fire (Bomb)
+fvipers|Punch|Kick|Guard
+fx|Lasers|Missles
+ga2|Attack|Jump|Magic
+ga2j|Attack|Jump|Magic
+ga2u|Attack|Jump|Magic
+gaia|Punch|Kick|Jump|Magic
+gaiapols|Attack|Ally Attack|Special
+gaiapolsj|Attack|Ally Attack|Special
+gaiapolsu|Attack|Ally Attack|Special
+gaiden|Attack|Jump|Grab
+galactica2|Fire
+galaga|Fire
+galaga3|Fire
+galaga3a|Fire
+galaga3b|Fire
+galaga3c|Fire
+galaga3m|Fire
+galaga88|Fire|Fire|N/A
+galaga88a|Fire|Fire|N/A
+galaga88j|Fire|Fire|N/A
+galagamf|Fire
+galagamk|Fire
+galagamw|Fire
+galagao|Fire
+galagap|Fire
+galagawm|Fire
+galaktron|Fire
+galaktrons3|Fire
+galap1|Fire
+galap2|Fire
+galap4|Fire
+galapx|Fire
+galastrm|Fire|Fire|D Weapon|D Weapon
+galaxbsf|Fire
+galaxbsf2|Fire
+galaxcirsa|Fire
+galaxian|Fire
+galaxiana|Fire
+galaxianbl|Fire
+galaxianbl2|Fire
+galaxianbl3|Fire
+galaxianem|Fire
+galaxiani|Fire
+galaxianiii|Fire
+galaxianm|Fire
+galaxianmo|Fire
+galaxianoly|Fire
+galaxianrp|Fire
+galaxiant|Fire
+galaxrcgg|Fire
+galaxrf|Fire
+galaxrfgg|Fire
+galaxygn|Fire|Loop
+galaxygnh|Fire|Loop
+galaxyx|Fire
+galemp|Firing Button
+galivan|Punch/Fire|Kick
+galivan2|Punch/Fire|Kick
+galivan3|Punch/Fire|Kick
+galkamika|Fire
+gallag|Fire
+gallop|Fire|Laser
+gallopm72|Fire|Laser
+galmedes|Fire|Select Weapon
+galmonst|Fire
+galpani2|Cut
+galpanic|Cut
+galpanica|Cut
+galpanicb|Cut
+galpanicc|Cut
+galturbo|Fire
+galwars2|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+galxwars|Fire
+galxwars2|Fire
+galxwarst|Fire
+galxwarst2|Fire
+gametngk|Fire|Bomb
+gangwars|Kick|Jump|Punch
+gangwarsb|Kick|Jump|Punch
+gangwarsj|Kick|Jump|Punch
+gangwarsu|Kick|Jump|Punch
+gaplus|Fire
+gaplusa|Fire
+gaplusd|Fire
+gapluse|Fire
+gaplust|Fire
+garuka|Shoot|Weapon
+garyoret|Attack|Magic
+gatedoom|Attack|Magic
+gatedoom1|Attack|Magic
+gaunt2|Fire|Magic / Start
+gaunt22p|Fire|Magic
+gaunt22p1|Fire|Magic / Start
+gaunt22pg|Fire|Magic / Start
+gaunt2g|Fire|Magic / Start
+gauntlet|Fire|Magic / Start
+gauntlet2p|Fire|Magic
+gauntlet2pg|Fire|Magic / Start
+gauntlet2pg1|Fire|Magic / Start
+gauntlet2pj|Fire|Magic / Start
+gauntlet2pj2|Fire|Magic / Start
+gauntlet2pr3|Fire|Magic / Start
+gauntletg|Fire|Magic / Start
+gauntletgr3|Fire|Magic / Start
+gauntletgr6|Fire|Magic / Start
+gauntletgr8|Fire|Magic / Start
+gauntletj|Fire|Magic / Start
+gauntletj12|Fire|Magic / Start
+gauntletr1|Fire|Magic / Start
+gauntletr2|Fire|Magic / Start
+gauntletr4|Fire|Magic / Start
+gauntletr5|Fire|Magic / Start
+gauntletr7|Fire|Magic / Start
+gauntletr9|Fire|Magic / Start
+gauntlets|Fire|Magic / Start
+gaxeduel|Attack|Jump|Magic
+gberet|Weapon|Shoot
+gberetb|Weapon|Shoot
+gblchmp|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+gbusters|Shoot|Super Shot
+gbustersa|Shoot|Super Shot
+gcastle|Attack Up|Attack Middle|Attack Down
+geebee|Serve
+geebeea|Serve
+geebeeb|Serve
+geebeeg|Serve
+gekirido|Fire|Skull Bomb
+gemini|Shoot|Special Weapon
+geminib|Shoot|Special Weapon
+geminij|Shoot|Special Weapon
+genix|Shoot|Jump|Special
+genpeitd|Slice|Jump
+gensitou|Shoot|Option
+geostorm|Fire|Jump
+geostorma|Fire|Jump
+gforce2|Fire|Missile
+gforce2j|Fire|Missile
+gforce2ja|Fire|Missile
+gforce2sd|Fire|Missile
+gground|Magic Weapon|special Weapon
+ggroundj|Magic Weapon|special Weapon
+ghostb|Shoot / Start|Beam
+ghostb2a|Shoot / Start|Beam
+ghostb3|Shoot / Start|Beam
+ghostb3a|Shoot / Start|Beam
+ghouls|Fire|Jump
+ghoulsknight|Fire|Jump
+ghoulsmaiden|Fire|Jump
+ghoulsu|Fire|Jump
+ghoulsuknight|Fire|Jump
+ghoulsumaiden|Fire|Jump
+ghunter|Fire|Grenade
+ghunters|Fire|Grenade
+gigaman2|Shoot|Jump|Weapon Change
+gigandes|Fire|Rotate|??
+gigandesa|Fire|Rotate|??
+gigawing|Shot / Hold for Reflect Barrier|Force Bomb
+gigawinga|Shot / Hold for Reflect Barrier|Force Bomb
+gigawingb|Shot / Hold for Reflect Barrier|Force Bomb
+gigawingd|Shot / Hold for Reflect Barrier|Force Bomb
+gigawingh|Shot / Hold for Reflect Barrier|Force Bomb
+gigawingj|Shot / Hold for Reflect Barrier|Force Bomb
+gigawingjd|Shot / Hold for Reflect Barrier|Force Bomb
+gijoe|Shoot|Super Weapon
+gijoea|Shoot|Super Weapon
+gijoeaa|Shoot|Super Weapon
+gijoeea|Shoot|Super Weapon
+gijoej|Shoot|Super Weapon
+gijoeu|Shoot|Super Weapon
+gijoeua|Shoot|Super Weapon
+gimeabrk|Position Cue Ball
+ginganin|Attack|Jump
+ginganina|Attack|Jump
+ginkun|??|??
+gladiatr|Attack Up|Attack Middle|Attack Down
+glfgreat|Stance|Shot|N/A|N/A
+gloc|Vulcan - Gun|Missile|Afterburner
+glocj|Vulcan - Gun|Missile|Afterburner
+glocr360|Vulcan - Gun|Missile|Afterburner
+glocr360j|Vulcan - Gun|Missile|Afterburner
+glocu|Vulcan - Gun|Missile|Afterburner
+gmahou|Shoot|Bomb
+gmissile|Fire
+gng|Fire|Jump
+gnga|Fire|Jump
+gngb|Fire|Jump
+gngbl|Fire|Jump
+gngbla|Fire|Jump
+gngblb|Fire|Jump
+gngblita|Fire|Jump
+gngc|Fire|Jump
+gngenh|Fire|Jump
+gngknight|Fire|Jump
+gngmaiden|Fire|Jump
+gngprincess|Fire|Jump
+gngprot|Fire|Jump
+gngt|Fire|Jump
+gogold|A|B|C
+gogomile|Unhatch
+gogomileo|Unhatch
+gokuparo|A|B|C
+goldbug|Instructions
+goldmedl|Button A|Button B|Button C
+goldmedla|Button A|Button B|Button C
+goldmedlb|Button A|Button B|Button C
+goldnaxe|Attack|Jump|Magic
+goldnaxe1|Attack|Jump|Magic
+goldnaxe1d|Attack|Jump|Magic
+goldnaxe2|Attack|Jump|Magic
+goldnaxe3|Attack|Jump|Magic
+goldnaxe3d|Attack|Jump|Magic
+goldnaxej|Attack|Jump|Magic
+goldnaxejd|Attack|Jump|Magic
+goldnaxeu|Attack|Jump|Magic
+goldnaxeud|Attack|Jump|Magic
+golgo13|Trigger|Zoom In / Zoom Out|Enter
+gollygho|1
+gondo|Character Weapon|Airbike Weapon
+gondou|Character Weapon|Airbike Weapon
+goonies|B|A
+gorf|Fire
+gorfirec|Fire
+gorfpgm1|Fire
+gorfpgm1f|Fire
+gorfpgm1g|Fire
+gradius|Fire|Bomb|Select Power-Up
+gradius2|1|2|3
+gradius2a|1|2|3
+gradius2b|1|2|3
+gradius3|Select|Fire|Missile
+gradius3a|Select|Fire|Missile
+gradius3j|Select|Fire|Missile
+gradius3ja|Select|Fire|Missile
+gradius3jas|Select|Fire|Missile
+gratia|Fire|Laser Bomb|Super Weapon
+gratiaa|Fire|Laser Bomb|Super Weapon
+gravitar|Fire|Thurst|Tractor/Shield
+gravitar1|Fire|Thurst|Tractor/Shield
+gravitar2|Fire|Thurst|Tractor/Shield
+grdians|Attack|Jump|Weapon
+grdiansa|Attack|Jump|Weapon
+grdiansbl|Attack|Jump|Weapon
+grdiansds|Attack|Jump|Weapon
+grdianske|Attack|Jump|Weapon
+grdiansl|Attack|Jump|Weapon
+grdiansls|Attack|Jump|Weapon
+grdiansp|Attack|Jump|Weapon
+grdianssy|Attack|Jump|Weapon
+grdianszs|Attack|Jump|Weapon
+grdnstrm|Fire|Super Weapon
+grdnstrmau|Fire|Super Weapon
+grdnstrmg|Fire|Super Weapon
+grdnstrmj|Fire|Super Weapon
+grdnstrmk|Fire|Super Weapon
+grdnstrmv|Fire|Super Weapon
+greatgun|Fire
+greatgur|Attack Up|Attack Middle|Attack Down
+grescue|Fire
+gridiron|Pass & Formation Set
+gridlee|Fire
+griffon|Fire|Force Field
+grobda|Fire|Shield
+grobda2|Fire|Shield
+grobda3|Fire|Shield
+groundfx|Brake|Down Shift|Up Shift
+growl|Attack|Jump
+growla|Attack|Jump
+growlp|Attack|Jump
+growlu|Attack|Jump
+gryzor|Shoot|Jump
+gryzor1|Shoot|Jump
+gseeker|Fire|Bomb
+gseekerj|Fire|Bomb
+gseekeru|Fire|Bomb
+gslgr94j|A|B|C
+gslgr94u|A|B|C
+gslgr94ua|A|B|C
+gslugrsj|A|B|C
+gstrik2|1|2|3
+gstrik2j|1|2|3
+gstriker|1|2|3|4
+gsword|Upward Attack|Middle Attack|Downward Attack
+gt2k|Face Left|Face Right
+gt2kp100|Face Left|Face Right
+gt2ks100|Face Left|Face Right
+gt2kt500|Face Left|Face Right
+gt3d|Face Left|Face Right
+gt3dl19|Face Left|Face Right
+gt3dl191|Face Left|Face Right
+gt3dl192|Face Left|Face Right
+gt3ds192|Face Left|Face Right
+gt3dt211|Face Left|Face Right
+gt3dt230|Face Left|Face Right
+gt3dt231|Face Left|Face Right
+gt3dv14|Face Left|Face Right
+gt3dv15|Face Left|Face Right
+gt3dv16|Face Left|Face Right
+gt3dv17|Face Left|Face Right
+gt3dv18|Face Left|Face Right
+gt5|1|2|3|4|5
+gt507uk|1|2|3|4|5
+gt97|Face Left|Face Right
+gt97s121|Face Left|Face Right
+gt97t240|Face Left|Face Right
+gt97t243|Face Left|Face Right
+gt97v120|Face Left|Face Right
+gt97v121|Face Left|Face Right
+gt97v122|Face Left|Face Right
+gt98|Face Left|Face Right
+gt98c100|Face Left|Face Right
+gt98s100|Face Left|Face Right
+gt98t302|Face Left|Face Right
+gt98t303|Face Left|Face Right
+gt98v100|Face Left|Face Right
+gt99|Face Left|Face Right
+gt99s100|Face Left|Face Right
+gt99t400|Face Left|Face Right
+gtdiamond|Face Left|Face Right
+gteikoku|Firing Button
+gteikokub|Firing Button
+gteikokub2|Firing Button
+gteikokub3|Firing Button
+gtg|Swing
+gtg2|Face Left|Face Right
+gtg2j|Face Left|Face Right
+gtg2t|Face Left|Face Right
+gtgj31|Swing
+gtgt10|Swing
+gtgt20|Swing
+gtgt21|Swing
+gtmr|Accelerate
+gtmr2|Accelerate|Brake
+gtmr2a|Accelerate|Brake
+gtmr2u|Accelerate|Brake
+gtmr2ua|Accelerate|Brake
+gtmra|Accelerate
+gtmrb|Accelerate
+gtmre|Accelerate
+gtmro|Accelerate
+gtmrusa|Accelerate
+gtroyal|Face Left|Face Right
+gtsers8|1|2|3|4|5
+gtsupreme|Face Left|Face Right
+guardian|Fast Punch|Fast Kick|Defense|Strong Punch|Strong Kick
+guiness|A|B
+gulfstrm|Fire|Missle
+gulfstrma|Fire|Missle
+gulfstrmb|Fire|Missle
+gulfstrmk|Fire|Missle
+gulfstrmm|Fire|Missle
+gulfwar2|Fire|Bomb
+gulfwar2a|Fire|Bomb
+gunball|Fire|Special
+gunbird|Fire|Bomb
+gunbird2|Fire|Bomb
+gunbird2a|Fire|Bomb
+gunbirdj|Fire|Bomb
+gunbirdk|Fire|Bomb
+gunbuletj|Fire
+gunbuletw|Fire
+gunbustr|Trigger|Bomb
+gunbustrj|Trigger|Bomb
+gunbustru|Trigger|Bomb
+gundhara|Fire|Melee|Bomb
+gundharac|Fire|Melee|Bomb
+gunfight|Fire
+gunfighto|Fire
+gunforc2|Fire|Jump
+gunforce|Fire|Jump
+gunforcej|Fire|Jump
+gunforceu|Fire|Jump
+gunfront|Fire
+gunfrontj|Fire
+gunhohki|Shoot|Broomerang
+gunlock|Fire|Laser
+gunlocko|Fire|Laser
+gunnail|Fire|Bomb
+gunnailp|Fire|Bomb
+gunsmoke|Fire - Left|Fire - Center|Fire - Right
+gunsmokeb|Fire - Left|Fire - Center|Fire - Right
+gunsmokeg|Fire - Left|Fire - Center|Fire - Right
+gunsmokej|Fire - Left|Fire - Center|Fire - Right
+gunsmokeu|Fire - Left|Fire - Center|Fire - Right
+gunsmokeua|Fire - Left|Fire - Center|Fire - Right
+gunsmokeub|Fire - Left|Fire - Center|Fire - Right
+gunsmokeuc|Fire - Left|Fire - Center|Fire - Right
+gutangtn|Speed
+gutangtns|Speed
+guwange|Fire|Special
+guwanges|Fire|Special
+guzzler|Shoot
+guzzlers|Shoot
+gwar|Fire|Grenade
+gwara|Fire|Grenade
+gwarab|Fire|Grenade
+gwarb|Fire|Grenade
+gwarj|Fire|Grenade
+gwarrior|Attack|Select Weapon
+gyrodine|Fire/Missle|Bomb/Missle
+gyrodinet|Fire/Missle|Bomb/Missle
+gyruss|Fire
+gyrussb|Fire
+gyrussce|Fire
+hacham|Fire|Bomb
+hachamf|Fire|Big
+hachamfa|Fire|Big
+hachamfb|Fire|Big
+hachamfp|Fire|Big
+hachoo|Attack|Jump
+hachooa|Attack|Jump
+hachooj|Attack|Jump
+hal21|Fire|Bomb
+hal21j|Fire|Bomb
+halleys|Fire|Warp
+hanagumi|Jewels Position|Special
+hangon|Throttle|Brake
+hangon1|Throttle|Brake
+hangon2|Throttle|Brake
+hangonjr|Throttle|Brake
+hangonvf|Throttle|Brake
+harddriv|Key/Accelerate|Brake/Clutch
+harddunk|Pass|Shoot
+harddunkj|Pass|Shoot
+hardhead|Jump|Shoot
+hardheadb|Jump|Shoot
+hardheadb3|Jump|Shoot
+hardyard|Pass / Jump|Dive
+hardyard10|Pass / Jump|Dive
+hardyard11|Pass / Jump|Dive
+hasamu|Select|Cancel
+hatena|1|2|3|4
+hatris|Rotate Hats|Sale
+hatrisj|Rotate Hats|Sale
+hatrisp|Rotate Hats|Sale
+hattrick|Shoot
+hbarrel|Shoot|Grenade
+hbarrelu|Shoot|Grenade
+hbarrelua|Shoot|Grenade
+hcastle|Attack|Jump
+hcastlee|Attack|Jump
+hcastlek|Attack|Jump
+hcrash|Accelerate|Brake|Flip Car
+hcrashc|Accelerate|Brake|Flip Car
+hdrivair|Wings|Wings
+headon|Speed
+headon1|Speed
+headon2|Accelerate
+headonb|Speed
+headonmz|Speed
+headonn|Speed
+headons|Speed
+headonsa|Speed
+heartatk|Drop Plug|Freeze Enemy
+heberpop|Rotate Left|Rotate Right
+hedpanic|Attack|Jump
+hedpanic830|Attack|Jump
+hedpanica|Attack|Jump
+hedpanicf|Attack|Jump
+hedpanico|Attack|Jump
+helifire|Fire
+hellfire|Fire|Change Weapon Direction
+hellfire1|Fire|Change Weapon Direction
+hellfire1a|Fire|Change Weapon Direction
+hellfire2a|Fire|Change Weapon Direction
+herbiedk|Sprint
+hero|Instructions
+herodk|Instructions
+herodku|Instructions
+hexion|Rotate
+hexionb|Rotate
+hharry|Hammer|Jump
+hharryb|Hammer|Jump
+hharryu|Hammer|Jump
+higemaru|Fire
+highsplt|Fire
+hiimpact|Action
+hiimpact1|Action
+hiimpact2|Action
+hiimpact3|Action
+hiimpact4|Action
+hiimpactp|Action
+hipoly|Run|Jump/Throw|Run
+hippodrm|Attack|Jump
+hiryuken|Kick|Punch
+hishouza|Fire|Bomb
+hishouzab|Fire|Bomb
+hitice|Shoot / Check|Pass / Save
+hiticej|Shoot / Check|Pass / Save
+hiticerb|Shoot / Check|Pass / Save
+hitme|Stand|Hit|Ante
+hncholms|Sprint
+hng64|A|B|C|D
+hoccer|Shoot
+hoccer2|Shoot
+hocrash|Speed
+hogalley|Fire
+holeland|Fire|Jump
+holeland2|Fire|Jump
+holo|Quick Tricks|Fierce Tricks
+homerun|Swing
+hook|Attack|Jump
+hook1v4|Attack|Jump
+hook6h|Attack|Jump
+hookbo|Attack|Jump
+hookdj|Attack|Jump
+hookdszz|Attack|Jump
+hookdw|Attack|Jump
+hookgs|Attack|Jump
+hookgs2|Attack|Jump
+hookhd|Attack|Jump
+hookhd2|Attack|Jump
+hookj|Attack|Jump
+hookjy|Attack|Jump
+hookjyds|Attack|Jump
+hooknx|Attack|Jump
+hooknx2|Attack|Jump
+hookpj|Attack|Jump
+hookpls|Attack|Jump
+hooksw|Attack|Jump
+hooksw2|Attack|Jump
+hooku|Attack|Jump
+hookx2|Attack|Jump
+hookxr|Attack|Jump
+hookxx|Attack|Jump
+hoops95|Shoot/Jump|Pass/Steal
+hoops96|Shoot/Jump|Pass/Steal
+hopmappy|Hop
+hopprobo|Fire
+horekid|Dig/Fill Hole|Bomb
+horekidb|Dig/Fill Hole|Bomb
+horizon|Fire
+horshoes|Angle|Grip
+hotchase|Pedal
+hotchasea|Pedal
+hotdogst|Fire|Bomb
+hotshock|fire
+hotshockb|fire
+hpolym84|Go (Left)|Up|Go (Right)
+hpuncher|Face|Body|Guard
+hstennis|Hard|Soft
+hstennis10|Hard|Soft
+htchctch|Draw|Change Color
+hthero95|SHoot/Slide|Pass/Rough Play|Special Moves
+hthero95a|SHoot/Slide|Pass/Rough Play|Special Moves
+hthero95u|SHoot/Slide|Pass/Rough Play|Special Moves
+htheroj|Pass/Steal|Kick
+htherou|Pass/Steal|Kick
+hunchbak|Jump
+hunchbkg|Jump
+hunchbks|Jump
+huncholy|Sprint
+hustler|Shoot
+hustlerb|Shoot
+hustlerd|Shoot
+hvoltage|Fire|Missle
+hvymetal|Fire|Mortar
+hwchamp|Left Punch|Right Punch
+hwchampa|Left Punch|Right Punch
+hwchampj|Left Punch|Right Punch
+hwchampjd|Left Punch|Right Punch
+hwrace|Jump|Brake
+hydra|Pedal|Fire|Boost
+hydrap|Pedal|Fire|Boost
+hyperath|A|B
+hyperpac|Jump|Helmet Laser
+hyperpacb|Jump|Helmet Laser
+hyperspc|FIRE|THRUST|HYPER SPACE
+hyperspt|Go (Left)|Up|Go (Right)
+hypersptb|Go (Left)|Up|Go (Right)
+hyprduel|Fire/Max Fire|Change/Max Fire
+hyprduel2|Fire/Max Fire|Change/Max Fire
+hyprolym|Run|Jump/Throw|Run
+hyprolyma|Run|Jump/Throw|Run
+hyprolymb|Run|Jump/Throw|Run
+hyprolymba|Run|Jump/Throw|Run
+hypsptsp|Run|Jump|Run
+iceclimb|B|A
+iceclmrj|B|A
+ichidant|Button
+iganinju|1|2
+igmo|Move|Fire
+ikari|Gun|Grenade
+ikari3|Kick|Punch|Jump
+ikari3j|Kick|Punch|Jump
+ikari3k|Kick|Punch|Jump
+ikari3u|Kick|Punch|Jump
+ikari3w|Kick|Punch|Jump
+ikaria|Gun|Grenade
+ikaria2|Gun|Grenade
+ikarijp|Gun|Grenade
+ikarijpb|Gun|Grenade
+ikarinc|Gun|Grenade
+ikariram|Gun|Grenade
+ikki|Attack
+imago|Fire
+imagoa|Fire
+imgfight|Fire|Change Speed
+imgfightj|Fire|Change Speed
+imgfightjb|Fire|Change Speed
+imsorry|Punch|Jump
+imsorryj|Punch|Jump
+indianbt|Fire
+indianbtbr|Fire
+indyheat|Turbo
+indytemp|Whip
+indytemp2|Whip
+indytemp3|Whip
+indytemp4|Whip
+indytempc|Whip
+indytempd|Whip
+inferno|Fire
+insector|Blast
+insectx|Shoot|Extra Weapon
+insectxbl|Shoot|Extra Weapon
+insectxj|Shoot|Extra Weapon
+inthunt|Torpedo|Missle/Depth Charges
+inthuntk|Torpedo|Missle/Depth Charges
+inthuntu|Torpedo|Missle/Depth Charges
+intlaser|Fire
+intrepid|Action
+intrepid2|Action
+intrepidb|Action
+intrepidb2|Action
+intrepidb3|Action
+invaddlx|Fire Laser
+invader4|Fire
+invaderl|Fire
+invadernc|Fire
+invaders|Fire
+invadersem|Fire
+invadpt2|Fire Laser
+invadpt2a|Fire Laser
+invadpt2br|Fire Laser
+invadrmr|Fire
+invasion|Fire
+invasiona|Fire
+invasiona2|Fire
+invasionb|Fire
+invasionrz|Fire
+invasionrza|Fire
+invds|Fire Left|Fire Right|Change Game
+invho2|Fire / Gas
+invinco|Fire|Rotate Left|Rotate Right
+invrvnge|Fire
+invrvngea|Fire
+invrvngeb|Fire
+invrvngedu|Fire
+invrvngegw|Fire
+iqblock|Special Block
+irion|Fast Fire|Fire
+irobot|Fire|??-not used-??
+ironhors|Attack|Crouch|Special Weapon
+ironhorsh|Attack|Crouch|Special Weapon
+ixion|Fire
+jack|Jump
+jack2|Jump
+jack3|Jump
+jackal|Machine Gun|Hand Grenade
+jackalbl|Machine Gun|Hand Grenade
+jackalj|Machine Gun|Hand Grenade
+jackalr|Machine Gun|Hand Grenade
+jackler|Fire
+jackrabt|Jump
+jackrabt2|Jump
+jackrabts|Jump
+jailbrek|Shoot|Select
+jailbrekb|Shoot|Select
+jajamaru|B|A
+jcross|1|2
+jcrossa|1|2
+jdreddp|Kick|Jump|Punch|Crouch
+jedi|Fire / Rotate Left|Fire|Fire / Rotate Right
+jigkmgri|Throw|Jump
+jigkmgria|Throw|Jump
+jitsupro|Swing/Throw|Look|TimeOut
+jjack|Jump
+jjsquawk|Attack|Jump
+jjsquawkb|Attack|Jump
+jjsquawkb2|Attack|Jump
+jjsquawko|Attack|Jump
+jleague|Shoot|Pass-A|Pass-B
+jleagueo|Shoot|Pass-A|Pass-B
+joemac|Attack|Jump
+journey|Blast
+joust|Flap
+joust2|Flap|Start Player 1 / Transform
+joust2r1|Flap|Start Player 1 / Transform
+joustr|Flap
+jousty|Flap
+jpark|Fire
+jparkj|Fire
+jparkja|Fire
+jparkjc|Fire
+jrking|JUMP
+jspecter|Fire
+jspecter2|Fire
+jt104|Throw/Fire|Jump
+juju|Fire|Jump
+jujub|Fire|Jump
+jumpbug|Fire
+jumpbugb|Fire
+jumpcoas|Jump
+jumpcoasa|Jump
+jumpcoast|Jump
+jumpkids|Attack|Jump
+jumpshot|Shoot/Block
+jumpshotp|Shoot/Block
+jungleby|Jump / Knife
+jungleh|Jump / Knife
+jungleha|Jump / Knife
+junglehbr|Jump / Knife
+junglek|Jump / Knife
+junglekas|Jump / Knife
+junglekj2|Jump / Knife
+junglekj2a|Jump / Knife
+jungler|Fire
+junglero|Fire
+junglers|Fire
+junofrst|Fire|Warp
+junofrstg|Fire|Warp
+jurassic99|Attack|Jump
+kageki|Jab|Punch
+kagekih|Jab|Punch
+kagekij|Jab|Punch
+kagekiu|Jab|Punch
+kaiserkn|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+kaiserknj|Light Punch|Meduim Punch|Heavy Punch|Light Kick|Meduim Kick|Heavy Kick
+kaiteids|Torpedo|Missle/Depth Charges
+kamakazi3|Fire
+kamenrid|Accelerate|Attack
+kamikazesp|Laser|Bombs
+kamikcab|Brake
+kangaroo|Punch
+kangarooa|Punch
+kangaroob|Punch
+kangarool|Punch
+kaos|Jump|??|??
+karatblz|Attack|Jump
+karatblza|Attack|Jump
+karatblzbl|Attack|Jump
+karatblzj|Attack|Jump
+karatblzt|Attack|Jump
+karatblzu|Attack|Jump
+karatour|Attack|Jump
+karatourj|Attack|Jump
+karianx|Left|Right
+karnov|Fire|Jump|Option
+karnov5e|Fire|Jump|Option
+karnov5u|Fire|Jump|Option
+karnovj|Fire|Jump|Option
+kbash|Attack|Jump
+kbashk|Attack|Jump
+kbashp|Attack|Jump
+kengo|Slash|Jump
+kick|Press to Kick
+kickc|Press to Kick
+kicker|Kick|Jump
+kickgoal|1|2|3
+kickgoala|1|2|3
+kickman|Press to Kick
+kicknrun|Kick|Pass|Tackle
+kicknrunu|Kick|Pass|Tackle
+kickoff|Shoot|Pass/Tackle
+kickridr|Accelerate
+kidniki|Sword|Jump
+kidnikiu|Sword|Jump
+kikcubic|Freeze/Push|Drop Block
+kikcubicb|Freeze/Push|Drop Block
+kikikai|Fire|Flag
+kikstart|Accelerate|1st Gear|2nd Gear|3rd Gear
+killcom|Fire Left|Fire Up|Fire Right|Hyperspace
+kingball|Fire
+kingballj|Fire
+kingofb|Punch|Uppercut
+kingofbj|Punch|Uppercut
+kinst|Quick (High Attack)|Medium (High Attack)|Fierce (High Attack)|Quick (Low Attack)|Medium (Low Attack)|Fierce (Low Attack)
+kinst2|Quick (High Attack)|Medium (High Attack)|Fierce (High Attack)|Quick (Low Attack)|Medium (Low Attack)|Fierce (Low Attack)
+kinst2uk|Quick (High Attack)|Medium (High Attack)|Fierce (High Attack)|Quick (Low Attack)|Medium (Low Attack)|Fierce (Low Attack)
+kittenk|Attack|Jump
+klax|Start / Flip
+klax4|Start / Flip
+klax5|Start / Flip
+klaxd2|Start / Flip
+klaxj3|Start / Flip
+klaxj4|Start / Flip
+knckhead|High Attack|Low Attack|Jump
+knckheadj|High Attack|Low Attack|Jump
+knckheadjp|High Attack|Low Attack|Jump
+kncljoe|Punch|Kick
+kncljoea|Punch|Kick
+knightb|Fire|Flag
+knightct|Attack|Jump
+knights|Attack|Jump
+knightsb|Attack|Jump
+knightsb2|Attack|Jump
+knightsb3|Attack|Jump
+knightsb4|Attack|Jump
+knightsb5|Attack|Jump
+knightsc|Attack|Jump
+knightsh|Attack|Jump
+knightsh2|Attack|Jump
+knightsj|Attack|Jump
+knightsja|Attack|Jump
+knightsp|Attack|Jump
+knightsu|Attack|Jump
+knockout|Punch
+kodure|Slash|Defend|Jump
+konami88|Run|Jump|Run
+konamigt|Accelerate|Brake|High / Low
+kong|Jump
+kong2600|Jump
+koshien|A|B|C
+kouyakyu|1|2|3
+kram|Wall|Breakout
+krama|Wall|Breakout
+kroozr|Zap!|Shield
+ksayaku|Action
+ktiger|Fire|Bomb
+ktiger2|Shot|Bomb
+ktigera|Fire|Bomb
+kuhga|Fire|Special
+kungfub|Kick|Punch
+kungfub2|Kick|Punch
+kungfub3|Kick|Punch
+kungfub3s|Kick|Punch
+kungfum|Kick|Punch
+kungfumd|Kick|Punch
+kungfut|Knock on Door|Jump|Summon Cloud
+kungfuta|Knock on Door|Jump|Summon Cloud
+kuniokun|Attack Left|Jump|Attack Right
+kuniokunb|Attack Left|Jump|Attack Right
+kurikint|Punch / Kick|Jump (higher)
+kurikinta|Punch / Kick|Jump (higher)
+kurikintj|Punch / Kick|Jump (higher)
+kurikintu|Punch / Kick|Jump (higher)
+kurikintw|Punch / Kick|Jump (higher)
+kyros|Punch|Kick
+kyrosj|Punch|Kick
+kyukaidk|1|2|3
+kyukaidko|1|2|3
+kyustrkr|Shoot|Pass|Tackle
+labyrunr|Shoot|Change Weapons
+labyrunrf|Shoot|Change Weapons
+labyrunrk|Shoot|Change Weapons
+ladygolf|B|A
+lagunar|High / Low
+landmakr|Release Block
+landmakrhe|Release Block
+landmakrj|Release Block
+landmakrp|Release Block
+lasso|Lasso|Fire
+lastday|Fire
+lastdaya|Fire
+lastduel|Button 1|Button 2
+lastduelb|Button 1|Button 2
+lastduelj|Button 1|Button 2
+lastduelo|Button 1|Button 2
+lastfort|Select
+lastforte|Select
+lastfortea|Select
+lastfortg|Select
+lastfortj|Select
+lastfortk|Select
+lastmisn|Fire|Bomb|Weapon Select
+lastmisnj|Fire|Bomb|Weapon Select
+lastmisnu5|Fire|Bomb|Weapon Select
+lastmisnu6|Fire|Bomb|Weapon Select
+lbgrande|Receive/Tackle|Pass|Shoot
+ldrun|Dig Left|Dig Right
+ldrun2|Dig Left|Dig Right
+ldrun3|Dig Left|Dig Right
+ldrun3j|Dig Left|Dig Right
+ldrun3jc|Dig Left|Dig Right
+ldrun4|Dig Left|Dig Right
+ldruna|Dig Left|Dig Right
+leadang|Fire|Grenade
+leaguemn|Attack|Jump
+leaguemna|Attack|Jump
+ledstorm|Jump
+legend|Attack/Throw|Select Item
+legendb|Attack/Throw|Select Item
+legion|Fire|Bomb
+legionj|Fire|Bomb
+legionj2|Fire|Bomb
+legionjb|Fire|Bomb
+legofair|Shoot|Special Weapon
+lethalen|Fire
+lethaleneaa|Fire
+lethaleneab|Fire
+lethalenead|Fire
+lethaleneae|Fire
+lethalenua|Fire
+lethalenub|Fire
+lethalenux|Fire
+lethalj|Fire
+lethalth|Fire|Bomb
+lghost|Laser Gun|Special Weapon
+lghostd|Laser Gun|Special Weapon
+lghostj|Laser Gun|Special Weapon
+lghostu|Laser Gun|Special Weapon
+lghostud|Laser Gun|Special Weapon
+lgtnfght|Fire|Super Weapon
+lgtnfghta|Fire|Super Weapon
+lgtnfghtu|Fire|Super Weapon
+liberate|Fire|Take Off/Land
+liberatr|Fire|Shield
+lifefrce|Shoot|Missile
+lifefrcej|Fire|Missile
+lightbr|1|2|3|4
+lightbrj|1|2|3|4
+liquidk|Fire|Jump
+liquidku|Fire|Jump
+lithero|Sword|Jump
+lizwiz|Fire
+lkage|Sword|Star Knives
+lkagea|Sword|Star Knives
+lkageb|Sword|Star Knives
+lkagebl1|Sword|Star Knives
+lkagebl2|Sword|Star Knives
+lkagebl3|Sword|Star Knives
+lkagebl4|Sword|Star Knives
+llander|Abort
+llander1|Abort
+lnc|Lock
+lockon|Machine Gun Fire (1)|Machine Gun Fire (2)|Hover Aircraft|Lock-On Missiles
+lockonc|Machine Gun Fire (1)|Machine Gun Fire (2)|Hover Aircraft|Lock-On Missiles
+locoboot|Speed
+locomotn|Speed
+loderndf|Dig Left|Dig Right
+loderndfa|Dig Left|Dig Right
+logger|Jump
+logicpr2|Draw|Cross|Item Helper
+logicpro|Draw|Cross|Item Helper
+loht|Shoot|Jump
+loht_ms|Shoot|Jump
+lohtb|Shoot|Jump
+lohtb2|Shoot|Jump
+lohtb3|Shoot|Jump
+lohtj|Shoot|Jump
+lomakai|Attack|Jump
+looping|Fire|Accelerator
+lordofk|Attack|Jump|Thunder Attack
+lordofkb|Attack|Jump|Thunder Attack
+lordofkbp|Attack|Jump|Thunder Attack
+losttomb|Whip
+losttombh|Whip
+lostwrld|Push to Fire
+lostwrldo|Push to Fire
+lotlot|Swap
+lrescue|Fire
+lrescueabl|Fire
+lrescuem|Fire
+lrescuem2|Fire
+lsasquad|Fire|Grenade
+lunarba1|Fire|Thurst|Tractor/Shield
+lunarbat|Fire|Thrust|Shield/Tractor Beam
+lupin3|Magic Button
+lupin3a|Magic Button
+lwings|Shoot|Bomb/Jump
+lwingsa|Shoot|Bomb/Jump
+lwingsb|Shoot|Bomb/Jump
+lwingsj|Shoot|Bomb/Jump
+lwingsja|Shoot|Bomb/Jump
+m4|Fire|Reload
+m660|Fire
+m660b|Fire
+m660j|Fire
+mach9|Fire|Cannon
+machbrkr|LeftMiddle|Right
+machbrkrj|LeftMiddle|Right
+machomou|Action
+machridr|B|A
+macross|Shot|Bomb
+macross2|Fire|SmartBomb
+macross2g|Fire|SmartBomb
+macross2k|Fire|SmartBomb
+macrossp|Fire|Bomb
+madalien|Fire
+madcrash|Fire|Jump
+madcrush|Fire|Jump
+madgear|Jump
+madgearj|Jump
+madmotor|Wheelie|Attack
+madmotora|Wheelie|Attack
+madshark|Fire|Bomb
+magicbub|Launch Ball
+magicbuba|Launch Ball
+magicbubb|Launch Ball
+magicbubc|Launch Ball
+magmax|Fire
+magmaxa|Fire
+magspot|Fire
+mahoudai|Shot|Bomb
+mainevt|Action|Tag
+mainevt2p|Action|Tag
+mainevto|Action|Tag
+mainsnk|Move|Move|Left Uppercut|Right Uppercut
+majest12j|Fire|Special
+majest12u|Fire|Special
+majest12ua|Fire|Special
+majest12ub|Fire|Special
+majtitl2|Play shot|Options
+majtitl2a|Play shot|Options
+majtitl2b|Play shot|Options
+majtitl2j|Play shot|Options
+majtitle|Play shot|Options
+majtitlej|Play shot|Options
+majuu|??|Shoot|Jump
+makaiden|Attack|Jump
+makaimur|Fire|Jump
+makaimurb|Fire|Jump
+makaimurbbl|Fire|Jump
+makaimurc|Fire|Jump
+makaimurenh|Fire|Jump
+makaimurg|Fire|Jump
+makknight|Fire|Jump
+makmaiden|Fire|Jump
+makprincess|Fire|Jump
+makyosen|Character Weapon|Airbike Weapon
+manhatan|Shoot|Select
+maniach|Punch|Kick
+maniach2|Punch|Kick
+maniacsq|Rotate
+maniacsqa|Rotate
+maniacsqb|Rotate
+maniacsqc|Rotate
+manybloc|Spin Reels|Help
+mappy|Door Open / Close
+mappyj|Door Open / Close
+marineb|Net
+mariner|Gun/Torpedo
+mario|Jump
+mariobl|Jump
+mariobla|Jump
+mariof|Jump
+mariog|Jump
+marioj|Jump
+marioja|Jump
+markham|Fire|Missle
+marvins|Fire
+marvland|Jump
+marvlandup|Jump
+masao|Jump
+masterw|Shot|Bomb
+masterwj|Shot|Bomb
+masterwu|Shot|Bomb
+mastkin|High Attack|Low Attack
+matmania|Action Punch|Action Kick
+maxforce|Fire
+maxrpm|Shift Up|Shift Down
+mayday|Fire Front|Mayday|Back
+maydaya|Fire Front|Mayday|Back
+maydayb|Fire Front|Mayday|Back
+mayhem|Shoot|Block left|Block Right
+mazebl|Punch
+mazeinv|Fire
+mazinger|Shoot/Supercharge|Whip|Bomb
+mazingerj|Shoot/Supercharge|Whip|Bomb
+mcatadv|Fire|Jump/Throw
+mcatadvj|Fire|Jump/Throw
+mechatt|Fire|Grenade
+mechattj|Fire|Grenade
+mechattu|Fire|Grenade
+mechattu1|Fire|Grenade
+megab|1|2
+megablst|Fire
+megablstj|Fire
+megablstu|Fire
+megadon|Ion Bomb|Trunt
+megaforc|Fire
+megaforcu|Fire
+megaman2|Shoot|Jump|Weapon Change
+megaman2a|Shoot|Jump|Weapon Change
+megaman2h|Shoot|Jump|Weapon Change
+megamn2d|Shoot|Jump|Weapon Change
+megatack|Fire
+megazone|Fire
+megazonea|Fire
+megazoneb|Fire
+megazoneh|Fire
+megazonei|Fire
+megazonej|Fire
+meosism|Stop|Stop|Stop
+mercenario|Machine Gun|Grenade
+mercs|Fire|Bomb
+mercsc|Fire|Bomb
+mercsj|Fire|Bomb
+mercsu|Fire|Bomb
+mercsur1|Fire|Bomb
+metafox|Fire|Bomb
+metalb|Fire|Beam
+metalba|Fire|Beam
+metalbj|Fire|Beam
+metamrph|Attack|Jump
+metamrpha|Attack|Jump
+metamrphe|Attack|Jump
+metamrphj|Attack|Jump
+metamrphu|Attack|Jump
+meteorbl|FIRE|THRUST|HYPER SPACE
+meteorho|FIRE|THRUST|HYPER SPACE
+meteorite|FIRE|THRUST|HYPER SPACE
+meteorts|FIRE|THRUST|HYPER SPACE
+metlclsh|Punch|Kick
+metlhawk|Trigger|Thumb
+metlhawkj|Trigger|Thumb
+metmqstr|Light|Meduin|Heavy|Long Range Attack
+metrocrs|Jump
+metrocrsa|Jump
+mexico86|Kick|Pass|Tackle
+mgcrystl|1|2
+mgcrystlj|1|2
+mgcrystlo|1|2
+mhavoc|Fire/Jump|Shield
+mhavoc2|Fire/Jump|Shield
+mhavocp|Fire/Jump|Shield
+mhavocrv|Fire/Jump|Shield
+mia|Knife|Extra Weapon|Choose Extra Weapon
+mia2|Knife|Extra Weapon|Choose Extra Weapon
+miaj|Knife|Extra Weapon|Choose Extra Weapon
+midres|Shoot|Jump
+midres2|Shoot|Jump
+midresj|Shoot|Jump
+midresu|Shoot|Jump
+mightybj|B|A
+mikie|Open Door|Headbutt/Attack
+mikiehs|Open Door|Headbutt/Attack
+mikiej|Open Door|Headbutt/Attack
+mikiek|Open Door|Headbutt/Attack
+milliped|Fire
+mimonkey|Fire|Transform
+mimonsco|Fire|Transform
+mimonscr|Fire|Transform
+mimonscra|Fire|Transform
+minefld|Cannon
+minigolf|Tee Selection
+minivadr|Fire
+mirninja|Attack|Jump
+mirninjaa|Attack|Jump
+missile|Fire - Alpha Base|Fire - Delta Base|Fire - Omega Base
+missile1|Fire - Alpha Base|Fire - Delta Base|Fire - Omega Base
+missile2|Fire - Alpha Base|Fire - Delta Base|Fire - Omega Base
+mizubaku|Fire|Jump
+mjleague|1|2|3|4|5
+mk|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2chal|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2p|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r11|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r14|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r20|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r21|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r30|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r31e|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r32e|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r42|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2r91|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2rev4|High Punch|Block|High Kick|Low Punch|Low Kick
+mk2ute|High Punch|Block|High Kick|Low Punch|Low Kick
+mk3|High Punch|Block|High Kick|Low Punch|Low Kick|Run
+mk3p40|High Punch|Block|High Kick|Low Punch|Low Kick|Run
+mk3r10|High Punch|Block|High Kick|Low Punch|Low Kick|Run
+mk3r20|High Punch|Block|High Kick|Low Punch|Low Kick|Run
+mk4|High Punch|Block|High Kick|Low Punch|Low Kick|Run
+mkla1|High Punch|Block|High Kick|Low Punch|Low Kick
+mkla2|High Punch|Block|High Kick|Low Punch|Low Kick
+mkla3|High Punch|Block|High Kick|Low Punch|Low Kick
+mkla3bl|High Punch|Block|High Kick|Low Punch|Low Kick
+mkla4|High Punch|Block|High Kick|Low Punch|Low Kick
+mknifty|High Punch|Block|High Kick|Low Punch|Low Kick
+mknifty666|High Punch|Block|High Kick|Low Punch|Low Kick
+mkplus|High Punch|Block|High Kick|Low Punch|Low Kick
+mkprot4|High Punch|Block|High Kick|Low Punch|Low Kick
+mkprot8|High Punch|Block|High Kick|Low Punch|Low Kick
+mkprot9|High Punch|Block|High Kick|Low Punch|Low Kick
+mkr4|High Punch|Block|High Kick|Low Punch|Low Kick
+mktturbo|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyawdim|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyawdim2|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyawdim3|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyawdim4|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyawdim5|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyawdim6|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyturbo|High Punch|Block|High Kick|Low Punch|Low Kick
+mkyturboe|High Punch|Block|High Kick|Low Punch|Low Kick
+mlander|Fire
+mlandera|Fire
+mltiwars|Firing Button
+mmatrix|Shoot|Bomb
+mmatrixa|Shoot|Bomb
+mmatrixd|Shoot|Bomb
+mmatrixi|Shoot|Bomb
+mmatrixj|Shoot|Bomb
+mmaulers|Punch|Kick|Special
+mmaze|Fire|Jump
+mmaze2|Fire|Jump
+mmonkey|Jump
+mmonkeyj|Jump
+mnight|Fire|Jump
+mnightj|Fire|Jump
+mofflott|Fire A|FireB
+moguchan|Unkown
+mogura|1|2|3
+mole|Attack 1|Attack 2|Attack 3|Attack 4|Attack 5|Attack 6
+momoko|Shoot|Jump
+momokob|Shoot|Jump
+momokoe|Shoot|Jump
+monkelf|A|B
+monkeyd|Jump
+monsterb|Zap
+monsterb2|Zap
+montecar|Accelerate|Gear 1|Gear 2|Gear 3|Gear 4|Track Select
+monymony|Jump
+monymony2|Jump
+monymony3|Jump
+moo|Shoot|Jump
+moonal2|Fire
+moonal2b|Fire
+moonaln|Fire
+moonbase|Fire Laser
+moonbasea|Fire Laser
+mooncmw|Fire
+mooncptc|Fire
+mooncrecm|Fire
+mooncreg|Fire
+mooncreg2|Fire
+mooncrgx|Fire
+mooncrs2|Fire
+mooncrs3|Fire
+mooncrs4|Fire
+mooncrs5|Fire
+mooncrsb|Fire
+mooncrsl|Fire
+mooncrst|Fire
+mooncrstg|Fire
+mooncrsto|Fire
+mooncrsts|Fire
+mooncrstso|Fire
+mooncrstu|Fire
+mooncrstuk|Fire
+mooncrstuku|Fire
+mooncrstuu|Fire
+moonqsr|Fire/Thrust
+moonwar|Fire Missile|Warp Drive|Shields
+moonwara|Fire Missile|Warp Drive|Shields
+mosaic|Rotate|Bomb
+mosaica|Rotate|Bomb
+motorace|Low|High
+motos|Jump
+mototour|Low|High
+mototoura|Low|High
+mouja|Rotate Left|Rotate Right
+mouncrst|Fire
+mouser|Jump
+mouserc|Jump
+mp_gaxe2|Attack|Jump|Magic
+mp_sonic|Jump
+mpatrol|Fire|Jump
+mpatrolut|Fire|Jump
+mpatrolw|Fire|Jump
+mplanets|Fire
+mplanetsuk|Fire
+mranger|Fire|Jump
+mrdo|Throw
+mrdobl|Throw
+mrdofabr|Throw
+mrdofix|Throw
+mrdot|Throw
+mrdoy|Throw
+mrdrillr|Drill
+mrdu|Throw
+mrflea|Jump
+mrgoemon|Swing|Throw
+mrheli|Fire|Special
+mrjong|Magic Ball
+mrkougar|Jump
+mrkougar2|Jump
+mrkougb|Jump
+mrkougb2|Jump
+mrlo|Throw
+mrviking|Fire|Throw
+mrvikingj|Fire|Throw
+msgundam|Punch|Kick
+msgundam1|Punch|Kick
+msh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+msha|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshb|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshbh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshbr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshex|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshexj|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshj|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshjr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshrest|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshtag|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshu|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshud|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+mshuttle|Fire
+mshuttle2|Fire
+mshuttlea|Fire
+mshuttlej|Fire
+mshuttlej2|Fire
+mshvsf|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfa|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfa1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfb|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfb1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfbh|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfcph|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfem|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfex|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfexj|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfh|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfj|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfj1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfj2|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfre|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfrej|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfu|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfu1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+mshvsfu1d|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+msisaac|Fire|Bomb
+mslider|Rotate Left|Rotate Right|Tilt Board
+mstadium|A|B
+msword|Attack|Jump
+mswordj|Attack|Jump
+mswordr1|Attack|Jump
+mswordu|Attack|Jump
+mtlchamp|Low Attack|Medium Attack|High Attack
+mtlchamp1|Low Attack|Medium Attack|High Attack
+mtlchampa|Low Attack|Medium Attack|High Attack
+mtlchampj|Low Attack|Medium Attack|High Attack
+mtlchampu|Low Attack|Medium Attack|High Attack
+mtlchampu1|Low Attack|Medium Attack|High Attack
+mtrap|Dog|Doors - Yellow|Doors - Red|Doors - Blue
+mtrap2|Dog|Doors - Yellow|Doors - Red|Doors - Blue
+mtrap3|Dog|Doors - Yellow|Doors - Red|Doors - Blue
+mtrap4|Dog|Doors - Yellow|Doors - Red|Doors - Blue
+mtrap4g|Dog|Doors - Yellow|Doors - Red|Doors - Blue
+mtrapb|Dog|Doors - Yellow|Doors - Red|Doors - Blue
+mtrapb2|Dog|Doors - Yellow|Doors - Red|Doors - Blue
+mugsmash|Punch|Jump|Kick
+multchmp|A|B
+multchmp25|A|B
+multchmpa|A|B
+multchmpk|A|B
+mustache|Jump
+mustachei|Jump
+mustang|Fire|Special
+mustangb|Fire|Special
+mustangb2|Fire|Special
+mustangs|Fire|Special
+mutantf|Attack|Jump
+mutantf1|Attack|Jump
+mutantf2|Attack|Jump
+mutantf3|Attack|Jump
+mutantf4|Attack|Jump
+mvp|Red|Yellow|Blue
+mvpd|Red|Yellow|Blue
+mvpj|Red|Yellow|Blue
+mvpjd|Red|Yellow|Blue
+mvsc|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvsca|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscar1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscb|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscbh|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscdhc|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscem|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvsch|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvschr|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscj|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscjr1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscjsing|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscr1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscu|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscud|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mvscur1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Round-House
+mwalk|Shoot|Dance
+mwalkbl2|Shoot|Dance
+mwalkd|Shoot|Dance
+mwalkj|Shoot|Dance
+mwalkjd|Shoot|Dance
+mwalku|Shoot|Dance
+mwalkud|Shoot|Dance
+mx5000|Air - to - Air|Air - to - Ground
+mx5000r|Air - to - Air|Air - to - Ground
+myhero|Attack|Jump
+myherobl|Attack|Jump
+myherok|Attack|Jump
+mysticm|Jump
+mysticmp|Jump
+mysticri|Shoot|Broomerang
+mysticrib|Shoot|Broomerang
+mystston|Shoot|Hammer
+myststono|Shoot|Hammer
+myststonoi|Shoot|Hammer
+mystwarr|Shoot|Jump|NA
+mystwarra|Shoot|Jump|NA
+mystwarraa|Shoot|Jump|NA
+mystwarrj|Shoot|Jump|NA
+mystwarru|Shoot|Jump|NA
+nametune|1|2|3|4
+naname|Rotate
+narc|Fire|Jump|Crouch|Rocket Bomb
+narc1|Fire|Jump|Crouch|Rocket Bomb
+narc2|Fire|Jump|Crouch|Rocket Bomb
+narc3|Fire|Jump|Crouch|Rocket Bomb
+narc4|Fire|Jump|Crouch|Rocket Bomb
+narc6|Fire|Jump|Crouch|Rocket Bomb
+nastar|Attack|Jump
+nastarw|Attack|Jump
+natodef|1
+natodefa|1
+naughtyb|Throw
+naughtyba|Throw
+naughtybb|Throw
+naughtybc|Throw
+navarone|Fire
+nbahangt|Turbo|Shoot / Block|Pass / Steal
+nbahangtl11|Turbo|Shoot / Block|Pass / Steal
+nbahangtl12|Turbo|Shoot / Block|Pass / Steal
+nbahangtm11|Turbo|Shoot / Block|Pass / Steal
+nbahangtm12|Turbo|Shoot / Block|Pass / Steal
+nbahangtm13|Turbo|Shoot / Block|Pass / Steal
+nbajam|Turbo|Shoot / Block|Pass / Steal
+nbajamp1|Turbo|Shoot / Block|Pass / Steal
+nbajamp2|Turbo|Shoot / Block|Pass / Steal
+nbajamr1|Turbo|Shoot / Block|Pass / Steal
+nbajamr2|Turbo|Shoot / Block|Pass / Steal
+nbajamr4j|Shoot|Pass|Turbo
+nbajamre|Shoot|Pass|Turbo
+nbajamse|Shoot|Pass|Turbo
+nbajamse502|Shoot|Pass|Turbo
+nbajamte|Shoot|Pass|Turbo
+nbajamte1|Shoot|Pass|Turbo
+nbajamte2|Shoot|Pass|Turbo
+nbajamte2a|Shoot|Pass|Turbo
+nbajamte3|Shoot|Pass|Turbo
+nbajamte3a|Shoot|Pass|Turbo
+nbajamte4|Shoot|Pass|Turbo
+nbajamten|Shoot|Pass|Turbo
+nbajamtep2|Shoot|Pass|Turbo
+nbamht|Turbo|Shoot / Block|Pass / Steal
+nbamhtl10|Turbo|Shoot / Block|Pass / Steal
+nbamhtm10|Turbo|Shoot / Block|Pass / Steal
+nbamhtp|Turbo|Shoot / Block|Pass / Steal
+nbamhtx|Turbo|Shoot / Block|Pass / Steal
+nbapbp|1|2|3
+nbbat1v2|Attack|Jump
+nbbat1v4|Attack|Jump
+nbbat1v8|Attack|Jump
+nbbatman|Attack|Jump
+nbbatmano|Attack|Jump
+nbbatmanu|Attack|Jump
+nbbatmbh|Attack|Jump
+nbbatmx2|Attack|Jump
+ncv1|A|B
+nebulbee|Fire
+nebulray|Fire|Bomb
+nebulrayj|Fire|Bomb
+nebulrayp|Fire|Bomb
+neckneck|1|2|3|4|5|6
+nemesis|Fire|Bomb|Select Power-Up
+nemesisuk|Fire|Bomb|Select Power-Up
+neobattl|Fire
+neogeo|A|B|C|D
+netwars|Fire
+newapunk|Bomb|??
+newsin7|Fire
+newsin7a|Fire
+newtangl|Speed Up|Backwards
+nextcent|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+nextfase|Fire|Force Field
+nightstr|Fire
+nightstrj|Fire
+nightstru|Fire
+ninclown|Punch|Kick
+ninja|Throw Forward|Throw Upwards|Ninja Magic
+ninjak|Attack|Jump
+ninjakd2|Throw/Fire|Jump
+ninjakd2a|Throw/Fire|Jump
+ninjakd2b|Throw/Fire|Jump
+ninjakd2c|Throw/Fire|Jump
+ninjakj|Attack|Jump
+ninjaku|Attack|Jump
+ninjakun|Attack|Jump
+ninjaw|Dagger|Ninja Star
+ninjaw1|Dagger|Ninja Star
+ninjawj|Dagger|Ninja Star
+ninjawu|Dagger|Ninja Star
+ninjemak|Fire|Special Weapon
+nitrobal|Fire|Special
+nitrobala|Fire|Special
+nitrobalb|Fire|Special
+nkdodge|Offensive Throw / Defensive Catch|offensive Pass / Defensive Duck
+nkdodgeb|Offensive Throw / Defensive Catch|offensive Pass / Defensive Duck
+nmaster|Light|Meduin|Heavy|Long Range Attack
+nomnlnd|Fire!
+nomnlndg|Fire!
+nost|Fire
+nostj|Fire
+nostk|Fire
+nova2001|Fire|Pause
+nova2001h|Fire|Pause
+nova2001u|Fire|Pause
+nprinces|Throw Forward|Throw Upwards|Ninja Magic
+nprincesb|Throw Forward|Throw Upwards|Ninja Magic
+nprinceso|Throw Forward|Throw Upwards|Ninja Magic
+nprincesu|Throw Forward|Throw Upwards|Ninja Magic
+nrallyx|Smoke
+nrallyxb|Smoke
+nslasher|Punch/Kick|Jump|Special Move
+nslasherj|Punch/Kick|Jump|Special Move
+nslashers|Punch/Kick|Jump|Special Move
+nslasheru|Punch/Kick|Jump|Special Move
+nspirit|Attack|Jump|Change Weapons
+nspiritj|Attack|Jump|Change Weapons
+nss|B|Y|A|X|L|R
+numanath|Punch/Kick|Jump|Special Move
+numanathj|Punch/Kick|Jump|Special Move
+nunchaku|Open Door|Attack
+nyanpani|Attack|Jump
+nyny|Fire
+offensiv|Laser|Bombs
+offroad|Nitro / Start
+offroad3|Nitro / Start
+offroadt|Nitro / Start
+offroadt2p|Nitro / Start
+offtwall|Start|Action
+ogonsiro|Attack Up|Attack Middle|Attack Down
+ohmygod|Drop Faster
+oisipuzl|1|2
+olibug|Fire
+omegab|Fire
+omegaffire|Special Weapon
+omegrace|Fire|Thrust
+omegrace2|Fire|Thrust
+omegrace3|Fire|Thrust
+omni|Fire
+oneshot|Fire
+onna34ro|Attack|Thow/Jump
+onna34roa|Attack|Thow/Jump
+openice|Turbo|Shoot / Block|Pass / Steal
+openicea|Turbo|Shoot / Block|Pass / Steal
+opwolf|Fire|Rocket Gun
+opwolf3|Shoot|Bomb
+opwolf3j|Shoot|Bomb
+opwolf3u|Shoot|Bomb
+opwolfa|Fire|Rocket Gun
+opwolfb|Fire|Rocket Gun
+opwolfj|Fire|Rocket Gun
+opwolfjsc|Fire|Rocket Gun
+opwolfu|Fire|Rocket Gun
+orbit|Fire|Thrust|Hyperspace
+orbitron|Fire
+ordyne|Shoot|Bomb
+ordynej|Shoot|Bomb
+ordyneje|Shoot|Bomb
+orius|Fire|Flint Control
+orunners|Accelerate|Brake|Shift
+orunnersj|Accelerate|Brake|Shift
+orunnersu|Accelerate|Brake|Shift
+oscar|Shoot|Jump|Select
+oscarj1|Shoot|Jump|Select
+oscarj2|Shoot|Jump|Select
+oscaru|Shoot|Jump|Select
+othunder|Fire|Grenade
+othunderj|Fire|Grenade
+othunderjsc|Fire|Grenade
+othundero|Fire|Grenade
+othunderu|Fire|Grenade
+othunderua|Fire|Grenade
+outfxies|Left Attack|Jump|Right Attack
+outfxiesa|Left Attack|Jump|Right Attack
+outfxiesj|Left Attack|Jump|Right Attack
+outfxiesja|Left Attack|Jump|Right Attack
+outrun|High / Low
+outrunb|High / Low
+outrundx|High / Low
+outrundxa|High / Low
+outrundxeh|High / Low
+outrundxeha|High / Low
+outrundxj|High / Low
+outruneh|High / Low
+outruneha|High / Low
+outrunehb|High / Low
+outrungb|High / Low
+outrunm|High / Low
+outrunra|High / Low
+outzone|Shoot|Bomb
+outzonea|Shoot|Bomb
+outzoneb|Shoot|Bomb
+outzonec|Shoot|Bomb
+outzonecv|Shoot|Bomb
+outzoneh|Shoot|Bomb
+overdriv|Accelerate|Brake|High / Low
+ozmawars|Fire
+ozmawars2|Fire
+ozmawars3|Fire
+ozmawarsmr|Fire
+ozon1|Fire
+p47|Fire|Bombs/Missles
+p47a|Fire|Bombs/Missles
+p47aces|Fire|Bombs
+p47acesa|Fire|Bombs
+p47j|Fire|Bombs/Missles
+p47je|Fire|Bombs/Missles
+pacland|Jump
+paclandj|Jump
+paclandjo|Jump
+paclandjo2|Jump
+paclandm|Jump
+paclandm2|Jump
+pacmania|Bounce|Bounce|Bounce
+pacmaniaj|Bounce|Bounce|Bounce
+pacmaniao|Bounce|Bounce|Bounce
+pacnchmp|Fire
+pacnpal|Fire
+pacnpal2|Fire
+paddle2|Fire
+paddlema|Bounce
+pajaroes|Firing Button
+palamed|Throw|Choice
+palamedj|Throw|Choice
+pandoras|Jump
+pang|Fire
+pangb|Fire
+pangb2|Fire
+pangbold|Fire
+pangbold2|Fire
+pangbold3|Fire
+pangpoms|Kick|Jump
+pangpomsm|Kick|Jump
+pangpomsn|Kick|Jump
+panic|Holing|Closing
+panic2|Holing|Closing
+panic3|Holing|Closing
+panic4|Holing|Closing
+panicbl|Holing|Closing
+panicger|Holing|Closing
+panich|Holing|Closing
+panzer|Fire
+paperboy|Throw|Throw
+paperboyp|Throw|Throw
+paperboyr1|Throw|Throw
+paperboyr2|Throw|Throw
+parodius|Power-up|Fire|Bell-power
+parodiusa|Power-up|Fire|Bell-power
+parodiuse|Power-up|Fire|Bell-power
+parodiusj|Power-up|Fire|Bell-power
+pass|Retract Tongue
+pbaction|Left Flipper Button|Right Flipper Button|Shake and Start Button (Left)|Shake and Start Button (Right)
+pbaction2|Left Flipper Button|Right Flipper Button|Shake and Start Button (Left)|Shake and Start Button (Right)
+pbaction3|Left Flipper Button|Right Flipper Button|Shake and Start Button (Left)|Shake and Start Button (Right)
+pbaction4|Left Flipper Button|Right Flipper Button|Shake and Start Button (Left)|Shake and Start Button (Right)
+pbactiont|Left Flipper Button|Right Flipper Button|Shake and Start Button (Left)|Shake and Start Button (Right)
+pballoon|Drop Bomb
+pballoonr|Drop Bomb
+pbancho|Rotate
+pbanchoa|Rotate
+pbillrd|Shoot
+pbillrdsa|Shoot
+pbobble|Shoot
+pbobble2|Fire|NA|NA|NA
+pbobble2j|Fire|NA|NA|NA
+pbobble2o|Fire|NA|NA|NA
+pbobble2u|Fire|NA|NA|NA
+pbobble2x|Fire|NA|NA|NA
+pbobble3|Shoot|NA|NA|NA
+pbobble3j|Shoot|NA|NA|NA
+pbobble3rc|Shoot|NA|NA|NA
+pbobble3u|Shoot|NA|NA|NA
+pbobble4|Fire
+pbobble4j|Fire
+pbobble4u|Fire
+pclubj|Ok / Print|Cancel
+pdrift|High / Low
+pdrifta|High / Low
+pdrifte|High / Low
+pdriftj|High / Low
+pdriftja|High / Low
+pdriftjb|High / Low
+penbros|Bomb|Jump
+pengo|Push
+pengoa|Push
+pengob|Push
+pengoc|Push
+pengoj|Push
+pengoja|Push
+pengojb|Push
+pengojbl|Push
+penta|Push
+percuss|Fire|Bomb
+perfman|Tunnel|Fire
+perfrman|Tunnel/Surface|Fire
+perfrmanu|Tunnel/Surface|Fire
+pestplce|Jump
+peterpak|Throw|Jump
+pettanp|WallUp
+pfghtj|Punch|Kick|Special
+pfghtsc|Punch|Kick|Special
+phantasm|A|B
+phantom|Fire
+phantom2|Fire
+phantoma|Fire
+phelios|Fire
+pheliosj|Fire
+phoenix|Fire|Force Field
+phoenix2|Fire|Force Field
+phoenix3|Fire|Force Field
+phoenixa|Fire|Force Field
+phoenixass|Fire|Force Field
+phoenixass2|Fire|Force Field
+phoenixb|Fire|Force Field
+phoenixbl|Fire|Force Field
+phoenixc|Fire|Force Field
+phoenixc2|Fire|Force Field
+phoenixc3|Fire|Force Field
+phoenixc4|Fire|Force Field
+phoenixdal|Fire|Force Field
+phoenixgu|Fire|Force Field
+phoenixha|Fire|Force Field
+phoenixi|Fire|Force Field
+phoenixj|Fire|Force Field
+phoenixs|Fire|Force Field
+phoenixt|Fire|Force Field
+phoenxp2|Fire|Force Field
+photof|Jump|Whip
+phozon|Reject Molecule
+phozons|Reject Molecule
+pickin|Grab/Release
+pignewt|Jump
+pignewta|Jump
+pigout|Jump|Throw
+pigouta|Jump|Throw
+pigskin|Punch|Pass|Team Attitude
+pigskina|Punch|Pass|Team Attitude
+pigskinb|Punch|Pass|Team Attitude
+pinbo|Right Flipper|Left Flipper
+pinboa|Right Flipper|Left Flipper
+pinbos|Right Flipper|Left Flipper
+pingpong|Backhand|Serve/Smash
+pipedrm|Lay Pipe|Speed Up
+pipedrmj|Lay Pipe|Speed Up
+pipedrmt|Lay Pipe|Speed Up
+pipedrmu|Lay Pipe|Speed Up
+pirates|Fire|Dodge|Grenade
+piratesb|Fire|Dodge|Grenade
+piratpet|Jump / Knife
+pisces|Fire
+piscesb|Fire
+pistoldm|Fire
+pitfall2|Jump
+pitfall2a|Jump
+pitfall2u|Jump
+pitfight|Punch|Kick|Start / Jump
+pitfight3|Punch|Kick|Start / Jump
+pitnrun|Accel
+pitnruna|Accel
+pitnrunb|Accel
+pkunwar|Pick Up/Throw
+pkunwarj|Pick Up/Throw
+pkunwarja|Pick Up/Throw
+platoon|B|A
+playch10|A|B
+pleiadbl|Fire|Warp
+pleiadce|Fire|Warp
+pleiads|Fire|Warp
+pleiadsb2|Fire|Warp
+pleiadsgmp|Fire|Warp
+pleiadsi|Fire|Warp
+pleiadsia|Fire|Warp
+pleiadsn|Fire|Warp
+pleiadss|Fire|Warp
+plotting|Fire
+plottinga|Fire
+plottingb|Fire
+plottingu|Fire
+plumppop|Fire
+plusalph|Fire|Bomb
+pnc|Lock
+pocketrc|Accelerate
+poitto|Rotate
+poittoc|Rotate
+polaris|Fire
+polarisa|Fire
+polarisb|Fire
+polarisbr|Fire
+polariso|Fire
+polepos|High / Low
+polepos2|High / Low
+polepos2a|High / Low
+polepos2b|High / Low
+poleposa1|High / Low
+poleposa1n|High / Low
+poleposa2|High / Low
+poleposj|High / Low
+policetr|Fire
+pollux|Shot|Bomb
+polluxa|Shot|Bomb
+polluxa2|Shot|Bomb
+polluxn|Shot|Bomb
+polyplay|A
+pompingw|Fire
+ponpoko|Jump
+ponpokov|Jump
+pootan|Fire
+pooyan|Fire
+pooyans|Fire
+pop_hh|Jump|Shoot
+popeye|Punch
+popeyeb3|Punch
+popeyebl|Punch
+popeyef|Punch
+popeyej|Punch
+popeyejo|Punch
+popeyeu|Punch
+popflame|Flame
+popflamea|Flame
+popflameb|Flame
+popflamen|Flame
+popnpop|Release|Rotate
+popnpopj|Release|Rotate
+popnpopu|Release|Rotate
+popper|Throw
+porky|Fire|Jump
+porter|Catch/Throw
+portman|Catch/Throw
+portmanj|Catch/Throw
+potopoto|Detonate Bomb
+poundfor|Punch|Block
+poundforj|Punch|Block
+poundforu|Punch|Block
+pow|Kick|Jump|Punch
+powa|Kick|Jump|Punch
+powerdrv|Back Tire|Front Tire|Wheelie|2wd/4wd
+powerins|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powerinsa|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powerinsb|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powerinsc|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powerinsj|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powerinspj|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powerinspu|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powernbr|Punch High|Punch Low|Kick High|Kick Low|Block High|Block Low
+powj|Kick|Jump|Punch
+powrplay|Hard Kick|Light Kick|Block
+ppan|Attack|Jump
+ppspeed|High / Low
+prehisle|Shoot|Option
+prehislea|Shoot|Option
+prehisleb|Shoot|Option
+prehislek|Shoot|Option
+prehisleu|Shoot|Option
+primglex|Pass/Tackle|Shoot|Tackle
+primrage|Lunge|Kick|Tail
+prmrsocr|Shoot/Tackle|Pass
+prmrsocrj|Shoot/Tackle|Pass
+prmtmfgt|Weak|Meduim|Punch
+prmtmfgto|Weak|Meduim|Punch
+profpac|A|B|C
+progolf|Take Shot
+progress|Fire|Missle|Aim Missle
+propcycl|Left|Right|Ascend|Descend
+prosport|Shoot
+psoldier|Soft Punch|Medium Punch|Heavy Punch|Soft Kick|Medium Kick|Heavy Kick
+pspikes|Serve/Spike/Block
+pspikesb|Serve/Spike/Block
+pspikesba|Serve/Spike/Block
+pspikesc|Serve/Spike/Block
+pspikesk|Serve/Spike/Block
+pspikesu|Serve/Spike/Block
+psurge|Fire
+psychic5|Hammer|Jump
+psychic5j|Hammer|Jump
+psychos|Primary Fire|Secondary Fire
+psychosj|Primary Fire|Secondary Fire
+ptblank|Fire
+ptblanka|Fire
+puchicar|Start|Right|Left
+puchicarj|Start|Right|Left
+puchicaru|Start|Right|Left
+puckpkmn|Speed Up
+pulirula|Fire|Jump
+pulirulaa|Fire|Jump
+pulirulaj|Fire|Jump
+pulsar|Fire
+punchita|Left Blow To Head/Body|Right Blow to Head/Body|Hook Uppercut
+punchout|Left Blow To Head/Body|Right Blow to Head/Body|Hook Uppercut
+punchouta|Left Blow To Head/Body|Right Blow to Head/Body|Hook Uppercut
+punchoutah|Left Blow To Head/Body|Right Blow to Head/Body|Hook Uppercut
+punchoutj|Left Blow To Head/Body|Right Blow to Head/Body|Hook Uppercut
+punipic|Attack|Jump
+punipic2|Attack|Jump
+punipic3|Attack|Jump
+punishbs|Attack|Jump
+punishdw|Attack|Jump
+punisher|Attack|Jump
+punisherb|Attack|Jump
+punisherbz|Attack|Jump
+punisherh|Attack|Jump
+punisherj|Attack|Jump
+punisheru|Attack|Jump
+punishfw|Attack|Jump
+punishhr|Attack|Jump
+punishly|Attack|Jump
+punishpf|Attack|Jump
+punkshot|Pass / Hit|Shoot / Block
+punkshot2|Shoot|Pass|Punch
+punkshot2a|Pass / Hit|Shoot / Block
+punkshot2e|Pass / Hit|Shoot / Block
+punkshotj|Pass / Hit|Shoot / Block
+punkshotjh|Pass / Hit|Shoot / Block
+pururun|Place Critter/Bomb|Activate Bomb
+pururuna|Place Critter/Bomb|Activate Bomb
+puyopuy2|Rotate Right|Rotate Left
+puyopuyo|Rotate
+puzlclub|Select
+puzldama|Rotate|??|??
+puzzli|Exchange Fish|Drop Fish
+puzzlia|Exchange Fish|Drop Fish
+pwheelsj|Accel|Brakes|Nitro|Low Gear
+pwrgoal|SHoot/Slide|Pass/Rough Play|Special Moves
+pwrinst2|Weak Punch|Weak Kick|Strong Punch|Strong Kick
+pwrinst2a|Weak Punch|Weak Kick|Strong Punch|Strong Kick
+pwrinst2j|Weak Punch|Weak Kick|Strong Punch|Strong Kick
+pwrinst2ja|Weak Punch|Weak Kick|Strong Punch|Strong Kick
+pwrinst2k|Weak Punch|Weak Kick|Strong Punch|Strong Kick
+pyros|Fire|Jump
+pzlbowl|Angle Left|Throw|Angle Right
+qad|1|2|3|4
+qadjr|1|2|3|4
+qb3||Dual Joysticks
+qcrayon2|1|2|3|4
+qix|Fast Draw|Slow Draw
+qix2|Fast Draw|Slow Draw
+qixa|Fast Draw|Slow Draw
+qixb|Fast Draw|Slow Draw
+qixo|Fast Draw|Slow Draw
+qndream|1|2|3|4
+quarterb|Action A|Action B
+quarterba|Action A|Action B
+quarterbc|Action A|Action B
+quartet|Jump / Start|Shoot
+quartet2|Jump / Start|Shoot
+quartet2a|Jump / Start|Shoot
+quarteta|Jump / Start|Shoot
+quarth|Shoot
+quasar|Fire|Forward
+quester|Fire/Release Ball
+questers|Fire/Release Ball
+qwak|Slide
+r2dtank|Fire
+rabiolepv|Fire|Punch
+radarscp|Fire
+radarscp1|Fire
+radarscpc|Fire
+radrad|Shoot
+radradj|Shoot
+raflesia|Fire
+raflesiau|Fire
+ragtime|Fire|Bomb
+ragtimea|Fire|Bomb
+raiden|Fire|Bomb
+raidenb|Fire|Bomb
+raidenj|Fire|Bomb
+raidenk|Fire|Bomb
+raidenkb|Fire|Bomb
+raident|Fire|Bomb
+raidenu|Fire|Bomb
+raidenua|Fire|Bomb
+raidenub|Fire|Bomb
+raiders5|Fire
+raiders5t|Fire
+raiders5ta|Fire
+raimais|Fire|Accelrate
+raimaisj|Fire|Accelrate
+raimaisjo|Fire|Accelrate
+rainbow|Rainbow|Jump
+rallybik|Throttle|Brake
+rallys|Fire
+rallysa|Fire
+rallyx|Smoke Screen
+rallyxa|Smoke Screen
+rallyxeg|Smoke Screen
+rallyxm|Smoke Screen
+rallyxmr|Smoke Screen
+rallyxtd|Smoke Screen
+rambo3|Fire|Grenade
+rambo3p|Fire|Grenade
+rambo3u|Fire|Grenade
+rampage|Punch|Jump
+rampage2|Punch|Jump
+rampart|Place Piece/Fire/Start|Rotate Piece/Fire
+rampart2p|Place Piece/Fire/Start|Rotate Piece/Fire
+rampart2pa|Place Piece/Fire/Start|Rotate Piece/Fire
+rampartj|Place Piece/Fire/Start|Rotate Piece/Fire
+raphero|Fire|Bomb
+rastan|Attack|Jump
+rastana|Attack|Jump
+rastanb|Attack|Jump
+rastanu|Attack|Jump
+rastanua|Attack|Jump
+rastanub|Attack|Jump
+rastsag2|Attack|Jump
+rastsaga|Attack|Jump
+rastsagaa|Attack|Jump
+rastsagaabl|Attack|Jump
+rastsagab|Attack|Jump
+rastsagabr|Attack|Jump
+rayforce|Fire|Laser
+rayforcej|Fire|Laser
+raystorm|Fire|Homing-Missles
+razmataz|Shoot
+rbibb|B|A
+rbtapper|Pour / Serve
+rchase|Fire
+rchasej|Fire
+rchasejb|Fire
+rdaction|Throw/Fire|Jump
+reactor|Energy|Decoy
+recalh|Attack|Jump|Special
+recordbr|A|B|C
+redalert|Fire|Rotate Left|Rotate Right
+redbaron|Fire
+redbarona|Fire
+redbird|Fire|Warp
+redclash|Fire
+redclashs|Fire
+redclasht|Fire
+redclashta|Fire
+redfoxwp2|Fire|Super Weapon
+redfoxwp2a|Fire|Super Weapon
+redhawk|Fire|Bomb
+redhawkb|Fire|Bomb
+redhawkc|Fire|Bomb
+redhawke|Fire|Bomb
+redhawkg|Fire|Bomb
+redhawki|Fire|Bomb
+redhawkk|Fire|Bomb
+redhawks|Fire|Bomb
+redhawksa|Fire|Bomb
+redrobin|Jump
+redufo|Shoot
+redufob|Shoot
+redufob2|Shoot
+redufob3|Shoot
+regulus|Fire|Bomb
+reguluso|Fire|Bomb
+regulusu|Fire|Bomb
+reikaids|Punch|Kick|jump
+relief|Fast Ball|Curve Ball|Special Pitch|Swing|PowerSwing|Bunt
+relief2|Fast Ball|Curve Ball|Special Pitch|Swing|PowerSwing|Bunt
+relief3|Fast Ball|Curve Ball|Special Pitch|Swing|PowerSwing|Bunt
+renegade|Attack Left|Jump|Attack Right
+renegadeb|Attack Left|Jump|Attack Right
+repulse|Fire|Bomb
+resclunar|Fire
+rescraid|Select Weapons
+rescue|Bomb
+retofinv|Fire
+retofinvb|Fire
+retofinvb1|Fire
+retofinvb2|Fire
+retofinvb3|Fire
+retofinvbv|Fire
+revx|Fire|Bomb
+revx1|Fire|Bomb
+revxp5|Fire|Bomb
+rezon|Fire
+rezono|Fire
+rf2|Accelerate|Brake|High / Low
+ridingf|Punch|Jump|Power Attack
+ridingfj|Punch|Jump|Power Attack
+ridingfu|Punch|Jump|Power Attack
+ridleofp|Launch
+rimrockn|Shoot/Jump/Block|Pass/Swat
+rimrockn12|Shoot/Jump/Block|Pass/Swat
+rimrockn12b|Shoot/Jump/Block|Pass/Swat
+rimrockn15|Shoot/Jump/Block|Pass/Swat
+rimrockn16|Shoot/Jump/Block|Pass/Swat
+rimrockn20|Shoot/Jump/Block|Pass/Swat
+ringfgt|B|A
+ringfgta|B|A
+ringking|Punch|Uppercut
+ringking2|Punch|Uppercut
+ringking3|Punch|Uppercut
+ringkingw|Punch|Uppercut
+ringohja|Action|Tag
+ringrage|Punch|Kick
+ringragej|Punch|Kick
+ringrageu|Punch|Kick
+riotcity|Attack|Jump
+ripoff|Fire|Forward
+rittam|Rod|Ladder
+rjammer|Punch|Kick
+rmpgwt|Jump|Punch|Kick
+rmpgwt11|Jump|Punch|Kick
+roadblst|Fire Lasers|Activate Special Weapon
+roadblst1|Fire Lasers|Activate Special Weapon
+roadblst2|Fire Lasers|Activate Special Weapon
+roadblst3|Fire Lasers|Activate Special Weapon
+roadblstc|Fire Lasers|Activate Special Weapon
+roadblstc1|Fire Lasers|Activate Special Weapon
+roadblstcg|Fire Lasers|Activate Special Weapon
+roadblstg|Fire Lasers|Activate Special Weapon
+roadblstg1|Fire Lasers|Activate Special Weapon
+roadblstg2|Fire Lasers|Activate Special Weapon
+roadblstgu|Fire Lasers|Activate Special Weapon
+roadf|Low Gear|High Gear
+roadf2|Low Gear|High Gear
+roadf3|Low Gear|High Gear
+roadriot|Pedal|Fire
+roadrunm|Fire
+roadrunn|Hop|??not used|??not used
+roadrunn1|Hop|??not used|??not used
+roadrunn2|Hop|??not used|??not used
+robby|Magic
+robocop|Shoot/Punch|Jump
+robocop2|Shoot Left|Shoot Right|Jump
+robocop2j|Fire|Jump|Direction Left/Right
+robocop2u|Shoot Left|Shoot Right|Jump
+robocop2ua|Shoot Left|Shoot Right|Jump
+robocopb|Shoot/Punch|Jump
+robocopb2|Shoot/Punch|Jump
+robocopj|Shoot/Punch|Jump
+robocopu|Shoot/Punch|Jump
+robocopu0|Shoot/Punch|Jump
+robocopw|Shoot/Punch|Jump
+robokid|Fire|Weapon Select
+robokidj|Fire|Weapon Select
+robokidj2|Fire|Weapon Select
+robokidj3|Fire|Weapon Select
+rockclim||Dual Joystick
+rockman2j|Shoot|Jump|Weapon Change
+rockrage|Fire|Weapon
+rockragea|Fire|Weapon
+rockragej|Fire|Weapon
+rocktcnvy|Fire
+rocnrope|Rope|Flash
+rocnropek|Rope|Flash
+rodland|Rod|Ladder
+rodlanda|Rod|Ladder
+rodlandj|Rod|Ladder
+rodlandjb|Rod|Ladder
+rodlandjb2|Rod|Ladder
+rohga|Fiew|Jump|Sub Weapon
+rohga1|Fiew|Jump|Sub Weapon
+rohga2|Fiew|Jump|Sub Weapon
+rohgah|Fiew|Jump|Sub Weapon
+rohgau|Fiew|Jump|Sub Weapon
+roishtar|Attack/Use|Select
+rollace|Jump|Punch
+rollace2|Jump|Punch
+rollerg|Attack|Jump
+rollerga|Attack|Jump
+rollergj|Attack|Jump
+rompers|Push
+romperso|Push
+ropeman|Rope|Flash
+roughrac|Nitro|Accelerate
+roundup|Cube Color Select
+route16|Speed
+route16a|Speed
+route16b|Speed
+route16bl|Speed
+route16bl2|Speed
+route16c|Speed
+route16d|Speed
+routex|Speed
+routexa|Speed
+rranger|Jump|Shoot
+rsgun|Vulcan Laser|Homing Shot|Spread Shot
+rshark|A|B|C
+rsharka|A|B|C
+rthun2|Fire|Jump
+rthun2j|Fire|Jump
+rthunder|Shoot|Jump
+rthunder0|Shoot|Jump
+rthunder1|Shoot|Jump
+rthunder2|Shoot|Jump
+rthundera|Shoot|Jump
+rtype|Fire|Force
+rtype2|Fire|Shield Detach
+rtype2j|Fire|Shield Detach
+rtype2jc|Fire|Shield Detach
+rtype2m82b|Fire|Shield Detach
+rtypeb|Fire|Force
+rtypej|Fire|Force
+rtypejp|Fire|Force
+rtypeleo|Fire
+rtypeleoj|Fire
+rtypem82b|Fire|Force
+rtypeu|Fire|Force
+rugrats|Fire
+runark|Attack|Jump
+runaway|Switcher|Jump|Forward / Reverse
+rundeep|Bomb Left|Bomb Right
+rungun|A|B|C
+rungun2|Shoot/Jump|Steal/Pass|Turbo
+runrun|Fire
+rushatck|Weapon|Shoot
+rushcrsh|Fire|Escape
+rushhero|Red|Grn
+rygar|Shoot|Jump
+rygar2|Shoot|Jump
+rygar3|Shoot|Jump
+rygarb|Shoot|Jump
+rygarc|Shoot|Jump
+rygarj|Shoot|Jump
+rygarj2|Shoot|Jump
+rygark|Shoot|Jump
+ryujin|Fire|Bomb
+ryujina|Fire|Bomb
+ryukendn|Attack|Jump|Grab
+ryukendna|Attack|Jump|Grab
+ryukendnb|Attack|Jump|Grab
+s1945|Shoot|Bomb
+s1945a|Shoot|Bomb
+s1945ii|Fire|Special Weapon
+s1945iii|Fire|Loop|Special
+s1945j|Shoot|Bomb
+s1945k|Shoot|Bomb
+s1945n|Shoot|Bomb
+s1945nj|Shoot|Bomb
+sabotenb|Throw/Fire|Jump
+sabotenba|Throw/Fire|Jump
+safarir|Speed
+safarirj|Speed
+sagaia|Missle|Bomb|Arm
+sailmndf|Attack|Jump|Special
+sailmnee|Attack|Jump|Special
+sailmnhx|Attack|Jump|Special
+sailmnhy|Attack|Jump|Special
+sailmnkf|Attack|Jump|Special
+sailmnopt|Attack|Jump|Special
+sailmnsl|Attack|Jump|Special
+sailmnwx|Attack|Jump|Special
+sailmnxy|Attack|Jump|Special
+sailmnxys|Attack|Jump|Special
+sailmnyg|Attack|Jump|Special
+sailmnyh|Attack|Jump|Special
+sailmnyy|Attack|Jump|Special
+sailmnzy|Attack|Jump|Special
+sailormn|Attack|Jump|Special
+sailormne|Attack|Jump|Special
+sailormnffj|Attack|Jump|Special
+sailormnh|Attack|Jump|Special
+sailormnk|Attack|Jump|Special
+sailormnne|Attack|Jump|Special
+sailormnnh|Attack|Jump|Special
+sailormnnj|Attack|Jump|Special
+sailormnnk|Attack|Jump|Special
+sailormnnt|Attack|Jump|Special
+sailormnnu|Attack|Jump|Special
+sailormnoe|Attack|Jump|Special
+sailormnoh|Attack|Jump|Special
+sailormnoj|Attack|Jump|Special
+sailormnok|Attack|Jump|Special
+sailormnot|Attack|Jump|Special
+sailormnou|Attack|Jump|Special
+sailormnrot|Attack|Jump|Special
+sailormnt|Attack|Jump|Special
+sailormnu|Attack|Jump|Special
+saiyugou|Attack|Jump
+saiyugoub1|Attack|Jump
+saiyugoub2|Attack|Jump
+salamand|Fire|Missile
+salamandj|Fire|Missile
+salamandt|Fire|Missile
+salmndr2|Shoot|Missile
+samesame|Fire|Bomb
+samesame2|Fire|Bomb
+samesamecn|Fire|Bomb
+samesamenh|Fire|Bomb
+samurai|Sword
+samuraia|Shot|Special
+samuraiak|Shot|Special
+samuraij|Sword
+sandscrp|Fire|Bomb
+sandscrpa|Fire|Bomb
+sandscrpb|Fire|Bomb
+sarge|Trigger Switch|Thumb Button
+sasuke|Fire
+sasukea|Fire
+satansat|Firing Button|Laser Beam
+satansata|Firing Button|Laser Beam
+satansatind|Firing Button|Laser Beam
+sathena|Jump|Attack
+saturn|Fire
+saurnfrnt|Weapon Select|Fire|Weapon
+sauro|Fire(Air)|Fire(Ahead)
+sauroa|Fire(Air)|Fire(Ahead)
+saurob|Fire(Air)|Fire(Ahead)
+saurobl|Fire(Air)|Fire(Ahead)
+sauroc|Fire(Air)|Fire(Ahead)
+saurop|Fire(Air)|Fire(Ahead)
+saurorr|Fire(Air)|Fire(Ahead)
+savanna|Fire
+savgbees|Fire|Bomb
+sbagman|Action
+sbagman2|Action
+sbagmani|Action
+sbagmans|Action
+sbasebal|Swing/Pitch/Field|Steal/Pick Off/Run|Time Out
+sbasebalj|Swing/Pitch/Field|Steal/Pick Off/Run|Time Out
+sbasketb|Dribble|Shoot|Pass
+sbaskete|Dribble|Shoot|Pass
+sbasketg|Dribble|Shoot|Pass
+sbasketga|Dribble|Shoot|Pass
+sbasketh|Dribble|Shoot|Pass
+sbbros|Fire
+sbishi|Red|Green|Blue
+sbishik|Red|Green|Blue
+sbishika|Red|Green|Blue
+sbm|Sensor 1|Sensor 2|Sensor 3|Sensor 4
+sbmj|Sensor 1|Sensor 2|Sensor 3|Sensor 4
+sboblbobl|Bubble|Jump
+sboblbobla|Bubble|Jump
+sboblboblb|Bubble|Jump
+sboblboblc|Bubble|Jump
+sboblbobld|Bubble|Jump
+sboblboble|Bubble|Jump
+sboblboblf|Bubble|Jump
+sbomberb|Fire
+sbosco|Fire
+sbrkout|Serve|Progressive|Double|Cavity
+sbsgomo|Fire|Cursor
+scessjoe|Left Punch|Right Punch
+scfinals|Kick|Pass|Special Motion
+scfinalso|Kick|Pass|Special Motion
+scfinalsoc|Kick|Pass|Special Motion
+schaser|Speed Boost
+schasera|Speed Boost
+schaserb|Speed Boost
+schaserc|Speed Boost
+schasercv|Speed Boost
+schaserm|Speed Boost
+sci|Pedal|Fire|Low/High|Turbo
+scia|Pedal|Fire|Low/High|Turbo
+scij|Pedal|Fire|Low/High|Turbo
+scin|Pedal|Fire|Low/High|Turbo
+scion|Fire|Bomb
+scionc|Fire|Bomb
+sciu|Pedal|Fire|Low/High|Turbo
+scobra|Sidewinder Missile|Bombs
+scobrab|Sidewinder Missile|Bombs
+scobrae|Sidewinder Missile|Bombs
+scobrae2|Sidewinder Missile|Bombs
+scobrag|Sidewinder Missile|Bombs
+scobraggi|Sidewinder Missile|Bombs
+scobras|Sidewinder Missile|Bombs
+scobrase|Sidewinder Missile|Bombs
+scontra|Shoot|Jump
+scontraa|Shoot|Jump
+scontraj|Shoot|Jump
+scorpnmc|Missle|Fire
+scotrsht|Fire
+scramb2|Laser|Bombs
+scramblb|Laser|Bombs
+scramble|Laser|Bombs
+scramblebb|Laser|Bombs
+scramblebf|Laser|Bombs
+scrambler|Laser|Bombs
+scrambles|Laser|Bombs
+scrambles2|Laser|Bombs
+scrambp|Laser|Bombs
+scramce|Laser|Bombs
+scrampt|Laser|Bombs
+scramrf|Laser|Bombs
+scregg|Kick/Throw Eyes
+scross|Throttle|Brake
+scrossa|Throttle|Brake
+scrossu|Throttle|Brake
+sdgndmps|Fire|Jump
+sdi|Fire
+sdia|Fire
+sdib|Fire
+sdibl|Fire
+sdibl2|Fire
+sdibl3|Fire
+sdibl4|Fire
+sdibl5|Fire
+sdibl6|Fire
+sdtennis|Swing
+sdungeon|Robotron
+sdungeona|Robotron
+searchar|Fire|Jump
+searcharj|Fire|Jump
+searcharu|Fire|Jump
+searthie|Fire
+searthin|Fire
+searthina|Fire
+searthinc|Fire
+seawolf|Fire Torpedo
+seawolf2|Fire Torpedo
+seawolfa|Fire Torpedo
+seawolfo|Fire Torpedo
+seawolft|Fire(Air)|Fire(Ahead)
+secretag|Shoot/Kick|Jump
+secretagj|Shoot/Kick|Jump
+sectionz|Shoot|Turn Around
+sectionza|Shoot|Turn Around
+sectrzon|Fire
+sectrzona|Fire
+sectrzont|Fire
+seganinj|Throw Forward|Throw Upwards|Ninja Magic
+seganinja|Throw Forward|Throw Upwards|Ninja Magic
+seganinju|Throw Forward|Throw Upwards|Ninja Magic
+seicross|Fire
+seicrossa|Fire
+selfeena|Stun Shot/Pick Up Chest/Throw Chest|Stun Blast
+sengekis|Shot|Bomber
+sengekisj|Shot|Bomber
+senjyo|Fire
+sf|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Forward Kick|Roundhouse Kick
+sf2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2acc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2acca|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2accp2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf10|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf11|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf12|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf13|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf14|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf4|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf5|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf6|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf7|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf8|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2amf9|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2b|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2b2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2b3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2b4|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2b5|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2bhh|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2bs|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ce|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceb2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceb3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceb4|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceb5|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceblp|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cebltw|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cebr|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceda|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceea|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceeab2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceeab3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceeabl|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceec|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceja|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cejab2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cejabl|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cejb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cejc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cems6a|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cet|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceua|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab4|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab5|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab6|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab7|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab8|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuab9|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuabl|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceub|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceuc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceucbl|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ceupl|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2cre|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2dkot2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2dongb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ea|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2eb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ebbl|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ebbl2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ebbl3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ebbl4|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ed|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ee|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ef|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2em|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2en|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2gm|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2j|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2j17|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ja|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2jc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2jf|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2jh|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2jl|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2jla|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2koryu|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2koryu2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2koryu3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2level|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ly|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2md|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mdt|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mdta|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mdtb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mdtc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mega|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mega2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mix|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mkot|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2mkot2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2pp|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2qp1|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2qp2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rb2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rb3|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rb4|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rb5|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rb6|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2re|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2red|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2red2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2reda|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2redp2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rk|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rk2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2rules|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2sl73a|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2stt|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2thndr|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2thndr2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2tlona|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2tlonb|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2tlonc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ua|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ub|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2uc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ud|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ue|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2uf|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ug|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2uh|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2ui|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2uk|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2um|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2v004|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2v0042|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2v0043|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2yyc|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sf2yyc2|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sfa|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa2re|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa2u|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa2uhc|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa2ultra|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa2ur1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3b|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3br|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3ce|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3h|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3hr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3re|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3sp2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3u|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3ud|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3up|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3ur1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3us|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfa3xl|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfad|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfaex|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfan|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sfar1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfar2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfar3|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfare|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfau|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfaud|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii2a|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii2bh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii2h|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii2j|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii2n|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3bh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3j|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3jr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3n|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3na|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3nar1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3nr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3p|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3r1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3tag|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3tag6p|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3th|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3u|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3ur1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii3ws|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii4fs|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiii4n|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiiia|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiiibh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiiih|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiiij|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiiin|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiiina|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfiiiu|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfj|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sfjan|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sformula|Accel|Brake
+sformulaa|Accel|Brake
+sfp|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sfposeid|Harpoon/Torpedo|Dismount
+sfpp|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sftm|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sftm110|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sftm111|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sftmj112|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sftmj114|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sftmk112|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sfua|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sfw|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+sfx|Fire Left|Fire Right
+sfz2a|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2ad|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2b|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2br1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2h|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2j|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2jd|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2jr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2n|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2rea|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz2rej|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3a|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3ar1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3j|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3jr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3jr2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3jr2d|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3mix|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3mix13|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3rej|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3te|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfz3up|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfza|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzar1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzb|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzbr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzexa|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzexj|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzhr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzj|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzjr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzjr2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzrea|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sfzrej|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sgemf|Punch|Kick|Special
+sgemfa|Punch|Kick|Special
+sgemfd|Punch|Kick|Special
+sgemfh|Punch|Kick|Special
+sgladiat|Crop|Jump
+sgmastc|1|2|3|4
+sgunner|Fire|Missile
+sgunner2|Fire|Missile
+sgunner2j|Fire|Missile
+sgunnerj|Fire|Missile
+shackled|Shoot|Select Weapon
+shadfrce|Punch|Kick|Jump
+shadfrcej|Punch|Kick|Jump
+shadfrceu|Punch|Kick|Jump
+shadowld|Shoot|Jump
+shadoww|Attack|Jump|Grab
+shadowwa|Attack|Jump|Grab
+shangha2|Select Tile|Deselect Tile
+shangha3|Select Tile|Deselect Tile
+shangha3j|Select Tile|Deselect Tile
+shangha3u|Select Tile|Deselect Tile
+shangha3up|Select Tile|Deselect Tile
+shanghai|Select Tile|Deselect Tile
+shangkid|Kick|Punch
+shangon|Throttle|Brake|Turbo/Nitro
+shangon1|Throttle|Brake|Turbo/Nitro
+shangon2|Throttle|Brake|Turbo/Nitro
+shangon3|Throttle|Brake|Turbo/Nitro
+shangon3d|Throttle|Brake|Turbo/Nitro
+shangoneh|Throttle|Brake|Turbo/Nitro
+shangonle|Throttle|Brake|Turbo/Nitro
+shangonleeh|Throttle|Brake|Turbo/Nitro
+shaolinb|Kick|Jump
+shaolins|Kick|Jump
+sharkatt|Munch|Thrust
+sharrier|Shot|Shot|Shot
+sharrier1|Shot|Shot|Shot
+shdancer|Attack|Jump|Ninja Magic
+shdancer1|Attack|Jump|Ninja Magic
+shdancerj|Attack|Jump|Ninja Magic
+sheriff|Fire
+shienryu|Fire|Bomb
+shimpact|Action
+shimpactl1|Action
+shimpactp4|Action
+shimpactp5|Action
+shimpactp6|Action
+shinobi|Attack|Jump|Ninja Magic
+shinobi1|Attack|Jump|Ninja Magic
+shinobi1d|Attack|Jump|Ninja Magic
+shinobi2|Attack|Jump|Ninja Magic
+shinobi2d|Attack|Jump|Ninja Magic
+shinobi3|Attack|Jump|Ninja Magic
+shinobi4|Attack|Jump|Ninja Magic
+shinobi5|Attack|Jump|Ninja Magic
+shinobi6|Attack|Jump|Ninja Magic
+shinoblb|Attack|Jump|Ninja Magic
+shinobls|Attack|Jump|Ninja Magic
+shinobls2|Attack|Jump|Ninja Magic
+shippumd|Fire|Bomb
+shocking|Attack/Activate Item
+shockingk|Attack/Activate Item
+shockingko|Attack/Activate Item
+shollow|Fire|Shield
+shollow2|Fire|Shield
+shootout|Shoot|Jump
+shootoutb|Shoot|Jump
+shootoutj|Shoot|Jump
+shtngmste|??|??
+shtrider|Accelerate|Brake
+shtridera|Accelerate|Brake
+shtriderb|Accelerate|Brake
+shuffle|Game Select
+shufshot|Zoom|Wax
+shufshot135|Zoom|Wax
+shufshot137|Zoom|Wax
+shufshot138|Zoom|Wax
+shufshot139|Zoom|Wax
+shuuz|Next
+shuuz2|Next
+sicv|Fire
+sicv1|Fire
+sidearms|Fire Left|Fire Right|Power
+sidearmsj|Fire Left|Fire Right|Power
+sidearmsu|Fire Left|Fire Right|Power
+sidearmsur1|Fire Left|Fire Right|Power
+sidepckt|Shoot|Spin
+sidepcktb|Shoot|Spin
+sidepcktb2|Shoot|Spin
+sidepcktj|Shoot|Spin
+sidetrac|Speed Up
+silentd|Attack|Jump|Trick
+silentdj|Attack|Jump|Trick
+silentdu|Attack|Jump|Trick
+silkroad|Attack|Jump|Magic
+silkroada|Attack|Jump|Magic
+silkworm|Fire|Bomb/Jump|Tilt/Shoot Backwards
+silkwormb|Fire|Bomb/Jump|Tilt/Shoot Backwards
+silkwormb2|Fire|Bomb/Jump|Tilt/Shoot Backwards
+silkwormj|Fire|Bomb/Jump|Tilt/Shoot Backwards
+silkwormp|Fire|Bomb/Jump|Tilt/Shoot Backwards
+simpsonjr|Attack|Jump
+simpsons|Attack|Jump
+simpsons2p|Attack|Jump
+simpsons2p2|Attack|Jump
+simpsons2p3|Attack|Jump
+simpsons2pa|Attack|Jump
+simpsons2pj|Attack|Jump
+simpsons4pa|Attack|Jump
+simpsons4pe|Attack|Jump
+simpsons4pe2|Attack|Jump
+sindbadm|Dig/Fill Hole
+sinistar|Fire|Sinibomb
+sinistar2|Fire|Sinibomb
+sinistarc|Fire|Sinibomb
+sinistarc2|Fire|Sinibomb
+sinistarcsm|Fire|Sinibomb
+sinistarp|Fire|Sinibomb
+sinistarsm|Fire|Sinibomb
+sinistarsm25|Fire|Sinibomb
+sinvasn|Machine Gun|Grenade
+sinvasnb|Machine Gun|Grenade
+sinvemag|Fire
+sinvemag2|Fire
+sinvzen|Fire
+sirio2|Fire
+sisv|Fire
+sisv1|Fire
+sisv2|Fire
+sisv3|Fire
+sitv|Fire
+sitv1|Fire
+skingame|Play shot|Options
+skingame2|Play shot|Options
+skullxbo|Sword|Turn
+skyadvntfire|Weapon|Ship
+skyalert|Fire|Bomb
+skyarmy|Fire|Bomb
+skybase|Fire|Missles
+skybump|Fire|Accelerate
+skychut|Fire
+skydiver|Jump|Open Chute
+skyfire|Fire|Shield
+skyfox|Fire|Missle
+skykid|Fire|Loop/Bomb
+skykidd|Fire|Loop/Bomb
+skykiddx|Fire|Loop/Bomb
+skykiddxo|Fire|Loop/Bomb
+skykido|Fire|Loop/Bomb
+skykids|Fire|Loop/Bomb
+skylancr|Fire
+skylancre|Fire
+skyraid|Fire
+skyraidr|Firing Button
+skyshark|Fire|Bomb
+skysharka|Fire|Bomb
+skysharkb|Fire|Bomb
+skyskipr|Bomb
+skysmash|Accelerate|Bomb
+skysoldr|Cannon|Missle
+skysoldrbl|Cannon|Missle
+skywolf|Fire|Bomb
+skywolf2|Fire|Bomb
+skywolf3|Fire|Bomb
+slapfigh|Fire|Weapon Select
+slapshot|Shoot|Slice
+slapshotj|Shoot|Slice
+slikshot|Yellow|Green|Red
+slither|Fire Down|Fire Up
+slithera|Fire Down|Fire Up
+slyspy|Shoot|Jump
+slyspy2|Shoot/Kick|Jump
+slyspy3|Shoot/Kick|Jump
+smash|Fast
+smgolf|B|A
+smgp|Shift Down|Shift Up
+smgp5|Shift Down|Shift Up
+smgp5d|Shift Down|Shift Up
+smgp6|Shift Down|Shift Up
+smgp6d|Shift Down|Shift Up
+smgpd|Shift Down|Shift Up
+smgpj|Shift Down|Shift Up
+smgpja|Shift Down|Shift Up
+smgpjd|Shift Down|Shift Up
+smgpu|Shift Down|Shift Up
+smgpu1|Shift Down|Shift Up
+smgpu1d|Shift Down|Shift Up
+smgpu2|Shift Down|Shift Up
+smgpu2d|Shift Down|Shift Up
+smgpud|Shift Down|Shift Up
+smooncrs|Fire
+snakjack|Sneeze Button
+sngkace|Shot|Special
+sngkacea|Shot|Special
+snowboar|1|2|3
+snowboara|1|2|3
+snowbro2|Shoot/Kick|Jump
+snowbro2b|Shoot/Kick|Jump
+snowbro2b2|Shoot/Kick|Jump
+snowbro2ny|Shoot/Kick|Jump
+snowbros|Shoot and Kick Snowball|Jump
+snowbrosa|Shoot and Kick Snowball|Jump
+snowbrosb|Shoot and Kick Snowball|Jump
+snowbrosc|Shoot and Kick Snowball|Jump
+snowbrosd|Shoot and Kick Snowball|Jump
+snowbrosj|Shoot and Kick Snowball|Jump
+snowbroswb|Shoot and Kick Snowball|Jump
+sokonuke|Jump
+solarfox|Fire|Speed Control
+solarq|Fire|Thrust|Hyper Space|Nova
+soldamj|Rotate Left|Rotate Right
+soldivid|Shot|Slash|Magic Selection
+soldividk|Shot|Slash|Magic Selection
+solfight|Fire
+solfigtr|Punch|Jump|Kick
+solomon|Wand|Fireball
+solomonc|Wand|Fireball
+solomonj|Wand|Fireball
+solomonjx|Wand|Fireball
+solrwarr|Fire|Jump
+solvalou|Ion|Blaster
+sonic|Jump
+sonicbom|Fire|Bomb
+sonicbomd|Fire|Bomb
+sonicp|Jump
+sonicwi|Fire|Bomb
+sonofphx|Fire|Shield
+sonson|Fire
+sonsonj|Fire
+sotsugyo|Jump Left|Jump Right
+sotsugyok|Jump Left|Jump Right
+soukobdx|Yes/No|Pull
+souledge|Attack A|Attack B|Kick|Guard
+spacbat2|Firing Button
+spacbatt|Firing Button
+spacbeam|Fire
+spacduel|Fire|Thrust|Shield
+spacduel0|Fire|Thrust|Shield
+spacduel1|Fire|Thrust|Shield
+spaceat2|Fire
+spaceatt|Fire
+spaceatt2k|Fire
+spaceattbp|Fire
+spacebrd|Fire|Warp
+spacecho|Fire
+spacecho2|Fire
+spacecom|Fire
+spacecr|Fire
+spacedem|Fire|Warp
+spacedx|Fire
+spacedxj|Fire
+spacedxo|Fire
+spacefb|Fire|Warp
+spacefba|Fire|Warp
+spacefbb|Fire|Warp
+spacefbe|Fire|Warp
+spacefbe2|Fire|Warp
+spacefbg|Fire|Warp
+spacefev|Fire
+spacefrt|Fire|Thrust
+spaceftr|Fire|Thrust
+spacegun|Trigger|Bomb Select|Back Up
+spacegunj|Trigger|Bomb Select|Back Up
+spacegunu|Trigger|Bomb Select|Back Up
+spacelnc|Launch
+spacempr|Firing Button
+spaceod|Laser|Bomb
+spaceod2|Laser|Bomb
+spaceph|Fire
+spaceplt|Fire
+spaceplta|Fire
+spacerng|Fire
+spaceshp|Forward|Fire|Hyperspace
+spaceskr|Fire|Fire/Bomb
+spacetrk|Fire|Barrier/Shield
+spacewar|Forward|Fire|Hyperspace
+spacewr3|Fire
+spacezap|Fire
+spacfury|Fire|Thrust
+spacfurya|Fire|Thrust
+spacfuryb|Fire|Thrust
+spacian2|Fire
+spactrai|Fire
+spang|Fire
+spangj|Fire
+sparkz|Rotate Left|Rotate Right
+spartanx|Kick|Punch
+spatter|Jump
+spattera|Jump
+spbactn|Left Flipper|Right Flipper|Plunger
+spbactnj|Left Flipper|Right Flipper|Plunger
+spbactnp|Left Flipper|Right Flipper|Plunger
+spcdrag|Fire
+spcebttl|Fire
+spceking|Fire
+spcenctr|Fire
+spcewarla|Fire
+spcewars|Fire
+spcfrcii|Fire|Melee
+spcinv95|Fire|Special Weapon
+spcinv95u|Fire|Special Weapon
+spcinvdj|Fire
+spcking2|Fire
+spclaser|Fire
+spclforc|Fire
+spcmission|Laser|Bombs
+spcpostn|Accelerate|Jump
+spcrocks|FIRE|THRUST|HYPER SPACE
+spctbird|Fire
+spctrek|Laser|Bombs
+spdball|Shoot
+spdodgeb|Offensive Throw / Defensive Catch|offensive Pass / Defensive Duck
+speakhlp|Fire
+speakres|Fire
+speakresb|Fire
+spectar|Fire
+spectar1|Fire
+spectarrf|Fire
+speedrcr|A|B|C
+speedspn|Topspin|Sidespin|Backspin
+spelunk2|Shoot/Set Bomb|Jump
+spelunkr|Shoot|Jump
+spelunkrj|Shoot|Jump
+spiders|Fire
+spidey|Attack|Jump
+spidman|Attack|Jump
+spidmanj|Attack|Jump
+spidmanu|Attack|Jump
+spiero|Fire
+spikes91|Serve/Spike/Block
+spikes91b|Serve/Spike/Block
+spinlbrk|Fire|Grenade|Dodge
+spinlbrkj|Fire|Grenade|Dodge
+spinlbrku|Fire|Grenade|Dodge
+spinlbrkup|Fire|Grenade|Dodge
+splat||Dual Joysticks
+splatter|Attack|Jump
+splatter2|Attack|Jump
+splatterj|Attack|Jump
+splndrbt|Accelerate|Missle
+splndrbta|Accelerate|Missle
+splndrbtb|Accelerate|Missle
+spnchout|Left Blow to Head/Body|Right Blow to Head/Body|Uppercut / Hook / Knock Out Blow
+spnchouta|Left Blow to Head/Body|Right Blow to Head/Body|Uppercut / Hook / Knock Out Blow
+spnchoutj|Left Blow to Head/Body|Right Blow to Head/Body|Uppercut / Hook / Knock Out Blow
+sprcros2|Power|Jump
+sprcros2a|Power|Jump
+sprglbpg|Ceiling|Tickler
+sprglobp|Ceiling|Tickler
+springer|Kick
+sprint1|Accelerate|1|2|3|4
+spy|Punch/Kick|Shoot/Kick
+spyu|Punch/Kick|Shoot/Kick
+sqix|Draw
+sqixb2|Draw
+sqixr0|Draw
+sqixr1|Draw
+sqixu|Draw
+srdarwin|Fire|Bomb
+srdarwinj|Fire|Bomb
+srdmissn|Lasers|Missles
+srumbler|Fire|Escape
+srumbler2|Fire|Escape
+srumbler3|Fire|Escape
+ssanchan|Jump
+sscandal|Attack|Jump
+ssf2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2a|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2ar1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2d|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2h|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2j|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2jr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2jr2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2r1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tb|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tba|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tbd|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tbh|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tbj|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tbj1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tbr1|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2tbu|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2u|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2ud|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+ssf2us2|Jab Punch|Strong Punch|Fierce Punch|Short Kick|Strong Kick|Roundhouse Kick
+sshooter|Fire
+ssi|Fire|Special
+ssia|Fire|Special
+ssib|Fire|Special
+sslam|Swing|Swing|Lob
+ssmissin|Fire|Special
+ssoldier|Soft Punch|Medium Punch|Heavy Punch|Soft Kick|Medium Kick|Heavy Kick
+ssozumo|Slap|Grab
+sspaceat|Fire
+sspeedr|High / Low
+sspiritj|Fire|Attack|Air/Ground
+sspirits|Fire|Attack|Air/Ground
+sspirtfc|Fire|Attack|Air/Ground
+ssriders|Shoot|Jump
+ssridersabd|Shoot|Jump
+ssridersadd|Shoot|Jump
+ssriderseaa|Shoot|Jump
+ssridersebc|Shoot|Jump
+ssridersebd|Shoot|Jump
+ssridershs|Shoot|Jump
+ssridersjac|Shoot|Jump
+ssridersjad|Shoot|Jump
+ssridersjbd|Shoot|Jump
+ssridersuab|Shoot|Jump
+ssridersuac|Shoot|Jump
+ssridersubc|Shoot|Jump
+ssridersuda|Shoot|Jump
+ssrj|1|2
+sss|Jump|Tricks
+sstarcrs|Fire
+sstingry|Fire|Secondary Weapon
+sstrike|Right Hook|Left Hook
+stactics|Fire|Shield Renewal|Base 1|Base 2|Base 3|Base 4
+stadhero|Throw/Steal|Pitch/Swing/Return/Throw|Relief Pitcher/Play Deep/Relief Batter
+stagger1|Fire|Bomb
+stapper|Pour / Serve
+stapper1|Pour / Serve
+starblad|1|2|3|4
+starcas|Fire|Thrust
+starcas1|Fire|Thrust
+starcasc|Fire|Thrust
+starcase|Fire|Thrust
+starcasp|Fire|Thrust
+starfght|Fire
+starfgmc|Fire
+starforc|Fire
+starforca|Fire
+starforcb|Fire
+starforce|Fire
+stargate|FIRE|THRUST|SMART BOMB|REVERSE|INVISO|HYPERSPACE
+starhawk|Fire|Slow|Medium|Fast
+starjack|Fire|Bomb
+starjacks|Fire|Bomb
+starlstr|B|A
+starshp1|Fire|Photon Torpedo
+starswep|1|2|3
+startrek|Fire|Thrust|Photons|Warp
+startrkd|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+starw|Fire
+starw1|Fire
+starwarr|Fire|Warp
+starwars|Fire|Fire|Fire|Fire
+starwars1|Fire|Fire|Fire|Fire
+starwarso|Fire|Fire|Fire|Fire
+statriv2|A|B|C|D
+stdragon|Fire
+stdragona|Fire
+stdragonb|Fire
+steeltal|Trigger|Thumb|Zoom|Real Heli Flight
+stellcas|Fire|Thrust
+stera|Fire
+stfight|Shoot|Block
+stfighta|Shoot|Block
+stfightgb|Shoot|Block
+stg|Fire|Use Secondary Item
+stinger|Fire|Special Weapon
+stinger2|Fire|Special Weapon
+stkclmns|Rotate|Use Coins
+stkclmnsj|Rotate|Use Coins
+stlforce|Fire|Grenade
+stmbladefire|Bomb/Missile
+stocker|High / Low
+stoneage|Attack|Jump
+stonebal|Shoot/Fight|Pass/Tackle|Push
+stonebal2|Shoot/Fight|Pass/Tackle|Push
+stonebal2o|Shoot/Fight|Pass/Tackle|Push
+storming|Fire|Grenade
+storminga|Fire|Grenade
+strahl|Fire/Rotate|Special/Rotate
+strahlj|Fire/Rotate|Special/Rotate
+strahlja|Fire/Rotate|Special/Rotate
+stratab|Hook Left|Hook Right
+stratab1|Hook Left|Hook Right
+stratgys|Tank Fire|Turrent Rotate Left|Turrent Rotate Right
+stratgyx|Tank Fire|Turrent Rotate Left|Turrent Rotate Right
+stratofb|Fire|Reverse Ship
+stratvox|Fire
+stratvoxa|Fire
+stratvoxb|Fire
+streetsm|Punch|Kick|Jump
+streetsm1|Punch|Kick|Jump
+streetsmj|Punch|Kick|Jump
+streetsmw|Punch|Kick|Jump
+streetsmwbl|Punch|Kick|Jump
+strfbomb|Laser|Bombs
+strider|Sword|Jump
+striderfix|Sword|Jump
+striderj|Sword|Jump
+striderjr|Sword|Jump
+striderjs01|Sword|Jump
+striderua|Sword|Jump
+strideruc|Sword|Jump
+striderus01|Sword|Jump
+strkfgtr|Vulcan Gun|Missile|??|Afterburner
+strkfgtrj|Vulcan Gun|Missile|??|Afterburner
+strkforc|Weapon Select|Fire|Weapon
+strnskil|A|B
+strongx|Tank Fire|Turrent Rotate Left|Turrent Rotate Right
+stunrun|Fire (left)|Fire (right)
+subhunt|Fire Left Charge|Fire Right Charge
+subroc3d|Fire
+subs|Fire Torpedo
+supbtime|Pepper|Jump
+supbtimea|Pepper|Jump
+supbtimej|Pepper|Jump
+supcrash|Speed
+superbik|Fire|Jump
+superbikg|Fire|Jump
+superbug|Gas|1st|2nd|3rd|4th|Track Select
+superchs|Accelerate|Brak|Nitro|Change Gear
+superchsj|Accelerate|Brak|Nitro|Change Gear
+superchsu|Accelerate|Brak|Nitro|Change Gear
+superg|Fire
+superinv|Fire
+superman|Punch|Kick
+supermanj|Punch|Kick
+supermanu|Punch|Kick
+superpac|Super Speed
+superpacm|Super Speed
+superpc1|Super Speed
+superpcp|Super Speed
+superpcs|Super Speed
+supershp|Fire
+supertnk|Fire
+superx|Fire|Bomb
+superxm|Fire|Bomb
+supinvsion|Fire
+suprglob|Ceiling|Tickler
+suprheli|Sidewinder Missile|Bombs
+suprleag|1|2|3|4|5|6
+suprloco|Steam|Special
+suprlocoo|Steam|Special
+suprmatk|Fire - Alpha Base|Fire - Delta Base|Fire - Omega Base
+suprmatkd|Fire - Alpha Base|Fire - Delta Base|Fire - Omega Base
+suprmrio|B|A
+suprridr|Jump
+suprslam|Pass/Steal|Shoot/Jump|Technical Move
+supxevs|B|A
+surpratk|Shoot|Jump
+survarts|Light Punch|Medium Punch|Strong Punch|Light Kick|Medium Kick|Strong Kick
+survartsj|Light Punch|Medium Punch|Strong Punch|Light Kick|Medium Kick|Strong Kick
+survartsu|Light Punch|Medium Punch|Strong Punch|Light Kick|Medium Kick|Strong Kick
+sutapper|Pour / Serve
+suzuk8h2|Throttle|Brake
+suzuk8h2j|Throttle|Brake
+suzuka8h|Throttle|Brake
+suzuka8hj|Throttle|Brake
+svf|Shoot|Pass-A|Pass-B
+svfo|Shoot|Pass-A|Pass-B
+svolley|Hit|Block
+svolleyk|Hit|Block
+svolleyu|Hit|Block
+svolleyua|Hit|Block
+svolly91|Serve/Spike/Block
+svs|Shoot|Pass-A|Pass-B
+swarm|Fire
+swat|Fire|Bomb
+swcourt|Swing|Swing|Swing
+swcourtb|Swing|Swing|Swing
+swcourtj|Swing|Swing|Swing
+swimmer|Dive
+swimmera|Dive
+swimmerb|Dive
+swipeout|Fire
+sws|Throw To Bases|Pitch/Swing|Time Out
+sws92|Throw To Bases|Pitch/Swing|Time Out
+sws92g|Throw To Bases|Pitch/Swing|Time Out
+sws93|Throw To Bases|Pitch/Swing|Time Out
+sws95|Throw To Bases|Pitch/Swing|Time Out
+sws96|Throw To Bases|Pitch/Swing|Time Out
+sws97|Throw To Bases|Pitch/Swing|Time Out
+sws98|Throw To Bases|Pitch/Swing|Time Out
+sws99|Throw To Bases|Pitch/Swing|Time Out
+syvalion|Fire
+syvalionp|Fire
+syvalionu|Fire
+syvalionw|Fire
+szaxxon|Fire
+tacscan|Fire|Add Ship
+tactcian|Fire|Barricade
+tactcian2|Fire|Barricade
+tagteam|Execute Manuver|Move Selection
+tail2nos|Accel|Brake
+tail2nosa|Accel|Brake
+tailg|Fire|Shield
+tank8|Fire
+tankbatt|Fire
+tankbattb|Fire
+tankbust|Fire|Rotate Gun Turret
+tankfrce|Fire
+tankfrce4|Fire
+tankfrcej|Fire
+tantr|Action
+tantrbl|Action
+tantrbl2|Action
+tantrbl3|Action
+tantrbl4|Action
+tantrkor|Action
+taotaido|Punch|Kick
+taotaido3|Punch|Kick
+taotaidoa|Punch|Kick
+tapper|Pour / Serve
+tappera|Pour / Serve
+tapperb|Pour / Serve
+tapperg|Pour / Serve
+targ|Fire
+targc|Fire
+tattass|Punch High|Kick High|Block High|Punch Low|Kick Low|Block Low
+tattassa|Punch High|Kick High|Block High|Punch Low|Kick Low|Block Low
+tattasso|Punch High|Kick High|Block High|Punch Low|Kick Low|Block Low
+tazmani2|Fire|Zapper
+tazmania|Fire|Zapper
+tazzmang|Fire|Zapper
+tazzmang2|Fire|Zapper
+tbowl|Start / Jump|Snap / Pass / Tackle / Kick
+tbowla|Start / Jump|Snap / Pass / Tackle / Kick
+tbowlj|Start / Jump|Snap / Pass / Tackle / Kick
+tbowlp|Start / Jump|Snap / Pass / Tackle / Kick
+tceptor|Fire/Thrust|Missle|Fire|Missle
+tceptor2|Fire/Thrust|Missle|Fire|Missle
+tdfever|Run|Pass
+tdfever2|Run|Pass
+tdfever2b|Run|Pass
+tdfeverj|Run|Pass
+tdragon2|Shot|Bomb
+tdragon2a|Shot|Bomb
+tdragon3h|Shot|Bomb
+teamqb|Action
+teamqb1|Action
+teamqb2|Action
+teddybb|Shoot|Jump
+teddybbo|Shoot|Jump
+teddybboa|Shoot|Jump
+teddybbobl|Shoot|Jump
+tehkanwc|Kick
+tehkanwcb|Kick
+tehkanwcc|Kick
+tehkanwcd|Kick
+tehkanwch|Kick
+tekipaki|Rotate Left|Rotate Right
+tekipakit|Rotate Left|Rotate Right
+tekken|Left Punch|Right Punch|Left Kick|Right Kick
+tekken2|Left Punch|Right Punch|Left Kick|Right Kick
+tekken3|Left Punch|Right Punch|Left Kick|Right Kick
+tempall|Fire|Super Zapper
+temped|Fire|Super Zapper
+tempest|Fire|Super Zapper
+tempest1|Fire|Super Zapper
+tempest1r|Fire|Super Zapper
+tempest2|Fire|Super Zapper
+tempest3|Fire|Super Zapper
+temptube|Fire|Super Zapper
+temptwst|Fire|Super Zapper
+tengai|Fire|Bomb|??
+tengaij|Fire|Bomb|??
+tenkomor|1|2|3|4|5|6
+term2|Trigger|Bomb
+term2la1|Trigger|Bomb
+term2la2|Trigger|Bomb
+term2la3|Trigger|Bomb
+term2lg1|Trigger|Bomb
+term2pa2|Trigger|Bomb
+terracre|Fire|Formation
+terracrea|Fire|Formation
+terracren|Fire|Formation
+terracreo|Fire|Formation
+terraf|Fire|Formation
+terrafb|Fire|Formation
+terrafj|Fire|Formation
+terrafjb|Fire|Formation
+terrafu|Fire|Formation
+terrafua|Fire|Formation
+tetris|Rotate
+tetris1|Rotate
+tetris1d|Rotate
+tetris2|Rotate
+tetris2d|Rotate
+tetris3|Rotate
+tetris3d|Rotate
+tetrisbl|Rotate
+tetrisd|Rotate
+tetrisp|Rotate|Rotate
+tetrisp2|Rotate Clockwise|Rotate Anti Clockwise|Bomb
+tetrisp2a|Rotate Clockwise|Rotate Anti Clockwise|Bomb
+tetrisp2j|Rotate Clockwise|Rotate Anti Clockwise|Bomb
+tetrisp2ja|Rotate Clockwise|Rotate Anti Clockwise|Bomb
+tetrist|Rotate
+tetrista|Rotate
+tetristh|Rotate
+tfrceac|Fire|Change Speed|Change Weapon
+tfrceacb|Fire|Change Speed|Change Weapon
+tfrceacj|Fire|Change Speed|Change Weapon
+tfrceacjpb|Fire|Change Speed|Change Weapon
+tgtpanic|1
+thedeep|Bomb Left|Bomb Right
+theend|Fire
+theends|Fire
+theendss|Fire
+theglob|Ceiling|Tickler
+theglob2|Ceiling|Tickler
+theglob3|Ceiling|Tickler
+theglobp|Ceiling|Tickler
+theglobpa|Ceiling|Tickler
+theglobpb|Ceiling|Tickler
+thehole|Fire
+thehustl|Select|Switch
+thepit|Fire
+thepitj|Fire
+thepitm|Fire
+thepitu1|Fire
+thepitu2|Fire
+thepitu3|Fire
+thetogyu|Cape|Stab
+thndblst|Fire|Bomb
+thndrbld|Fire|Grenade
+thndrbld1|Fire|Grenade
+thndrbldd|Fire|Grenade
+thndrx2|Shoot|Option Proximity
+thndrx2a|Shoot|Option Proximity
+thndrx2j|Shoot|Option Proximity
+thndzone|Fire|Bomb
+thndzone4|Fire|Bomb
+thndzonea|Fire|Bomb
+thndzonej|Fire|Bomb
+thoop2|1|2|3
+thoop2a|1|2|3
+thoop2b|1|2|3
+thoop2c|1|2|3
+thoop2d|1|2|3
+thoop2e|1|2|3
+thunderj|Fire|Jump
+thunderja|Fire|Jump
+thunderx|Shoot|Bomb
+thunderxa|Shoot|Bomb
+thunderxb|Shoot|Bomb
+thunderxj|Shoot|Bomb
+thundfox|Attack|Jump|Weapon
+thundfoxj|Attack|Jump|Weapon
+thundfoxu|Attack|Jump|Weapon
+tickee|Trigger
+tigerh|Mini-Gun|Bomb
+tigerhb1|Mini-Gun|Bomb
+tigerhb2|Mini-Gun|Bomb
+tigerhb3|Mini-Gun|Bomb
+tigerhbt|Mini-Gun|Bomb
+tigerhj|Mini-Gun|Bomb
+tigeroad|Attack|Jump
+tigeroadb|Attack|Jump
+tigeroadba|Attack|Jump
+tigeroadu|Attack|Jump
+timber|Chop Left|Chop Right
+timecris|Fire|Step on It!
+timefgtr|Fire
+timekill|Left Arm|Right Arm|Left Leg|Right Leg|Head
+timekill100|Left Arm|Right Arm|Left Leg|Right Leg|Head
+timekill120|Left Arm|Right Arm|Left Leg|Right Leg|Head
+timekill121|Left Arm|Right Arm|Left Leg|Right Leg|Head
+timekill121a|Left Arm|Right Arm|Left Leg|Right Leg|Head
+timekill131|Left Arm|Right Arm|Left Leg|Right Leg|Head
+timekill132i|Left Arm|Right Arm|Left Leg|Right Leg|Head
+timelimt|Fire
+timeplt|Fire
+timeplta|Fire
+timepltc|Fire
+timescan|Left Flipper|Right Flipper
+timescan1|Left Flipper|Right Flipper
+timescan3|Left Flipper|Right Flipper
+timesold|Fire|Hyper Weapon
+timesold1|Fire|Hyper Weapon
+timetunl|Switch
+timscanr|Left Flipper|Right Flipper
+tinklpit|Stretch Line|Throw Power Ball
+tinstar|Fire
+tinstara|Fire
+tiptop|Jump
+tknight|Attack|Jump|Special
+tkoboxng|B|A
+tmek|1|2|3
+tmht|Jump|Attack
+tmht22pe|Jump|Attack
+tmht24pe|Jump|Attack
+tmht2p|Jump|Attack
+tmht2pa|Jump|Attack
+tmhta|Jump|Attack
+tmhtb|Jump|Attack
+tmnt|Jump|Attack
+tmnt2|Jump|Attack
+tmnt22p|Attack|Jump
+tmnt22pu|Attack|Jump
+tmnt24pu|Jump|Attack
+tmnt2a|Jump|Attack
+tmnt2o|Jump|Attack
+tmnt2pj|Jump|Attack
+tmnt2po|Jump|Attack
+tmnta|Jump|Attack
+tmntj|Jump|Attack
+tmntu|Jump|Attack
+tmntua|Jump|Attack
+tmntub|Jump|Attack
+tmntuc|Jump|Attack
+tndrcade|Shoot|Bomb
+tndrcadej|Shoot|Bomb
+tnexspce|Fire|Special Weapon
+tnk3|Fire|Cannon
+tnk3b|Fire|Cannon
+tnk3j|Fire|Cannon
+tnzs|Attack|Jump/Speed
+tnzsj|Attack|Jump/Speed
+tnzsjo|Attack|Jump/Speed
+tnzso|Attack|Jump/Speed
+tnzsoa|Attack|Jump/Speed
+tnzsop|Attack|Jump/Speed
+tnzsuo|Attack|Jump/Speed
+todruaga|Attack
+todruagao|Attack
+todruagas|Attack
+toffy|??|Bomb
+toffya|??|Bomb
+toggle|Shoot
+toki|Fire|Jump
+tokia|Fire|Jump
+tokib|Fire|Jump
+tokibr|Fire|Jump
+tokip|Fire|Jump
+tokisens|Attack|Bomb
+tokisensa|Attack|Bomb
+tokiu|Fire|Jump
+tokiua|Fire|Jump
+tomahawk|Fire
+tomcat|Fire
+tomcatsw|Fire
+toobin|Throw Can / Start|Paddle Forward (Right)|Paddle Forward (Left)|Back Paddle (Left)|Back Paddle (Right)
+toobin1|Throw Can / Start|Paddle Forward (Right)|Paddle Forward (Left)|Back Paddle (Left)|Back Paddle (Right)
+toobin2|Throw Can / Start|Paddle Forward (Right)|Paddle Forward (Left)|Back Paddle (Left)|Back Paddle (Right)
+toobin2e|Throw Can / Start|Paddle Forward (Right)|Paddle Forward (Left)|Back Paddle (Left)|Back Paddle (Right)
+toobine|Throw Can / Start|Paddle Forward (Right)|Paddle Forward (Left)|Back Paddle (Left)|Back Paddle (Right)
+toobing|Throw Can / Start|Paddle Forward (Right)|Paddle Forward (Left)|Back Paddle (Left)|Back Paddle (Right)
+topgun|B|A
+topgunbl|Machine Gun|Hand Grenade
+topgunr|Machine Gun|Hand Grenade
+topracer|High / Low
+topracera|High / Low
+topsecrt|Fire|Bionic Reach
+topsecrt2|Fire|Bionic Reach
+topspeed|Accelerate|Brake|Nitro|Hi / Lo
+topspeedu|Accelerate|Brake|Nitro|Hi / Lo
+toramich|Attack|Jump
+tornado1|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+toryumon|Rotate
+toryumondx|Rotate
+toukon3|1|2|3|4|5|6
+toutrun|High / Low|Turbo
+toutrun1|High / Low|Turbo
+toutrun3|High / Low|Turbo
+toutrun3d|High / Low|Turbo
+toutrund|High / Low|Turbo
+toutrunj|High / Low|Turbo
+toutrunj1|High / Low|Turbo
+toutrunj1d|High / Low|Turbo
+toutrunjd|High / Low|Turbo
+toypop|Shoot
+tp2m32|Rotate Clockwise|Rotate Anti Clockwise|Bomb
+tp84|Fire|Missile
+tp84a|Fire|Missile
+tp84b|Fire|Missile
+trackfld|Run|Jump/Throw|Run
+trackfldc|Run|Jump/Throw|Run
+trackfldnz|Run|Jump/Throw|Run
+trackfldu|Run|Jump/Throw|Run
+tranqgun|Fire
+transfrm|Fire|Transform
+travrusa|Low|High
+travrusab|Low|High
+travrusab2|Low|High
+trckydoc|Jump|Attack
+trckydoca|Jump|Attack
+treahunt|Jump
+tricktrp|Shoot|Change Weapons
+trigon|Fire|Super Weapon
+triothep|Attack|Jump
+triothepj|Attack|Jump
+triplep|Punch
+triplepa|Punch
+triplfun|1|2
+triplfunk|1|2
+triplhnt|Fire
+trisport|Set / Start|Select
+triviabb|Correct|Incorrect
+triviag1|Correct|Incorrect
+triviag2|Correct|Incorrect
+triviasp|Correct|Incorrect
+triviayp|Correct|Incorrect
+troangel|Speed Up|Backwards
+trog|Punch
+trog3|Punch
+trog3a|Punch
+trog4|Punch
+trogpa4|Punch
+trogpa5|Punch
+trogpa6|Punch
+trojan|Attack|Shield
+trojana|Attack|Shield
+trojanb|Attack|Shield
+trojanj|Attack|Shield
+trojanjo|Attack|Shield
+trojanlt|Attack|Shield
+trojanr|Attack|Shield
+trojanra|Attack|Shield
+tron|Fire
+tron2|Fire
+tron3|Fire
+tron4|Fire
+tron5|Fire
+tronger|Fire
+trstar|Weak|Meduim|Punch
+trstarj|Weak|Meduim|Punch
+trstaro|Weak|Meduim|Punch
+trstaroj|Weak|Meduim|Punch
+truxton|Fire|Bomb
+truxton2|Fire|Bomb
+trvgns|A|B|C|D
+tryout|1|2
+tsamurai|Low Attack|High Attack
+tsamuraia|Low Attack|High Attack
+tsamuraih|Low Attack|High Attack
+tshingen|Attack Left|Attack Right|Jump
+tshingena|Attack Left|Attack Right|Jump
+tshoot|Fire|Grenade|Gobble!
+ttfitter|Cube Color Select
+tturf|Punch|Kick|Jump
+tturfu|Punch|Kick|Jump
+tubeit|-90deg|+90deg
+tubep|Fire
+tubepb|Fire
+tugboat|Horn
+tumbleb|Fire|Jump
+tumbleb2|Fire|Jump
+tumblep|Fire|Jump
+tumblepj|Fire|Jump
+tunhunt|Fire|Shield
+tunhuntc|Fire|Shield
+turbo|Accelerate|Lo|Hi
+turboa|Accelerate|Lo|Hi
+turbob|Accelerate|Lo|Hi
+turbobl|Accelerate|Lo|Hi
+turboc|Accelerate|Lo|Hi
+turbod|Accelerate|Lo|Hi
+turboe|Accelerate|Lo|Hi
+turbofrc|Fire
+turbofrco|Fire
+turbofrcu|Fire
+turbofrcua|Fire
+turpin|Bug Bomb
+turpins|Bug Bomb
+turtles|Bug Bomb
+turtship|Single Shot|Missle|Super Thunder
+turtshipj|Single Shot|Missle|Super Thunder
+turtshipk|Single Shot|Missle|Super Thunder
+turtshipkn|Single Shot|Missle|Super Thunder
+turtshipko|Single Shot|Missle|Super Thunder
+tutankhm|Fire Left|Fire Right|Flash
+tutankhmb|Fire Left|Fire Right|Flash
+tutankhms|Fire Left|Fire Right|Flash
+twinbee|Fire|Bomb
+twincobr|Fire|Bomb
+twincobru|Fire|Bomb
+twineag2|Fire|Bomb|Special
+twineagl|Missile|Bomb
+twinhawk|Fire|Bomb
+twinhawku|Fire|Bomb
+twinqixv|Draw Faster
+twinsqua|Launch
+twocrude|Fight|Jump|Pick Up
+twocrudea|Fight|Jump|Pick Up
+twotiger|Shoot|Bomb|Speed
+typhoon|Machine Gun|Missle|Super Weapon
+uballoon|Balloon|Jump
+uccops|Attack|Jump
+uccopsar|Attack|Jump
+uccopsaru|Attack|Jump
+uccopsj|Attack|Jump
+uccopsu|Attack|Jump
+uecology|Rotate CCW|Shot|Rotate CW
+ufosensi|Shoot|Jump|Select
+ultennis|Serve 1/Normal Shot|Serve 2/Lob Shot|Serve 3/Smash
+ultennisj|Serve 1/Normal Shot|Serve 2/Lob Shot|Serve 3/Smash
+ultrainv|Fire
+ultraman|Punch|Kick|Jump
+ultratnk|Fire
+ultrax|Fire|Grenade/Mine|Smartbomb
+ultraxg|Fire|Grenade/Mine|Smartbomb
+umanclub|Laser|Fire Ball
+umk3|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+umk3p|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+umk3r10|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+umk3r11|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+umk3te|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+umk3uk|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+umk3w|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+umk3wp|Run|Low Punch|High Punch|Block|Low Kick|High Kick
+undrfire|Fire|Bomb
+undrfirej|Fire|Bomb
+undrfireu|Fire|Bomb
+uniwars|Firing Button
+uniwarsa|Firing Button
+unsquad|Fire|Special Weapon
+upndown|Jump
+upndownu|Jump
+usclssic|Select Club
+utoukond|Attack|Jump|Bomb
+valkyrie|Attack|Jump|??
+valkyrienmv5|Attack|Jump|??
+valtric|Fire|Extra Weapon
+vampj|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+vampja|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+vampjbh|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+vampjr1|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+vamprest|Light Punch|Middle Punch|Heavy Punch|Light Kick|Middle Kick|Heavy Kick
+vandyke|Attack|Jump
+vandykeb|Attack|Jump
+vandykejal|Attack|Jump
+vandykejal2|Attack|Jump
+vangrd2|Fire|Missile
+vanguard|Fire Back|Fire Forward|Fire Down|Fire Up
+vanguardc|Fire Back|Fire Forward|Fire Down|Fire Up
+vanguardg|Fire Back|Fire Forward|Fire Down|Fire Up
+vanguardj|Fire Back|Fire Forward|Fire Down|Fire Up
+vanvan|Jump
+vanvanb|Jump
+vanvank|Jump
+vaportra|Fire|Special
+vaportra3|Fire|Special
+vaportrau|Fire|Special
+varth|Fire|Special
+varthb|Fire|Special
+varthb2|Fire|Special
+varthb3|Fire|Special
+varthj|Fire|Special
+varthjr|Fire|Special
+varthr1|Fire|Special
+varthu|Fire|Special
+vasara|Shot|Bomb
+vastar|Fire|Shield
+vastar2|Fire|Shield
+vastar3|Fire|Shield
+vastar4|Fire|Shield
+vautour|Fire|Force Field
+vautourz|Fire|Force Field
+vautourza|Fire|Force Field
+vball|A|B
+vball2pj|A|B
+vball2pjb|A|B
+vballb|A|B
+vbrakout|Fire|Super Zapper
+vectrgal|Fire
+vectrsup|Super Speed
+vendetta|Punch|Kick
+vendetta2pd|Punch|Kick
+vendetta2peba|Punch|Kick
+vendetta2pp|Punch|Kick
+vendetta2pu|Punch|Kick
+vendetta2pun|Punch|Kick
+vendetta2pw|Punch|Kick
+vendettan|Punch|Kick
+vendettar|Punch|Kick
+vendettaun|Punch|Kick
+vendettaz|Punch|Kick
+venture|Fire
+venture4|Fire
+venture5a|Fire
+venture5b|Fire
+venus|Fire
+verbena|Shoot
+vf|Punch|Kick|Defense
+vf2|Punch|Kick|Defense
+vfive|Shoot|Power-up
+victnine|Fire|Smart Bomb
+victory|Fire|Thrust|Shields|Doomsday
+victroad|Fire|Grenade
+videopin|Left Flipper|Right Flipper|Nudge
+vigilant|Punch|Kick
+vigilanta|Punch|Kick
+vigilantb|Punch|Kick
+vigilantbl|Punch|Kick
+vigilantc|Punch|Kick
+vigilantd|Punch|Kick
+vigilantg|Punch|Kick
+vigilanto|Punch|Kick
+vimana|Shoot|Circle Bomb|??
+vimanaj|Shoot|Circle Bomb|??
+vimanan|Shoot|Circle Bomb|??
+vindctr2|special|rotate left|fire|rotate right
+vindctr2r1|special|rotate left|fire|rotate right
+vindctr2r2|special|rotate left|fire|rotate right
+vindictr|Special|Rotate left|Fire|Rotate right
+vindictr1|Special|Rotate left|Fire|Rotate right
+vindictr2|Special|Rotate left|Fire|Rotate right
+vindictr4|Special|Rotate left|Fire|Rotate right
+vindictre|Special|Rotate left|Fire|Rotate right
+vindictre3|Special|Rotate left|Fire|Rotate right
+vindictre4|Special|Rotate left|Fire|Rotate right
+vindictrg|Special|Rotate left|Fire|Rotate right
+viofight|Punch|Jump|Kick
+viofightj|Punch|Jump|Kick
+viofightu|Punch|Jump|Kick
+viostorm|Attack|Jump
+viostorma|Attack|Jump
+viostormab|Attack|Jump
+viostormeb|Attack|Jump
+viostormj|Attack|Jump
+viostormu|Attack|Jump
+viostormub|Attack|Jump
+viostormubbl|Attack|Jump
+viper|Fire|Fire
+volfied|Action
+volfiedj|Action
+volfiedjo|Action
+volfiedo|Action
+volfiedu|Action
+volfieduo|Action
+vpool|Shoot
+vs10yard|Pass/Hike|Lateral
+vs10yardj|Pass/Hike|Lateral
+vs10yardu|Pass/Hike|Lateral
+vsbball|B|A
+vsfdf|B|A
+vsgongf|B|A
+vsgradus|B|A
+vsgshoe|Fire
+vshoot|1|2|3
+vspinbal|B|A
+vsskykid|B|A
+vsslalom|Jump
+vssoccer|B|A
+vstennis|B|A
+vstetris|B|A
+vueloesp|Firing Button
+vulcan|1|2|3
+vulcana|1|2|3
+vulcanb|1|2|3
+vulgus|Fire|Cannon
+vulgusa|Fire|Cannon
+vulgusj|Fire|Cannon
+wanted|Fire
+wardner|Fire|Jump
+wardnerb|Fire|Jump
+wardnerj|Fire|Jump
+wardnerjb|Fire|Jump
+wargods|High Punch|Block|High Kick|Low Punch|Low Kick|3D
+warlords|Start
+warofbug|Fire
+warofbugu|Fire
+warpwarp|Fire
+warpwarpr|Fire
+warpwarpr2|Fire
+warrior|Sword
+warriorb|Fight|Jump|Pause|??
+waterski|Slow|Jump
+wb3|Shoot|Jump
+wb31|Shoot|Jump
+wb31d|Shoot|Jump
+wb32|Shoot|Jump
+wb32d|Shoot|Jump
+wb33|Shoot|Jump
+wb33d|Shoot|Jump
+wb34|Shoot|Jump
+wb34d|Shoot|Jump
+wb35|Shoot|Jump
+wb35d|Shoot|Jump
+wbdeluxe|Speed / Attack|Jump
+wbeachvl|Hit|Jump|Unknown
+wbeachvl2|Hit|Jump|Unknown
+wbeachvl3|Hit|Jump|Unknown
+wbml|Sword|Jump
+wbmlb|Sword|Jump
+wbmlb2|Sword|Jump
+wbmlbg|Sword|Jump
+wbmlbge|Sword|Jump
+wbmld|Sword|Jump
+wbmlh|Sword|Jump
+wbmljb|Sword|Jump
+wbmljo|Sword|Jump
+wbmljod|Sword|Jump
+wbmlvc|Sword|Jump
+wbmlvcd|Sword|Jump
+wboy|Speed / Attack|Jump
+wboy2|Speed / Attack|Jump
+wboy2u|Speed / Attack|Jump
+wboy3|Speed / Attack|Jump
+wboy4|Speed / Attack|Jump
+wboy5|Speed / Attack|Jump
+wboy6|Speed / Attack|Jump
+wboyblt|Speed / Attack|Jump
+wboyo|Speed / Attack|Jump
+wboysys2|Speed / Attack|Jump
+wboysys2a|Speed / Attack|Jump
+wboyu|Speed / Attack|Jump
+wboyub|Speed / Attack|Jump
+wc90|Slide Tackle/Low Pass|Header/High Pass
+wcbowl|Hook Left|Hook Right
+wcbowl10|Hook Left|Hook Right
+wcbowl11|Hook Left|Hook Right
+wcbowl12|Hook Left|Hook Right
+wcbowl13|Hook Left|Hook Right
+wcbowl130|Hook Left|Hook Right
+wcbowl13j|Hook Left|Hook Right
+wcbowl14|Hook Left|Hook Right
+wcbowl140|Hook Left|Hook Right
+wcbowl15|Hook Left|Hook Right
+wcbowl16|Hook Left|Hook Right
+wcbowl161|Hook Left|Hook Right
+wcbowl165|Hook Left|Hook Right
+wcbowldx|Hook Left|Hook Right
+wcbowldx200|Hook Left|Hook Right
+wecleman|Accelerate|Brake|Low Gear|High Gear
+weclemana|Accelerate|Brake|Low Gear|High Gear
+weclemanb|Accelerate|Brake|Low Gear|High Gear
+weclemanc|Accelerate|Brake|Low Gear|High Gear
+welltris|Rotate|Drop
+welltrisj|Rotate|Drop
+wexpress|Punch|Kick
+wexpressb1|Punch|Kick
+wexpressb2|Punch|Kick
+wexpressb3|Punch|Kick
+wfortune|Select
+wfortunea|Select
+whodunit|Fire
+whodunit8|Fire
+wildfang|Attack|Jump|Special
+wildfangh|Attack|Jump|Special
+wildfangs|Attack|Jump|Special
+wildplt|Fire
+willow|Attack|Jump
+willowbr|Attack|Jump
+willowj|Attack|Jump
+willowu|Attack|Jump
+willowuo|Attack|Jump
+wilytowr|Jump
+wintbob|Shoot and Kick Snowball|Jump
+wiping|Fire
+wits|Speed Up|Jump
+wiz|Action|Select Magic
+wizdfire|Attack|Magic
+wizdfirea|Attack|Magic
+wizdfireu|Attack|Magic
+wizt|Action|Select Magic
+wizta|Action|Select Magic
+wldcourt|Swing|Swing
+wmatch|Start
+wndrmomo|Attack/Transform|Jump
+wndrplnt|Fire|Bomb
+wolffang|Fiew|Jump|Sub Weapon
+wolfpack|Fire
+wonder3|Attack|Jump|??
+worldwar|Fire|Select
+wotw|Fire|Shield
+wotwc|Fire|Shield
+wow|Fire
+wowg|Fire
+wrecking|B|A
+wrestwar|Punch|Kick
+wrestwar1|Punch|Kick
+wrestwar1d|Punch|Kick
+wrestwar2|Punch|Kick
+wrestwar2d|Punch|Kick
+wrofaero|Fire|Option
+ws|Run/Steal/Pickoff|Swing/Pitch/Field|Timeout
+ws89|Run/Steal/Pickoff|Swing/Pitch/Field|Timeout
+ws90|Run/Steal/Pickoff|Swing/Pitch/Field|Timeout
+wseries|Go Back|Xtra Base|Aim
+wseries0|Go Back|Xtra Base|Aim
+wsf|A|B
+wsf3|A|B
+wtennis|Swing
+wwestern|Fire|Jump|DUAL JOYSTICKS
+wwestern1|Fire|Jump|DUAL JOYSTICKS
+wwfmanac|Punch|Defense|Power Punch|Kick|Power Kick
+wwfmania|Punch|Defense|Power Punch|Kick|Power Kick
+wwfmaniab|Punch|Defense|Power Punch|Kick|Power Kick
+wwfmaniac|Punch|Defense|Power Punch|Kick|Power Kick
+wwfmaniap|Punch|Defense|Power Punch|Kick|Power Kick
+wwfsstar|A|B
+wwfsstarb|A|B
+wwfsstarc|A|B
+wwfsstarj|A|B
+wwfsstaru4|A|B
+wwfsstaru6|A|B
+wwfsstaru7|A|B
+wwfwfest|A|B
+wwfwfestj|A|B
+wwfwfestk|A|B
+wwfwfestu|A|B
+wwfwfestu1|A|B
+wwfwfestub|A|B
+wwjgtin|Jump|Whip
+xenophob|Fire / Punch|Left Button|Right Button
+xevi3dg|Fire|Bomb
+xevious|Zapper|Blaster
+xeviousa|Zapper|Blaster
+xeviousb|Zapper|Blaster
+xeviousc|Zapper|Blaster
+xeviousd|Zapper|Blaster
+xexex|Fire|Flint Control
+xexexa|Fire|Flint Control
+xexexj|Fire|Flint Control
+xmcota|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotaa|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotaar1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotaar2|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotab|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotabh|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotah|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotahr1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotaj|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotaj1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotaj2|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotaj3|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotajr|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotar1|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotar1d|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotatag|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmcotau|Punch - Jab|Punch - Strong|Punch - Fierce|Kick - Short|Kick - Forward|Kick - Roundhouse
+xmen|Attack|Jump|Mutant Power
+xmen2pa|Attack|Jump|Mutant Power
+xmen2pe|Attack|Jump|Mutant Power
+xmen2pj|Attack|Jump|Mutant Power
+xmen2pu|Attack|Jump|Mutant Power
+xmen6p|Attack|Jump|Mutant Power
+xmen6pu|Attack|Jump|Mutant Power
+xmena|Attack|Jump|Mutant Power
+xmenaa|Attack|Jump|Mutant Power
+xmenj|Attack|Jump|Mutant Power
+xmenja|Attack|Jump|Mutant Power
+xmenu|Attack|Jump|Mutant Power
+xmenua|Attack|Jump|Mutant Power
+xmultipl|Shot
+xmultiplm72|Shot
+xmvsf|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsf3v3|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsf3v3w|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsf6p|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsf6pw|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfa|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfar1|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfar2|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfar3|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfb|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfcph|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfem|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfex|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfexj|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfh|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfj|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfjr1|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfjr2|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfjr3|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfjr4|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfplus|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfr1|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfre|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfu|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfu1d|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfur1|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xmvsfur2|Punch - Light|Punch - Medium|Punch - Heavy|Kick - Light|Kick - Medium|Kick - Heavy
+xorworld|Drop|Rotate
+xorworlda|Drop|Rotate
+xsleena|Fire|Jump
+xsleenab|Fire|Jump
+xsleenaba|Fire|Jump
+xsleenabb|Fire|Jump
+xsleenaj|Fire|Jump
+xybots|Fire|Turn Left|Turn Right
+xybots0|Fire|Turn Left|Turn Right
+xybots1|Fire|Turn Left|Turn Right
+xybotsf|Fire|Turn Left|Turn Right
+xybotsg|Fire|Turn Left|Turn Right
+xyonix|Rotate|Drop
+yamagchi|Fire|Jump
+yamato|Fire|Cannon
+yamatoa|Fire|Cannon
+yamatou|Fire|Cannon
+yamyam|Push One Space|Push As Far As Available
+yanchamr|Sword|Jump
+yankeedo|Throw
+yellowcbb|Brake
+yellowcbj|Brake
+yesnoj|Yes|No
+yiear|Punch|Kick
+yiearg|Punch|Kick
+yieari|Punch|Kick
+yieartf|Punch|Kick
+yosakdon|Fire
+yosakdona|Fire
+youjyudnmfire|Powerful Shot
+youkaidk1|Shoot|Jump
+youkaidk2|Shoot|Jump
+youma|Fire|Special Weapon
+youma2|Fire|Special Weapon
+yukiwo|Shot|Bomb
+yuyugogo|1|2|3|4|??
+zarzon|Firing Button|Laser Beam
+zaviga|Fire|Dive/Climb
+zavigaj|Fire|Dive/Climb
+zaxxon|Fire
+zaxxon2|Fire
+zaxxon3|Fire
+zaxxonb|Fire
+zaxxonj|Fire
+zektor|Fire|Thrust
+zero|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+zero2|FIRE|THRUST|SMART BOMB|HYPERSPACE|REVERSE
+zerohour|Fire
+zerohoura|Fire
+zerohouri|Fire
+zeropnt|Fire
+zeropnt2|Fire
+zeropnta|Fire
+zeropntj|Fire
+zerotime|Fire
+zerotimea|Fire
+zerotimeb|Fire
+zerotimed|Fire
+zerotimemc|Fire
+zerowing|Fire|Shield
+zerowing1|Fire|Shield
+zerowingw|Fire|Shield
+zerozone|Rotate
+zigzag|Pump
+zingzip|Fire|Bomb
+zoar|High Missile|Low Missile|Top Speed
+zodiack|Fire
+zombraid|Fire|Reload
+zombraidp|Fire|Reload
+zombraidpj|Fire|Reload
+zookeep|Jump
+zookeep2|Jump
+zookeep3|Jump
+zoom909|Fire|Slow|Fast
+zunkyou|Attack|Special Attack
+zwackery|Sword|Shield|Pick Up|Cast Spell
+zzyzzyxx|Make Brick
+zzyzzyxx2|Make Brick
