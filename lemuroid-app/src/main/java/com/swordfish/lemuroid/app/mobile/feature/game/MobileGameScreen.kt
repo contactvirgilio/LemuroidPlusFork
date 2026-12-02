@@ -809,16 +809,25 @@ private fun StatesButtonBody(
     // Tapped: the icon turns yellow and fades back to white, so the save is confirmed.
     val pressTint = remember { Animatable(Color.White) }
     val scope = rememberCoroutineScope()
+    var pulseJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     OverlayButton(
         active = false,
         label = label,
         onClick = {
             viewModel.quickSaveToNextSlot()
-            scope.launch {
-                pressTint.snapTo(FAST_FORWARD_ACTIVE_COLOR)
-                // Stays lit a moment before fading (owner, 2026-11-26).
-                pressTint.animateTo(Color.White, tween(SAVE_PRESS_FADE_MILLIS, delayMillis = SAVE_PRESS_HOLD_MILLIS, easing = FastOutSlowInEasing))
-            }
+            pulseJob?.cancel()
+            pulseJob =
+                scope.launch {
+                    // Pulses colour <-> white the whole time the button is lit, then back to white as it fades
+                    // (owner, 2026-12-02).
+                    pressTint.snapTo(FAST_FORWARD_ACTIVE_COLOR)
+                    val end = android.os.SystemClock.uptimeMillis() + OVERLAY_BUTTONS_IDLE_MILLIS
+                    while (android.os.SystemClock.uptimeMillis() + SAVE_PULSE_HALF_MILLIS * 2 <= end) {
+                        pressTint.animateTo(Color.White, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
+                        pressTint.animateTo(FAST_FORWARD_ACTIVE_COLOR, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
+                    }
+                    pressTint.animateTo(Color.White, tween(OVERLAY_BUTTONS_FADE_MILLIS, easing = FastOutSlowInEasing))
+                }
         },
     ) {
         Icon(
@@ -902,9 +911,7 @@ private object ShortcutPress {
 /** Touches only wake the shortcuts in this top part of the screen (owner: about the top 30%). */
 private const val TOUCH_WAKE_TOP_FRACTION = 0.30f
 private const val NEST_GLIDE_MILLIS = 320
-private const val SAVE_PRESS_FADE_MILLIS = 700
-
-private const val SAVE_PRESS_HOLD_MILLIS = 350
+private const val SAVE_PULSE_HALF_MILLIS = 400
 private const val NEST_FADE_MILLIS = 220
 
 // Padding around the shortcut row (8 dp each side) plus a little room.
