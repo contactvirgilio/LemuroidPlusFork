@@ -45,7 +45,7 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 /**
  * Pick a cartridge's (or disc's) color: a finish, then one of the predefined colors (owner, 2026-12-03:
- * 16 colors; cartridges: matte, sparkly, clear, metallic, pearl (glow removed); discs: colour only, no finish row).
+ * 16 colors; cartridges: sparkly, clear, metallic, pearl (matte and glow removed); discs: colour only, no finish row).
  */
 @Composable
 fun CartridgeColorDialog(
@@ -58,7 +58,7 @@ fun CartridgeColorDialog(
     val finishes = remember(game.id) { finishesFor(game) }
     val saved = remember(game.id) { CartridgeStyles.get(game) }
     var color by remember { mutableStateOf(saved?.color) }
-    var finish by remember { mutableStateOf(saved?.finish?.takeIf { it in finishes } ?: CartridgeFinish.MATTE) }
+    var finish by remember { mutableStateOf(saved?.finish?.takeIf { it in finishes } ?: finishes.first()) }
     val choice = color?.let { CartridgeStyle(it, finish) }
 
     AlertDialog(
