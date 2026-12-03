@@ -32,7 +32,7 @@ const val ALL_SYSTEMS_ID = "ALL"
 private val ALL_SYSTEMS_TILE = Color(0xFF2A2D34)
 
 /**
- * "All systems": "All Games" lettering on a charcoal tile (the boss key picture was replaced, owner 2026-12-03).
+ * "All systems": "AG" lettering on a charcoal tile (the boss key picture was replaced, owner 2026-12-03).
  * Opens every game in one list.
  */
 @Composable
@@ -55,16 +55,15 @@ fun AllSystemsCard(
                         .background(ALL_SYSTEMS_TILE),
                 contentAlignment = Alignment.Center,
             ) {
-                // "All / Games" in the game tiles' bold monospace, on two lines so it stays big (owner, 2026-12-03).
+                // "AG" in the game tiles' bold monospace, same size as their text (owner, 2026-12-03).
                 BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    val size = with(LocalDensity.current) { (maxWidth * 0.26f).toSp() }
+                    val size = with(LocalDensity.current) { (maxWidth * 0.3f).toSp() }
                     Text(
-                        text = "All\nGames",
+                        text = "AG",
                         color = Color.White,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = size,
-                        lineHeight = size * 1.05f,
                         textAlign = TextAlign.Center,
                     )
                 }
