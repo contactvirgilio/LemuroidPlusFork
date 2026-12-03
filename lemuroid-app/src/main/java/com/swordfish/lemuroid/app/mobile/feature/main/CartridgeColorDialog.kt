@@ -45,7 +45,7 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 /**
  * Pick a cartridge's (or disc's) color: a finish, then one of the predefined colors (owner, 2026-12-03:
- * 16 colors; cartridges: matte, sparkly, clear, metallic, pearl, glow; discs: colour only, no finish row).
+ * 16 colors; cartridges: matte, sparkly, clear, metallic, pearl (glow removed); discs: colour only, no finish row).
  */
 @Composable
 fun CartridgeColorDialog(
