@@ -818,14 +818,14 @@ private fun StatesButtonBody(
             pulseJob?.cancel()
             pulseJob =
                 scope.launch {
-                    // Two slow pulses colour <-> white, then back to white (owner, 2026-12-03: a tad slower and shorter).
+                    // 4 smooth pulses colour <-> white over the 4 s the button is lit, ending white (owner, 2026-12-03).
                     pressTint.snapTo(FAST_FORWARD_ACTIVE_COLOR)
-                    val end = android.os.SystemClock.uptimeMillis() + SAVE_PULSE_TOTAL_MILLIS
-                    while (android.os.SystemClock.uptimeMillis() + SAVE_PULSE_HALF_MILLIS * 2 <= end) {
+                    repeat(SAVE_PULSES) { k ->
                         pressTint.animateTo(Color.White, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
-                        pressTint.animateTo(FAST_FORWARD_ACTIVE_COLOR, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
+                        if (k < SAVE_PULSES - 1) {
+                            pressTint.animateTo(FAST_FORWARD_ACTIVE_COLOR, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
+                        }
                     }
-                    pressTint.animateTo(Color.White, tween(OVERLAY_BUTTONS_FADE_MILLIS, easing = FastOutSlowInEasing))
                 }
         },
     ) {
@@ -910,8 +910,8 @@ private object ShortcutPress {
 /** Touches only wake the shortcuts in this top part of the screen (owner: about the top 30%). */
 private const val TOUCH_WAKE_TOP_FRACTION = 0.30f
 private const val NEST_GLIDE_MILLIS = 320
-private const val SAVE_PULSE_HALF_MILLIS = 550
-private const val SAVE_PULSE_TOTAL_MILLIS = 2_200L
+private const val SAVE_PULSE_HALF_MILLIS = 500
+private const val SAVE_PULSES = 4
 private const val NEST_FADE_MILLIS = 220
 
 // Padding around the shortcut row (8 dp each side) plus a little room.
