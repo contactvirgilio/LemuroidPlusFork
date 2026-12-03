@@ -910,7 +910,8 @@ private object ShortcutPress {
 /** Touches only wake the shortcuts in this top part of the screen (owner: about the top 30%). */
 private const val TOUCH_WAKE_TOP_FRACTION = 0.30f
 private const val NEST_GLIDE_MILLIS = 320
-private const val SAVE_PULSE_HALF_MILLIS = 500
+// 4 pulses = 7 half-steps that end exactly when the button starts to fade at 4 s (owner, 2026-12-03).
+private const val SAVE_PULSE_HALF_MILLIS = (OVERLAY_BUTTONS_IDLE_MILLIS / 7).toInt()
 private const val SAVE_PULSES = 4
 private const val NEST_FADE_MILLIS = 220
 
