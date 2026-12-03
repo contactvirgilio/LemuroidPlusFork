@@ -51,9 +51,10 @@ enum class CartridgeFinish(val code: Char) {
     ;
 
     companion object {
-        /** Cartridges can be see-through; discs get a CD rainbow instead (owner, 2026-12-03). */
         val forCartridges = listOf(MATTE, SPARKLY, CLEAR, METALLIC, PEARL, GLOW)
-        val forDiscs = listOf(MATTE, SPARKLY, RAINBOW, METALLIC, PEARL, GLOW)
+
+        /** Discs only take a colour, no finish (owner, 2026-12-03). RAINBOW stays readable but unused. */
+        val forDiscs = listOf(MATTE)
 
         fun of(code: Char) = values().firstOrNull { it.code == code }
     }

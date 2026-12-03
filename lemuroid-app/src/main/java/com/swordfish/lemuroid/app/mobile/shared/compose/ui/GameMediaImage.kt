@@ -175,9 +175,11 @@ fun GameMediaImage(
 
     val context = LocalContext.current
     // Test (2026-11-20): no blank label; the whole cart, label area included, takes the colour.
-    val painted = remember(media.res, style) { CartridgeRecolor.shell(context, media.res, null, style, media.disc) }
-    val finish = style.finish
-    val color = CartridgePalette.colors[style.color]
+    // Discs only take a colour (owner, 2026-12-03): any finish saved earlier is drawn matte.
+    val shown = if (media.disc) style.copy(finish = CartridgeFinish.MATTE) else style
+    val painted = remember(media.res, shown) { CartridgeRecolor.shell(context, media.res, null, shown, media.disc) }
+    val finish = shown.finish
+    val color = CartridgePalette.colors[shown.color]
     // Moving finishes: one looping phase 0..1, its length set by the finish.
     val cycle =
         when (finish) {

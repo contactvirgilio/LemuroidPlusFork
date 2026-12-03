@@ -44,7 +44,7 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 /**
  * Pick a cartridge's (or disc's) color: a finish, then one of the predefined colors (owner, 2026-12-03:
- * 16 colors; cartridges: matte, sparkly, clear, metallic, pearl, glow; discs: rainbow instead of clear).
+ * 16 colors; cartridges: matte, sparkly, clear, metallic, pearl, glow; discs: colour only, no finish row).
  */
 @Composable
 fun CartridgeColorDialog(
@@ -55,9 +55,9 @@ fun CartridgeColorDialog(
     val context = LocalContext.current
     val disc = remember(game.id) { isDiscMedia(game) }
     val finishes = if (disc) CartridgeFinish.forDiscs else CartridgeFinish.forCartridges
-    val saved = remember(game.id) { CartridgeStyles.get(game)?.takeIf { it.finish in finishes } }
+    val saved = remember(game.id) { CartridgeStyles.get(game) }
     var color by remember { mutableStateOf(saved?.color) }
-    var finish by remember { mutableStateOf(saved?.finish ?: CartridgeFinish.MATTE) }
+    var finish by remember { mutableStateOf(saved?.finish?.takeIf { it in finishes } ?: CartridgeFinish.MATTE) }
     val choice = color?.let { CartridgeStyle(it, finish) }
 
     AlertDialog(
@@ -80,23 +80,25 @@ fun CartridgeColorDialog(
                     game = game,
                     style = choice,
                 )
-                Text(
-                    modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
-                    text = stringResource(id = R.string.cartridge_color_finish),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                finishes.chunked(3).forEach { row ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        row.forEach { option ->
-                            FinishChip(
-                                modifier = Modifier.weight(1f),
-                                label = stringResource(id = finishName(option)),
-                                selected = option == finish,
-                                onClick = { finish = option },
-                            )
+                if (finishes.size > 1) {
+                    Text(
+                        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
+                        text = stringResource(id = R.string.cartridge_color_finish),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    finishes.chunked(3).forEach { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            row.forEach { option ->
+                                FinishChip(
+                                    modifier = Modifier.weight(1f),
+                                    label = stringResource(id = finishName(option)),
+                                    selected = option == finish,
+                                    onClick = { finish = option },
+                                )
+                            }
                         }
                     }
                 }
