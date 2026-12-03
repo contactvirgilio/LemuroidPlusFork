@@ -100,6 +100,8 @@ fun CartridgeColorDialog(
                                     onClick = { finish = option },
                                 )
                             }
+                            // Short last row: keep chips the same width.
+                            repeat(3 - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
