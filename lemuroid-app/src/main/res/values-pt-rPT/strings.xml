@@ -325,6 +325,14 @@
     <string name="cartridge_color_original">Cores originais</string>
     <string name="cartridge_color_save">Guardar</string>
     <string name="cartridge_color_cancel">Cancelar</string>
+    <string name="game_context_menu_disc_color">Cor do disco</string>
+    <string name="cartridge_color_finish">Acabamento</string>
+    <string name="cartridge_color_colour">Cor</string>
+    <string name="cartridge_color_clear">Transparente</string>
+    <string name="cartridge_color_metallic">Metálico</string>
+    <string name="cartridge_color_pearl">Pérola</string>
+    <string name="cartridge_color_glow">Luminoso</string>
+    <string name="cartridge_color_rainbow">Arco-íris</string>
     <string name="game_button_shortcuts">Atalhos</string>
     <string name="settings_title_nested_shortcuts">Atalhos no jogo</string>
     <string name="settings_shortcuts_row">Sempre à vista</string>

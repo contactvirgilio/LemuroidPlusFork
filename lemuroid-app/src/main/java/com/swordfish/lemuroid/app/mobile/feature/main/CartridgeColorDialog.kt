@@ -34,13 +34,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeFinish
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgePalette
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyle
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyles
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.GameMediaImage
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
-/** Pick a cartridge's color: matte or sparkly, from the predefined colors. */
+/**
+ * Pick a cartridge's (or disc's) color: a finish, then one of the predefined colors (owner, 2026-12-03:
+ * 16 colors; cartridges: matte, sparkly, clear, metallic, pearl, glow; discs: rainbow instead of clear).
+ */
 @Composable
 fun CartridgeColorDialog(
     game: Game,
@@ -48,11 +53,23 @@ fun CartridgeColorDialog(
     onSaved: () -> Unit,
 ) {
     val context = LocalContext.current
-    var choice by remember { mutableStateOf(CartridgeStyles.get(game)) }
+    val disc = remember(game.id) { isDiscMedia(game) }
+    val finishes = if (disc) CartridgeFinish.forDiscs else CartridgeFinish.forCartridges
+    val saved = remember(game.id) { CartridgeStyles.get(game)?.takeIf { it.finish in finishes } }
+    var color by remember { mutableStateOf(saved?.color) }
+    var finish by remember { mutableStateOf(saved?.finish ?: CartridgeFinish.MATTE) }
+    val choice = color?.let { CartridgeStyle(it, finish) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(id = R.string.game_context_menu_cartridge_color)) },
+        title = {
+            Text(
+                text =
+                    stringResource(
+                        id = if (disc) R.string.game_context_menu_disc_color else R.string.game_context_menu_cartridge_color,
+                    ),
+            )
+        },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 GameMediaImage(
@@ -63,21 +80,62 @@ fun CartridgeColorDialog(
                     game = game,
                     style = choice,
                 )
-                SwatchSection(
-                    title = stringResource(id = R.string.cartridge_color_matte),
-                    sparkly = false,
-                    selected = choice,
-                    onPick = { choice = it },
+                Text(
+                    modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
+                    text = stringResource(id = R.string.cartridge_color_finish),
+                    style = MaterialTheme.typography.titleSmall,
                 )
-                SwatchSection(
-                    title = stringResource(id = R.string.cartridge_color_sparkly),
-                    sparkly = true,
-                    selected = choice,
-                    onPick = { choice = it },
+                finishes.chunked(3).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        row.forEach { option ->
+                            FinishChip(
+                                modifier = Modifier.weight(1f),
+                                label = stringResource(id = finishName(option)),
+                                selected = option == finish,
+                                onClick = { finish = option },
+                            )
+                        }
+                    }
+                }
+                Text(
+                    modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+                    text = stringResource(id = R.string.cartridge_color_colour),
+                    style = MaterialTheme.typography.titleSmall,
                 )
+                CartridgePalette.colors.indices.chunked(8).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        row.forEach { index ->
+                            val shape = RoundedCornerShape(8.dp)
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .aspectRatio(1f)
+                                        .clip(shape)
+                                        .background(swatchBrush(CartridgePalette.colors[index], finish))
+                                        .border(
+                                            border =
+                                                BorderStroke(
+                                                    width = if (color == index) 3.dp else 0.dp,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                ),
+                                            shape = shape,
+                                        )
+                                        .clickable { color = index },
+                            )
+                        }
+                    }
+                }
                 TextButton(
                     modifier = Modifier.padding(top = 8.dp),
-                    onClick = { choice = null },
+                    onClick = { color = null },
                 ) {
                     Text(text = stringResource(id = R.string.cartridge_color_original))
                 }
@@ -102,53 +160,55 @@ fun CartridgeColorDialog(
 }
 
 @Composable
-private fun SwatchSection(
-    title: String,
-    sparkly: Boolean,
-    selected: CartridgeStyle?,
-    onPick: (CartridgeStyle) -> Unit,
+private fun FinishChip(
+    modifier: Modifier,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
 ) {
-    Text(
-        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-    )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier =
+            modifier
+                .height(34.dp)
+                .clip(shape)
+                .background(
+                    if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceVariant,
+                )
+                .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        CartridgePalette.colors.forEachIndexed { index, color ->
-            val style = CartridgeStyle(index, sparkly)
-            val isSelected = selected == style
-            val shape = RoundedCornerShape(8.dp)
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .aspectRatio(1f)
-                        .clip(shape)
-                        .background(swatchBrush(color, sparkly))
-                        .border(
-                            border =
-                                BorderStroke(
-                                    width = if (isSelected) 3.dp else 0.dp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            shape = shape,
-                        )
-                        .clickable { onPick(style) },
-            )
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 
+private fun finishName(finish: CartridgeFinish): Int =
+    when (finish) {
+        CartridgeFinish.MATTE -> R.string.cartridge_color_matte
+        CartridgeFinish.SPARKLY -> R.string.cartridge_color_sparkly
+        CartridgeFinish.CLEAR -> R.string.cartridge_color_clear
+        CartridgeFinish.METALLIC -> R.string.cartridge_color_metallic
+        CartridgeFinish.PEARL -> R.string.cartridge_color_pearl
+        CartridgeFinish.GLOW -> R.string.cartridge_color_glow
+        CartridgeFinish.RAINBOW -> R.string.cartridge_color_rainbow
+    }
+
 private fun swatchBrush(
     color: Color,
-    sparkly: Boolean,
+    finish: CartridgeFinish,
 ): Brush =
-    if (sparkly) {
-        Brush.linearGradient(listOf(lerp(color, Color.Black, 0.45f), color, lerp(color, Color.White, 0.5f)))
-    } else {
-        Brush.linearGradient(listOf(color, color))
+    when (finish) {
+        CartridgeFinish.SPARKLY, CartridgeFinish.METALLIC ->
+            Brush.linearGradient(listOf(lerp(color, Color.Black, 0.45f), color, lerp(color, Color.White, 0.5f)))
+        CartridgeFinish.PEARL -> Brush.linearGradient(listOf(color, lerp(color, Color.White, 0.55f), color))
+        CartridgeFinish.CLEAR -> Brush.linearGradient(listOf(color.copy(alpha = 0.55f), color.copy(alpha = 0.55f)))
+        CartridgeFinish.GLOW -> Brush.radialGradient(listOf(lerp(color, Color.White, 0.45f), color))
+        CartridgeFinish.RAINBOW ->
+            Brush.linearGradient(listOf(color, lerp(color, Color(0xFF6BC8FF), 0.35f), lerp(color, Color(0xFFFF6B6B), 0.35f)))
+        CartridgeFinish.MATTE -> Brush.linearGradient(listOf(color, color))
     }

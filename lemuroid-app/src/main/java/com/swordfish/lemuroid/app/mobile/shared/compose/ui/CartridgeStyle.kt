@@ -15,7 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import kotlin.random.Random
 
-/** Predefined cartridge colors. */
+/** Predefined cartridge colors. The first 8 keep their indexes so saved colors stay the same. */
 object CartridgePalette {
     val colors: List<Color> =
         listOf(
@@ -27,23 +27,49 @@ object CartridgePalette {
             Color(0xFF3C6EDC),
             Color(0xFF8C50D2),
             Color(0xFFE864AA),
+            // Added 2026-12-03 (owner): black, smoke grey, cream, navy, gold, silver, lime, atomic purple.
+            Color(0xFF2B2B2E),
+            Color(0xFF7C8088),
+            Color(0xFFE9E0C8),
+            Color(0xFF243A73),
+            Color(0xFFC9A23A),
+            Color(0xFFB8BEC6),
+            Color(0xFF9BD43A),
+            Color(0xFF7B4FB8),
         )
 }
 
+/** How the plastic (or disc) looks. [code] is what is saved; matte and sparkly keep their old codes. */
+enum class CartridgeFinish(val code: Char) {
+    MATTE('m'),
+    SPARKLY('s'),
+    CLEAR('c'),
+    METALLIC('t'),
+    PEARL('p'),
+    GLOW('g'),
+    RAINBOW('r'),
+    ;
+
+    companion object {
+        /** Cartridges can be see-through; discs get a CD rainbow instead (owner, 2026-12-03). */
+        val forCartridges = listOf(MATTE, SPARKLY, CLEAR, METALLIC, PEARL, GLOW)
+        val forDiscs = listOf(MATTE, SPARKLY, RAINBOW, METALLIC, PEARL, GLOW)
+
+        fun of(code: Char) = values().firstOrNull { it.code == code }
+    }
+}
+
 /** A cartridge's chosen color ([color] indexes [CartridgePalette]) and finish. */
-data class CartridgeStyle(val color: Int, val sparkly: Boolean) {
-    fun encode(): String = "$color${if (sparkly) "s" else "m"}"
+data class CartridgeStyle(val color: Int, val finish: CartridgeFinish) {
+    fun encode(): String = "$color${finish.code}"
 
     companion object {
         fun parse(text: String?): CartridgeStyle? {
             if (text == null || text.length < 2) return null
             val color = text.dropLast(1).toIntOrNull() ?: return null
             if (color !in CartridgePalette.colors.indices) return null
-            return when (text.last()) {
-                's' -> CartridgeStyle(color, true)
-                'm' -> CartridgeStyle(color, false)
-                else -> null
-            }
+            val finish = CartridgeFinish.of(text.last()) ?: return null
+            return CartridgeStyle(color, finish)
         }
     }
 }
@@ -93,35 +119,29 @@ fun rememberCartridgeStyle(game: Game): CartridgeStyle? {
     return CartridgeStyles.get(game)
 }
 
+/** A painted cartridge or disc: the picture, and a mask of the painted part (for moving effects). */
+class PaintedMedia(val image: ImageBitmap, val mask: ImageBitmap)
+
 /**
  * Paints a cartridge picture in a chosen color. Only the plastic shell changes (low-saturation
  * pixels outside the label); label, gold contacts, stickers and the like keep their pixels.
+ * Discs ([disc]) paint the ring between the hub and the edge of the disc instead.
  */
 object CartridgeRecolor {
-    private val cache = LruCache<String, ImageBitmap>(24)
-
-    fun decode(
-        context: Context,
-        @DrawableRes res: Int,
-    ): ImageBitmap {
-        val key = "res:$res"
-        cache.get(key)?.let { return it }
-        val image = decodeBitmap(context, res).asImageBitmap()
-        cache.put(key, image)
-        return image
-    }
+    private val cache = LruCache<String, PaintedMedia>(24)
 
     fun shell(
         context: Context,
         @DrawableRes res: Int,
         @DrawableRes labelRes: Int?,
         style: CartridgeStyle,
-    ): ImageBitmap {
-        val key = "shell:$res:${labelRes ?: 0}:${style.encode()}"
+        disc: Boolean = false,
+    ): PaintedMedia {
+        val key = "shell:$res:${labelRes ?: 0}:${style.encode()}:$disc"
         cache.get(key)?.let { return it }
-        val image = paint(context, res, labelRes, style).asImageBitmap()
-        cache.put(key, image)
-        return image
+        val painted = paint(context, res, labelRes, style, disc)
+        cache.put(key, painted)
+        return painted
     }
 
     private fun decodeBitmap(
@@ -136,12 +156,34 @@ object CartridgeRecolor {
         return BitmapFactory.decodeResource(context.resources, res, options)
     }
 
+    /** The disc ring in the jewel-case pictures (PS1, Sega CD), as fractions of the picture width. */
+    private fun discMask(
+        w: Int,
+        h: Int,
+    ): BooleanArray {
+        val cx = w * (398f / 720f)
+        val cy = w * (315f / 720f)
+        val outer = w * (266f / 720f)
+        val inner = w * (99f / 720f)
+        val mask = BooleanArray(w * h)
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                val dx = x - cx
+                val dy = y - cy
+                val d2 = dx * dx + dy * dy
+                mask[y * w + x] = d2 <= outer * outer && d2 >= inner * inner
+            }
+        }
+        return mask
+    }
+
     private fun paint(
         context: Context,
         res: Int,
         labelRes: Int?,
         style: CartridgeStyle,
-    ): Bitmap {
+        disc: Boolean,
+    ): PaintedMedia {
         val source = decodeBitmap(context, res)
         val w = source.width
         val h = source.height
@@ -155,22 +197,29 @@ object CartridgeRecolor {
                 }
             }
 
-        val shell = BooleanArray(w * h)
+        val shell = if (disc) discMask(w, h) else BooleanArray(w * h)
         val histogram = IntArray(256)
         var count = 0
         for (i in pixels.indices) {
             val p = pixels[i]
-            if ((p ushr 24) <= 200) continue
             val r = (p shr 16) and 0xFF
             val g = (p shr 8) and 0xFF
             val b = p and 0xFF
-            if (maxOf(r, g, b) - minOf(r, g, b) >= 45) continue
-            if (labelAlpha != null && (labelAlpha[i] ushr 24) > 127) continue
-            shell[i] = true
+            if (!disc) {
+                if ((p ushr 24) <= 200) continue
+                if (maxOf(r, g, b) - minOf(r, g, b) >= 45) continue
+                if (labelAlpha != null && (labelAlpha[i] ushr 24) > 127) continue
+                shell[i] = true
+            } else if (!shell[i]) {
+                continue
+            }
             histogram[(r + g + b) / 3]++
             count++
         }
-        if (count == 0) return source
+        if (count == 0) {
+            val image = source.asImageBitmap()
+            return PaintedMedia(image, Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8).asImageBitmap())
+        }
 
         // Stretch the shell's own light range over a dark-to-light ramp of the chosen color.
         var lo = 0
@@ -197,26 +246,41 @@ object CartridgeRecolor {
         val cr = color.red * 255f
         val cg = color.green * 255f
         val cb = color.blue * 255f
-        val dr = cr * 0.22f
-        val dg = cg * 0.22f
-        val db = cb * 0.22f
-        val lr = minOf(255f, cr * 0.95f + 56f)
-        val lg = minOf(255f, cg * 0.95f + 56f)
-        val lb = minOf(255f, cb * 0.95f + 56f)
+        // Dark end, light end and curve of the ramp for each finish.
+        val (dark, lift, curve) =
+            when (style.finish) {
+                CartridgeFinish.METALLIC -> Triple(0.12f, 110f, 1.5f)
+                CartridgeFinish.PEARL -> Triple(0.45f, 90f, 0.8f)
+                CartridgeFinish.CLEAR -> Triple(0.4f, 80f, 1f)
+                // Discs are a lighter, shinier surface than plastic.
+                else -> if (disc) Triple(0.35f, 80f, 1f) else Triple(0.22f, 56f, 1f)
+            }
+        val dr = cr * dark
+        val dg = cg * dark
+        val db = cb * dark
+        val lr = minOf(255f, cr * 0.95f + lift)
+        val lg = minOf(255f, cg * 0.95f + lift)
+        val lb = minOf(255f, cb * 0.95f + lift)
 
         val out = pixels.copyOf()
+        val maskPixels = IntArray(w * h)
         for (i in pixels.indices) {
             if (!shell[i]) continue
             val p = pixels[i]
             val l = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3
-            val t = ((l - lo) / range).coerceIn(0f, 1f)
+            var t = ((l - lo) / range).coerceIn(0f, 1f)
+            if (curve != 1f) t = Math.pow(t.toDouble(), curve.toDouble()).toFloat()
             val r = (dr * (1f - t) + lr * t).toInt().coerceIn(0, 255)
             val g = (dg * (1f - t) + lg * t).toInt().coerceIn(0, 255)
             val b = (db * (1f - t) + lb * t).toInt().coerceIn(0, 255)
-            out[i] = (p and (0xFF shl 24)) or (r shl 16) or (g shl 8) or b
+            // Clear plastic: see-through, a little more where the picture was dark (edges stay solid).
+            val alpha =
+                if (style.finish == CartridgeFinish.CLEAR) ((p ushr 24) * (0.5f + 0.25f * (1f - t))).toInt() else (p ushr 24)
+            out[i] = (alpha shl 24) or (r shl 16) or (g shl 8) or b
+            maskPixels[i] = (p and (0xFF shl 24)) or 0xFFFFFF
         }
 
-        if (style.sparkly) {
+        if (style.finish == CartridgeFinish.SPARKLY) {
             val random = Random(res * 31 + 7)
             for (i in out.indices) {
                 if (!shell[i] || random.nextInt(55) != 0) continue
@@ -232,7 +296,10 @@ object CartridgeRecolor {
             }
         }
 
-        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+        return PaintedMedia(
+            Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888).asImageBitmap(),
+            Bitmap.createBitmap(maskPixels, w, h, Bitmap.Config.ARGB_8888).asImageBitmap(),
+        )
     }
 
     private fun brighten(

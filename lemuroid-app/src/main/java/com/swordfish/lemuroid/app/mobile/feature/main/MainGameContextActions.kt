@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameTexts
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isCartridgeColorable
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberMediaView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -166,7 +167,10 @@ private fun ContextActionContent(
         // Cartridge view only: paint this game's cartridge.
         if (rememberMediaView() && isCartridgeColorable(selectedGame)) {
             ContextActionEntry(
-                label = stringResource(id = R.string.game_context_menu_cartridge_color),
+                label =
+                    stringResource(
+                        id = if (isDiscMedia(selectedGame)) R.string.game_context_menu_disc_color else R.string.game_context_menu_cartridge_color,
+                    ),
                 icon = Icons.Default.Palette,
                 onClick = { showCartridgeColorDialog = true },
             )

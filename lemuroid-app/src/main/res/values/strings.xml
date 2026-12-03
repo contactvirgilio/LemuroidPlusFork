@@ -378,6 +378,14 @@
     <string name="cartridge_color_original">Original colors</string>
     <string name="cartridge_color_save">Save</string>
     <string name="cartridge_color_cancel">Cancel</string>
+    <string name="game_context_menu_disc_color">Disc color</string>
+    <string name="cartridge_color_finish">Finish</string>
+    <string name="cartridge_color_colour">Color</string>
+    <string name="cartridge_color_clear">Clear</string>
+    <string name="cartridge_color_metallic">Metallic</string>
+    <string name="cartridge_color_pearl">Pearl</string>
+    <string name="cartridge_color_glow">Glow</string>
+    <string name="cartridge_color_rainbow">Rainbow</string>
     <string name="game_button_shortcuts">Shortcuts</string>
     <string name="settings_title_nested_shortcuts">Game shortcuts</string>
     <string name="settings_shortcuts_row">Always shown</string>
