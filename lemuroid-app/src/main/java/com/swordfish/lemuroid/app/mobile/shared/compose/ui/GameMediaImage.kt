@@ -94,15 +94,12 @@ private class Media(
     val recolor: Boolean = false,
     /** A disc in a jewel case: the disc ring is painted (owner, 2026-12-03). */
     val disc: Boolean = false,
-    /** Already see-through plastic: no Clear finish (owner, 2026-12-03: Game Boy Color). */
-    val noClear: Boolean = false,
 ) {
     /** The finishes this media can take. */
     val finishes: List<CartridgeFinish>
         get() =
             when {
                 disc -> CartridgeFinish.forDiscs
-                noClear -> CartridgeFinish.forCartridges - CartridgeFinish.CLEAR
                 else -> CartridgeFinish.forCartridges
             }
 }
@@ -118,7 +115,7 @@ private fun mediaFor(game: Game): Media {
         SystemID.SNES -> Media(R.drawable.media_snes, R.drawable.media_snes_label, true)
         SystemID.GENESIS -> Media(R.drawable.media_genesis, R.drawable.media_genesis_label, true)
         SystemID.GB -> Media(R.drawable.media_gb, R.drawable.media_gb_label, true)
-        SystemID.GBC -> Media(R.drawable.media_gbc, R.drawable.media_gbc_label, true, noClear = true)
+        SystemID.GBC -> Media(R.drawable.media_gbc, R.drawable.media_gbc_label, true)
         SystemID.GBA -> Media(R.drawable.media_gba, R.drawable.media_gba_label, true)
         SystemID.N64 -> Media(R.drawable.media_n64, R.drawable.media_n64_label, true)
         SystemID.SMS -> Media(R.drawable.media_sms, null, true)
@@ -189,7 +186,7 @@ fun GameMediaImage(
 
     val context = LocalContext.current
     // Test (2026-11-20): no blank label; the whole cart, label area included, takes the colour.
-    // A finish this media can't take (discs: colour only; GBC: no Clear; matte/glow removed) is drawn with
+    // A finish this media can't take (discs: colour only; matte/clear/glow removed) is drawn with
     // its first finish: Sparkly for carts, plain colour for discs (owner, 2026-12-03).
     val shown = if (style.finish in media.finishes) style else style.copy(finish = media.finishes.first())
     val painted = remember(media.res, shown) { CartridgeRecolor.shell(context, media.res, null, shown, media.disc) }
