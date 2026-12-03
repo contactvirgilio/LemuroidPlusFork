@@ -125,13 +125,13 @@ fun CartridgeColorDialog(
                                         .aspectRatio(1f)
                                         .clip(shape)
                                         .background(swatchBrush(CartridgePalette.colors[index], finish))
-                                        .border(
-                                            border =
-                                                BorderStroke(
-                                                    width = if (color == index) 3.dp else 0.dp,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                ),
-                                            shape = shape,
+                                        // Only the picked colour gets a ring: a 0 dp border still draws a hairline.
+                                        .then(
+                                            if (color == index) {
+                                                Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface), shape)
+                                            } else {
+                                                Modifier
+                                            },
                                         )
                                         .clickable { color = index },
                             )
