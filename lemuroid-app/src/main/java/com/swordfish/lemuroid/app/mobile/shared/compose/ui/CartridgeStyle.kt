@@ -52,10 +52,10 @@ enum class CartridgeFinish(val code: Char) {
 
     companion object {
         /**
-         * Matte, Clear and Glow removed for cartridges (owner, 2026-12-03); a saved one is drawn with the first
-         * finish (Sparkly). Discs keep MATTE internally: colour only.
+         * Cartridges: plain colour, with Sparkly as an on/off switch (owner, 2026-12-03). Other finishes were
+         * removed; a saved one is drawn plain. Discs: colour only.
          */
-        val forCartridges = listOf(SPARKLY, METALLIC, PEARL)
+        val forCartridges = listOf(MATTE, SPARKLY)
 
         /** Discs only take a colour, no finish (owner, 2026-12-03). RAINBOW stays readable but unused. */
         val forDiscs = listOf(MATTE)

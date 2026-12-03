@@ -44,8 +44,8 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 /**
- * Pick a cartridge's (or disc's) color: a finish, then one of the predefined colors (owner, 2026-12-03:
- * 16 colors; cartridges: sparkly, metallic, pearl (matte, clear and glow removed); discs: colour only, no finish row).
+ * Pick a cartridge's (or disc's) color from 16 predefined colors; cartridges also have a Sparkly on/off switch,
+ * discs are colour only (owner, 2026-12-03).
  */
 @Composable
 fun CartridgeColorDialog(
@@ -81,28 +81,18 @@ fun CartridgeColorDialog(
                     game = game,
                     style = choice,
                 )
-                if (finishes.size > 1) {
-                    Text(
-                        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
-                        text = stringResource(id = R.string.cartridge_color_finish),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    finishes.chunked(3).forEach { row ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            row.forEach { option ->
-                                FinishChip(
-                                    modifier = Modifier.weight(1f),
-                                    label = stringResource(id = finishName(option)),
-                                    selected = option == finish,
-                                    onClick = { finish = option },
-                                )
-                            }
-                            // Short last row: keep chips the same width.
-                            repeat(3 - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
-                        }
+                if (CartridgeFinish.SPARKLY in finishes) {
+                    // One switch: tap Sparkly to turn it on, tap again for plain colour (owner, 2026-12-03).
+                    Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 6.dp)) {
+                        FinishChip(
+                            modifier = Modifier.weight(1f),
+                            label = stringResource(id = R.string.cartridge_color_sparkly),
+                            selected = finish == CartridgeFinish.SPARKLY,
+                            onClick = {
+                                finish = if (finish == CartridgeFinish.SPARKLY) CartridgeFinish.MATTE else CartridgeFinish.SPARKLY
+                            },
+                        )
+                        androidx.compose.foundation.layout.Spacer(Modifier.weight(2f))
                     }
                 }
                 Text(
@@ -191,17 +181,6 @@ private fun FinishChip(
         )
     }
 }
-
-private fun finishName(finish: CartridgeFinish): Int =
-    when (finish) {
-        CartridgeFinish.MATTE -> R.string.cartridge_color_matte
-        CartridgeFinish.SPARKLY -> R.string.cartridge_color_sparkly
-        CartridgeFinish.CLEAR -> R.string.cartridge_color_clear
-        CartridgeFinish.METALLIC -> R.string.cartridge_color_metallic
-        CartridgeFinish.PEARL -> R.string.cartridge_color_pearl
-        CartridgeFinish.GLOW -> R.string.cartridge_color_glow
-        CartridgeFinish.RAINBOW -> R.string.cartridge_color_rainbow
-    }
 
 private fun swatchBrush(
     color: Color,
