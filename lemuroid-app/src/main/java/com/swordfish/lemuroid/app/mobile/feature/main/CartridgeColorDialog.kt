@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -82,17 +83,20 @@ fun CartridgeColorDialog(
                     style = choice,
                 )
                 if (CartridgeFinish.SPARKLY in finishes) {
-                    // One switch: tap Sparkly to turn it on, tap again for plain colour (owner, 2026-12-03).
-                    Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 6.dp)) {
-                        FinishChip(
-                            modifier = Modifier.weight(1f),
-                            label = stringResource(id = R.string.cartridge_color_sparkly),
-                            selected = finish == CartridgeFinish.SPARKLY,
-                            onClick = {
-                                finish = if (finish == CartridgeFinish.SPARKLY) CartridgeFinish.MATTE else CartridgeFinish.SPARKLY
-                            },
+                    // Centered on/off switch (owner, 2026-12-03).
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.cartridge_color_sparkly),
+                            style = MaterialTheme.typography.bodyLarge,
                         )
-                        androidx.compose.foundation.layout.Spacer(Modifier.weight(2f))
+                        Switch(
+                            checked = finish == CartridgeFinish.SPARKLY,
+                            onCheckedChange = { on -> finish = if (on) CartridgeFinish.SPARKLY else CartridgeFinish.MATTE },
+                        )
                     }
                 }
                 Text(
@@ -128,12 +132,6 @@ fun CartridgeColorDialog(
                         }
                     }
                 }
-                TextButton(
-                    modifier = Modifier.padding(top = 8.dp),
-                    onClick = { color = null },
-                ) {
-                    Text(text = stringResource(id = R.string.cartridge_color_original))
-                }
             }
         },
         confirmButton = {
@@ -147,39 +145,22 @@ fun CartridgeColorDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.cartridge_color_cancel))
+            Row {
+                // Reset: back to the cart's own colours, sparkle off (replaces "Original colors", owner 2026-12-03).
+                TextButton(
+                    onClick = {
+                        color = null
+                        finish = CartridgeFinish.MATTE
+                    },
+                ) {
+                    Text(text = stringResource(id = R.string.cartridge_color_reset))
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(text = stringResource(id = R.string.cartridge_color_cancel))
+                }
             }
         },
     )
-}
-
-@Composable
-private fun FinishChip(
-    modifier: Modifier,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(50)
-    Box(
-        modifier =
-            modifier
-                .height(34.dp)
-                .clip(shape)
-                .background(
-                    if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceVariant,
-                )
-                .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
-    }
 }
 
 private fun swatchBrush(

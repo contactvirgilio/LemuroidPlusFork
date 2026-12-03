@@ -378,6 +378,7 @@
     <string name="cartridge_color_original">Original colors</string>
     <string name="cartridge_color_save">Save</string>
     <string name="cartridge_color_cancel">Cancel</string>
+    <string name="cartridge_color_reset">Reset</string>
     <string name="game_context_menu_disc_color">Disc color</string>
     <string name="cartridge_color_finish">Finish</string>
     <string name="cartridge_color_colour">Color</string>
