@@ -39,6 +39,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgePalette
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyle
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyles
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.GameMediaImage
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.finishesFor
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
@@ -54,7 +55,7 @@ fun CartridgeColorDialog(
 ) {
     val context = LocalContext.current
     val disc = remember(game.id) { isDiscMedia(game) }
-    val finishes = if (disc) CartridgeFinish.forDiscs else CartridgeFinish.forCartridges
+    val finishes = remember(game.id) { finishesFor(game) }
     val saved = remember(game.id) { CartridgeStyles.get(game) }
     var color by remember { mutableStateOf(saved?.color) }
     var finish by remember { mutableStateOf(saved?.finish?.takeIf { it in finishes } ?: CartridgeFinish.MATTE) }

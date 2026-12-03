@@ -94,7 +94,18 @@ private class Media(
     val recolor: Boolean = false,
     /** A disc in a jewel case: the disc ring is painted (owner, 2026-12-03). */
     val disc: Boolean = false,
-)
+    /** Already see-through plastic: no Clear finish (owner, 2026-12-03: Game Boy Color). */
+    val noClear: Boolean = false,
+) {
+    /** The finishes this media can take. */
+    val finishes: List<CartridgeFinish>
+        get() =
+            when {
+                disc -> CartridgeFinish.forDiscs
+                noClear -> CartridgeFinish.forCartridges - CartridgeFinish.CLEAR
+                else -> CartridgeFinish.forCartridges
+            }
+}
 
 private val DEFAULT_MEDIA = Media(R.drawable.media_a2600, R.drawable.media_a2600_label, true)
 
@@ -107,7 +118,7 @@ private fun mediaFor(game: Game): Media {
         SystemID.SNES -> Media(R.drawable.media_snes, R.drawable.media_snes_label, true)
         SystemID.GENESIS -> Media(R.drawable.media_genesis, R.drawable.media_genesis_label, true)
         SystemID.GB -> Media(R.drawable.media_gb, R.drawable.media_gb_label, true)
-        SystemID.GBC -> Media(R.drawable.media_gbc, R.drawable.media_gbc_label, true)
+        SystemID.GBC -> Media(R.drawable.media_gbc, R.drawable.media_gbc_label, true, noClear = true)
         SystemID.GBA -> Media(R.drawable.media_gba, R.drawable.media_gba_label, true)
         SystemID.N64 -> Media(R.drawable.media_n64, R.drawable.media_n64_label, true)
         SystemID.SMS -> Media(R.drawable.media_sms, null, true)
@@ -144,6 +155,9 @@ private fun mediaFor(game: Game): Media {
 /** Whether this game's cartridge (or disc) can be given a color. */
 fun isCartridgeColorable(game: Game): Boolean = mediaFor(game).recolor
 
+/** The finishes this game's cartridge or disc can take. */
+fun finishesFor(game: Game): List<CartridgeFinish> = mediaFor(game).finishes
+
 /** Whether this game's media is a disc (its color menu says "Disc color" and offers disc finishes). */
 fun isDiscMedia(game: Game): Boolean = mediaFor(game).disc
 
@@ -175,8 +189,8 @@ fun GameMediaImage(
 
     val context = LocalContext.current
     // Test (2026-11-20): no blank label; the whole cart, label area included, takes the colour.
-    // Discs only take a colour (owner, 2026-12-03): any finish saved earlier is drawn matte.
-    val shown = if (media.disc) style.copy(finish = CartridgeFinish.MATTE) else style
+    // A finish this media can't take (discs: colour only; GBC: no Clear) is drawn matte (owner, 2026-12-03).
+    val shown = if (style.finish in media.finishes) style else style.copy(finish = CartridgeFinish.MATTE)
     val painted = remember(media.res, shown) { CartridgeRecolor.shell(context, media.res, null, shown, media.disc) }
     val finish = shown.finish
     val color = CartridgePalette.colors[shown.color]
