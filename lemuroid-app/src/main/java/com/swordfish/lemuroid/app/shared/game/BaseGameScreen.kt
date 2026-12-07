@@ -10,6 +10,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +49,11 @@ fun BaseGameScreen(
                 CircularProgressIndicator()
 
                 val message = if (gameState is GameViewModelRetroGameView.GameState.Loading) gameState.message else null
+                // Keep the last message while it fades out: reading it with !! during the fade could crash.
+                var lastMessage by remember { mutableStateOf("") }
+                if (message != null) lastMessage = message
                 AnimatedVisibility(message != null) {
-                    Text(text = message!!, color = MaterialTheme.colorScheme.onBackground)
+                    Text(text = lastMessage, color = MaterialTheme.colorScheme.onBackground)
                 }
             }
         }
