@@ -118,7 +118,7 @@ fun CartridgeColorDialog(
                                         .weight(1f)
                                         .aspectRatio(1f)
                                         .clip(shape)
-                                        .background(swatchBrush(CartridgePalette.colors[index], finish))
+                                        .background(swatchBrush(swatchColor(index), finish))
                                         // Only the picked colour gets a ring: a 0 dp border still draws a hairline.
                                         .then(
                                             if (color == index) {
@@ -161,6 +161,15 @@ fun CartridgeColorDialog(
             }
         },
     )
+}
+
+/**
+ * The colour shown on a swatch. Black is drawn a touch lighter so it shows on the dark dialog; the cart
+ * itself still turns true black (owner, 2026-12-07).
+ */
+private fun swatchColor(index: Int): Color {
+    val color = CartridgePalette.colors[index]
+    return if (color == Color(0xFF2B2B2E)) Color(0xFF45454A) else color
 }
 
 private fun swatchBrush(
