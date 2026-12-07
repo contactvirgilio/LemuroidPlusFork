@@ -814,19 +814,23 @@ private fun StatesButtonBody(
         active = false,
         label = label,
         onClick = {
+            // During an auto-save the save is refused with a card, so no pulse (owner, 2026-12-07).
+            val busy = viewModel.isAutoSaveBusy()
             viewModel.quickSaveToNextSlot()
-            pulseJob?.cancel()
-            pulseJob =
-                scope.launch {
-                    // 4 smooth pulses colour <-> white over the 4 s the button is lit, ending white (owner, 2026-12-03).
-                    pressTint.snapTo(FAST_FORWARD_ACTIVE_COLOR)
-                    repeat(SAVE_PULSES) { k ->
-                        pressTint.animateTo(Color.White, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
-                        if (k < SAVE_PULSES - 1) {
-                            pressTint.animateTo(FAST_FORWARD_ACTIVE_COLOR, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
+            if (!busy) {
+                pulseJob?.cancel()
+                pulseJob =
+                    scope.launch {
+                        // 4 smooth pulses colour <-> white over the 4 s the button is lit, ending white (owner, 2026-12-03).
+                        pressTint.snapTo(FAST_FORWARD_ACTIVE_COLOR)
+                        repeat(SAVE_PULSES) { k ->
+                            pressTint.animateTo(Color.White, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
+                            if (k < SAVE_PULSES - 1) {
+                                pressTint.animateTo(FAST_FORWARD_ACTIVE_COLOR, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
+                            }
                         }
                     }
-                }
+            }
         },
     ) {
         Icon(

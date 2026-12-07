@@ -667,6 +667,11 @@ class BaseGameScreenViewModel(
     fun quickSaveToNextSlot() {
         // The Select+R1 combo also lands here on systems without save states (bug hunt 2026-11-27).
         if (!areStatesSupported() || loadingState.value || quickSaveInProgress) return
+        // No manual save while the game auto-saves (button and combo): say so instead (owner, 2026-12-07).
+        if (isAutoSaveBusy()) {
+            showCard(appContext.getString(R.string.game_card_auto_save_title), appContext.getString(R.string.game_card_auto_save_busy))
+            return
+        }
         quickSaveInProgress = true
         viewModelScope.launch {
             try {
@@ -821,6 +826,15 @@ class BaseGameScreenViewModel(
 
     private val autoSaveFlashes = MutableStateFlow(0)
 
+    /** A timed auto-save is being written, or its pulse is still showing (owner, 2026-12-07). */
+    @Volatile
+    private var autoSaving = false
+
+    @Volatile
+    private var autoSaveBusyUntil = 0L
+
+    fun isAutoSaveBusy(): Boolean = autoSaving || android.os.SystemClock.uptimeMillis() < autoSaveBusyUntil
+
     /** Counts screenshots taken; the game screen flashes white on each (visual confirmation). */
     private val screenshotFlashes = MutableStateFlow(0)
 
@@ -860,14 +874,18 @@ class BaseGameScreenViewModel(
                 if (playedMillis < AUTO_SAVE_INTERVAL_MILLIS) continue
                 if (lastPlayerInputAt <= lastAutoSaveAt) continue
                 try {
+                    autoSaving = true
                     val snapshot = saves.captureSaveSnapshot(true) ?: continue
                     saves.writeSaveSnapshot(snapshot)
                     if (snapshot.autoSave != null) {
                         saves.takeAutoSavePreview()
+                        autoSaveBusyUntil = android.os.SystemClock.uptimeMillis() + AUTO_SAVE_BUSY_MILLIS
                         autoSaveFlashes.value += 1
                     }
                 } catch (e: Throwable) {
                     Timber.e(e, "Timed auto-save failed")
+                } finally {
+                    autoSaving = false
                 }
                 lastAutoSaveAt = android.os.SystemClock.uptimeMillis()
                 playedMillis = 0L
@@ -882,5 +900,7 @@ class BaseGameScreenViewModel(
         private const val RUNTIME_SIZE_POLL_MILLIS = 500L
         const val CORE_PICTURE_SIZE_KEY = "pref_key_core_picture_size"
         private const val AUTO_SAVE_INTERVAL_MILLIS = 5 * 60_000L
+        // Same length as the auto-save pulse on the save shortcut (AUTO_SAVE_FLASH_MILLIS).
+        private const val AUTO_SAVE_BUSY_MILLIS = 3_000L
     }
 }
