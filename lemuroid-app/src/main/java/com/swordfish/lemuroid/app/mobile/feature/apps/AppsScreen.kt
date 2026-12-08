@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -49,8 +51,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.shared.ui.CenterCards
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LetterTileText
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.appLetters
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
+import com.swordfish.lemuroid.app.shared.tiles.SystemTileColors
+import com.swordfish.lemuroid.app.shared.ui.CenterCards
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -148,11 +153,25 @@ private fun AppTile(
                     .padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Image(
-                modifier = Modifier.size(52.dp),
-                bitmap = app.icon,
-                contentDescription = app.label,
-            )
+            if (SystemTileColors.letterApps) {
+                // Letter tile like the games' (owner, 2026-12-08): apps only have letters or their own icon.
+                val colors = SystemTileColors.forApp(app.packageName)
+                Box(
+                    modifier =
+                        Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(colors.base)),
+                ) {
+                    LetterTileText(appLetters(app.label), Color(colors.text))
+                }
+            } else {
+                Image(
+                    modifier = Modifier.size(52.dp),
+                    bitmap = app.icon,
+                    contentDescription = app.label,
+                )
+            }
             Text(
                 modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp),
                 text = app.label,

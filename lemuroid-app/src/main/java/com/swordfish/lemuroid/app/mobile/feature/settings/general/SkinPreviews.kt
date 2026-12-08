@@ -156,6 +156,8 @@ fun LibraryLookPicker(
     onStyle: (Int) -> Unit,
     onPastel: (Boolean) -> Unit,
     onLayout: (GamesViewMode) -> Unit,
+    letters: Boolean = false,
+    onLetters: (Boolean) -> Unit = {},
 ) {
     val colors = SystemTileColors.previewColors(pastel, PREVIEW_SYSTEMS).map { Color(it) }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -196,6 +198,29 @@ fun LibraryLookPicker(
             options = listOf(stringResource(R.string.settings_colours_original), stringResource(R.string.settings_colours_pastel)),
             selected = if (pastel) 1 else 0,
             onPick = { onPastel(it == 1) },
+        )
+        // Systems as pictures or letters, like game tiles (owner, 2026-12-08).
+        PickerRow(
+            title = stringResource(R.string.settings_title_system_icons),
+            options = listOf(stringResource(R.string.settings_icons_pictures), stringResource(R.string.settings_icons_letters)),
+            selected = if (letters) 1 else 0,
+            onPick = { onLetters(it == 1) },
+        )
+    }
+}
+
+/** Apps tab icons: the apps' own icons or letter tiles; no other styles (owner, 2026-12-08). */
+@Composable
+fun AppIconsPicker(
+    letters: Boolean,
+    onLetters: (Boolean) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        PickerRow(
+            title = stringResource(R.string.settings_title_app_icons),
+            options = listOf(stringResource(R.string.settings_icons_original), stringResource(R.string.settings_icons_letters)),
+            selected = if (letters) 1 else 0,
+            onPick = { onLetters(it == 1) },
         )
     }
 }

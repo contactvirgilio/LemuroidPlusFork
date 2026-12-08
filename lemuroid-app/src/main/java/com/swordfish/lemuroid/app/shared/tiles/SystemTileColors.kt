@@ -53,8 +53,23 @@ data class SystemTileColors(
 
         const val PASTEL_PREF_KEY = "pref_key_pastel_tiles"
 
+        /** Systems and apps can show letters instead of pictures (owner, 2026-12-08). Compose state. */
+        var letterSystems: Boolean by mutableStateOf(false)
+        var letterApps: Boolean by mutableStateOf(false)
+
+        const val LETTER_SYSTEMS_KEY = "pref_key_letter_systems"
+        const val LETTER_APPS_KEY = "pref_key_letter_apps"
+
         fun refresh(preferences: SharedPreferences) {
             pastelEnabled = preferences.getBoolean(PASTEL_PREF_KEY, false)
+            letterSystems = preferences.getBoolean(LETTER_SYSTEMS_KEY, false)
+            letterApps = preferences.getBoolean(LETTER_APPS_KEY, false)
+        }
+
+        /** Tile colours for an app: one of the systems' colours, picked from the app's name. */
+        fun forApp(key: String): SystemTileColors {
+            val systems = SystemID.values()
+            return forSystemId(systems[Math.floorMod(key.hashCode(), systems.size)].dbname)
         }
 
         private val PASTEL =

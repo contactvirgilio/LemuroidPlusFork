@@ -360,6 +360,11 @@
     <string name="settings_title_colours">Colores</string>
     <string name="settings_colours_original">Originales</string>
     <string name="settings_colours_pastel">Pastel</string>
+    <string name="settings_title_system_icons">Iconos de sistemas</string>
+    <string name="settings_title_app_icons">Iconos de apps</string>
+    <string name="settings_icons_pictures">Imágenes</string>
+    <string name="settings_icons_letters">Letras</string>
+    <string name="settings_icons_original">Originales</string>
     <string name="settings_title_button_mapping">Configurar botones</string>
     <string name="settings_description_button_mapping">Elige qué hace cada botón, para cada sistema. En un juego, el menú también puede hacerlo solo para ese juego.</string>
     <string name="game_menu_map_buttons">Configurar botones</string>

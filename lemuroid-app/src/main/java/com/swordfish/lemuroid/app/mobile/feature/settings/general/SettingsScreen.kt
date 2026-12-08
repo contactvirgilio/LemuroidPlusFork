@@ -156,6 +156,14 @@ private fun HomeScreenSettings(navController: NavController) {
                 subtitle = { Text(text = stringResource(id = R.string.settings_description_apps_tab)) },
             )
             if (appsTab.value) {
+                val letterApps = booleanPreferenceState(SystemTileColors.LETTER_APPS_KEY, false)
+                AppIconsPicker(
+                    letters = letterApps.value,
+                    onLetters = {
+                        letterApps.value = it
+                        SystemTileColors.letterApps = it
+                    },
+                )
                 LemuroidSettingsMenuLink(
                     title = { Text(text = stringResource(id = R.string.settings_title_hidden_apps)) },
                     subtitle = { Text(text = stringResource(id = R.string.settings_description_hidden_apps)) },
@@ -289,7 +297,13 @@ private fun LibraryLookSettings() {
         val cartridges = booleanPreferenceState(MediaViewSetting.KEY, false)
         val screenshots = booleanPreferenceState(ScreenshotManager.STYLE_KEY, false)
         val layout by GamesViewModeStore.get(context).collectAsState()
+        val letterSystems = booleanPreferenceState(SystemTileColors.LETTER_SYSTEMS_KEY, false)
         LibraryLookPicker(
+            letters = letterSystems.value,
+            onLetters = {
+                letterSystems.value = it
+                SystemTileColors.letterSystems = it
+            },
             style = if (cartridges.value) 1 else if (screenshots.value) 2 else 0,
             pastel = pastel.value,
             layout = layout,
