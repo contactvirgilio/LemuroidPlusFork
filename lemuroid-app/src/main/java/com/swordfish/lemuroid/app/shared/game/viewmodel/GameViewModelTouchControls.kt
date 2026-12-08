@@ -187,6 +187,11 @@ class GameViewModelTouchControls(
     }
 
     private fun handleVirtualInputButton(event: InputEvent.Button) {
+        // DS / 3DS swap screens button: handled here, never sent to the core.
+        if (event.id == com.swordfish.touchinput.radial.layouts.shared.ScreenSwapButton.KEYCODE) {
+            if (event.pressed) inputs.swapScreens()
+            return
+        }
         val action = if (event.pressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
         retroGameView.retroGameView?.sendKeyEvent(action, event.id)
     }

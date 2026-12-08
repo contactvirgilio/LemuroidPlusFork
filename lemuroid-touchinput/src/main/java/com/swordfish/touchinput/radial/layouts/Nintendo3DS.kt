@@ -15,6 +15,7 @@ import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonMenuPlaceho
 import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonR
 import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonSelect
 import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonStart
+import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonSwapScreens
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.touchinput.radial.ui.LemuroidButtonForeground
 import gg.padkit.PadKitScope
@@ -76,6 +77,8 @@ fun PadKitScope.Nintendo3DSRight(
                         .radialScale(2.2f),
             )
             SecondaryButtonMenu(settings)
+            // Swap screens in single screen (owner, 2026-12-08), in the spot mirroring the left stick.
+            SecondaryButtonSwapScreens(+80f - 180f)
         },
     )
 }

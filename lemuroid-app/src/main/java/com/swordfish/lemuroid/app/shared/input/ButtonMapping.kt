@@ -181,7 +181,7 @@ object ButtonMapping {
 
     // ---- Shortcuts (2026-11-22): button combos for the game menu, fast forward, save, load menu.
 
-    enum class Shortcut { MENU, FAST_FORWARD, SAVE_STATE, LOAD_MENU, SCREENSHOT }
+    enum class Shortcut { MENU, FAST_FORWARD, SAVE_STATE, LOAD_MENU, SCREENSHOT, SWAP_SCREENS }
 
     /** Defaults: hold Select and press another button. */
     val DEFAULT_SHORTCUTS: Map<Shortcut, Set<Int>> =
@@ -191,6 +191,8 @@ object ButtonMapping {
             Shortcut.SAVE_STATE to setOf(KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_R1),
             Shortcut.LOAD_MENU to setOf(KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_L1),
             Shortcut.SCREENSHOT to setOf(KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_L2),
+            // DS / 3DS single screen only (owner, 2026-12-08).
+            Shortcut.SWAP_SCREENS to setOf(KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_DPAD_DOWN),
         )
 
     const val GLOBAL_SHORTCUTS = "sc:all"

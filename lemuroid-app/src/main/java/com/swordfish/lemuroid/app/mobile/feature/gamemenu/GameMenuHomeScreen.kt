@@ -259,9 +259,11 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
 
     val isBoktai = remember(gameMenuRequest.game.id) { Boktai.isBoktai(context, gameMenuRequest.game) }
 
-    // DS: the core's screen layout is driven by our own Screens tile (single screen, R2 flips).
+    // DS and 3DS: the core's screen layout is driven by our own Screens tile (single screen, swap).
     val dsLayoutKey =
-        if (systemId == com.swordfish.lemuroid.lib.library.SystemID.NDS.dbname) {
+        if (systemId == com.swordfish.lemuroid.lib.library.SystemID.NDS.dbname ||
+            systemId == com.swordfish.lemuroid.lib.library.SystemID.NINTENDO_3DS.dbname
+        ) {
             com.swordfish.lemuroid.app.shared.game.DsSingleScreen.layoutKey(gameMenuRequest.coreConfig.coreID)
         } else {
             null

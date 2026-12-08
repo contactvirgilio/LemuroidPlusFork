@@ -222,7 +222,7 @@
     <string name="game_button_filter">Filtro</string>
     <string name="game_button_scaling">Escala</string>
     <string name="game_overlay_filter_title">Filtro %1$d</string>
-    <string name="game_overlay_ds_screen_title">Pantalla de la DS</string>
+    <string name="game_overlay_ds_screen_title">Pantalla</string>
     <string name="game_overlay_ds_screen_top">Pantalla de arriba</string>
     <string name="game_overlay_ds_screen_bottom">Pantalla de abajo</string>
     <string name="game_overlay_ds_screen_off">La pantalla única está desactivada (actívala en el menú del juego, en Pantallas)</string>
@@ -393,6 +393,7 @@
     <string name="sc_fast_forward">Avance rápido</string>
     <string name="sc_quick_save">Guardado rápido</string>
     <string name="sc_open_saves">Abrir partidas</string>
+    <string name="sc_swap_screens">Cambiar pantallas</string>
     <string name="sc_title">Atajos · todos los sistemas</string>
     <string name="sc_hint">Pulsa los botones a la vez. También puedes poner atajos propios para cada sistema o juego en su lista de botones.</string>
     <string name="sc_save_all">Guardar para todos los sistemas</string>

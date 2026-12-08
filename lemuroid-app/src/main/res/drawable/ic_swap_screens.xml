@@ -1,0 +1,6 @@
+<!-- Lemuroid Plus: swap DS / 3DS screens. One up-down arrow, same visual size as the mic and lid icons. -->
+<vector android:height="24dp" android:tint="#FFFFFF"
+    android:viewportHeight="24" android:viewportWidth="24"
+    android:width="24dp" xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="@android:color/white" android:pathData="M12,3L18,9L13.25,9L13.25,15L18,15L12,21L6,15L10.75,15L10.75,9L6,9Z"/>
+</vector>

@@ -25,7 +25,7 @@ object GamePreviewCropper {
             SystemID.WS, SystemID.WSC -> 14f / 9f
             SystemID.LYNX -> 160f / 102f
             SystemID.NDS -> if (DsSingleScreen.active) 4f / 3f else 2f / 3f // One screen, or two stacked
-            SystemID.NINTENDO_3DS -> 5f / 6f // Two screens stacked (default layout)
+            SystemID.NINTENDO_3DS -> if (DsSingleScreen.active) 5f / 3f else 5f / 6f // One screen, or two stacked
             SystemID.PSP -> 480f / 272f
             SystemID.FBNEO, SystemID.MAME2003PLUS -> null // Horizontal and vertical games
             else -> 4f / 3f

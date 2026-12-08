@@ -172,7 +172,7 @@ class GameDisplayOptions(
                 SystemID.PSX -> 240
                 SystemID.PSP -> 272
                 SystemID.NDS -> if (DsSingleScreen.active) 192 else 384
-                SystemID.NINTENDO_3DS -> 480
+                SystemID.NINTENDO_3DS -> if (DsSingleScreen.active) 240 else 480
                 SystemID.ATARI2600 -> 210
                 SystemID.ATARI7800 -> 223
                 SystemID.LYNX -> 102

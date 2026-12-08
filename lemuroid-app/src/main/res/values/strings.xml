@@ -273,7 +273,7 @@
     <string name="game_button_filter">Filter</string>
     <string name="game_button_scaling">Scaling</string>
     <string name="game_overlay_filter_title">Filter %1$d</string>
-    <string name="game_overlay_ds_screen_title">DS screen</string>
+    <string name="game_overlay_ds_screen_title">Screen</string>
     <string name="game_overlay_ds_screen_top">Top screen</string>
     <string name="game_overlay_ds_screen_bottom">Bottom screen</string>
     <string name="game_overlay_ds_screen_off">Single screen is off (turn it on in the game menu, under Screens)</string>
@@ -446,6 +446,7 @@
     <string name="sc_fast_forward">Fast forward</string>
     <string name="sc_quick_save">Quick save</string>
     <string name="sc_open_saves">Open saves</string>
+    <string name="sc_swap_screens">Swap screens</string>
     <string name="sc_title">Shortcuts · all systems</string>
     <string name="sc_hint">Press the buttons at the same time. You can also set separate shortcuts for each system or game in its button list.</string>
     <string name="sc_save_all">Save for all systems</string>

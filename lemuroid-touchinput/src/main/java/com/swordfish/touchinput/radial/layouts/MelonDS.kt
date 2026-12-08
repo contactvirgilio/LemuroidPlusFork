@@ -1,8 +1,6 @@
 package com.swordfish.touchinput.radial.layouts
 
 import android.view.KeyEvent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -17,6 +15,7 @@ import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonMenuPlaceho
 import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonR
 import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonSelect
 import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonStart
+import com.swordfish.touchinput.radial.layouts.shared.SecondaryButtonSwapScreens
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.touchinput.radial.ui.LemuroidButtonForeground
 import gg.padkit.PadKitScope
@@ -81,7 +80,8 @@ fun PadKitScope.MelonDSRight(
             SecondaryButtonR()
             SecondaryButtonStart(position = 2)
             SecondaryButtonMenu(settings)
-            Box(modifier = Modifier.fillMaxSize().radialPosition(-120f))
+            // The empty spot next to R holds the swap screens button in single screen (owner, 2026-12-08).
+            SecondaryButtonSwapScreens(-120f)
         },
     )
 }

@@ -222,7 +222,7 @@
     <string name="game_button_filter">Filtro</string>
     <string name="game_button_scaling">Escala</string>
     <string name="game_overlay_filter_title">Filtro %1$d</string>
-    <string name="game_overlay_ds_screen_title">Ecrã da DS</string>
+    <string name="game_overlay_ds_screen_title">Ecrã</string>
     <string name="game_overlay_ds_screen_top">Ecrã de cima</string>
     <string name="game_overlay_ds_screen_bottom">Ecrã de baixo</string>
     <string name="game_overlay_ds_screen_off">O ecrã único está desligado (ligue-o no menu do jogo, em Ecrãs)</string>
@@ -393,6 +393,7 @@
     <string name="sc_fast_forward">Avanço rápido</string>
     <string name="sc_quick_save">Gravação rápida</string>
     <string name="sc_open_saves">Abrir gravações</string>
+    <string name="sc_swap_screens">Trocar ecrãs</string>
     <string name="sc_title">Atalhos · todos os sistemas</string>
     <string name="sc_hint">Carregue nos botões ao mesmo tempo. Também pode definir atalhos próprios para cada sistema ou jogo, na lista de botões.</string>
     <string name="sc_save_all">Guardar para todos os sistemas</string>

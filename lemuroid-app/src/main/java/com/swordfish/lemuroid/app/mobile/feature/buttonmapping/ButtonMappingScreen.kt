@@ -589,6 +589,7 @@ private fun shortcutName(type: ButtonMapping.Shortcut) =
         ButtonMapping.Shortcut.SAVE_STATE -> com.swordfish.lemuroid.R.string.sc_quick_save
         ButtonMapping.Shortcut.LOAD_MENU -> com.swordfish.lemuroid.R.string.sc_open_saves
         ButtonMapping.Shortcut.SCREENSHOT -> com.swordfish.lemuroid.R.string.game_menu_screenshot
+        ButtonMapping.Shortcut.SWAP_SCREENS -> com.swordfish.lemuroid.R.string.sc_swap_screens
     }
 
 /** Keys of a combo in small boxes: Select + R1. Select is listed first. */
@@ -638,6 +639,13 @@ private fun ShortcutChip(
                 )
             ButtonMapping.Shortcut.SCREENSHOT ->
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.PhotoCamera, contentDescription = null, tint = ink, modifier = iconModifier)
+            ButtonMapping.Shortcut.SWAP_SCREENS ->
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(com.swordfish.lemuroid.R.drawable.ic_swap_screens),
+                    contentDescription = null,
+                    tint = ink,
+                    modifier = iconModifier,
+                )
         }
     }
 }
