@@ -413,7 +413,7 @@ private fun formatDuration(millis: Long): String {
     val minutes = totalMinutes % 60
     return when {
         hours >= 100 -> "${hours}h"
-        hours > 0 -> "${hours}h ${minutes.toString().padStart(2, '0')}m"
+        hours > 0 -> "${hours}h ${minutes}m"
         else -> "${minutes}m"
     }
 }
