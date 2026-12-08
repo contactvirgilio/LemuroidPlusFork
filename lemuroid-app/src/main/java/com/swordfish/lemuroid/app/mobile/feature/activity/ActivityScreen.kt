@@ -133,11 +133,21 @@ fun ActivityScreen(
                     data.games.toString(),
                     stringResource(R.string.activity_games_played),
                 )
-                StatCard(
-                    Modifier.weight(1f),
-                    formatDuration(state.allTimeTotal),
-                    stringResource(R.string.activity_total),
-                )
+                // On "All time" the total would repeat the first card: show the average per game instead
+                // (owner, 2026-12-08).
+                if (period == ActivityPeriod.ALL) {
+                    StatCard(
+                        Modifier.weight(1f),
+                        formatDuration(if (data.games > 0) data.total / data.games else 0L),
+                        stringResource(R.string.activity_per_game),
+                    )
+                } else {
+                    StatCard(
+                        Modifier.weight(1f),
+                        formatDuration(state.allTimeTotal),
+                        stringResource(R.string.activity_total),
+                    )
+                }
             }
         }
         item { BarChart(data.bars, data.labels, data.currentBar) }

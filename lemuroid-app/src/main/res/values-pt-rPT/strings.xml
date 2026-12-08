@@ -209,6 +209,7 @@
     <string name="activity_year">Ano</string>
     <string name="activity_games_played">Jogos jogados</string>
     <string name="activity_total">Total</string>
+    <string name="activity_per_game">Por jogo</string>
     <string name="activity_top_count">Top %1$d</string>
     <string name="activity_trophy_line">%1$s · %2$s · #%3$d de sempre</string>
     <string name="activity_trophy_bronze">Bronze</string>
