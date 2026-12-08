@@ -9,6 +9,17 @@ import com.swordfish.libretrodroid.ShaderConfig
 import timber.log.Timber
 
 object ShaderChooser {
+    /** Whether the device runs GLSL 3 (the better upscalers); learned when a game starts. */
+    @Volatile
+    private var glsl3 = false
+
+    /**
+     * The "Smooth" filter (the old HD mode, owner 2026-12-08): the edge-aware upscaler tuned for the
+     * system, the best quality the device can run.
+     */
+    fun smoothFor(systemId: SystemID): ShaderConfig =
+        getHDShaderForSystem(systemId, if (glsl3) HDModeQuality.HIGH else HDModeQuality.LOW)
+
     fun getShaderForSystem(
         context: Context,
         hdMode: Boolean,
@@ -19,14 +30,15 @@ object ShaderChooser {
         Timber.i(
             "Choosing shader for this config: screenFilter= $screenFilter hdMode=$hdMode hdModeQuality=$requestedHdModeQuality",
         )
+        glsl3 = context.getGLSLVersion() >= 3
         val hdModeQuality =
-            if (context.getGLSLVersion() >= 3) {
+            if (glsl3) {
                 requestedHdModeQuality
             } else {
                 HDModeQuality.LOW
             }
         return when {
-            hdMode -> getHDShaderForSystem(system, hdModeQuality)
+            hdMode -> getHDShaderForSystem(system.id, hdModeQuality)
             else ->
                 when (screenFilter) {
                     "crt" -> SCANLINES
@@ -76,7 +88,7 @@ object ShaderChooser {
     }
 
     private fun getHDShaderForSystem(
-        system: GameSystem,
+        system: SystemID,
         hdModeQuality: HDModeQuality,
     ): ShaderConfig {
         return when (hdModeQuality) {
@@ -86,7 +98,7 @@ object ShaderChooser {
         }
     }
 
-    private fun getLowQualityHdMode(system: GameSystem): ShaderConfig {
+    private fun getLowQualityHdMode(system: SystemID): ShaderConfig {
         val upscale8BitsMobile =
             ShaderConfig.CUT(
                 blendMinContrastEdge = 0.00f,
@@ -140,7 +152,7 @@ object ShaderChooser {
         )
     }
 
-    private fun getMediumQualityHdMode(system: GameSystem): ShaderConfig {
+    private fun getMediumQualityHdMode(system: SystemID): ShaderConfig {
         val upscale8BitsMobile =
             ShaderConfig.CUT2(
                 blendMinContrastEdge = 0.00f,
@@ -200,7 +212,7 @@ object ShaderChooser {
         )
     }
 
-    private fun getHighQualityHdMode(system: GameSystem): ShaderConfig {
+    private fun getHighQualityHdMode(system: SystemID): ShaderConfig {
         val upscale8BitsMobile =
             ShaderConfig.CUT3(
                 blendMinContrastEdge = 0.00f,
@@ -261,7 +273,7 @@ object ShaderChooser {
     }
 
     private fun getConfigForSystem(
-        system: GameSystem,
+        system: SystemID,
         upscale16BitsMobile: ShaderConfig,
         upscale8BitsMobile: ShaderConfig,
         upscale32Bits: ShaderConfig,
@@ -269,7 +281,7 @@ object ShaderChooser {
         upscale8Bits: ShaderConfig,
         modern: ShaderConfig,
     ): ShaderConfig {
-        return when (system.id) {
+        return when (system) {
             SystemID.GBA -> upscale16BitsMobile
             SystemID.GBC -> upscale8BitsMobile
             SystemID.GB -> upscale8BitsMobile

@@ -166,7 +166,7 @@
     <string name="lemuroid_crash_disclamer">O emulador teve um problema e parou. Se continuar a acontecer, experimente:\n• Manter o jogo premido e escolher Recomeçar, para começar do zero em vez da gravação automática\n• Experimentar outro emulador em Definições → Escolher emuladores\n• Limpar a cache da app nas definições do Android\n\nSe nada ajudar, este jogo pode não funcionar com este emulador no seu aparelho.</string>
     <string name="shader_filter_names_auto">Auto</string>
     <string name="shader_filter_names_sharp">Sharp</string>
-    <string name="shader_filter_names_smooth">Smooth</string>
+    <string name="shader_filter_names_smooth">Soft</string>
     <string name="shader_filter_names_crt">CRT</string>
     <string name="shader_filter_names_lcd">LCD</string>
     <string name="viewport_alignment_names_top">Cima</string>
@@ -227,7 +227,9 @@
     <string name="game_overlay_ds_screen_off">O ecrã único está desligado (ligue-o no menu do jogo, em Ecrãs)</string>
     <string name="game_overlay_scaling_title">Escala %1$d</string>
     <string name="game_filter_sharp">Sharp</string>
-    <string name="game_filter_smooth">Smooth</string>
+    <string name="game_filter_smooth">Soft</string>
+    <string name="game_filter_hd_smooth">Smooth</string>
+    <string name="game_filter_composite">Composite</string>
     <string name="game_filter_lcd">LCD</string>
     <string name="game_filter_scan_25">Scanlines 25%</string>
     <string name="game_filter_scan_50">Scanlines 50%</string>

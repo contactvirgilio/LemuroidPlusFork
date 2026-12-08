@@ -29,7 +29,14 @@ class GameDisplayOptions(
         private val baseShader: ShaderConfig,
     ) {
         SHARP(R.string.game_filter_sharp, ShaderConfig.Sharp),
+        // "Smooth" (2026-12-08, owner): the old HD mode back as a filter, the edge-aware upscaler tuned per
+        // system (ShaderChooser.smoothFor). The plain bilinear filter below is now called "Soft".
+        HD_SMOOTH(R.string.game_filter_hd_smooth, ShaderConfig.CUT()),
         SMOOTH(R.string.game_filter_smooth, ShaderConfig.Default),
+
+        // Composite (2026-12-08, owner): TV-cable blend of each pixel with its side neighbours, so
+        // 1-pixel dithering melts into the colour it fakes. TV consoles only.
+        COMPOSITE(R.string.game_filter_composite, ShaderConfig.Scanlines(strength = 0f, boost = 0f, composite = true)),
 
         // Handheld screens (2026-11-23): an even 1 px pixel grid with a look per system, and Sunlit
         // (soft pixel shadows on a paper-like back layer, Game Boy and Game Boy Color only).
@@ -51,6 +58,7 @@ class GameDisplayOptions(
         fun shaderFor(systemId: SystemID): ShaderConfig =
             when (val base = baseShader) {
                 is ShaderConfig.Handheld -> base.copy(screen = handheldScreen(systemId))
+                is ShaderConfig.CUT -> ShaderChooser.smoothFor(systemId)
                 else -> base
             }
 
@@ -67,6 +75,7 @@ class GameDisplayOptions(
                             else -> LCD
                         }
                     ShaderConfig.LCD -> LCD
+                    is ShaderConfig.CUT, is ShaderConfig.CUT2, is ShaderConfig.CUT3 -> HD_SMOOTH
                     else -> values().firstOrNull { it.baseShader == shader }
                 }
         }
@@ -103,6 +112,7 @@ class GameDisplayOptions(
     private fun offers(filter: Filter): Boolean =
         when (filter) {
             Filter.LCD -> hasLcd(systemId)
+            Filter.COMPOSITE -> hasComposite(systemId)
             Filter.SUNLIT, Filter.SUNLIT_BRIGHT, Filter.LCD_SUNLIT_BRIGHT, Filter.SCAN_SUNLIT_BRIGHT -> hasSunlit(systemId)
             else -> true
         }
@@ -297,6 +307,14 @@ class GameDisplayOptions(
 
 /** Systems whose real screen was an LCD with a visible grid: only these get the LCD filter. */
 fun hasLcd(systemId: SystemID): Boolean = systemId == SystemID.GB || systemId == SystemID.GBC || systemId == SystemID.GBA
+
+/** Composite is for TV consoles and arcade, not handheld screens (owner, 2026-12-08). */
+fun hasComposite(systemId: SystemID): Boolean =
+    systemId !in
+        setOf(
+            SystemID.GB, SystemID.GBC, SystemID.GBA, SystemID.GG, SystemID.NDS, SystemID.NINTENDO_3DS, SystemID.PSP,
+            SystemID.LYNX, SystemID.NGP, SystemID.NGC, SystemID.WS, SystemID.WSC,
+        )
 
 /** Sunlit (soft pixel shadows) is offered for Game Boy and Game Boy Color only (owner, 2026-11-23). */
 fun hasSunlit(systemId: SystemID): Boolean = systemId == SystemID.GB || systemId == SystemID.GBC

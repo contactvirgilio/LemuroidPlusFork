@@ -406,10 +406,10 @@ index dc8e5a9..4f748d1 100644
  
  }
 diff --git a/libretrodroid/src/main/cpp/shadermanager.cpp b/libretrodroid/src/main/cpp/shadermanager.cpp
-index b853a6a..363598e 100644
+index b853a6a..4505b14 100644
 --- a/libretrodroid/src/main/cpp/shadermanager.cpp
 +++ b/libretrodroid/src/main/cpp/shadermanager.cpp
-@@ -125,6 +125,254 @@ const std::string ShaderManager::lcdShaderFragment =
+@@ -125,6 +125,269 @@ const std::string ShaderManager::lcdShaderFragment =
      "  gl_FragColor = vec4(mix(texel, mix(pixelLow, pixelHigh, mask), screenMaskStrength), 1.0);\n"
      "}\n";
  
@@ -419,6 +419,9 @@ index b853a6a..363598e 100644
 +// its own height (3 samples), so fractional scales (e.g. 3.5x) stay smooth instead of stepping.
 +// Pixels stay sharp across. Below about 2 screen rows per game row the lines fade out.
 +// USE_MASK adds a soft aperture grille (every third screen column favours red, green or blue).
++// COMPOSITE: like a TV's composite cable, each game pixel blends with its left and right neighbours
++// (1/4, 1/2, 1/4), so 1-pixel dithering (Sega waterfalls, SNES see-through effects) melts into the
++// colour it was drawn to fake. Own implementation (Lemuroid Plus, 2026-12-08).
 +const std::unordered_map<std::string, std::string> ShaderManager::scanlinesParams = {
 +    { "SCAN_STRENGTH", "0.5" },
 +    { "SCAN_BOOST", "0.1" },
@@ -426,6 +429,7 @@ index b853a6a..363598e 100644
 +    { "BEAM_MAX", "0.28" },
 +    { "USE_MASK", "0" },
 +    { "MASK_STRENGTH", "0.2" },
++    { "COMPOSITE", "0" },
 +};
 +
 +const std::string ShaderManager::scanlinesFragment =
@@ -445,10 +449,21 @@ index b853a6a..363598e 100644
 +    "\n"
 +    "HIGHP float sharpX;\n"
 +    "\n"
++    "lowp vec3 fetch(HIGHP float v) {\n"
++    "#if COMPOSITE\n"
++    "  HIGHP float dx = 1.0 / textureSize.x;\n"
++    "  return 0.25 * texture2D(texture, vec2(sharpX - dx, v)).rgb\n"
++    "       + 0.5 * texture2D(texture, vec2(sharpX, v)).rgb\n"
++    "       + 0.25 * texture2D(texture, vec2(sharpX + dx, v)).rgb;\n"
++    "#else\n"
++    "  return texture2D(texture, vec2(sharpX, v)).rgb;\n"
++    "#endif\n"
++    "}\n"
++    "\n"
 +    "lowp vec3 beam(HIGHP float y) {\n"
 +    "  HIGHP float row = floor(y);\n"
 +    "  mediump float d = y - row - 0.5;\n"
-+    "  lowp vec3 c = texture2D(texture, vec2(sharpX, (row + 0.5) / textureSize.y)).rgb;\n"
++    "  lowp vec3 c = fetch((row + 0.5) / textureSize.y);\n"
 +    "  mediump float luma = dot(c, vec3(0.299, 0.587, 0.114));\n"
 +    "  mediump float w = mix(BEAM_MIN, BEAM_MAX, luma);\n"
 +    "  mediump float profile = exp(-(d * d) / (2.0 * w * w));\n"
@@ -463,7 +478,7 @@ index b853a6a..363598e 100644
 +    "\n"
 +    "  HIGHP float y = screenCoords.y;\n"
 +    "  lowp vec3 beams = (beam(y - px / 3.0) + beam(y) + beam(y + px / 3.0)) / 3.0;\n"
-+    "  lowp vec3 plain = texture2D(texture, vec2(sharpX, (floor(y) + 0.5) / textureSize.y)).rgb;\n"
++    "  lowp vec3 plain = fetch((floor(y) + 0.5) / textureSize.y);\n"
 +    "\n"
 +    "  mediump float strength = SCAN_STRENGTH * smoothstep(1.5, 2.5, screenDensity);\n"
 +    "  lowp vec3 color = mix(plain, beams, strength) * (1.0 + SCAN_BOOST * smoothstep(1.5, 2.5, screenDensity));\n"
@@ -664,7 +679,7 @@ index b853a6a..363598e 100644
  const std::string ShaderManager::defaultSharpFragment =
      "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
      "#define HIGHP highp\n"
-@@ -1545,6 +1793,16 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
+@@ -1545,6 +1808,16 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
          return { { { defaultShaderVertex, defaultSharpFragment, true, 1.0 } }, true };
      }
  
@@ -931,7 +946,7 @@ index e567388..8b715d2 100644
  
      void updateForegroundVertices();
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-index 7eb8602..cac9e04 100644
+index 7eb8602..354a358 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 @@ -71,6 +71,21 @@ class GLRetroView(
@@ -1008,7 +1023,7 @@ index 7eb8602..cac9e04 100644
      override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
          val mappedKey = GamepadsManager.getGamepadKeyEvent(keyCode)
          val port = (event?.device?.controllerNumber ?: 0) - 1
-@@ -413,6 +466,32 @@ class GLRetroView(
+@@ -413,6 +466,33 @@ class GLRetroView(
              is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
              is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
              is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
@@ -1019,6 +1034,7 @@ index 7eb8602..cac9e04 100644
 +                    LibretroDroid.SHADER_SCANLINES_PARAM_BOOST to toParam(config.boost),
 +                    LibretroDroid.SHADER_SCANLINES_PARAM_USE_MASK to toParam(config.mask),
 +                    LibretroDroid.SHADER_SCANLINES_PARAM_MASK_STRENGTH to toParam(config.maskStrength),
++                    LibretroDroid.SHADER_SCANLINES_PARAM_COMPOSITE to toParam(config.composite),
 +                )
 +            )
 +            is ShaderConfig.Handheld -> GLRetroShader(
@@ -1042,10 +1058,10 @@ index 7eb8602..cac9e04 100644
                  LibretroDroid.SHADER_UPSCALE_CUT,
                  buildParams(
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
-index 50eafa1..54aa62a 100644
+index 50eafa1..bedf275 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
-@@ -37,6 +37,26 @@ public class LibretroDroid {
+@@ -37,6 +37,27 @@ public class LibretroDroid {
      public static final int SHADER_UPSCALE_CUT = 4;
      public static final int SHADER_UPSCALE_CUT2 = 5;
      public static final int SHADER_UPSCALE_CUT3 = 6;
@@ -1069,10 +1085,11 @@ index 50eafa1..54aa62a 100644
 +    public static final String SHADER_SCANLINES_PARAM_BOOST = "SCAN_BOOST";
 +    public static final String SHADER_SCANLINES_PARAM_USE_MASK = "USE_MASK";
 +    public static final String SHADER_SCANLINES_PARAM_MASK_STRENGTH = "MASK_STRENGTH";
++    public static final String SHADER_SCANLINES_PARAM_COMPOSITE = "COMPOSITE";
  
      public static final String SHADER_UPSCALE_CUT_PARAM_USE_DYNAMIC_BLEND = "USE_DYNAMIC_BLEND";
      public static final String SHADER_UPSCALE_CUT_PARAM_BLEND_MIN_CONTRAST_EDGE = "BLEND_MIN_CONTRAST_EDGE";
-@@ -127,6 +147,8 @@ public class LibretroDroid {
+@@ -127,6 +148,8 @@ public class LibretroDroid {
  
      public static native void updateVariable(Variable variable);
      public static native Variable[] getVariables();
@@ -1081,7 +1098,7 @@ index 50eafa1..54aa62a 100644
  
      public static native int availableDisks();
      public static native int currentDisk();
-@@ -139,6 +161,22 @@ public class LibretroDroid {
+@@ -139,6 +162,22 @@ public class LibretroDroid {
  
      public static native void refreshAspectRatio();
  
@@ -1105,10 +1122,10 @@ index 50eafa1..54aa62a 100644
      public static native void setControllerType(int port, int type);
  }
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
-index 5bf4514..f150fa0 100644
+index 5bf4514..a216497 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
-@@ -24,6 +24,31 @@ sealed interface ShaderConfig {
+@@ -24,6 +24,33 @@ sealed interface ShaderConfig {
      object LCD : ShaderConfig
      object Sharp : ShaderConfig
  
@@ -1118,6 +1135,8 @@ index 5bf4514..f150fa0 100644
 +        val boost: Float = 0.1f,
 +        val mask: Boolean = false,
 +        val maskStrength: Float = 0.2f,
++        // Lemuroid Plus: composite-cable blend of each pixel with its side neighbours.
++        val composite: Boolean = false,
 +    ) : ShaderConfig
 +
 +    /**

@@ -213,7 +213,7 @@
 
     <string name="shader_filter_names_auto">Auto</string>
     <string name="shader_filter_names_sharp">Sharp</string>
-    <string name="shader_filter_names_smooth">Smooth</string>
+    <string name="shader_filter_names_smooth">Soft</string>
     <string name="shader_filter_names_crt">CRT</string>
     <string name="shader_filter_names_lcd">LCD</string>
 
@@ -278,7 +278,9 @@
     <string name="game_overlay_ds_screen_off">Single screen is off (turn it on in the game menu, under Screens)</string>
     <string name="game_overlay_scaling_title">Scaling %1$d</string>
     <string name="game_filter_sharp">Sharp</string>
-    <string name="game_filter_smooth">Smooth</string>
+    <string name="game_filter_smooth">Soft</string>
+    <string name="game_filter_hd_smooth">Smooth</string>
+    <string name="game_filter_composite">Composite</string>
     <string name="game_filter_lcd">LCD</string>
     <string name="game_filter_scan_25" formatted="false">Scanlines 25%</string>
     <string name="game_filter_scan_50" formatted="false">Scanlines 50%</string>
