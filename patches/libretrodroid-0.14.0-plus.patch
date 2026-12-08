@@ -1,5 +1,5 @@
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
-index 941de81..c4f38b0 100644
+index 941de81..3e692ac 100644
 --- a/libretrodroid/src/main/cpp/environment.cpp
 +++ b/libretrodroid/src/main/cpp/environment.cpp
 @@ -47,6 +47,7 @@ void Environment::deinitialize() {
@@ -10,7 +10,26 @@ index 941de81..c4f38b0 100644
  
      savesDirectory = std::string();
      systemDirectory = std::string();
-@@ -236,9 +237,18 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -146,6 +147,18 @@ bool Environment::environment_handle_set_controller_info(const struct retro_cont
+ }
+ 
+ bool Environment::environment_handle_set_hw_render(struct retro_hw_render_callback* hw_render_callback) {
++    // Lemuroid Plus: only OpenGL (ES) contexts exist here. Saying yes to Vulkan made cores that ask
++    // for it (Azahar on Android) crash; refusing lets them fail politely or fall back.
++    switch (hw_render_callback->context_type) {
++        case RETRO_HW_CONTEXT_OPENGL:
++        case RETRO_HW_CONTEXT_OPENGLES2:
++        case RETRO_HW_CONTEXT_OPENGL_CORE:
++        case RETRO_HW_CONTEXT_OPENGLES3:
++        case RETRO_HW_CONTEXT_OPENGLES_VERSION:
++            break;
++        default:
++            return false;
++    }
+     useHWAcceleration = true;
+     useDepth = hw_render_callback->depth;
+     useStencil = hw_render_callback->stencil;
+@@ -236,9 +249,18 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
              return true;
          }
  
@@ -31,7 +50,7 @@ index 941de81..c4f38b0 100644
  
          case RETRO_ENVIRONMENT_GET_VARIABLE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VARIABLE");
-@@ -480,3 +490,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
+@@ -480,3 +502,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
  void Environment::setEnableMicrophone(bool value) {
      this->enableMicrophone = value;
  }
