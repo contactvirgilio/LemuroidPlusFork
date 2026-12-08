@@ -386,9 +386,11 @@ private fun GameOverlayButtons(
         delay(AUTO_SAVE_FLASH_MILLIS)
         saveFlash = null
     }
-    LaunchedEffect(screenTouches, muteNudges) {
+    // Not nested, a volume key while muted lights only the speaker (MuteButton), not the whole row
+    // (owner, 2026-12-08). Nested shortcuts stay a little longer before hiding (owner, 2026-12-08).
+    LaunchedEffect(screenTouches, if (nested) muteNudges else 0) {
         awake = true
-        delay(OVERLAY_BUTTONS_IDLE_MILLIS)
+        delay(if (nested) NESTED_IDLE_MILLIS else OVERLAY_BUTTONS_IDLE_MILLIS)
         awake = false
         open = false
         peekMute = false
@@ -398,7 +400,7 @@ private fun GameOverlayButtons(
     // staying open for good, e.g. after turning fast forward on and off (owner, 2026-11-27).
     LaunchedEffect(open, ShortcutPress.taps) {
         if (!open) return@LaunchedEffect
-        delay(OVERLAY_BUTTONS_IDLE_MILLIS)
+        delay(NESTED_IDLE_MILLIS)
         open = false
     }
     val alpha by animateFloatAsState(
@@ -730,6 +732,8 @@ private fun OverlayButton(
     active: Boolean,
     label: String,
     onClick: () -> Unit,
+    // Changes when something other than a tap should light only this shortcut (volume key while muted).
+    wake: Int = 0,
     content: @Composable () -> Unit,
 ) {
     // Tapped directly: only this shortcut lights up for a while, the others stay faded (owner, 2026-11-26).
@@ -745,8 +749,8 @@ private fun OverlayButton(
         }
     }
     var litNow by remember { mutableStateOf(false) }
-    LaunchedEffect(lit) {
-        if (lit == 0) return@LaunchedEffect
+    LaunchedEffect(lit, wake) {
+        if (lit == 0 && wake == 0) return@LaunchedEffect
         litNow = true
         delay(OVERLAY_BUTTONS_IDLE_MILLIS)
         litNow = false
@@ -846,8 +850,9 @@ private fun StatesButtonBody(
 @Composable
 private fun MuteButton(viewModel: BaseGameScreenViewModel) {
     val audioEnabled = viewModel.isAudioEnabled().collectAsState(true).value
+    val muteNudges = viewModel.getMuteNudges().collectAsState().value
     val label = stringResource(com.swordfish.lemuroid.R.string.game_menu_mute_audio)
-    OverlayButton(active = !audioEnabled, label = label, onClick = { viewModel.toggleMute() }) {
+    OverlayButton(active = !audioEnabled, label = label, onClick = { viewModel.toggleMute() }, wake = muteNudges) {
         Icon(
             modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
             imageVector =
@@ -892,6 +897,9 @@ private fun FastForwardButtonBody(
 }
 
 private const val OVERLAY_BUTTONS_IDLE_MILLIS = 4_000L
+
+/** Nested shortcuts (open grid, popped-out icons) stay a little longer before hiding (owner, 2026-12-08). */
+private const val NESTED_IDLE_MILLIS = 6_000L
 private const val TOUCH_CONTROL_CHECK_MILLIS = 80L
 private const val AUTO_SAVE_FLASH_MILLIS = 3_000L
 private const val AUTO_SAVE_PULSE_MILLIS = 500
