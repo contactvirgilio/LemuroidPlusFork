@@ -205,6 +205,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         super.onResume()
         // Screenshots taken in the game (another process) show up when the library comes back.
         com.swordfish.lemuroid.app.shared.screenshots.ScreenshotManager.refresh()
+        // A game that crashed inside its emulator only kills the game process: the app itself keeps
+        // running, so check for it each time the library comes back (2026-12-09).
+        com.swordfish.lemuroid.app.shared.CrashLog.recordPreviousExits(applicationContext)
         SystemTileColors.refresh(SharedPreferencesHelper.getSharedPreferences(applicationContext))
         // First launch after a reinstall: bring back the settings kept in Lemuroid/settings as soon
         // as "All files access" is allowed, then reload so they take effect.
