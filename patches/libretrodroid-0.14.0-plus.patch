@@ -1,8 +1,40 @@
+diff --git a/libretrodroid/src/main/cpp/CMakeLists.txt b/libretrodroid/src/main/cpp/CMakeLists.txt
+index 5a845df..4295f0d 100644
+--- a/libretrodroid/src/main/cpp/CMakeLists.txt
++++ b/libretrodroid/src/main/cpp/CMakeLists.txt
+@@ -4,6 +4,8 @@ cmake_minimum_required(VERSION 3.13.2)
+ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 -Wall")
+ 
+ add_definitions("-DVFS_FRONTEND -DHAVE_STRL")
++# Lemuroid Plus: Vulkan cores. The loader is opened at run time, so no prototypes and no link.
++add_definitions("-DVK_NO_PROTOTYPES -DVK_USE_PLATFORM_ANDROID_KHR")
+ 
+ # Let's include oboe
+ set (OBOE_DIR oboe)
+@@ -45,6 +47,10 @@ add_library(libretrodroid SHARED
+         renderers/es2/imagerendereres2.cpp
+         renderers/es3/imagerendereres3.h
+         renderers/es3/imagerendereres3.cpp
++        renderers/vulkan/vulkancontext.h
++        renderers/vulkan/vulkancontext.cpp
++        renderers/vulkan/vulkanrenderer.h
++        renderers/vulkan/vulkanrenderer.cpp
+         audio.h
+         audio.cpp
+         resamplers/resampler.h
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
-index 941de81..3e692ac 100644
+index 941de81..e2527c7 100644
 --- a/libretrodroid/src/main/cpp/environment.cpp
 +++ b/libretrodroid/src/main/cpp/environment.cpp
-@@ -47,6 +47,7 @@ void Environment::deinitialize() {
+@@ -30,6 +30,7 @@
+ #include "environment.h"
+ #include "vfs/vfs.h"
+ #include "microphone/microphoneinterface.h"
++#include "renderers/vulkan/vulkancontext.h"
+ 
+ void Environment::initialize(
+     const std::string &requiredSystemDirectory,
+@@ -47,6 +48,7 @@ void Environment::deinitialize() {
      hw_context_destroy = nullptr;
  
      retro_disk_control_callback = nullptr;
@@ -10,12 +42,20 @@ index 941de81..3e692ac 100644
  
      savesDirectory = std::string();
      systemDirectory = std::string();
-@@ -146,6 +147,18 @@ bool Environment::environment_handle_set_controller_info(const struct retro_cont
+@@ -54,6 +56,7 @@ void Environment::deinitialize() {
+ 
+     pixelFormat = RETRO_PIXEL_FORMAT_RGB565;
+     useHWAcceleration = false;
++    useVulkan = false;
+     useDepth = false;
+     useStencil = false;
+     bottomLeftOrigin = false;
+@@ -146,6 +149,27 @@ bool Environment::environment_handle_set_controller_info(const struct retro_cont
  }
  
  bool Environment::environment_handle_set_hw_render(struct retro_hw_render_callback* hw_render_callback) {
-+    // Lemuroid Plus: only OpenGL (ES) contexts exist here. Saying yes to Vulkan made cores that ask
-+    // for it (Azahar on Android) crash; refusing lets them fail politely or fall back.
++    // Lemuroid Plus: OpenGL (ES) contexts, and Vulkan when the device has it (the core's frame is
++    // copied into a buffer OpenGL draws; see renderers/vulkan). Anything else is refused.
 +    switch (hw_render_callback->context_type) {
 +        case RETRO_HW_CONTEXT_OPENGL:
 +        case RETRO_HW_CONTEXT_OPENGLES2:
@@ -23,13 +63,22 @@ index 941de81..3e692ac 100644
 +        case RETRO_HW_CONTEXT_OPENGLES3:
 +        case RETRO_HW_CONTEXT_OPENGLES_VERSION:
 +            break;
++        case RETRO_HW_CONTEXT_VULKAN:
++            if (!libretrodroid::VulkanContext::get().isSupported()) return false;
++            useVulkan = true;
++            useDepth = false;
++            useStencil = false;
++            bottomLeftOrigin = false;
++            hw_context_destroy = hw_render_callback->context_destroy;
++            hw_context_reset = hw_render_callback->context_reset;
++            return true;
 +        default:
 +            return false;
 +    }
      useHWAcceleration = true;
      useDepth = hw_render_callback->depth;
      useStencil = hw_render_callback->stencil;
-@@ -236,9 +249,18 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -236,9 +260,18 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
              return true;
          }
  
@@ -50,7 +99,51 @@ index 941de81..3e692ac 100644
  
          case RETRO_ENVIRONMENT_GET_VARIABLE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VARIABLE");
-@@ -480,3 +502,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
+@@ -327,6 +360,32 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+             *((unsigned*) data) = language;
+             return true;
+ 
++        // Lemuroid Plus: Vulkan cores (see renderers/vulkan).
++        case RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE: {
++            auto& vulkan = libretrodroid::VulkanContext::get();
++            if (!useVulkan || !vulkan.isCreated()) return false;
++            *static_cast<const struct retro_hw_render_interface**>(data) =
++                reinterpret_cast<const struct retro_hw_render_interface*>(vulkan.getInterface());
++            return true;
++        }
++
++        case RETRO_ENVIRONMENT_SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE:
++            libretrodroid::VulkanContext::get().setNegotiationInterface(
++                static_cast<const struct retro_hw_render_context_negotiation_interface*>(data)
++            );
++            return true;
++
++        case RETRO_ENVIRONMENT_GET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_SUPPORT: {
++            auto iface = static_cast<struct retro_hw_render_context_negotiation_interface*>(data);
++            if (iface->interface_type != RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN) {
++                iface->interface_version = 0;
++                return true;
++            }
++            // Only create_device (v1) is used; v2's create_instance / create_device2 are not.
++            iface->interface_version = 1;
++            return true;
++        }
++
+         case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:
+             LOGD("Called RETRO_ENVIRONMENT_GET_VFS_INTERFACE");
+             return environment_handle_get_vfs_interface(static_cast<struct retro_vfs_interface_info*>(data));
+@@ -387,6 +446,10 @@ bool Environment::isUseHwAcceleration() const {
+     return useHWAcceleration;
+ }
+ 
++bool Environment::isUseVulkan() const {
++    return useVulkan;
++}
++
+ bool Environment::isUseDepth() const {
+     return useDepth;
+ }
+@@ -480,3 +543,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
  void Environment::setEnableMicrophone(bool value) {
      this->enableMicrophone = value;
  }
@@ -59,10 +152,18 @@ index 941de81..3e692ac 100644
 +    return inputDescriptors;
 +}
 diff --git a/libretrodroid/src/main/cpp/environment.h b/libretrodroid/src/main/cpp/environment.h
-index 9f4a06c..200e7fc 100644
+index 9f4a06c..b62ab6c 100644
 --- a/libretrodroid/src/main/cpp/environment.h
 +++ b/libretrodroid/src/main/cpp/environment.h
-@@ -106,6 +106,8 @@ public:
+@@ -88,6 +88,7 @@ public:
+ 
+     int getPixelFormat() const;
+     bool isUseHwAcceleration() const;
++    bool isUseVulkan() const;
+     bool isUseDepth() const;
+     bool isUseStencil() const;
+     bool isBottomLeftOrigin() const;
+@@ -106,6 +107,8 @@ public:
  
      const std::vector<struct Variable> getVariables() const;
  
@@ -71,7 +172,15 @@ index 9f4a06c..200e7fc 100644
      const std::vector<std::vector<struct Controller>> &getControllers() const;
  
  private:
-@@ -148,6 +150,7 @@ private:
+@@ -130,6 +133,7 @@ private:
+ 
+     int pixelFormat = RETRO_PIXEL_FORMAT_RGB565;
+     bool useHWAcceleration = false;
++    bool useVulkan = false;
+     bool useDepth = false;
+     bool useStencil = false;
+     bool bottomLeftOrigin = false;
+@@ -148,6 +152,7 @@ private:
      bool dirtyVariables = false;
  
      std::vector<std::vector<struct Controller>> controllers;
@@ -169,7 +278,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..319610f 100644
+index 60640c4..c16cddc 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,6 +19,7 @@
@@ -180,7 +289,32 @@ index 60640c4..319610f 100644
  #include <string>
  #include <utility>
  #include <vector>
-@@ -217,6 +218,8 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -40,6 +41,7 @@
+ #include "renderers/es3/framebufferrenderer.h"
+ #include "renderers/es2/imagerendereres2.h"
+ #include "renderers/es3/imagerendereres3.h"
++#include "renderers/vulkan/vulkancontext.h"
+ #include "utils/utils.h"
+ #include "utils/rect.h"
+ #include "errorcodes.h"
+@@ -201,9 +203,15 @@ void LibretroDroid::onSurfaceCreated() {
+         Environment::getInstance().isUseDepth(),
+         Environment::getInstance().isUseStencil(),
+         openglESVersion,
+-        Environment::getInstance().getPixelFormat()
++        Environment::getInstance().getPixelFormat(),
++        Environment::getInstance().isUseVulkan()
+     };
+ 
++    // Lemuroid Plus: a Vulkan core gets its device before its context_reset runs.
++    if (Environment::getInstance().isUseVulkan() && !VulkanContext::get().create()) {
++        LOGE("Vulkan device could not be created");
++    }
++
+     auto newVideo = new Video(
+         renderingOptions,
+         fragmentShaderConfig,
+@@ -217,6 +225,8 @@ void LibretroDroid::onSurfaceCreated() {
      );
  
      video = std::unique_ptr<Video>(newVideo);
@@ -189,7 +323,16 @@ index 60640c4..319610f 100644
  
      if (Environment::getInstance().getHwContextReset() != nullptr) {
          Environment::getInstance().getHwContextReset()();
-@@ -479,6 +482,8 @@ void LibretroDroid::step() {
+@@ -417,6 +427,8 @@ void LibretroDroid::destroy() {
+     core->retro_deinit();
+ 
+     video = nullptr;
++    // Lemuroid Plus: the Vulkan device outlives the core (it may use it while unloading).
++    VulkanContext::get().destroy();
+     core = nullptr;
+     rumble = nullptr;
+     fpsSync = nullptr;
+@@ -479,6 +491,8 @@ void LibretroDroid::step() {
              Environment::getInstance().getGameGeometryWidth(),
              Environment::getInstance().getGameGeometryHeight()
          );
@@ -198,7 +341,7 @@ index 60640c4..319610f 100644
  
          dirtyVideo = true;
      }
-@@ -618,6 +623,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -618,6 +632,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -213,7 +356,7 @@ index 60640c4..319610f 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +656,36 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +665,36 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
@@ -473,6 +616,945 @@ index dc8e5a9..4f748d1 100644
  };
  
  }
+diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
+new file mode 100644
+index 0000000..250f4f4
+--- /dev/null
++++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
+@@ -0,0 +1,461 @@
++/*
++ * Lemuroid Plus: see vulkancontext.h.
++ */
++
++#include "vulkancontext.h"
++
++#include <dlfcn.h>
++#include <cstring>
++
++#include "../../log.h"
++
++namespace libretrodroid {
++
++namespace {
++constexpr uint32_t SYNC_INDEX_COUNT = 2;
++}
++
++VulkanContext& VulkanContext::get() {
++    static VulkanContext instance;
++    return instance;
++}
++
++VulkanContext::VulkanContext() = default;
++
++bool VulkanContext::loadLoader() {
++    if (vkGetInstanceProcAddr != nullptr) return true;
++
++    loaderHandle = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
++    if (loaderHandle == nullptr) {
++        LOGE("Vulkan: no libvulkan.so on this device");
++        return false;
++    }
++    vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr) dlsym(loaderHandle, "vkGetInstanceProcAddr");
++    if (vkGetInstanceProcAddr == nullptr) {
++        LOGE("Vulkan: loader has no vkGetInstanceProcAddr");
++        return false;
++    }
++    vkCreateInstance = (PFN_vkCreateInstance) vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkCreateInstance");
++    return vkCreateInstance != nullptr;
++}
++
++bool VulkanContext::isSupported() {
++    if (supported >= 0) return supported == 1;
++    supported = 0;
++    if (!loadLoader()) return false;
++
++    auto enumerateVersion =
++        (PFN_vkEnumerateInstanceVersion) vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceVersion");
++    uint32_t version = VK_API_VERSION_1_0;
++    if (enumerateVersion != nullptr) enumerateVersion(&version);
++    if (version < VK_API_VERSION_1_1) {
++        LOGE("Vulkan: loader is older than 1.1");
++        return false;
++    }
++    supported = 1;
++    return true;
++}
++
++void VulkanContext::setNegotiationInterface(const retro_hw_render_context_negotiation_interface* iface) {
++    if (iface != nullptr && iface->interface_type == RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN) {
++        negotiation = reinterpret_cast<const retro_hw_render_context_negotiation_interface_vulkan*>(iface);
++    } else {
++        negotiation = nullptr;
++    }
++}
++
++bool VulkanContext::create() {
++    if (isCreated()) return true;
++    if (!isSupported()) return false;
++
++    if (!createInstance() || !pickGpu() || !createDevice() || !loadDeviceFunctions() || !createCopyResources()) {
++        LOGE("Vulkan: could not set up the device");
++        destroy();
++        return false;
++    }
++    fillInterface();
++    LOGI("Vulkan: ready (queue family %u)", queueFamily);
++    return true;
++}
++
++bool VulkanContext::createInstance() {
++    VkApplicationInfo app { VK_STRUCTURE_TYPE_APPLICATION_INFO };
++    app.pApplicationName = "LibretroDroid";
++    app.pEngineName = "LibretroDroid";
++    app.apiVersion = VK_API_VERSION_1_1;
++
++    if (negotiation != nullptr && negotiation->get_application_info != nullptr) {
++        const VkApplicationInfo* coreApp = negotiation->get_application_info();
++        if (coreApp != nullptr) {
++            app = *coreApp;
++            if (app.apiVersion < VK_API_VERSION_1_1) app.apiVersion = VK_API_VERSION_1_1;
++        }
++    }
++
++    VkInstanceCreateInfo info { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
++    info.pApplicationInfo = &app;
++
++    if (vkCreateInstance(&info, nullptr, &instance) != VK_SUCCESS) {
++        LOGE("Vulkan: vkCreateInstance failed");
++        instance = VK_NULL_HANDLE;
++        return false;
++    }
++
++#define LOAD_INSTANCE(name) name = (PFN_##name) vkGetInstanceProcAddr(instance, #name); if (!name) return false;
++    LOAD_INSTANCE(vkDestroyInstance)
++    LOAD_INSTANCE(vkEnumeratePhysicalDevices)
++    LOAD_INSTANCE(vkGetPhysicalDeviceQueueFamilyProperties)
++    LOAD_INSTANCE(vkEnumerateDeviceExtensionProperties)
++    LOAD_INSTANCE(vkCreateDevice)
++    LOAD_INSTANCE(vkGetDeviceProcAddr)
++#undef LOAD_INSTANCE
++    return true;
++}
++
++bool VulkanContext::pickGpu() {
++    uint32_t count = 0;
++    vkEnumeratePhysicalDevices(instance, &count, nullptr);
++    if (count == 0) {
++        LOGE("Vulkan: no GPU");
++        return false;
++    }
++    std::vector<VkPhysicalDevice> gpus(count);
++    vkEnumeratePhysicalDevices(instance, &count, gpus.data());
++    gpu = gpus[0];
++    return true;
++}
++
++bool VulkanContext::createDevice() {
++    uint32_t count = 0;
++    vkEnumerateDeviceExtensionProperties(gpu, nullptr, &count, nullptr);
++    std::vector<VkExtensionProperties> available(count);
++    vkEnumerateDeviceExtensionProperties(gpu, nullptr, &count, available.data());
++    auto has = [&](const char* name) {
++        for (auto& e : available) if (strcmp(e.extensionName, name) == 0) return true;
++        return false;
++    };
++
++    // Sharing the frame with OpenGL needs AHardwareBuffer import.
++    if (!has(VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME)) {
++        LOGE("Vulkan: GPU can't share AHardwareBuffers");
++        return false;
++    }
++    std::vector<const char*> extensions = { VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME };
++    hasForeignQueue = has(VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME);
++    if (hasForeignQueue) extensions.push_back(VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME);
++
++    if (negotiation != nullptr && negotiation->create_device != nullptr) {
++        retro_vulkan_context context {};
++        VkPhysicalDeviceFeatures features {};
++        bool created = negotiation->create_device(
++            &context, instance, gpu, VK_NULL_HANDLE, vkGetInstanceProcAddr,
++            extensions.data(), (unsigned) extensions.size(), nullptr, 0, &features
++        );
++        if (created && context.device != VK_NULL_HANDLE) {
++            coreMadeDevice = true;
++            if (context.gpu != VK_NULL_HANDLE) gpu = context.gpu;
++            device = context.device;
++            queue = context.queue;
++            queueFamily = context.queue_family_index;
++            return true;
++        }
++        LOGI("Vulkan: core did not create the device, creating it here");
++    }
++    return createDeviceOurselves(extensions);
++}
++
++bool VulkanContext::createDeviceOurselves(const std::vector<const char*>& extensions) {
++    uint32_t count = 0;
++    vkGetPhysicalDeviceQueueFamilyProperties(gpu, &count, nullptr);
++    std::vector<VkQueueFamilyProperties> families(count);
++    vkGetPhysicalDeviceQueueFamilyProperties(gpu, &count, families.data());
++
++    bool found = false;
++    for (uint32_t i = 0; i < count; i++) {
++        auto wanted = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT;
++        if ((families[i].queueFlags & wanted) == wanted) {
++            queueFamily = i;
++            found = true;
++            break;
++        }
++    }
++    if (!found) {
++        LOGE("Vulkan: no graphics queue");
++        return false;
++    }
++
++    float priority = 1.0f;
++    VkDeviceQueueCreateInfo queueInfo { VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO };
++    queueInfo.queueFamilyIndex = queueFamily;
++    queueInfo.queueCount = 1;
++    queueInfo.pQueuePriorities = &priority;
++
++    VkDeviceCreateInfo info { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO };
++    info.queueCreateInfoCount = 1;
++    info.pQueueCreateInfos = &queueInfo;
++    info.enabledExtensionCount = (uint32_t) extensions.size();
++    info.ppEnabledExtensionNames = extensions.data();
++
++    if (vkCreateDevice(gpu, &info, nullptr, &device) != VK_SUCCESS) {
++        LOGE("Vulkan: vkCreateDevice failed");
++        device = VK_NULL_HANDLE;
++        return false;
++    }
++    auto getQueue = (PFN_vkGetDeviceQueue) vkGetDeviceProcAddr(device, "vkGetDeviceQueue");
++    if (getQueue == nullptr) return false;
++    getQueue(device, queueFamily, 0, &queue);
++    return true;
++}
++
++bool VulkanContext::loadDeviceFunctions() {
++#define LOAD_DEVICE(name) name = (PFN_##name) vkGetDeviceProcAddr(device, #name); if (!name) { LOGE("Vulkan: missing " #name); return false; }
++    LOAD_DEVICE(vkDestroyDevice)
++    LOAD_DEVICE(vkGetDeviceQueue)
++    LOAD_DEVICE(vkCreateCommandPool)
++    LOAD_DEVICE(vkDestroyCommandPool)
++    LOAD_DEVICE(vkAllocateCommandBuffers)
++    LOAD_DEVICE(vkBeginCommandBuffer)
++    LOAD_DEVICE(vkEndCommandBuffer)
++    LOAD_DEVICE(vkResetCommandBuffer)
++    LOAD_DEVICE(vkCmdPipelineBarrier)
++    LOAD_DEVICE(vkCmdBlitImage)
++    LOAD_DEVICE(vkQueueSubmit)
++    LOAD_DEVICE(vkCreateFence)
++    LOAD_DEVICE(vkDestroyFence)
++    LOAD_DEVICE(vkWaitForFences)
++    LOAD_DEVICE(vkResetFences)
++    LOAD_DEVICE(vkCreateImage)
++    LOAD_DEVICE(vkDestroyImage)
++    LOAD_DEVICE(vkAllocateMemory)
++    LOAD_DEVICE(vkFreeMemory)
++    LOAD_DEVICE(vkBindImageMemory)
++    LOAD_DEVICE(vkGetAndroidHardwareBufferPropertiesANDROID)
++    LOAD_DEVICE(vkDeviceWaitIdle)
++#undef LOAD_DEVICE
++    return true;
++}
++
++bool VulkanContext::createCopyResources() {
++    VkCommandPoolCreateInfo poolInfo { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
++    poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
++    poolInfo.queueFamilyIndex = queueFamily;
++    if (vkCreateCommandPool(device, &poolInfo, nullptr, &commandPool) != VK_SUCCESS) return false;
++
++    VkCommandBufferAllocateInfo allocInfo { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
++    allocInfo.commandPool = commandPool;
++    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
++    allocInfo.commandBufferCount = 1;
++    if (vkAllocateCommandBuffers(device, &allocInfo, &commandBuffer) != VK_SUCCESS) return false;
++
++    VkFenceCreateInfo fenceInfo { VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
++    return vkCreateFence(device, &fenceInfo, nullptr, &fence) == VK_SUCCESS;
++}
++
++void VulkanContext::fillInterface() {
++    renderInterface = {};
++    renderInterface.interface_type = RETRO_HW_RENDER_INTERFACE_VULKAN;
++    renderInterface.interface_version = RETRO_HW_RENDER_INTERFACE_VULKAN_VERSION;
++    renderInterface.handle = this;
++    renderInterface.instance = instance;
++    renderInterface.gpu = gpu;
++    renderInterface.device = device;
++    renderInterface.get_device_proc_addr = vkGetDeviceProcAddr;
++    renderInterface.get_instance_proc_addr = vkGetInstanceProcAddr;
++    renderInterface.queue = queue;
++    renderInterface.queue_index = queueFamily;
++    renderInterface.set_image = &cbSetImage;
++    renderInterface.get_sync_index = &cbGetSyncIndex;
++    renderInterface.get_sync_index_mask = &cbGetSyncIndexMask;
++    renderInterface.set_command_buffers = &cbSetCommandBuffers;
++    renderInterface.wait_sync_index = &cbWaitSyncIndex;
++    renderInterface.lock_queue = &cbLockQueue;
++    renderInterface.unlock_queue = &cbUnlockQueue;
++    renderInterface.set_signal_semaphore = &cbSetSignalSemaphore;
++}
++
++bool VulkanContext::copyFrameTo(VkImage dst, uint32_t width, uint32_t height) {
++    if (!isCreated() || !hasImage || dst == VK_NULL_HANDLE) return false;
++
++    VkImage src = image.create_info.image;
++    VkImageLayout srcLayout = image.image_layout;
++    if (src == VK_NULL_HANDLE) return false;
++
++    VkImageSubresourceRange range { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 };
++
++    std::lock_guard<std::mutex> guard(queueLock);
++
++    vkResetFences(device, 1, &fence);
++    vkResetCommandBuffer(commandBuffer, 0);
++
++    VkCommandBufferBeginInfo begin { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
++    begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
++    vkBeginCommandBuffer(commandBuffer, &begin);
++
++    VkImageMemoryBarrier before[2] {};
++    before[0].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
++    before[0].srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
++    before[0].dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
++    before[0].oldLayout = srcLayout;
++    before[0].newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
++    before[0].srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++    before[0].dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++    before[0].image = src;
++    before[0].subresourceRange = range;
++
++    before[1].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
++    before[1].srcAccessMask = 0;
++    before[1].dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
++    before[1].oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++    before[1].newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
++    before[1].srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++    before[1].dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++    before[1].image = dst;
++    before[1].subresourceRange = range;
++
++    vkCmdPipelineBarrier(commandBuffer, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
++                         0, 0, nullptr, 0, nullptr, 2, before);
++
++    VkImageBlit blit {};
++    blit.srcSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
++    blit.srcOffsets[1] = { (int32_t) width, (int32_t) height, 1 };
++    blit.dstSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
++    blit.dstOffsets[1] = { (int32_t) width, (int32_t) height, 1 };
++    vkCmdBlitImage(commandBuffer, src, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
++                   dst, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blit, VK_FILTER_NEAREST);
++
++    VkImageMemoryBarrier after[2] {};
++    after[0].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
++    after[0].srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
++    after[0].dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
++    after[0].oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
++    after[0].newLayout = srcLayout == VK_IMAGE_LAYOUT_UNDEFINED ? VK_IMAGE_LAYOUT_GENERAL : srcLayout;
++    after[0].srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++    after[0].dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++    after[0].image = src;
++    after[0].subresourceRange = range;
++
++    // Hand the copy over to OpenGL (outside Vulkan).
++    after[1].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
++    after[1].srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
++    after[1].dstAccessMask = 0;
++    after[1].oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
++    after[1].newLayout = VK_IMAGE_LAYOUT_GENERAL;
++    after[1].srcQueueFamilyIndex = queueFamily;
++    after[1].dstQueueFamilyIndex = hasForeignQueue ? VK_QUEUE_FAMILY_FOREIGN_EXT : VK_QUEUE_FAMILY_EXTERNAL;
++    after[1].image = dst;
++    after[1].subresourceRange = range;
++
++    vkCmdPipelineBarrier(commandBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
++                         0, 0, nullptr, 0, nullptr, 2, after);
++
++    vkEndCommandBuffer(commandBuffer);
++
++    std::vector<VkCommandBuffer> buffers = coreCommandBuffers;
++    buffers.push_back(commandBuffer);
++
++    VkSubmitInfo submit { VK_STRUCTURE_TYPE_SUBMIT_INFO };
++    submit.waitSemaphoreCount = (uint32_t) waitSemaphores.size();
++    submit.pWaitSemaphores = waitSemaphores.data();
++    submit.pWaitDstStageMask = waitStages.data();
++    submit.commandBufferCount = (uint32_t) buffers.size();
++    submit.pCommandBuffers = buffers.data();
++    if (signalSemaphore != VK_NULL_HANDLE) {
++        submit.signalSemaphoreCount = 1;
++        submit.pSignalSemaphores = &signalSemaphore;
++    }
++
++    VkResult result = vkQueueSubmit(queue, 1, &submit, fence);
++
++    waitSemaphores.clear();
++    waitStages.clear();
++    coreCommandBuffers.clear();
++    signalSemaphore = VK_NULL_HANDLE;
++
++    if (result != VK_SUCCESS) {
++        LOGE("Vulkan: frame copy submit failed (%d)", result);
++        return false;
++    }
++    vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX);
++    syncIndex = (syncIndex + 1) % SYNC_INDEX_COUNT;
++    return true;
++}
++
++void VulkanContext::destroy() {
++    if (device != VK_NULL_HANDLE) {
++        if (vkDeviceWaitIdle) vkDeviceWaitIdle(device);
++        if (fence != VK_NULL_HANDLE && vkDestroyFence) vkDestroyFence(device, fence, nullptr);
++        if (commandPool != VK_NULL_HANDLE && vkDestroyCommandPool) vkDestroyCommandPool(device, commandPool, nullptr);
++        if (coreMadeDevice && negotiation != nullptr && negotiation->destroy_device != nullptr) {
++            negotiation->destroy_device();
++        }
++        if (vkDestroyDevice) {
++            vkDestroyDevice(device, nullptr);
++        } else {
++            auto destroyDevice = (PFN_vkDestroyDevice) vkGetDeviceProcAddr(device, "vkDestroyDevice");
++            if (destroyDevice) destroyDevice(device, nullptr);
++        }
++    }
++    if (instance != VK_NULL_HANDLE && vkDestroyInstance) {
++        vkDestroyInstance(instance, nullptr);
++    }
++    fence = VK_NULL_HANDLE;
++    commandPool = VK_NULL_HANDLE;
++    commandBuffer = VK_NULL_HANDLE;
++    device = VK_NULL_HANDLE;
++    queue = VK_NULL_HANDLE;
++    gpu = VK_NULL_HANDLE;
++    instance = VK_NULL_HANDLE;
++    negotiation = nullptr;
++    coreMadeDevice = false;
++    hasImage = false;
++    waitSemaphores.clear();
++    waitStages.clear();
++    coreCommandBuffers.clear();
++    signalSemaphore = VK_NULL_HANDLE;
++    syncIndex = 0;
++    renderInterface = {};
++}
++
++void VulkanContext::cbSetImage(void* handle, const retro_vulkan_image* image, uint32_t numSemaphores,
++                               const VkSemaphore* semaphores, uint32_t /* srcQueueFamily */) {
++    auto self = static_cast<VulkanContext*>(handle);
++    if (image == nullptr) {
++        self->hasImage = false;
++        return;
++    }
++    self->image = *image;
++    self->hasImage = true;
++    self->waitSemaphores.assign(semaphores, semaphores + numSemaphores);
++    self->waitStages.assign(numSemaphores, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
++}
++
++uint32_t VulkanContext::cbGetSyncIndex(void* handle) {
++    return static_cast<VulkanContext*>(handle)->syncIndex;
++}
++
++uint32_t VulkanContext::cbGetSyncIndexMask(void* /* handle */) {
++    return (1u << SYNC_INDEX_COUNT) - 1u;
++}
++
++void VulkanContext::cbSetCommandBuffers(void* handle, uint32_t num, const VkCommandBuffer* cmd) {
++    auto self = static_cast<VulkanContext*>(handle);
++    self->coreCommandBuffers.assign(cmd, cmd + num);
++}
++
++void VulkanContext::cbWaitSyncIndex(void* /* handle */) {
++    // Every frame copy is waited for before it returns, so there is never anything left to wait on.
++}
++
++void VulkanContext::cbLockQueue(void* handle) {
++    static_cast<VulkanContext*>(handle)->queueLock.lock();
++}
++
++void VulkanContext::cbUnlockQueue(void* handle) {
++    static_cast<VulkanContext*>(handle)->queueLock.unlock();
++}
++
++void VulkanContext::cbSetSignalSemaphore(void* handle, VkSemaphore semaphore) {
++    static_cast<VulkanContext*>(handle)->signalSemaphore = semaphore;
++}
++
++}
+diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
+new file mode 100644
+index 0000000..daa0376
+--- /dev/null
++++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
+@@ -0,0 +1,139 @@
++/*
++ * Lemuroid Plus: Vulkan support for libretro cores that render with Vulkan (Azahar).
++ *
++ * LibretroDroid draws with OpenGL ES. A Vulkan core gets a real Vulkan device from us; each frame its
++ * finished image is copied (on the GPU) into an AHardwareBuffer that OpenGL also sees as a texture,
++ * so every filter and the rest of the drawing path stay the same. Own implementation, written
++ * against the public libretro_vulkan.h interface.
++ */
++
++#ifndef LIBRETRODROID_VULKANCONTEXT_H
++#define LIBRETRODROID_VULKANCONTEXT_H
++
++#include <mutex>
++#include <vector>
++
++#include <libretro.h>
++#include <libretro_vulkan.h>
++
++namespace libretrodroid {
++
++class VulkanContext {
++public:
++    static VulkanContext& get();
++
++    // The Vulkan loader exists and is new enough (1.1). Cheap after the first call.
++    bool isSupported();
++
++    void setNegotiationInterface(const retro_hw_render_context_negotiation_interface* negotiation);
++
++    // Creates the instance and device (once per game). Needs nothing from OpenGL.
++    bool create();
++
++    // Tears everything down. Call after the core has been unloaded.
++    void destroy();
++
++    bool isCreated() const { return device != VK_NULL_HANDLE; }
++
++    const retro_hw_render_interface_vulkan* getInterface() const { return &renderInterface; }
++
++    // Copies the core's last image into dst (an image of size width x height). Waits until done.
++    bool copyFrameTo(VkImage dst, uint32_t width, uint32_t height);
++
++    VkDevice getDevice() const { return device; }
++
++public:
++    // Device-level functions the renderer needs too.
++    PFN_vkCreateImage vkCreateImage = nullptr;
++    PFN_vkDestroyImage vkDestroyImage = nullptr;
++    PFN_vkAllocateMemory vkAllocateMemory = nullptr;
++    PFN_vkFreeMemory vkFreeMemory = nullptr;
++    PFN_vkBindImageMemory vkBindImageMemory = nullptr;
++    PFN_vkGetAndroidHardwareBufferPropertiesANDROID vkGetAndroidHardwareBufferPropertiesANDROID = nullptr;
++    PFN_vkDeviceWaitIdle vkDeviceWaitIdle = nullptr;
++
++private:
++    VulkanContext();
++
++    bool loadLoader();
++    bool createInstance();
++    bool pickGpu();
++    bool createDevice();
++    bool createDeviceOurselves(const std::vector<const char*>& extensions);
++    bool loadDeviceFunctions();
++    bool createCopyResources();
++    void fillInterface();
++
++    // libretro callbacks (handle is this object)
++    static void cbSetImage(void* handle, const retro_vulkan_image* image, uint32_t numSemaphores,
++                           const VkSemaphore* semaphores, uint32_t srcQueueFamily);
++    static uint32_t cbGetSyncIndex(void* handle);
++    static uint32_t cbGetSyncIndexMask(void* handle);
++    static void cbSetCommandBuffers(void* handle, uint32_t num, const VkCommandBuffer* cmd);
++    static void cbWaitSyncIndex(void* handle);
++    static void cbLockQueue(void* handle);
++    static void cbUnlockQueue(void* handle);
++    static void cbSetSignalSemaphore(void* handle, VkSemaphore semaphore);
++
++private:
++    void* loaderHandle = nullptr;
++    int supported = -1; // -1 unknown, 0 no, 1 yes
++
++    const retro_hw_render_context_negotiation_interface_vulkan* negotiation = nullptr;
++    bool coreMadeDevice = false;
++
++    VkInstance instance = VK_NULL_HANDLE;
++    VkPhysicalDevice gpu = VK_NULL_HANDLE;
++    VkDevice device = VK_NULL_HANDLE;
++    VkQueue queue = VK_NULL_HANDLE;
++    uint32_t queueFamily = 0;
++    bool hasForeignQueue = false;
++
++    VkCommandPool commandPool = VK_NULL_HANDLE;
++    VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
++    VkFence fence = VK_NULL_HANDLE;
++
++    std::mutex queueLock;
++
++    // What the core gave us for the current frame
++    bool hasImage = false;
++    retro_vulkan_image image {};
++    std::vector<VkSemaphore> waitSemaphores;
++    std::vector<VkPipelineStageFlags> waitStages;
++    std::vector<VkCommandBuffer> coreCommandBuffers;
++    VkSemaphore signalSemaphore = VK_NULL_HANDLE;
++    uint32_t syncIndex = 0;
++
++    retro_hw_render_interface_vulkan renderInterface {};
++
++    // Loader / instance functions
++    PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr = nullptr;
++    PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr = nullptr;
++    PFN_vkCreateInstance vkCreateInstance = nullptr;
++    PFN_vkDestroyInstance vkDestroyInstance = nullptr;
++    PFN_vkEnumeratePhysicalDevices vkEnumeratePhysicalDevices = nullptr;
++    PFN_vkGetPhysicalDeviceQueueFamilyProperties vkGetPhysicalDeviceQueueFamilyProperties = nullptr;
++    PFN_vkEnumerateDeviceExtensionProperties vkEnumerateDeviceExtensionProperties = nullptr;
++    PFN_vkCreateDevice vkCreateDevice = nullptr;
++
++    // Device functions
++    PFN_vkDestroyDevice vkDestroyDevice = nullptr;
++    PFN_vkGetDeviceQueue vkGetDeviceQueue = nullptr;
++    PFN_vkCreateCommandPool vkCreateCommandPool = nullptr;
++    PFN_vkDestroyCommandPool vkDestroyCommandPool = nullptr;
++    PFN_vkAllocateCommandBuffers vkAllocateCommandBuffers = nullptr;
++    PFN_vkBeginCommandBuffer vkBeginCommandBuffer = nullptr;
++    PFN_vkEndCommandBuffer vkEndCommandBuffer = nullptr;
++    PFN_vkResetCommandBuffer vkResetCommandBuffer = nullptr;
++    PFN_vkCmdPipelineBarrier vkCmdPipelineBarrier = nullptr;
++    PFN_vkCmdBlitImage vkCmdBlitImage = nullptr;
++    PFN_vkQueueSubmit vkQueueSubmit = nullptr;
++    PFN_vkCreateFence vkCreateFence = nullptr;
++    PFN_vkDestroyFence vkDestroyFence = nullptr;
++    PFN_vkWaitForFences vkWaitForFences = nullptr;
++    PFN_vkResetFences vkResetFences = nullptr;
++};
++
++}
++
++#endif //LIBRETRODROID_VULKANCONTEXT_H
+diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp
+new file mode 100644
+index 0000000..c7bd30c
+--- /dev/null
++++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp
+@@ -0,0 +1,258 @@
++/*
++ * Lemuroid Plus: see vulkanrenderer.h.
++ */
++
++#include "vulkanrenderer.h"
++
++#include <dlfcn.h>
++
++#include <android/hardware_buffer.h>
++#include <GLES3/gl3.h>
++#include <GLES2/gl2ext.h>
++
++#include "../../log.h"
++
++namespace libretrodroid {
++
++namespace {
++
++// AHardwareBuffer exists from Android 8; looked up at run time since the library also runs on older ones.
++typedef int (*AllocateFn)(const AHardwareBuffer_Desc*, AHardwareBuffer**);
++typedef void (*ReleaseFn)(AHardwareBuffer*);
++
++struct Native {
++    AllocateFn allocate = nullptr;
++    ReleaseFn release = nullptr;
++    PFNEGLGETNATIVECLIENTBUFFERANDROIDPROC getNativeClientBuffer = nullptr;
++    PFNEGLCREATEIMAGEKHRPROC createImage = nullptr;
++    PFNEGLDESTROYIMAGEKHRPROC destroyImage = nullptr;
++    PFNGLEGLIMAGETARGETTEXTURE2DOESPROC imageTargetTexture = nullptr;
++    bool loaded = false;
++};
++
++Native& native() {
++    static Native n;
++    if (!n.loaded) {
++        n.loaded = true;
++        void* android = dlopen("libandroid.so", RTLD_NOW | RTLD_LOCAL);
++        if (android != nullptr) {
++            n.allocate = (AllocateFn) dlsym(android, "AHardwareBuffer_allocate");
++            n.release = (ReleaseFn) dlsym(android, "AHardwareBuffer_release");
++        }
++        n.getNativeClientBuffer =
++            (PFNEGLGETNATIVECLIENTBUFFERANDROIDPROC) eglGetProcAddress("eglGetNativeClientBufferANDROID");
++        n.createImage = (PFNEGLCREATEIMAGEKHRPROC) eglGetProcAddress("eglCreateImageKHR");
++        n.destroyImage = (PFNEGLDESTROYIMAGEKHRPROC) eglGetProcAddress("eglDestroyImageKHR");
++        n.imageTargetTexture =
++            (PFNGLEGLIMAGETARGETTEXTURE2DOESPROC) eglGetProcAddress("glEGLImageTargetTexture2DOES");
++    }
++    return n;
++}
++
++}
++
++VulkanRenderer::VulkanRenderer() = default;
++
++VulkanRenderer::~VulkanRenderer() {
++    destroyTarget();
++    for (auto& i : *framebuffers) {
++        ES3Utils::deleteFramebuffer(std::move(i));
++    }
++}
++
++bool VulkanRenderer::createTarget(unsigned int width, unsigned int height) {
++    destroyTarget();
++
++    auto& n = native();
++    auto& vk = VulkanContext::get();
++    if (!n.allocate || !n.release || !n.getNativeClientBuffer || !n.createImage || !n.destroyImage ||
++        !n.imageTargetTexture || !vk.isCreated()) {
++        LOGE("Vulkan renderer: missing AHardwareBuffer/EGL functions");
++        return false;
++    }
++
++    AHardwareBuffer_Desc desc {};
++    desc.width = width;
++    desc.height = height;
++    desc.layers = 1;
++    desc.format = AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM;
++    desc.usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_GPU_COLOR_OUTPUT;
++    if (n.allocate(&desc, &buffer) != 0 || buffer == nullptr) {
++        LOGE("Vulkan renderer: AHardwareBuffer_allocate failed");
++        buffer = nullptr;
++        return false;
++    }
++
++    // OpenGL side
++    EGLint attributes[] = { EGL_IMAGE_PRESERVED_KHR, EGL_TRUE, EGL_NONE };
++    eglImage = n.createImage(eglGetCurrentDisplay(), EGL_NO_CONTEXT, EGL_NATIVE_BUFFER_ANDROID,
++                             n.getNativeClientBuffer(buffer), attributes);
++    if (eglImage == EGL_NO_IMAGE_KHR) {
++        LOGE("Vulkan renderer: eglCreateImageKHR failed");
++        destroyTarget();
++        return false;
++    }
++    glGenTextures(1, &texture);
++    glBindTexture(GL_TEXTURE_2D, texture);
++    n.imageTargetTexture(GL_TEXTURE_2D, (GLeglImageOES) eglImage);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
++    glBindTexture(GL_TEXTURE_2D, 0);
++
++    // Vulkan side
++    VkDevice device = vk.getDevice();
++    VkAndroidHardwareBufferPropertiesANDROID properties { VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID };
++    if (vk.vkGetAndroidHardwareBufferPropertiesANDROID(device, buffer, &properties) != VK_SUCCESS) {
++        LOGE("Vulkan renderer: can't read the buffer's properties");
++        destroyTarget();
++        return false;
++    }
++
++    VkExternalMemoryImageCreateInfo external { VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO };
++    external.handleTypes = VK_EXTERNAL_MEMORY_HANDLE_TYPE_ANDROID_HARDWARE_BUFFER_BIT_ANDROID;
++
++    VkImageCreateInfo imageInfo { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
++    imageInfo.pNext = &external;
++    imageInfo.imageType = VK_IMAGE_TYPE_2D;
++    imageInfo.format = VK_FORMAT_R8G8B8A8_UNORM;
++    imageInfo.extent = { width, height, 1 };
++    imageInfo.mipLevels = 1;
++    imageInfo.arrayLayers = 1;
++    imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
++    imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
++    imageInfo.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
++    imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
++    imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++    if (vk.vkCreateImage(device, &imageInfo, nullptr, &vkImage) != VK_SUCCESS) {
++        LOGE("Vulkan renderer: vkCreateImage failed");
++        vkImage = VK_NULL_HANDLE;
++        destroyTarget();
++        return false;
++    }
++
++    VkImportAndroidHardwareBufferInfoANDROID import { VK_STRUCTURE_TYPE_IMPORT_ANDROID_HARDWARE_BUFFER_INFO_ANDROID };
++    import.buffer = buffer;
++    VkMemoryDedicatedAllocateInfo dedicated { VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO };
++    dedicated.pNext = &import;
++    dedicated.image = vkImage;
++
++    uint32_t memoryType = 0;
++    while (memoryType < 32 && !(properties.memoryTypeBits & (1u << memoryType))) memoryType++;
++
++    VkMemoryAllocateInfo allocInfo { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
++    allocInfo.pNext = &dedicated;
++    allocInfo.allocationSize = properties.allocationSize;
++    allocInfo.memoryTypeIndex = memoryType;
++    if (memoryType >= 32 || vk.vkAllocateMemory(device, &allocInfo, nullptr, &vkMemory) != VK_SUCCESS) {
++        LOGE("Vulkan renderer: importing the buffer into Vulkan failed");
++        vkMemory = VK_NULL_HANDLE;
++        destroyTarget();
++        return false;
++    }
++    if (vk.vkBindImageMemory(device, vkImage, vkMemory, 0) != VK_SUCCESS) {
++        LOGE("Vulkan renderer: vkBindImageMemory failed");
++        destroyTarget();
++        return false;
++    }
++
++    targetWidth = width;
++    targetHeight = height;
++    rebuildPasses();
++    return true;
++}
++
++void VulkanRenderer::destroyTarget() {
++    auto& vk = VulkanContext::get();
++    if (vk.isCreated()) {
++        if (vkImage != VK_NULL_HANDLE || vkMemory != VK_NULL_HANDLE) vk.vkDeviceWaitIdle(vk.getDevice());
++        if (vkImage != VK_NULL_HANDLE) vk.vkDestroyImage(vk.getDevice(), vkImage, nullptr);
++        if (vkMemory != VK_NULL_HANDLE) vk.vkFreeMemory(vk.getDevice(), vkMemory, nullptr);
++    }
++    vkImage = VK_NULL_HANDLE;
++    vkMemory = VK_NULL_HANDLE;
++
++    if (texture != 0) {
++        glDeleteTextures(1, &texture);
++        texture = 0;
++    }
++    auto& n = native();
++    if (eglImage != EGL_NO_IMAGE_KHR && n.destroyImage) {
++        n.destroyImage(eglGetCurrentDisplay(), eglImage);
++    }
++    eglImage = EGL_NO_IMAGE_KHR;
++    if (buffer != nullptr && n.release) {
++        n.release(buffer);
++    }
++    buffer = nullptr;
++    targetWidth = 0;
++    targetHeight = 0;
++}
++
++void VulkanRenderer::rebuildPasses() {
++    for (auto& i : *framebuffers) {
++        ES3Utils::deleteFramebuffer(std::move(i));
++    }
++    if (targetWidth > 0 && targetHeight > 0) {
++        framebuffers = ES3Utils::buildShaderPasses(targetWidth, targetHeight, shaders);
++    } else {
++        framebuffers = std::make_unique<ES3Utils::Framebuffers>();
++    }
++    if (texture != 0) {
++        glBindTexture(GL_TEXTURE_2D, texture);
++        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
++        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
++        glBindTexture(GL_TEXTURE_2D, 0);
++    }
++}
++
++void VulkanRenderer::onNewFrame(const void *data, unsigned width, unsigned height, size_t pitch) {
++    // A Vulkan core only says "frame ready"; the pixels come through set_image.
++    if (data != RETRO_HW_FRAME_BUFFER_VALID || width == 0 || height == 0) return;
++
++    if (width != targetWidth || height != targetHeight) {
++        if (!createTarget(width, height)) return;
++    }
++    if (!VulkanContext::get().copyFrameTo(vkImage, width, height)) return;
++
++    Renderer::onNewFrame(data, width, height, pitch);
++}
++
++uintptr_t VulkanRenderer::getTexture() {
++    return texture;
++}
++
++uintptr_t VulkanRenderer::getFramebuffer() {
++    return 0;
++}
++
++void VulkanRenderer::setPixelFormat(int /* pixelFormat */) {
++    swapRedBlueOnRead = false;
++}
++
++void VulkanRenderer::updateRenderedResolution(unsigned int /* width */, unsigned int /* height */) {}
++
++bool VulkanRenderer::rendersInVideoCallback() {
++    return false;
++}
++
++void VulkanRenderer::setShaders(ShaderManager::Chain newShaders) {
++    shaders = newShaders;
++    rebuildPasses();
++}
++
++Renderer::PassData VulkanRenderer::getPassData(unsigned int layer) {
++    PassData result;
++    if (layer < framebuffers->size()) {
++        result.framebuffer = framebuffers->at(layer)->framebuffer;
++        result.width = framebuffers->at(layer)->width;
++        result.height = framebuffers->at(layer)->height;
++    }
++    if (layer > 0 && layer < framebuffers->size() + 1) {
++        result.texture = framebuffers->at(layer - 1)->texture;
++    }
++    return result;
++}
++
++}
+diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h
+new file mode 100644
+index 0000000..12b2c57
+--- /dev/null
++++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h
+@@ -0,0 +1,57 @@
++/*
++ * Lemuroid Plus: renderer for Vulkan cores. Holds an AHardwareBuffer seen both as a Vulkan image
++ * (the core's frame is copied into it) and as an OpenGL texture (the shader passes read it).
++ */
++
++#ifndef LIBRETRODROID_VULKANRENDERER_H
++#define LIBRETRODROID_VULKANRENDERER_H
++
++#include <memory>
++
++#include "../renderer.h"
++#include "../es3/es3utils.h"
++#include "vulkancontext.h"
++
++#include <EGL/egl.h>
++#include <EGL/eglext.h>
++
++struct AHardwareBuffer;
++
++namespace libretrodroid {
++
++class VulkanRenderer: public Renderer {
++public:
++    VulkanRenderer();
++    ~VulkanRenderer() override;
++
++    uintptr_t getTexture() override;
++    uintptr_t getFramebuffer() override;
++    void onNewFrame(const void *data, unsigned width, unsigned height, size_t pitch) override;
++    void setPixelFormat(int pixelFormat) override;
++    void updateRenderedResolution(unsigned int width, unsigned int height) override;
++    bool rendersInVideoCallback() override;
++    void setShaders(ShaderManager::Chain shaders) override;
++    PassData getPassData(unsigned int layer) override;
++
++private:
++    bool createTarget(unsigned int width, unsigned int height);
++    void destroyTarget();
++    void rebuildPasses();
++
++private:
++    unsigned int texture = 0;
++    unsigned int targetWidth = 0;
++    unsigned int targetHeight = 0;
++
++    AHardwareBuffer* buffer = nullptr;
++    EGLImageKHR eglImage = EGL_NO_IMAGE_KHR;
++    VkImage vkImage = VK_NULL_HANDLE;
++    VkDeviceMemory vkMemory = VK_NULL_HANDLE;
++
++    ShaderManager::Chain shaders;
++    std::unique_ptr<ES3Utils::Framebuffers> framebuffers = std::make_unique<ES3Utils::Framebuffers>();
++};
++
++}
++
++#endif //LIBRETRODROID_VULKANRENDERER_H
 diff --git a/libretrodroid/src/main/cpp/shadermanager.cpp b/libretrodroid/src/main/cpp/shadermanager.cpp
 index b853a6a..4505b14 100644
 --- a/libretrodroid/src/main/cpp/shadermanager.cpp
@@ -790,10 +1872,18 @@ index 4407e8b..7783e67 100644
      static const std::string cutUpscaleVertex;
      static const std::string cutUpscaleFragment;
 diff --git a/libretrodroid/src/main/cpp/video.cpp b/libretrodroid/src/main/cpp/video.cpp
-index a75dbaf..bd15e28 100644
+index a75dbaf..77b105b 100644
 --- a/libretrodroid/src/main/cpp/video.cpp
 +++ b/libretrodroid/src/main/cpp/video.cpp
-@@ -131,6 +131,8 @@ void Video::updateProgram() {
+@@ -29,6 +29,7 @@
+ #include "renderers/es3/framebufferrenderer.h"
+ #include "renderers/es3/imagerendereres3.h"
+ #include "renderers/es2/imagerendereres2.h"
++#include "renderers/vulkan/vulkanrenderer.h"
+ 
+ namespace libretrodroid {
+ 
+@@ -131,6 +132,8 @@ void Video::updateProgram() {
  
          shader.gScreenDensityHandle = glGetUniformLocation(shader.gProgram, "screenDensity");
  
@@ -802,7 +1892,7 @@ index a75dbaf..bd15e28 100644
          shadersChain.push_back(shader);
      });
  
-@@ -197,6 +199,11 @@ void Video::renderFrame() {
+@@ -197,6 +200,11 @@ void Video::renderFrame() {
  
          glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
  
@@ -814,7 +1904,7 @@ index a75dbaf..bd15e28 100644
          glDrawArrays(GL_TRIANGLES, 0, 6);
  
          glDisableVertexAttribArray(shader.gvPositionHandle);
-@@ -217,6 +224,63 @@ float Video::getScreenDensity() {
+@@ -217,6 +225,63 @@ float Video::getScreenDensity() {
      return std::min(videoLayout.getScreenWidth() / getTextureWidth(), videoLayout.getScreenHeight() / getTextureHeight());
  }
  
@@ -878,7 +1968,7 @@ index a75dbaf..bd15e28 100644
  float Video::getTextureWidth() {
      return renderer->lastFrameSize.first;
  }
-@@ -270,6 +334,8 @@ Video::Video(
+@@ -270,6 +335,8 @@ Video::Video(
      immersiveMode(immersiveModeConfig),
      videoLayout(bottomLeftOrigin, rotation, viewportRect, viewportAlignment) {
  
@@ -887,7 +1977,18 @@ index a75dbaf..bd15e28 100644
      printGLString("Version", GL_VERSION);
      printGLString("Vendor", GL_VENDOR);
      printGLString("Renderer", GL_RENDERER);
-@@ -316,4 +382,19 @@ void Video::updateAspectRatio(float aspectRatio) {
+@@ -292,7 +359,9 @@ void Video::updateShaderType(ShaderManager::Config shaderConfig) {
+ void Video::initializeRenderer(RenderingOptions renderingOptions) {
+     auto shaders = ShaderManager::getShader(requestedShaderConfig);
+ 
+-    if (renderingOptions.hardwareAccelerated) {
++    if (renderingOptions.vulkan) {
++        renderer = new VulkanRenderer();
++    } else if (renderingOptions.hardwareAccelerated) {
+         renderer = new FramebufferRenderer(
+             renderingOptions.width,
+             renderingOptions.height,
+@@ -316,4 +385,19 @@ void Video::updateAspectRatio(float aspectRatio) {
      videoLayout.updateAspectRatio(aspectRatio);
  }
  
@@ -908,7 +2009,7 @@ index a75dbaf..bd15e28 100644
 +
  } //namespace libretrodroid
 diff --git a/libretrodroid/src/main/cpp/video.h b/libretrodroid/src/main/cpp/video.h
-index 05bd6b6..19272f2 100644
+index 05bd6b6..4fa9e0e 100644
 --- a/libretrodroid/src/main/cpp/video.h
 +++ b/libretrodroid/src/main/cpp/video.h
 @@ -18,6 +18,7 @@
@@ -919,7 +2020,16 @@ index 05bd6b6..19272f2 100644
  #include <GLES2/gl2.h>
  #include <optional>
  #include <array>
-@@ -50,6 +51,8 @@ public:
+@@ -41,6 +42,8 @@ public:
+         bool useStencil;
+         int openglESVersion;
+         int pixelFormat;
++        // Lemuroid Plus: the core renders with Vulkan (see renderers/vulkan).
++        bool vulkan = false;
+     };
+ 
+     struct ShaderChainEntry {
+@@ -50,6 +53,8 @@ public:
          GLint gTextureHandle = 0;
          GLint gPreviousPassTextureHandle = 0;
          GLint gScreenDensityHandle = 0;
@@ -928,7 +2038,7 @@ index 05bd6b6..19272f2 100644
          GLint gTextureSizeHandle = 0;
      };
  
-@@ -68,6 +71,12 @@ public:
+@@ -68,6 +73,12 @@ public:
      VideoLayout& getLayout() { return videoLayout; }
  
      void updateAspectRatio(float aspectRatio);
@@ -941,7 +2051,7 @@ index 05bd6b6..19272f2 100644
      void updateScreenSize(unsigned screenWidth, unsigned screenHeight);
      void updateViewportSize(Rect viewportRect);
      void updateViewportAlignment(unsigned int viewportAlignment);
-@@ -91,12 +100,14 @@ private:
+@@ -91,12 +102,14 @@ private:
      void updateProgram();
  
      float getScreenDensity();

@@ -57,6 +57,7 @@
     <string name="setting_wswan_mono_palette">Colorear</string>
     <string name="setting_handy_rot">Girar la pantalla</string>
     <string name="setting_citra_layout_option">Disposición de pantallas</string>
+    <string name="setting_citra_graphics_api">Gráficos (reinicia el juego)</string>
     <string name="setting_citra_resolution_factor">Detalle de imagen</string>
     <string name="setting_citra_use_acc_mul">Iluminación más fiel (más lento)</string>
     <string name="setting_citra_use_acc_geo_shaders">Efectos más fieles (más lento)</string>

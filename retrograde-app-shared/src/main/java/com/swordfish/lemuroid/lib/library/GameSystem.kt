@@ -1365,14 +1365,22 @@ data class GameSystem(
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.NINTENDO_3DS),
                                 ),
-                            // Azahar picks Vulkan on Android by itself; Lemuroid only has OpenGL, so it
-                            // crashed on start (owner's phone, 2026-12-08). Force OpenGL.
+                            // Azahar picks Vulkan on Android by itself. OpenGL is the default; Vulkan is a
+                            // choice in the game menu (owner, 2026-12-09, try-out; read at game start).
                             defaultSettings =
                                 listOf(
                                     CoreVariable("citra_graphics_api", "OpenGL"),
                                 ),
                             exposedSettings =
                                 listOf(
+                                    ExposedSetting(
+                                        "citra_graphics_api",
+                                        R.string.setting_citra_graphics_api,
+                                        arrayListOf(
+                                            ExposedSetting.Value("OpenGL", R.string.value_citra_graphics_api_opengl),
+                                            ExposedSetting.Value("Vulkan", R.string.value_citra_graphics_api_vulkan),
+                                        ),
+                                    ),
                                     ExposedSetting(
                                         "citra_layout_option",
                                         R.string.setting_citra_layout_option,

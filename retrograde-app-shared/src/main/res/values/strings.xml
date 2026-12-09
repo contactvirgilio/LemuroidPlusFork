@@ -63,6 +63,9 @@
     <string name="setting_wswan_mono_palette">Colorization</string>
     <string name="setting_handy_rot">Rotate screen</string>
     <string name="setting_citra_layout_option">Screens layout</string>
+    <string name="setting_citra_graphics_api">Graphics (restart game)</string>
+    <string name="value_citra_graphics_api_opengl" translatable="false">OpenGL</string>
+    <string name="value_citra_graphics_api_vulkan" translatable="false">Vulkan</string>
     <string name="setting_citra_resolution_factor">Picture detail</string>
     <string name="setting_citra_use_acc_mul">More accurate lighting (slower)</string>
     <string name="setting_citra_use_acc_geo_shaders">More accurate effects (slower)</string>
