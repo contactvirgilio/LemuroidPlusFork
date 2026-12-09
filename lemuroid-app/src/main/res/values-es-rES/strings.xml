@@ -280,7 +280,7 @@
     <string name="menu_option_pak">Tarjeta de memoria</string>
     <string name="menu_option_resolution">Detalle de imagen</string>
     <string name="game_menu_ds_screens_both">Las dos</string>
-    <string name="game_menu_ds_screens_single">Una (R2 cambia)</string>
+    <string name="game_menu_ds_screens_single">Una</string>
     <string name="game_menu_ds_screens_side">Una al lado de otra</string>
     <string name="game_menu_immersive_mode">Fondo a juego</string>
     <string name="game_overlay_skin_title">Marco %1$d de %2$d</string>

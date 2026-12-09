@@ -280,7 +280,7 @@
     <string name="menu_option_pak">Cartão de memória</string>
     <string name="menu_option_resolution">Detalhe da imagem</string>
     <string name="game_menu_ds_screens_both">Os dois</string>
-    <string name="game_menu_ds_screens_single">Um (R2 troca)</string>
+    <string name="game_menu_ds_screens_single">Um</string>
     <string name="game_menu_ds_screens_side">Lado a lado</string>
     <string name="game_menu_immersive_mode">Fundo a condizer com o jogo</string>
     <string name="game_overlay_skin_title">Moldura %1$d de %2$d</string>

@@ -333,7 +333,7 @@
     <string name="menu_option_pak">Memory card</string>
     <string name="menu_option_resolution">Picture detail</string>
     <string name="game_menu_ds_screens_both">Both</string>
-    <string name="game_menu_ds_screens_single">Single (R2 flips)</string>
+    <string name="game_menu_ds_screens_single">Single</string>
     <string name="game_menu_ds_screens_side">Side by side</string>
     <string name="game_menu_immersive_mode">Match background to game</string>
     <string name="game_overlay_skin_title">Skin %1$d of %2$d</string>
