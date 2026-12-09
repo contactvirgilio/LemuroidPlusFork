@@ -279,7 +279,7 @@
     <string name="menu_option_sun_sensor">Luz del sol</string>
     <string name="menu_option_pak">Tarjeta de memoria</string>
     <string name="menu_option_resolution">Detalle de imagen</string>
-    <string name="menu_option_graphics">Gráficos (reinicia el juego)</string>
+    <string name="menu_option_graphics">Gráficos</string>
     <string name="game_menu_ds_screens_both">Las dos</string>
     <string name="game_menu_ds_screens_single">Una</string>
     <string name="game_menu_ds_screens_side">Una al lado de otra</string>
