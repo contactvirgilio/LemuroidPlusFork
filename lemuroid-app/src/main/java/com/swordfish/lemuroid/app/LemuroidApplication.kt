@@ -37,6 +37,9 @@ class LemuroidApplication : DaggerApplication(), HasWorkerInjector {
 
         // The cartridge labels test was scrapped (2026-11-20): remove what it downloaded.
         if (isMainProcess()) Thread { java.io.File(filesDir, "labels").deleteRecursively() }.start()
+        // Lemuroid Plus: crashes inside an emulator core (native) can't be caught as they happen; Android
+        // remembers them, so they are written to the crash log the next time the app opens (2026-12-09).
+        if (isMainProcess()) com.swordfish.lemuroid.app.shared.CrashLog.recordPreviousExits(this)
 
         DynamicColors.applyToActivitiesIfAvailable(this)
     }

@@ -68,6 +68,101 @@ object CrashLog {
         }
     }
 
+    /**
+     * Native crashes (inside an emulator core) kill the game without a Java exception. Android keeps a
+     * record of each one; this writes the new ones to the crash log, with the crashed process's own log
+     * lines (the core's messages included), so they can be read later. Android 11 and newer.
+     */
+    fun recordPreviousExits(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val app = context.applicationContext
+        Thread { runCatching { recordExits(app) } }.start()
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    private fun recordExits(context: Context) {
+        val manager = context.getSystemService(android.app.ActivityManager::class.java) ?: return
+        val prefs = context.getSharedPreferences("crash_log", Context.MODE_PRIVATE)
+        val last = prefs.getLong("last_exit", 0L)
+        val crashes =
+            setOf(
+                android.app.ApplicationExitInfo.REASON_CRASH_NATIVE,
+                android.app.ApplicationExitInfo.REASON_CRASH,
+                android.app.ApplicationExitInfo.REASON_ANR,
+            )
+        val exits =
+            manager.getHistoricalProcessExitReasons(context.packageName, 0, 10)
+                .filter { it.timestamp > last && it.reason in crashes }
+                .sortedBy { it.timestamp }
+        if (exits.isEmpty()) return
+        prefs.edit().putLong("last_exit", exits.last().timestamp).apply()
+
+        val logcat = runCatching { readLogcat() }.getOrDefault(emptyList())
+        exits.forEach { exit ->
+            val time = Date(exit.timestamp)
+            val reason =
+                when (exit.reason) {
+                    android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "Native crash (inside an emulator or the video engine)"
+                    android.app.ApplicationExitInfo.REASON_ANR -> "Not responding"
+                    else -> "Crash"
+                }
+            val text =
+                buildString {
+                    appendLine("Lemuroid Plus crash log (found after the crash)")
+                    appendLine("Time: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(time)}")
+                    val version =
+                        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+                    appendLine("App: $version")
+                    appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                    appendLine("What: $reason")
+                    appendLine("Process: ${exit.processName} (pid ${exit.pid})")
+                    exit.description?.let { appendLine("Android says: $it") }
+                    val trace = runCatching { exit.traceInputStream?.use { it.readBytes() } }.getOrNull()
+                    if (trace != null) {
+                        appendLine()
+                        appendLine("--- Trace ---")
+                        // Native traces are a binary record; its readable parts hold the stack.
+                        if (exit.reason == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE) {
+                            readableParts(trace).take(400).forEach { appendLine(it) }
+                        } else {
+                            appendLine(String(trace).take(20_000))
+                        }
+                    }
+                    val lines = logcat.filter { it.contains(" ${exit.pid} ") }.takeLast(400)
+                    if (lines.isNotEmpty()) {
+                        appendLine()
+                        appendLine("--- Log of that process ---")
+                        lines.forEach { appendLine(it) }
+                    }
+                }
+            val name = "crash-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(time) + "-native.txt"
+            if (!writeToGamesFolder(context, name, text)) writeToAppFiles(context, name, text)
+        }
+    }
+
+    /** The app's own recent log lines (an app may read its own). */
+    private fun readLogcat(): List<String> {
+        val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "threadtime", "-t", "5000"))
+        return process.inputStream.bufferedReader().use { it.readLines() }
+    }
+
+    /** Runs of printable text (4+ characters) inside binary data. */
+    private fun readableParts(bytes: ByteArray): List<String> {
+        val parts = mutableListOf<String>()
+        val current = StringBuilder()
+        for (b in bytes) {
+            val c = b.toInt() and 0xFF
+            if (c in 0x20..0x7E) {
+                current.append(c.toChar())
+            } else {
+                if (current.length >= 4) parts += current.toString()
+                current.setLength(0)
+            }
+        }
+        if (current.length >= 4) parts += current.toString()
+        return parts
+    }
+
     private fun writeToGamesFolder(
         context: Context,
         name: String,
