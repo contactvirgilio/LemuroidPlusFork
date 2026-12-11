@@ -1,6 +1,8 @@
 package com.swordfish.lemuroid.app.mobile.feature.systems
 
 import androidx.compose.foundation.background
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.RoundedTile
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isTileStyle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -45,30 +47,43 @@ fun AllSystemsCard(
     val total = systems.sumOf { it.count }
     val subtitle = remember(total) { context.getString(R.string.system_grid_details, total.toString()) }
 
+    val tile: @Composable () -> Unit = {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.0f)
+                    .background(ALL_SYSTEMS_TILE),
+            contentAlignment = Alignment.Center,
+        ) {
+            // "All" in the game tiles' font (bold monospace, as GameTileDrawable), same size as their text (owner, 2026-12-03).
+            BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val size = with(LocalDensity.current) { (maxWidth * 0.3f).toSp() }
+                Text(
+                    text = "All",
+                    color = Color.White,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = size,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+    val title = stringResource(R.string.title_all_systems)
+
+    // Tiles style: rounded square, name below, no card (owner, 2026-12-11).
+    if (isTileStyle()) {
+        RoundedTile(modifier = modifier, onClick = onClick, tile = tile) {
+            LemuroidTexts(title = title, subtitle = subtitle)
+        }
+        return
+    }
+
     ElevatedCard(modifier = modifier.focusHighlight(), onClick = onClick) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1.0f)
-                        .background(ALL_SYSTEMS_TILE),
-                contentAlignment = Alignment.Center,
-            ) {
-                // "All" in the game tiles' font (bold monospace, as GameTileDrawable), same size as their text (owner, 2026-12-03).
-                BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    val size = with(LocalDensity.current) { (maxWidth * 0.3f).toSp() }
-                    Text(
-                        text = "All",
-                        color = Color.White,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = size,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-            LemuroidTexts(title = stringResource(R.string.title_all_systems), subtitle = subtitle)
+            tile()
+            LemuroidTexts(title = title, subtitle = subtitle)
         }
     }
 }
