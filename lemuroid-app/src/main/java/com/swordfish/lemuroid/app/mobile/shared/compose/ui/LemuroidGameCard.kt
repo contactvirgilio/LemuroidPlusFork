@@ -3,6 +3,8 @@ package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.runtime.Composable
@@ -32,6 +34,26 @@ fun LemuroidGameCard(
     var focused by remember { mutableStateOf(false) }
     // Screenshots style: square corners, and a heart before the name of a favourite.
     val screenshots = rememberScreenshotStyle()
+    // Tiles style: a rounded square on its own, name and system underneath on the background, no card
+    // (like the Library look preview; owner, 2026-12-11).
+    if (!screenshots && !rememberMediaView()) {
+        val tileShape = RoundedCornerShape(12.dp)
+        Column(
+            modifier =
+                modifier
+                    .focusHighlight(shape = tileShape, color = gameFocusColor(game))
+                    .fillMaxWidth()
+                    .onFocusChanged { focused = it.hasFocus }
+                    .combinedClickable(
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    ),
+        ) {
+            LemuroidGameImage(modifier = Modifier.clip(tileShape), game = game)
+            LemuroidGameTexts(game = game, lines = 2, focused = focused)
+        }
+        return
+    }
     val shape = if (screenshots) RectangleShape else CardDefaults.elevatedShape
     ElevatedCard(
         modifier =
