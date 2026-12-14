@@ -311,7 +311,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                         )
                     }
                     androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                 NavHost(
                     modifier = Modifier.fillMaxSize(),
                     navController = navController,
@@ -498,7 +498,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 }
                     }
                     // Shelf skin (test): what the buttons do, along the bottom of the main pages.
-                    if (shelfSide && currentRoute.showBottomNavigation) ShelfHintBar()
+                    if (shelfSide && currentRoute.showBottomNavigation) com.swordfish.lemuroid.app.mobile.shared.compose.ui.ShelfHintBar()
                     }
                 }
             }
