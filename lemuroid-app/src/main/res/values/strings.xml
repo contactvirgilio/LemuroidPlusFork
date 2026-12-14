@@ -472,15 +472,4 @@
     <string name="bm_section_start">Start and Select</string>
     <string name="bm_section_dpad">D-pad</string>
     <string name="bm_changed_legend">changed from default</string>
-    <string name="settings_title_pocket_skin">Pocket skin (test)</string>
-    <string name="settings_description_pocket_skin">Simple black list with your tiles, made for buttons</string>
-    <string name="pocket_recent">Recently played</string>
-    <string name="pocket_hint_options">Options</string>
-    <string name="pocket_hint_back">Back</string>
-    <string name="pocket_hint_play">Play</string>
-    <string name="pocket_hint_open">Open</string>
-    <string name="pocket_never_played">Never played</string>
-    <string name="pocket_last_played">Last played %1$s</string>
-    <string name="pocket_hint_jump">Jump</string>
-    <string name="pocket_empty">Nothing here yet</string>
 </resources>

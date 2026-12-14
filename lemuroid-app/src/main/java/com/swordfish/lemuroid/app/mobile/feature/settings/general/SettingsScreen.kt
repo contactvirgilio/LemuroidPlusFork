@@ -323,14 +323,6 @@ private fun LibraryLookSettings() {
                 HomeTileSizeStore.set(context, if (it == GamesViewMode.GRID_LARGE) HomeTileSize.LARGE else HomeTileSize.SMALL)
             },
         )
-        // "Pocket" skin, a test (owner, 2026-12-14): Cannoli-like black list with our tiles.
-        val pocket = booleanPreferenceState(SystemTileColors.POCKET_SKIN_KEY, false)
-        androidx.compose.runtime.LaunchedEffect(pocket.value) { SystemTileColors.pocketSkin = pocket.value }
-        LemuroidSettingsSwitch(
-            state = pocket,
-            title = { Text(text = stringResource(id = R.string.settings_title_pocket_skin)) },
-            subtitle = { Text(text = stringResource(id = R.string.settings_description_pocket_skin)) },
-        )
         // HD mode is hidden (owner, 2026-11-19): the in-game Filter shortcut covers the look.
         LemuroidSettingsSwitch(
             state = booleanPreferenceState(NavigationSounds.ENABLED_KEY, true),

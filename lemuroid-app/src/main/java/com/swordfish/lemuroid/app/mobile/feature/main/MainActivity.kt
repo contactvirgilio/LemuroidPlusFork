@@ -270,16 +270,14 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
             // Vertical layout: one bar on the left for the main pages. The top bar stays on Search (it
             // holds the search box) and on the inner pages (title and back button).
-            // Pocket skin (test): Home becomes a full-screen list, no bars.
-            val pocketHome = SystemTileColors.pocketSkin && currentRoute == MainRoute.HOME
-            val railVisible = rememberVerticalBar() && currentRoute.showBottomNavigation && !pocketHome
+            val railVisible = rememberVerticalBar() && currentRoute.showBottomNavigation
             // 4:3 screens (RPC): no top bar on the main pages either way; Settings sits in the bar.
             val fourThree = remember { GameShortcutsSetting.defaultNested(applicationContext) }
             val noTopBar = (railVisible || fourThree) && currentRoute.showBottomNavigation
 
             Scaffold(
                 topBar = {
-                    if ((!noTopBar || currentRoute == MainRoute.SEARCH) && !pocketHome) {
+                    if (!noTopBar || currentRoute == MainRoute.SEARCH) {
                         MainTopBar(
                             currentRoute = currentRoute,
                             navController = navController,
@@ -289,7 +287,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                         )
                     }
                 },
-                bottomBar = { if (!railVisible && !pocketHome) MainNavigationBar(currentRoute, navController) },
+                bottomBar = { if (!railVisible) MainNavigationBar(currentRoute, navController) },
             ) { padding ->
                 Row(
                     modifier =
@@ -314,16 +312,6 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     startDestination = MainRoute.HOME.route,
                 ) {
                     composable(MainRoute.HOME) {
-                        if (SystemTileColors.pocketSkin) {
-                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PocketScreen(
-                                retrogradeDb = retrogradeDb,
-                                onGameClick = onGameClick,
-                                onGameLongClick = onGameLongClick,
-                                onOpenApps = { navController.navigateToRoute(MainRoute.APPS) },
-                                onOpenSettings = { navController.navigateToRoute(MainRoute.SETTINGS) },
-                            )
-                            return@composable
-                        }
                         HomeScreen(
                             modifier = Modifier.padding(padding),
                             viewModel =
