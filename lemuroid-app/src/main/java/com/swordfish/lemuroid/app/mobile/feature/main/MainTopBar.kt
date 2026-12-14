@@ -149,13 +149,16 @@ fun LemuroidTopBarActions(
         if (route == MainRoute.HOME || route == MainRoute.FAVORITES) {
             HomeTileSizeButtons()
         }
-        IconButton(
-            onClick = { onHelpPressed() },
-        ) {
-            Icon(
-                Icons.Outlined.Info,
-                stringResource(R.string.mobile_settings_help),
-            )
+        // Info only on Home and Settings (owner, 2026-12-14).
+        if (route == MainRoute.HOME || route == MainRoute.SETTINGS) {
+            IconButton(
+                onClick = { onHelpPressed() },
+            ) {
+                Icon(
+                    Icons.Outlined.Info,
+                    stringResource(R.string.mobile_settings_help),
+                )
+            }
         }
         if (route.showBottomNavigation) {
             IconButton(
