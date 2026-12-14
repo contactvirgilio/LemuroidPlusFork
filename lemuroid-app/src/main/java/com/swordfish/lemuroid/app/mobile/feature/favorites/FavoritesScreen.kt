@@ -23,6 +23,7 @@ fun FavoritesScreen(
     viewModel: FavoritesViewModel,
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
+    onGameFavoriteToggle: (Game, Boolean) -> Unit = { _, _ -> },
 ) {
     val games = viewModel.favorites.collectAsLazyPagingItems()
 
@@ -31,20 +32,16 @@ fun FavoritesScreen(
         return
     }
 
-    LazyVerticalGrid(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        columns = com.swordfish.lemuroid.app.mobile.feature.games.rememberLibraryGridCells(rememberHomeTileSize().size),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        items(games.itemCount, key = games.itemKey { it.id }) { index ->
-            val game = games[index] ?: return@items
-            LemuroidGameCard(
-                                game = game,
-                onClick = { onGameClick(game) },
-                onLongClick = { onGameLongClick(game) },
-            )
-        }
-    }
+    // Same four layouts as a system's games, remembered for Favorites (owner, 2026-12-14).
+    com.swordfish.lemuroid.app.mobile.feature.games.GamesLayout(
+        modifier = modifier,
+        games = games,
+        mode =
+            com.swordfish.lemuroid.app.mobile.feature.games.rememberGamesViewMode(
+                com.swordfish.lemuroid.app.mobile.feature.games.GamesViewModeStore.FAVORITES,
+            ),
+        onGameClick = onGameClick,
+        onGameLongClick = onGameLongClick,
+        onGameFavoriteToggle = onGameFavoriteToggle,
+    )
 }

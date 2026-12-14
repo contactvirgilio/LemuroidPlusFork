@@ -143,12 +143,13 @@ fun LemuroidTopBarActions(
     onHelpPressed: () -> Unit,
 ) {
     Row {
+        // List / small / large / carousel on a system's games, Home and Favorites; each page keeps
+        // its own (owner, 2026-12-14).
         if (route == MainRoute.SYSTEM_GAMES && !rememberVerticalBar()) {
-            GamesViewModeButtons()
+            GamesViewModeButtons(GamesViewModeStore.GAMES)
         }
-        if (route == MainRoute.HOME || route == MainRoute.FAVORITES) {
-            HomeTileSizeButtons()
-        }
+        if (route == MainRoute.HOME) GamesViewModeButtons(GamesViewModeStore.HOME)
+        if (route == MainRoute.FAVORITES) GamesViewModeButtons(GamesViewModeStore.FAVORITES)
         // Info only on Home and Settings (owner, 2026-12-14).
         if (route == MainRoute.HOME || route == MainRoute.SETTINGS) {
             IconButton(
@@ -208,9 +209,9 @@ internal fun HomeTileSizeButtons() {
 
 /** List / small grid / large grid switch shown while browsing a system's games. */
 @Composable
-private fun GamesViewModeButtons() {
+private fun GamesViewModeButtons(page: String) {
     val context = LocalContext.current
-    val currentMode = rememberGamesViewMode()
+    val currentMode = rememberGamesViewMode(page)
 
     val options =
         listOf(
@@ -224,7 +225,7 @@ private fun GamesViewModeButtons() {
     if (com.swordfish.lemuroid.app.shared.screenshots.rememberScreenshotStyle()) return
     options.forEach { (mode, icon, labelId) ->
         val selected = mode == currentMode
-        IconButton(onClick = { GamesViewModeStore.set(context, mode) }) {
+        IconButton(onClick = { GamesViewModeStore.set(context, mode, page) }) {
             Icon(
                 imageVector = icon,
                 contentDescription = stringResource(labelId),

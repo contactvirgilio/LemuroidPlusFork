@@ -319,6 +319,8 @@ private fun LibraryLookSettings() {
             },
             onLayout = {
                 GamesViewModeStore.set(context, it)
+                GamesViewModeStore.set(context, it, GamesViewModeStore.HOME)
+                GamesViewModeStore.set(context, it, GamesViewModeStore.FAVORITES)
                 // Home and Favorites only have small and large tiles.
                 HomeTileSizeStore.set(context, if (it == GamesViewMode.GRID_LARGE) HomeTileSize.LARGE else HomeTileSize.SMALL)
             },

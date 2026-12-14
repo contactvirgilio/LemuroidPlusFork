@@ -45,6 +45,7 @@ fun HomeScreen(
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onOpenCoreSelection: () -> Unit,
+    onGameFavoriteToggle: (Game, Boolean) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val applicationContext = context.applicationContext
@@ -83,6 +84,7 @@ fun HomeScreen(
         },
         { permissionsLauncher.launch(Manifest.permission.RECORD_AUDIO) },
         { viewModel.changeLocalStorageFolder(context) },
+        onGameFavoriteToggle,
     ) // TODO COMPOSE We need to understand what's going to happen here.
 }
 
@@ -96,8 +98,23 @@ private fun HomeScreen(
     onEnableNotificationsClicked: () -> Unit,
     onEnableMicrophoneClicked: () -> Unit,
     onSetDirectoryClicked: () -> Unit,
+    onGameFavoriteToggle: (Game, Boolean) -> Unit,
 ) {
-    val tileSize = rememberHomeTileSize().size
+    // Home has the same four layouts as a system's games, remembered on its own (owner, 2026-12-14).
+    val mode =
+        com.swordfish.lemuroid.app.mobile.feature.games.rememberGamesViewMode(
+            com.swordfish.lemuroid.app.mobile.feature.games.GamesViewModeStore.HOME,
+        )
+    val tileSize =
+        if (mode == com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.GRID_SMALL) {
+            com.swordfish.lemuroid.app.mobile.feature.games.HomeTileSize.SMALL.size
+        } else {
+            com.swordfish.lemuroid.app.mobile.feature.games.HomeTileSize.LARGE.size
+        }
+    val gridCells = com.swordfish.lemuroid.app.mobile.feature.games.rememberLibraryGridCells(tileSize)
+    val oneColumn =
+        mode == com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.LIST ||
+            mode == com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.CAROUSEL
     val gridState = rememberLazyGridState()
 
     // Sections load separately; when one appears above what's on screen the grid would keep its
@@ -110,10 +127,10 @@ private fun HomeScreen(
     LazyVerticalGrid(
         modifier = modifier.fillMaxSize(),
         state = gridState,
-        columns = com.swordfish.lemuroid.app.mobile.feature.games.rememberLibraryGridCells(tileSize),
+        columns = if (oneColumn) GridCells.Fixed(1) else gridCells,
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (mode == com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.LIST) 4.dp else 16.dp),
     ) {
         if (state.showNoNotificationPermissionCard) {
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -146,8 +163,8 @@ private fun HomeScreen(
                 )
             }
         }
-        homeSection(R.string.recent, "recent", state.recentGames, onGameClicked, onGameLongClick)
-        homeSection(R.string.discover, "discover", state.discoveryGames, onGameClicked, onGameLongClick)
+        homeSection(R.string.recent, "recent", state.recentGames, mode, onGameClicked, onGameLongClick, onGameFavoriteToggle)
+        homeSection(R.string.discover, "discover", state.discoveryGames, mode, onGameClicked, onGameLongClick, onGameFavoriteToggle)
     }
 }
 
@@ -155,8 +172,10 @@ private fun LazyGridScope.homeSection(
     titleId: Int,
     keyPrefix: String,
     games: List<Game>,
+    mode: com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode,
     onGameClicked: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
+    onGameFavoriteToggle: (Game, Boolean) -> Unit,
 ) {
     if (games.isEmpty()) return
 
@@ -168,12 +187,35 @@ private fun LazyGridScope.homeSection(
             fontWeight = FontWeight.SemiBold,
         )
     }
-    items(games, key = { "$keyPrefix-${it.id}" }) { game ->
-        LemuroidGameCard(
-            game = game,
-            onClick = { onGameClicked(game) },
-            onLongClick = { onGameLongClick(game) },
-        )
+    when (mode) {
+        // Carousel: one strip per section, swiped sideways.
+        com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.CAROUSEL ->
+            item(key = "$keyPrefix-carousel", span = { GridItemSpan(maxLineSpan) }) {
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.GameCarousel(
+                    count = games.size,
+                    gameAt = { games.getOrNull(it) },
+                    key = { games.getOrNull(it)?.id ?: it },
+                    onClick = onGameClicked,
+                    onLongClick = onGameLongClick,
+                )
+            }
+        com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.LIST ->
+            items(games, key = { "$keyPrefix-${it.id}" }) { game ->
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow(
+                    game = game,
+                    onClick = { onGameClicked(game) },
+                    onLongClick = { onGameLongClick(game) },
+                    onFavoriteToggle = { onGameFavoriteToggle(game, it) },
+                )
+            }
+        else ->
+            items(games, key = { "$keyPrefix-${it.id}" }) { game ->
+                LemuroidGameCard(
+                    game = game,
+                    onClick = { onGameClicked(game) },
+                    onLongClick = { onGameLongClick(game) },
+                )
+            }
     }
 }
 

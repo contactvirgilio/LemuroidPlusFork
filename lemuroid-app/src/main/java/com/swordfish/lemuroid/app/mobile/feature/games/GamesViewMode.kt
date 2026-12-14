@@ -17,44 +17,69 @@ enum class GamesViewMode {
     CAROUSEL,
 }
 
-/** Remembers the chosen view mode across screens and app restarts. */
+/**
+ * Remembers the chosen view mode across screens and app restarts, one per page: a system's games,
+ * Home and Favorites each keep their own (owner, 2026-12-14).
+ */
 object GamesViewModeStore {
+    const val GAMES = "games"
+    const val HOME = "home"
+    const val FAVORITES = "fav"
+
     private const val PREFS_NAME = "games_view_mode"
-    private const val KEY_MODE = "mode"
 
-    private var state: MutableStateFlow<GamesViewMode>? = null
+    private val states = mutableMapOf<String, MutableStateFlow<GamesViewMode>>()
 
-    fun get(context: Context): StateFlow<GamesViewMode> {
-        state?.let { return it }
+    private fun key(page: String) = if (page == GAMES) "mode" else "mode_$page"
+
+    fun get(
+        context: Context,
+        page: String = GAMES,
+    ): StateFlow<GamesViewMode> {
+        states[page]?.let { return it }
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val saved =
-            prefs.getString(KEY_MODE, null)
+            prefs.getString(key(page), null)
                 ?.let { name -> GamesViewMode.entries.firstOrNull { it.name == name } }
-                ?: GamesViewMode.LIST
-        return MutableStateFlow(saved).also { state = it }
+                ?: defaultFor(context, page)
+        return MutableStateFlow(saved).also { states[page] = it }
+    }
+
+    /** Home and Favorites start from the small/large tile size they had before. */
+    private fun defaultFor(
+        context: Context,
+        page: String,
+    ): GamesViewMode {
+        if (page == GAMES) return GamesViewMode.LIST
+        return if (HomeTileSizeStore.get(context).value == HomeTileSize.SMALL) GamesViewMode.GRID_SMALL else GamesViewMode.GRID_LARGE
     }
 
     fun set(
         context: Context,
         mode: GamesViewMode,
+        page: String = GAMES,
     ) {
-        (get(context) as MutableStateFlow).value = mode
+        (get(context, page) as MutableStateFlow).value = mode
         context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_MODE, mode.name)
+            .putString(key(page), mode.name)
             .apply()
     }
 }
 
 @Composable
-fun rememberGamesViewMode(): GamesViewMode {
+fun rememberGamesViewMode(page: String = GamesViewModeStore.GAMES): GamesViewMode {
     val context = LocalContext.current
-    val mode by GamesViewModeStore.get(context).collectAsState()
+    val mode by GamesViewModeStore.get(context, page).collectAsState()
     // Chosen in Settings > Library look (and on phones also in the top bar). The Screenshots style
     // has one big grid and no layout choice (owner, 2026-11-25).
     if (com.swordfish.lemuroid.app.shared.screenshots.rememberScreenshotStyle()) {
         return GamesViewMode.GRID_LARGE
+    }
+    // The vertical layout (RPC) has no top bar on Home and Favorites, so they keep the small tiles.
+    if (page != GamesViewModeStore.GAMES && com.swordfish.lemuroid.app.mobile.feature.main.rememberVerticalBar()) {
+        return GamesViewMode.GRID_SMALL
     }
     return mode
 }

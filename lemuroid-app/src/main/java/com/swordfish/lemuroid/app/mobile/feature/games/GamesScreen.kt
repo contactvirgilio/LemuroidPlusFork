@@ -37,7 +37,20 @@ fun GamesScreen(
         return
     }
 
-    when (rememberGamesViewMode()) {
+    GamesLayout(modifier, games, rememberGamesViewMode(), onGameClick, onGameLongClick, onGameFavoriteToggle)
+}
+
+/** A paged list of games in the chosen layout; used by a system's games and by Favorites. */
+@Composable
+fun GamesLayout(
+    modifier: Modifier,
+    games: LazyPagingItems<Game>,
+    mode: GamesViewMode,
+    onGameClick: (Game) -> Unit,
+    onGameLongClick: (Game) -> Unit,
+    onGameFavoriteToggle: (Game, Boolean) -> Unit,
+) {
+    when (mode) {
         GamesViewMode.LIST ->
             GamesList(modifier, games, onGameClick, onGameLongClick, onGameFavoriteToggle)
         GamesViewMode.GRID_SMALL ->
