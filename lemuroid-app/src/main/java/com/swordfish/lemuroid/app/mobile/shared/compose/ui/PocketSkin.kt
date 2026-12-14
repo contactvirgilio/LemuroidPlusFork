@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.SideEffect
@@ -123,6 +124,7 @@ fun PocketScreen(
                 .toList()
         }
     }.collectAsState(emptyList())
+    val appsVisible = com.swordfish.lemuroid.app.mobile.feature.apps.rememberAppsTabVisible()
     val recents by remember { retrogradeDb.gameDao().selectFirstRecents(50) }.collectAsState(emptyList())
     val favorites by remember { retrogradeDb.gameDao().selectFirstFavorites(1000) }.collectAsState(emptyList())
 
@@ -189,7 +191,8 @@ fun PocketScreen(
                             open = { page = PocketPage.System(sys.metaSystem) },
                         )
                 }
-                list +=
+                // Apps only when the Apps tab is switched on (owner, 2026-12-14).
+                if (appsVisible) list +=
                     PocketRow(
                         key = "apps",
                         title = stringResource(R.string.title_apps),
@@ -380,8 +383,12 @@ private fun PocketList(
                     fontSize = textSize.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
+                    // Long names scroll on the selected row (owner, 2026-12-14).
+                    overflow = if (isSelected) TextOverflow.Clip else TextOverflow.Ellipsis,
+                    modifier =
+                        Modifier
+                            .weight(1f, fill = false)
+                            .then(if (isSelected) Modifier.basicMarquee(iterations = Int.MAX_VALUE) else Modifier),
                 )
                 if (row.favorite) {
                     Text("♥", color = PocketPink, fontSize = (textSize - 6).sp, modifier = Modifier.padding(start = 8.dp))
