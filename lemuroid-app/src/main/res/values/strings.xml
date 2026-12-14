@@ -472,4 +472,11 @@
     <string name="bm_section_start">Start and Select</string>
     <string name="bm_section_dpad">D-pad</string>
     <string name="bm_changed_legend">changed from default</string>
+    <string name="shelf_continue">Continue</string>
+    <string name="shelf_resume">Resume</string>
+    <string name="shelf_options">Options</string>
+    <string name="shelf_hint_open">Open</string>
+    <string name="shelf_hint_back">Back</string>
+    <string name="settings_title_shelf_skin">Shelf skin (test)</string>
+    <string name="settings_description_shelf_skin">New look: charcoal, side bar when the screen is sideways, a big Continue card on Home</string>
 </resources>

@@ -419,4 +419,11 @@
     <string name="bm_section_start">Start y Select</string>
     <string name="bm_section_dpad">Cruceta</string>
     <string name="bm_changed_legend">cambiado del original</string>
+    <string name="shelf_continue">Continuar</string>
+    <string name="shelf_resume">Reanudar</string>
+    <string name="shelf_options">Opciones</string>
+    <string name="shelf_hint_open">Abrir</string>
+    <string name="shelf_hint_back">Atrás</string>
+    <string name="settings_title_shelf_skin">Skin Shelf (prueba)</string>
+    <string name="settings_description_shelf_skin">Nuevo aspecto: carbón, barra lateral con la pantalla en horizontal, tarjeta Continuar grande en Inicio</string>
 </resources>

@@ -419,4 +419,11 @@
     <string name="bm_section_start">Start e Select</string>
     <string name="bm_section_dpad">Direcional</string>
     <string name="bm_changed_legend">alterado do padrão</string>
+    <string name="shelf_continue">Continuar</string>
+    <string name="shelf_resume">Retomar</string>
+    <string name="shelf_options">Opções</string>
+    <string name="shelf_hint_open">Abrir</string>
+    <string name="shelf_hint_back">Voltar</string>
+    <string name="settings_title_shelf_skin">Skin Shelf (teste)</string>
+    <string name="settings_description_shelf_skin">Novo visual: carvão, barra lateral com o ecrã deitado, cartão Continuar grande no Início</string>
 </resources>

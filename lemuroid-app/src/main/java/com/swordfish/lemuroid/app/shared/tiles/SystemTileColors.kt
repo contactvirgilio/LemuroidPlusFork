@@ -57,6 +57,10 @@ data class SystemTileColors(
         var letterSystems: Boolean by mutableStateOf(false)
         var letterApps: Boolean by mutableStateOf(false)
 
+        /** "Shelf" skin, a test (owner, 2026-12-14): charcoal look, side bar in landscape, Continue card. */
+        var shelfSkin: Boolean by mutableStateOf(false)
+        const val SHELF_SKIN_KEY = "pref_key_skin_shelf"
+
         const val LETTER_SYSTEMS_KEY = "pref_key_letter_systems"
         const val LETTER_APPS_KEY = "pref_key_letter_apps"
 
@@ -64,6 +68,7 @@ data class SystemTileColors(
             pastelEnabled = preferences.getBoolean(PASTEL_PREF_KEY, false)
             letterSystems = preferences.getBoolean(LETTER_SYSTEMS_KEY, false)
             letterApps = preferences.getBoolean(LETTER_APPS_KEY, false)
+            shelfSkin = preferences.getBoolean(SHELF_SKIN_KEY, false)
         }
 
         /** Tile colours for an app: one of the systems' colours, picked from the app's name. */
