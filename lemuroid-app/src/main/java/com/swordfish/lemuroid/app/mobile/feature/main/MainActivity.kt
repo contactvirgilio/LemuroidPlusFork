@@ -270,12 +270,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
             // Vertical layout: one bar on the left for the main pages. The top bar stays on Search (it
             // holds the search box) and on the inner pages (title and back button).
-            // Shelf skin (test): the side bar whenever the screen is wider than tall (RPC, phone sideways).
-            val landscape =
-                androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
-                    android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            val shelfSide = SystemTileColors.shelfSkin && landscape
-            val railVisible = (rememberVerticalBar() || shelfSide) && currentRoute.showBottomNavigation
+            val railVisible = rememberVerticalBar() && currentRoute.showBottomNavigation
             // 4:3 screens (RPC): no top bar on the main pages either way; Settings sits in the bar.
             val fourThree = remember { GameShortcutsSetting.defaultNested(applicationContext) }
             val noTopBar = (railVisible || fourThree) && currentRoute.showBottomNavigation
@@ -310,8 +305,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                             operationsInProgress = mainUIState.operationInProgress,
                         )
                     }
-                    androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 NavHost(
                     modifier = Modifier.fillMaxSize(),
                     navController = navController,
@@ -496,9 +490,6 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                         HiddenAppsScreen(modifier = Modifier.padding(padding))
                     }
                 }
-                    }
-                    // Shelf skin (test): what the buttons do, along the bottom of the main pages.
-                    if (shelfSide && currentRoute.showBottomNavigation) ShelfHintBar()
                     }
                 }
             }

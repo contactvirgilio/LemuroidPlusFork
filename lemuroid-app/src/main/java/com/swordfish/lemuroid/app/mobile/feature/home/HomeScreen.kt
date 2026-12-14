@@ -146,19 +146,7 @@ private fun HomeScreen(
                 )
             }
         }
-        // Shelf skin (test): the last game played gets its own Continue card above the rows.
-        val shelfGame = if (com.swordfish.lemuroid.app.shared.tiles.SystemTileColors.shelfSkin) state.recentGames.firstOrNull() else null
-        if (shelfGame != null) {
-            item(key = "shelf-continue", span = { GridItemSpan(maxLineSpan) }) {
-                com.swordfish.lemuroid.app.mobile.shared.compose.ui.ShelfContinueCard(
-                    game = shelfGame,
-                    onResume = { onGameClicked(shelfGame) },
-                    onOptions = { onGameLongClick(shelfGame) },
-                )
-            }
-        }
-        val recent = if (shelfGame != null) state.recentGames.drop(1) else state.recentGames
-        homeSection(R.string.recent, "recent", recent, onGameClicked, onGameLongClick)
+        homeSection(R.string.recent, "recent", state.recentGames, onGameClicked, onGameLongClick)
         homeSection(R.string.discover, "discover", state.discoveryGames, onGameClicked, onGameLongClick)
     }
 }

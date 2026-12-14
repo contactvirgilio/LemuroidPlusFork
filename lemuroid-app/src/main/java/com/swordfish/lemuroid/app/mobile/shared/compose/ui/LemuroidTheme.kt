@@ -89,30 +89,7 @@ fun AppTheme(
             else -> LightColorScheme
         }
 
-    // Shelf skin (test): soft charcoal surfaces in place of the wallpaper colours (owner, 2026-12-14).
-    val shelf = com.swordfish.lemuroid.app.shared.tiles.SystemTileColors.shelfSkin
-    val scheme =
-        if (shelf && darkTheme) {
-            val ink = androidx.compose.ui.graphics.Color(0xFFECECEF)
-            colors.copy(
-                background = androidx.compose.ui.graphics.Color(0xFF131418),
-                onBackground = ink,
-                surface = androidx.compose.ui.graphics.Color(0xFF131418),
-                onSurface = ink,
-                surfaceVariant = androidx.compose.ui.graphics.Color(0xFF24262D),
-                onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFA9ABB3),
-                surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF0F1013),
-                surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFF17181D),
-                surfaceContainer = androidx.compose.ui.graphics.Color(0xFF1C1E24),
-                surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF22242B),
-                surfaceContainerHighest = androidx.compose.ui.graphics.Color(0xFF2A2D35),
-                outlineVariant = androidx.compose.ui.graphics.Color(0xFF23252C),
-            )
-        } else {
-            colors
-        }
-
-    MaterialTheme(colorScheme = scheme) {
+    MaterialTheme(colorScheme = colors) {
         content()
     }
 }

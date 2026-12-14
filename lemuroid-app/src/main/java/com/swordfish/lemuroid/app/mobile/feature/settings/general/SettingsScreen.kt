@@ -323,14 +323,6 @@ private fun LibraryLookSettings() {
                 HomeTileSizeStore.set(context, if (it == GamesViewMode.GRID_LARGE) HomeTileSize.LARGE else HomeTileSize.SMALL)
             },
         )
-        // "Shelf" skin, a test (owner, 2026-12-14): charcoal look, side bar when sideways, Continue card.
-        val shelf = booleanPreferenceState(SystemTileColors.SHELF_SKIN_KEY, false)
-        androidx.compose.runtime.LaunchedEffect(shelf.value) { SystemTileColors.shelfSkin = shelf.value }
-        LemuroidSettingsSwitch(
-            state = shelf,
-            title = { Text(text = stringResource(id = R.string.settings_title_shelf_skin)) },
-            subtitle = { Text(text = stringResource(id = R.string.settings_description_shelf_skin)) },
-        )
         // HD mode is hidden (owner, 2026-11-19): the in-game Filter shortcut covers the look.
         LemuroidSettingsSwitch(
             state = booleanPreferenceState(NavigationSounds.ENABLED_KEY, true),
