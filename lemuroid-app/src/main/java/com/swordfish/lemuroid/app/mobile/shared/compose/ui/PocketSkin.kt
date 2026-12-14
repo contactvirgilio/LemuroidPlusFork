@@ -3,18 +3,26 @@ package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 import android.content.res.Configuration
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,10 +42,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,22 +79,27 @@ import java.util.Date
  * "Pocket" skin, a test the owner can switch on in Settings (2026-12-14). Inspired by the look of
  * Cannoli / MinUI (no code taken): a black screen, a big text list, the selected row a white pill,
  * our tile for it large on the side, and button hints. Same app underneath.
+ *
+ * Animations (owner, 2026-12-14): pages slide in and out, the pill fades between rows, the tile
+ * cross-fades. Comfort: every list remembers its row, L1/R1 jump a page, L2/R2 jump a letter.
  */
 
 private val PocketPill = RoundedCornerShape(50)
 private val PocketGrey = Color(0xFF9A9A9A)
 private val PocketChip = Color(0xFF1F1F1F)
 private val PocketPink = Color(0xFFF2A7CB)
+private const val POCKET_ANIM_MILLIS = 220
+private const val POCKET_PAGE_JUMP = 8
 
 /** What the list shows: the top level, or the games of one entry. */
-private sealed class PocketPage {
-    object Top : PocketPage()
+private sealed class PocketPage(val key: String) {
+    object Top : PocketPage("top")
 
-    object Recent : PocketPage()
+    object Recent : PocketPage("recent")
 
-    object Favorites : PocketPage()
+    object Favorites : PocketPage("fav")
 
-    data class System(val meta: MetaSystemID) : PocketPage()
+    data class System(val meta: MetaSystemID) : PocketPage("sys:${meta.name}")
 }
 
 private class PocketRow(
@@ -110,8 +122,10 @@ fun PocketScreen(
 ) {
     val context = LocalContext.current
     var page by remember { mutableStateOf<PocketPage>(PocketPage.Top) }
-    // Where the top list was, so Back lands on the same row.
-    var topIndex by rememberSaveable { mutableIntStateOf(0) }
+    // The row each list was on, so going back (or in again) lands on the same row.
+    val positions = remember { mutableStateMapOf<String, Int>() }
+    // Games of each system, kept once loaded so going back and in again is instant.
+    val systemGames = remember { mutableStateMapOf<MetaSystemID, List<Game>>() }
 
     val systems by remember {
         retrogradeDb.gameDao().selectSystemsWithCount().map { counts ->
@@ -128,20 +142,22 @@ fun PocketScreen(
     val recents by remember { retrogradeDb.gameDao().selectFirstRecents(50) }.collectAsState(emptyList())
     val favorites by remember { retrogradeDb.gameDao().selectFirstFavorites(1000) }.collectAsState(emptyList())
 
-    val current = page
-    BackHandler(enabled = current != PocketPage.Top) { page = PocketPage.Top }
+    BackHandler(enabled = page != PocketPage.Top) { page = PocketPage.Top }
 
-    val systemGames by produceState(emptyList<Game>(), current) {
-        value =
-            if (current is PocketPage.System) {
+    // Load (or refresh) the games of the system being opened.
+    val opened = page
+    LaunchedEffect(opened) {
+        if (opened is PocketPage.System) {
+            val games =
                 withContext(Dispatchers.IO) {
                     retrogradeDb.gameDao().selectAll()
-                        .filter { GameSystem.findById(it.systemId).metaSystemID() == current.meta }
+                        .filter { GameSystem.findById(it.systemId).metaSystemID() == opened.meta }
                 }
-            } else {
-                emptyList()
-            }
+            systemGames[opened.meta] = games
+        }
     }
+
+    val gamesWord = { n: Int -> context.getString(R.string.system_grid_details, n.toString()) }
 
     fun gameRows(games: List<Game>): List<PocketRow> =
         games.map { game ->
@@ -156,70 +172,64 @@ fun PocketScreen(
             )
         }
 
-    val gamesWord = { n: Int -> context.getString(R.string.system_grid_details, n.toString()) }
-    val (header, rows) =
-        when (current) {
-            PocketPage.Top -> {
-                val list = mutableListOf<PocketRow>()
-                if (recents.isNotEmpty()) {
-                    list +=
-                        PocketRow(
-                            key = "recent",
-                            title = stringResource(R.string.pocket_recent),
-                            subtitle = gamesWord(recents.size),
-                            preview = { PocketWordTile("REC") },
-                            open = { page = PocketPage.Recent },
-                        )
-                }
-                if (favorites.isNotEmpty()) {
-                    list +=
-                        PocketRow(
-                            key = "fav",
-                            title = stringResource(R.string.favorites),
-                            subtitle = gamesWord(favorites.size),
-                            preview = { PocketWordTile("♥", PocketPink) },
-                            open = { page = PocketPage.Favorites },
-                        )
-                }
-                systems.forEach { sys ->
-                    list +=
-                        PocketRow(
-                            key = "s${sys.metaSystem.name}",
-                            title = sys.getName(context),
-                            subtitle = gamesWord(sys.count),
-                            preview = { LemuroidSystemImage(sys) },
-                            open = { page = PocketPage.System(sys.metaSystem) },
-                        )
-                }
-                // Apps only when the Apps tab is switched on (owner, 2026-12-14).
-                if (appsVisible) list +=
-                    PocketRow(
-                        key = "apps",
-                        title = stringResource(R.string.title_apps),
-                        subtitle = "",
-                        preview = { PocketWordTile("APP") },
-                        open = onOpenApps,
-                    )
-                list +=
-                    PocketRow(
-                        key = "settings",
-                        title = stringResource(R.string.title_settings),
-                        subtitle = "",
-                        preview = { PocketWordTile("SET") },
-                        open = onOpenSettings,
-                    )
-                null to list
-            }
-            PocketPage.Recent -> stringResource(R.string.pocket_recent) to gameRows(recents)
-            PocketPage.Favorites -> stringResource(R.string.favorites) to gameRows(favorites)
-            is PocketPage.System -> stringResource(current.meta.titleResId) to gameRows(systemGames)
-        }
+    val recentTitle = stringResource(R.string.pocket_recent)
+    val favoritesTitle = stringResource(R.string.favorites)
+    val appsTitle = stringResource(R.string.title_apps)
+    val settingsTitle = stringResource(R.string.title_settings)
 
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val startIndex = if (current == PocketPage.Top) topIndex.coerceAtMost((rows.size - 1).coerceAtLeast(0)) else 0
-    var selected by remember(current) { mutableIntStateOf(startIndex) }
-    val sel = rows.getOrNull(selected.coerceAtMost(rows.size - 1))
-    SideEffect { if (current == PocketPage.Top) topIndex = selected }
+    fun topRows(): List<PocketRow> {
+        val list = mutableListOf<PocketRow>()
+        if (recents.isNotEmpty()) {
+            list +=
+                PocketRow(
+                    key = "recent",
+                    title = recentTitle,
+                    subtitle = gamesWord(recents.size),
+                    preview = { PocketWordTile("REC") },
+                    open = { page = PocketPage.Recent },
+                )
+        }
+        if (favorites.isNotEmpty()) {
+            list +=
+                PocketRow(
+                    key = "fav",
+                    title = favoritesTitle,
+                    subtitle = gamesWord(favorites.size),
+                    preview = { PocketWordTile("♥", PocketPink) },
+                    open = { page = PocketPage.Favorites },
+                )
+        }
+        systems.forEach { sys ->
+            list +=
+                PocketRow(
+                    key = "s${sys.metaSystem.name}",
+                    title = sys.getName(context),
+                    subtitle = gamesWord(sys.count),
+                    preview = { LemuroidSystemImage(sys) },
+                    open = { page = PocketPage.System(sys.metaSystem) },
+                )
+        }
+        // Apps only when the Apps tab is switched on (owner, 2026-12-14).
+        if (appsVisible) {
+            list +=
+                PocketRow(
+                    key = "apps",
+                    title = appsTitle,
+                    subtitle = "",
+                    preview = { PocketWordTile("APP") },
+                    open = onOpenApps,
+                )
+        }
+        list +=
+            PocketRow(
+                key = "settings",
+                title = settingsTitle,
+                subtitle = "",
+                preview = { PocketWordTile("SET") },
+                open = onOpenSettings,
+            )
+        return list
+    }
 
     Box(
         modifier =
@@ -228,11 +238,81 @@ fun PocketScreen(
                 .background(Color.Black)
                 .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
+        // Going in slides the new list from the right; going back slides it from the left.
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                val dir = if (targetState != PocketPage.Top) 1 else -1
+                (
+                    slideInHorizontally(tween(POCKET_ANIM_MILLIS)) { it / 6 * dir } +
+                        fadeIn(tween(POCKET_ANIM_MILLIS))
+                ) togetherWith (
+                    slideOutHorizontally(tween(POCKET_ANIM_MILLIS)) { -it / 6 * dir } +
+                        fadeOut(tween(POCKET_ANIM_MILLIS / 2))
+                )
+            },
+            label = "pocketPage",
+        ) { shown ->
+            val header: String?
+            val rows: List<PocketRow>
+            when (shown) {
+                PocketPage.Top -> {
+                    header = null
+                    rows = topRows()
+                }
+                PocketPage.Recent -> {
+                    header = recentTitle
+                    rows = gameRows(recents)
+                }
+                PocketPage.Favorites -> {
+                    header = favoritesTitle
+                    rows = gameRows(favorites)
+                }
+                is PocketPage.System -> {
+                    header = stringResource(shown.meta.titleResId)
+                    rows = gameRows(systemGames[shown.meta] ?: emptyList())
+                }
+            }
+            PocketPageView(
+                pageKey = shown.key,
+                isTop = shown == PocketPage.Top,
+                header = header,
+                rows = rows,
+                initial = positions[shown.key] ?: 0,
+                onSelect = { positions[shown.key] = it },
+                onBack = { page = PocketPage.Top },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PocketPageView(
+    pageKey: String,
+    isTop: Boolean,
+    header: String?,
+    rows: List<PocketRow>,
+    initial: Int,
+    onSelect: (Int) -> Unit,
+    onBack: () -> Unit,
+) {
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var selected by remember(pageKey) { mutableIntStateOf(initial) }
+    val sel = rows.getOrNull(selected.coerceIn(0, (rows.size - 1).coerceAtLeast(0)))
+    val select = { i: Int ->
+        selected = i
+        onSelect(i)
+    }
+    // "SUPER NINTENDO · 41" over a game list.
+    val headerText = header?.let { if (rows.isNotEmpty()) "$it · ${rows.size}" else it }
+    val playLabel = stringResource(if (sel?.options != null) R.string.pocket_hint_play else R.string.pocket_hint_open)
+
+    Box(modifier = Modifier.fillMaxSize()) {
         if (landscape) {
             Row(modifier = Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 72.dp)) {
                 Column(modifier = Modifier.weight(0.56f).fillMaxHeight()) {
-                    PocketHeader(header)
-                    PocketList(current, rows, startIndex, rowHeight = 44, textSize = 22) { selected = it }
+                    PocketHeader(headerText)
+                    PocketList(pageKey, rows, initial, rowHeight = 44, textSize = 22, onSelect = select)
                 }
                 Spacer(modifier = Modifier.width(28.dp))
                 Column(
@@ -240,12 +320,14 @@ fun PocketScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    if (sel != null) {
-                        Box(modifier = Modifier.fillMaxWidth(0.8f).clip(RoundedCornerShape(20.dp))) { sel.preview() }
-                        if (sel.subtitle.isNotEmpty()) {
-                            Text(sel.subtitle, color = PocketGrey, fontSize = 15.sp, modifier = Modifier.padding(top = 12.dp))
-                        }
-                    }
+                    PocketPreview(sel, Modifier.fillMaxWidth(0.8f), RoundedCornerShape(20.dp))
+                    Text(
+                        sel?.subtitle.orEmpty(),
+                        color = PocketGrey,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
                 }
             }
             Row(
@@ -253,49 +335,66 @@ fun PocketScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (sel?.options != null) PocketHint("Y", stringResource(R.string.pocket_hint_options))
+                if (!isTop && rows.size > POCKET_PAGE_JUMP) PocketHint("L R", stringResource(R.string.pocket_hint_jump))
             }
             Row(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (current != PocketPage.Top) PocketHint("B", stringResource(R.string.pocket_hint_back))
-                PocketHint("A", stringResource(if (sel?.options != null) R.string.pocket_hint_play else R.string.pocket_hint_open))
+                if (!isTop) PocketHint("B", stringResource(R.string.pocket_hint_back))
+                if (sel != null) PocketHint("A", playLabel)
             }
         } else {
             Column(modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 84.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 6.dp, bottom = 14.dp)) {
-                    Box(modifier = Modifier.size(84.dp).clip(RoundedCornerShape(14.dp))) { sel?.preview?.invoke() }
+                    PocketPreview(sel, Modifier.size(84.dp), RoundedCornerShape(14.dp))
                     Column(modifier = Modifier.padding(start = 14.dp)) {
                         Text(
-                            (header ?: "Lemuroid Plus").uppercase(),
+                            (headerText ?: "Lemuroid Plus").uppercase(),
                             color = PocketGrey,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 1.4.sp,
+                            maxLines = 1,
                         )
-                        if (sel != null && sel.subtitle.isNotEmpty()) {
-                            Text(sel.subtitle, color = PocketGrey, fontSize = 14.sp)
-                        }
+                        Text(sel?.subtitle.orEmpty(), color = PocketGrey, fontSize = 14.sp, maxLines = 1)
                     }
                 }
-                PocketList(current, rows, startIndex, rowHeight = 50, textSize = 21) { selected = it }
+                PocketList(pageKey, rows, initial, rowHeight = 50, textSize = 21, onSelect = select)
             }
             Row(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                if (current != PocketPage.Top) {
-                    PocketButton("‹ " + stringResource(R.string.pocket_hint_back), filled = false) { page = PocketPage.Top }
+                if (!isTop) {
+                    PocketButton("‹ " + stringResource(R.string.pocket_hint_back), filled = false, onClick = onBack)
                 } else {
                     Spacer(modifier = Modifier.width(1.dp))
                 }
-                if (sel != null) {
-                    PocketButton(stringResource(if (sel.options != null) R.string.pocket_hint_play else R.string.pocket_hint_open), filled = true) {
-                        sel.open()
-                    }
-                }
+                if (sel != null) PocketButton(playLabel, filled = true) { sel.open() }
             }
         }
+    }
+}
+
+/** The selected row's tile, cross-fading (with a slight grow) when the selection moves. */
+@Composable
+private fun PocketPreview(
+    row: PocketRow?,
+    modifier: Modifier,
+    shape: RoundedCornerShape,
+) {
+    AnimatedContent(
+        targetState = row,
+        contentKey = { it?.key },
+        transitionSpec = {
+            (fadeIn(tween(POCKET_ANIM_MILLIS)) + scaleIn(tween(POCKET_ANIM_MILLIS), initialScale = 0.94f)) togetherWith
+                fadeOut(tween(POCKET_ANIM_MILLIS / 2))
+        },
+        modifier = modifier,
+        label = "pocketPreview",
+    ) { shown ->
+        Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(shape)) { shown?.preview?.invoke() }
     }
 }
 
@@ -308,63 +407,139 @@ private fun PocketHeader(header: String?) {
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 1.5.sp,
+        maxLines = 1,
         modifier = Modifier.padding(start = 20.dp, bottom = 8.dp),
     )
 }
 
 /**
  * The list. A row is "selected" when it has focus (controller) or was tapped once (touch); a second
- * tap, or A, opens it. Y or a long press opens the game's options.
+ * tap, or A, opens it. Y or a long press opens the game's options. L1/R1 jump a page, L2/R2 jump
+ * to the next or previous first letter.
  */
 @Composable
 private fun PocketList(
-    page: PocketPage,
+    pageKey: String,
     rows: List<PocketRow>,
-    startIndex: Int,
+    initial: Int,
     rowHeight: Int,
     textSize: Int,
     onSelect: (Int) -> Unit,
 ) {
-    val listState = rememberLazyListState()
-    var selected by remember(page) { mutableIntStateOf(startIndex) }
-    val requester = remember(page) { FocusRequester() }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (initial - 2).coerceAtLeast(0))
+    var selected by remember(pageKey) { mutableIntStateOf(initial) }
+    val requester = remember(pageKey) { FocusRequester() }
+    var focusTick by remember(pageKey) { mutableIntStateOf(0) }
 
-    LaunchedEffect(page, rows.isNotEmpty()) {
+    // Put focus on the selected row: when the page opens, and after a jump.
+    LaunchedEffect(pageKey, focusTick, rows.isNotEmpty()) {
         if (rows.isEmpty()) return@LaunchedEffect
         val target = selected.coerceIn(0, rows.size - 1)
-        listState.scrollToItem((target - 2).coerceAtLeast(0))
-        delay(60)
+        if (target != selected) selected = target
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == target }) {
+            listState.animateScrollToItem((target - 2).coerceAtLeast(0))
+        }
+        delay(30)
         runCatching { requester.requestFocus() }
+    }
+
+    fun jump(to: Int) {
+        if (rows.isEmpty()) return
+        selected = to.coerceIn(0, rows.size - 1)
+        onSelect(selected)
+        focusTick++
+    }
+
+    fun letterOf(i: Int): Char = rows[i].title.firstOrNull()?.uppercaseChar() ?: ' '
+
+    fun nextLetter(): Int {
+        val c = letterOf(selected)
+        var i = selected + 1
+        while (i < rows.size && letterOf(i) == c) i++
+        return i
+    }
+
+    fun previousLetter(): Int {
+        var i = selected
+        val c = letterOf(i)
+        while (i > 0 && letterOf(i - 1) == c) i--
+        if (i == selected && i > 0) {
+            i--
+            val d = letterOf(i)
+            while (i > 0 && letterOf(i - 1) == d) i--
+        }
+        return i
+    }
+
+    if (rows.isEmpty()) {
+        Text(
+            stringResource(R.string.pocket_empty),
+            color = PocketGrey,
+            fontSize = textSize.sp,
+            modifier = Modifier.padding(start = 20.dp, top = 12.dp),
+        )
+        return
     }
 
     LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
         itemsIndexed(rows, key = { _, r -> r.key }) { index, row ->
             val isSelected = index == selected
+            // The pill fades from row to row instead of jumping.
+            val pill by animateColorAsState(
+                if (isSelected) Color.White else Color.Transparent,
+                tween(POCKET_ANIM_MILLIS / 2),
+                label = "pocketPill",
+            )
+            val ink by animateColorAsState(
+                if (isSelected) Color.Black else Color.White,
+                tween(POCKET_ANIM_MILLIS / 2),
+                label = "pocketInk",
+            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =
                     Modifier
+                        .animateItem()
                         .fillMaxWidth()
                         .height(rowHeight.dp)
                         .clip(PocketPill)
-                        .background(if (isSelected) Color.White else Color.Transparent)
-                        .then(if (index == selected) Modifier.focusRequester(requester) else Modifier)
+                        .background(pill)
+                        .then(if (isSelected) Modifier.focusRequester(requester) else Modifier)
                         .onFocusChanged {
-                            if (it.isFocused) {
+                            if (it.isFocused && selected != index) {
                                 selected = index
                                 onSelect(index)
                             }
                         }
                         .onPreviewKeyEvent { event ->
-                            val y = event.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_Y
-                            if (y && row.options != null) {
-                                if (event.nativeKeyEvent.action == KeyEvent.ACTION_UP) row.options.invoke()
-                                true
-                            } else {
-                                false
+                            val native = event.nativeKeyEvent
+                            val down = native.action == KeyEvent.ACTION_DOWN
+                            when (native.keyCode) {
+                                KeyEvent.KEYCODE_BUTTON_Y -> {
+                                    val options = row.options ?: return@onPreviewKeyEvent false
+                                    if (native.action == KeyEvent.ACTION_UP) options()
+                                    true
+                                }
+                                KeyEvent.KEYCODE_BUTTON_L1 -> {
+                                    if (down) jump(selected - POCKET_PAGE_JUMP)
+                                    true
+                                }
+                                KeyEvent.KEYCODE_BUTTON_R1 -> {
+                                    if (down) jump(selected + POCKET_PAGE_JUMP)
+                                    true
+                                }
+                                KeyEvent.KEYCODE_BUTTON_L2 -> {
+                                    if (down) jump(previousLetter())
+                                    true
+                                }
+                                KeyEvent.KEYCODE_BUTTON_R2 -> {
+                                    if (down) jump(nextLetter())
+                                    true
+                                }
+                                else -> false
                             }
                         }
-                        .pocketClickable(
+                        .combinedClickable(
                             onClick = {
                                 if (selected == index) {
                                     row.open()
@@ -379,7 +554,7 @@ private fun PocketList(
             ) {
                 Text(
                     row.title,
-                    color = if (isSelected) Color.Black else Color.White,
+                    color = ink,
                     fontSize = textSize.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -397,12 +572,6 @@ private fun PocketList(
         }
     }
 }
-
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun Modifier.pocketClickable(
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)?,
-): Modifier = this.combinedClickable(onClick = onClick, onLongClick = onLongClick)
 
 /** A plain dark tile with a word, for the list's own rows (Recent, Favorites, Apps, Settings). */
 @Composable
@@ -432,7 +601,7 @@ private fun PocketHint(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(22.dp).clip(PocketPill).background(Color.White),
+            modifier = Modifier.height(22.dp).clip(PocketPill).background(Color.White).padding(horizontal = 7.dp),
         ) {
             Text(button, color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }

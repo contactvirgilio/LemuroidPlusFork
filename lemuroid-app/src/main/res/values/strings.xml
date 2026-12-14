@@ -481,4 +481,6 @@
     <string name="pocket_hint_open">Open</string>
     <string name="pocket_never_played">Never played</string>
     <string name="pocket_last_played">Last played %1$s</string>
+    <string name="pocket_hint_jump">Jump</string>
+    <string name="pocket_empty">Nothing here yet</string>
 </resources>

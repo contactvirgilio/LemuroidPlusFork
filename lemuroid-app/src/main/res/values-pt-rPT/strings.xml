@@ -428,4 +428,6 @@
     <string name="pocket_hint_open">Abrir</string>
     <string name="pocket_never_played">Nunca jogado</string>
     <string name="pocket_last_played">Jogado a %1$s</string>
+    <string name="pocket_hint_jump">Saltar</string>
+    <string name="pocket_empty">Ainda não há nada aqui</string>
 </resources>
