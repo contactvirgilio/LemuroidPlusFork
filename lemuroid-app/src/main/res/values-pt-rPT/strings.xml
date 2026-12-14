@@ -419,4 +419,13 @@
     <string name="bm_section_start">Start e Select</string>
     <string name="bm_section_dpad">Direcional</string>
     <string name="bm_changed_legend">alterado do padrão</string>
+    <string name="settings_title_pocket_skin">Skin Pocket (teste)</string>
+    <string name="settings_description_pocket_skin">Lista preta simples com os teus mosaicos, feita para botões</string>
+    <string name="pocket_recent">Jogados recentemente</string>
+    <string name="pocket_hint_options">Opções</string>
+    <string name="pocket_hint_back">Voltar</string>
+    <string name="pocket_hint_play">Jogar</string>
+    <string name="pocket_hint_open">Abrir</string>
+    <string name="pocket_never_played">Nunca jogado</string>
+    <string name="pocket_last_played">Jogado a %1$s</string>
 </resources>

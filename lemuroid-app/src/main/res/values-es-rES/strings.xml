@@ -419,4 +419,13 @@
     <string name="bm_section_start">Start y Select</string>
     <string name="bm_section_dpad">Cruceta</string>
     <string name="bm_changed_legend">cambiado del original</string>
+    <string name="settings_title_pocket_skin">Skin Pocket (prueba)</string>
+    <string name="settings_description_pocket_skin">Lista negra sencilla con tus mosaicos, pensada para botones</string>
+    <string name="pocket_recent">Jugados recientemente</string>
+    <string name="pocket_hint_options">Opciones</string>
+    <string name="pocket_hint_back">Atrás</string>
+    <string name="pocket_hint_play">Jugar</string>
+    <string name="pocket_hint_open">Abrir</string>
+    <string name="pocket_never_played">Nunca jugado</string>
+    <string name="pocket_last_played">Jugado el %1$s</string>
 </resources>
