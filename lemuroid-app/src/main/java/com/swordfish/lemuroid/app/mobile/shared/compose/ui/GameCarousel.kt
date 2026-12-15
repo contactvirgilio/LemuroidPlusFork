@@ -53,6 +53,11 @@ fun GameCarousel(
     val pagerState = rememberPagerState(pageCount = { count })
     val scope = rememberCoroutineScope()
 
+    // A game was removed (e.g. from Favorites): stay inside the shorter list (owner, 2026-12-15).
+    androidx.compose.runtime.LaunchedEffect(count) {
+        if (pagerState.currentPage > count - 1) pagerState.scrollToPage(count - 1)
+    }
+
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // The middle game takes about half the width (or the height left for it), never more than maxItemSize.
         val itemSize = minOf(maxItemSize, maxWidth * 0.5f, if (maxHeight == Dp.Infinity) maxItemSize else maxHeight * 0.62f)
@@ -66,14 +71,20 @@ fun GameCarousel(
             contentPadding = PaddingValues(horizontal = side),
             key = key,
         ) { page ->
-            val game = gameAt(page)
+            val game = if (page < count) gameAt(page) else null
             // 0 for the middle game, 1 for its neighbours; only a scale and a fade, nothing heavier.
             val distance = min(1f, abs((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction))
             Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .onFocusChanged { if (it.isFocused && pagerState.currentPage != page) scope.launch { pagerState.animateScrollToPage(page) } }
+                        .onFocusChanged {
+                            // Not while the pager is already moving: a removed game hands focus on, and
+                            // chasing it mid-scroll could keep the pager busy forever (owner, 2026-12-15).
+                            if (it.isFocused && pagerState.currentPage != page && !pagerState.isScrollInProgress && page < count) {
+                                scope.launch { pagerState.animateScrollToPage(page) }
+                            }
+                        }
                         .focusable()
                         .combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
