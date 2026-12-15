@@ -32,6 +32,70 @@ object CrashLog {
             write(app, error, "Crash in ${thread.name}")
             previous?.uncaughtException(thread, error)
         }
+        startFreezeWatch(app)
+    }
+
+    private const val FREEZE_MILLIS = 6_000L
+
+    /**
+     * Freezes leave no crash, and if the app is closed by hand Android keeps no record either. A small
+     * background check asks the screen thread to answer once a second; if it stays stuck for 6 seconds,
+     * what every thread is doing is written to a "freeze-" log right away, once per freeze
+     * (owner, 2026-12-15).
+     */
+    private fun startFreezeWatch(context: Context) {
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread({
+            val lastAnswer = java.util.concurrent.atomic.AtomicLong(android.os.SystemClock.uptimeMillis())
+            var reported = false
+            while (true) {
+                main.post { lastAnswer.set(android.os.SystemClock.uptimeMillis()) }
+                runCatching { Thread.sleep(1_000L) }
+                val stuck = android.os.SystemClock.uptimeMillis() - lastAnswer.get()
+                if (stuck >= FREEZE_MILLIS && !reported) {
+                    reported = true
+                    runCatching { writeFreeze(context, stuck) }
+                } else if (stuck < FREEZE_MILLIS) {
+                    reported = false
+                }
+            }
+        }, "LemuroidPlus-freeze-watch").apply { isDaemon = true }.start()
+    }
+
+    private fun writeFreeze(
+        context: Context,
+        stuckMillis: Long,
+    ) {
+        val now = Date()
+        val mainThread = android.os.Looper.getMainLooper().thread
+        val version =
+            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+        val text =
+            buildString {
+                appendLine("Lemuroid Plus freeze log")
+                appendLine("Time: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(now)}")
+                appendLine("App: $version")
+                appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                appendLine("Where: screen thread stuck for ${stuckMillis / 1000}s")
+                currentGame?.let { appendLine("Game: $it") }
+                appendLine()
+                appendLine("Screen thread (${mainThread.name}):")
+                mainThread.stackTrace.forEach { appendLine("    at $it") }
+                Thread.getAllStackTraces().forEach { (thread, trace) ->
+                    if (thread == mainThread || trace.isEmpty()) return@forEach
+                    appendLine()
+                    appendLine("${thread.name} (${thread.state}):")
+                    trace.take(25).forEach { appendLine("    at $it") }
+                }
+                val lines = runCatching { readLogcat().takeLast(400) }.getOrDefault(emptyList())
+                if (lines.isNotEmpty()) {
+                    appendLine()
+                    appendLine("Recent log lines:")
+                    lines.forEach { appendLine(it) }
+                }
+            }
+        val name = "freeze-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(now) + ".txt"
+        if (!writeToGamesFolder(context, name, text)) writeToAppFiles(context, name, text)
     }
 
     fun write(
@@ -65,6 +129,13 @@ object CrashLog {
             currentGame?.let { appendLine("Game: $it") }
             appendLine()
             append(trace)
+            // The app's own recent log lines too, so every crash log says what led up to it.
+            val lines = runCatching { readLogcat().takeLast(300) }.getOrDefault(emptyList())
+            if (lines.isNotEmpty()) {
+                appendLine()
+                appendLine("Recent log lines:")
+                lines.forEach { appendLine(it) }
+            }
         }
     }
 
@@ -177,7 +248,7 @@ object CrashLog {
         val file = folder.createFile("text/plain", name) ?: return false
         context.contentResolver.openOutputStream(file.uri)?.use { it.write(text.toByteArray()) } ?: return false
         // Keep only the newest logs.
-        folder.listFiles().filter { it.name?.startsWith("crash-") == true }
+        folder.listFiles().filter { it.name?.startsWith("crash-") == true || it.name?.startsWith("freeze-") == true }
             .sortedByDescending { it.name }
             .drop(KEEP)
             .forEach { it.delete() }
