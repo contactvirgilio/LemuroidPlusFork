@@ -65,8 +65,10 @@ fun GamesLayout(
             GameCarousel(
                 modifier = modifier.fillMaxSize().wrapContentHeight(),
                 count = games.itemCount,
-                gameAt = { games[it] },
-                key = games.itemKey { it.id },
+                // Safe for a list that just got shorter (a game removed from Favorites): the pager can
+                // still ask for an old position once, which used to close the app (owner, 2026-12-15).
+                gameAt = { if (it < games.itemCount) games[it] else null },
+                key = { if (it < games.itemCount) games.peek(it)?.let { g -> "g${g.id}" } ?: "p$it" else "p$it" },
                 onClick = onGameClick,
                 onLongClick = onGameLongClick,
             )
