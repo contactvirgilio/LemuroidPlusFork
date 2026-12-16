@@ -14,7 +14,7 @@ import java.util.Locale
 
 /**
  * Lemuroid Plus crash log (2026-11-22): when something crashes, a text file with what happened is
- * written to a "LemuroidPlus logs" folder inside the games folder (or the app's own files if no games
+ * written to Lemuroid/logs (or a "LemuroidPlus logs" folder inside the games folder, or the app's own files if no games
  * folder is set). Nothing runs until a crash happens, so it costs nothing while playing.
  */
 object CrashLog {
@@ -95,7 +95,7 @@ object CrashLog {
                 }
             }
         val name = "freeze-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(now) + ".txt"
-        if (!writeToGamesFolder(context, name, text)) writeToAppFiles(context, name, text)
+        save(context, name, text)
     }
 
     fun write(
@@ -107,7 +107,7 @@ object CrashLog {
             val now = Date()
             val text = report(context, error, where, now)
             val name = "crash-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(now) + ".txt"
-            if (!writeToGamesFolder(context, name, text)) writeToAppFiles(context, name, text)
+            save(context, name, text)
         }
     }
 
@@ -161,9 +161,25 @@ object CrashLog {
                 android.app.ApplicationExitInfo.REASON_CRASH,
                 android.app.ApplicationExitInfo.REASON_ANR,
             )
+        // The game screen runs in its own process: an emulator that quits with an error, or a game
+        // screen Android shuts down (memory), closes it without a "crash" (owner, 2026-12-16).
+        val gameEnds =
+            setOf(
+                android.app.ApplicationExitInfo.REASON_SIGNALED,
+                android.app.ApplicationExitInfo.REASON_LOW_MEMORY,
+                android.app.ApplicationExitInfo.REASON_EXIT_SELF,
+                android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE,
+            )
         val exits =
             manager.getHistoricalProcessExitReasons(context.packageName, 0, 10)
-                .filter { it.timestamp > last && it.reason in crashes }
+                .filter { it.timestamp > last }
+                .filter {
+                    it.reason in crashes ||
+                        (
+                            it.processName != context.packageName && it.reason in gameEnds &&
+                                !(it.reason == android.app.ApplicationExitInfo.REASON_EXIT_SELF && it.status == 0)
+                        )
+                }
                 .sortedBy { it.timestamp }
         if (exits.isEmpty()) return
         prefs.edit().putLong("last_exit", exits.last().timestamp).apply()
@@ -175,6 +191,10 @@ object CrashLog {
                 when (exit.reason) {
                     android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "Native crash (inside an emulator or the video engine)"
                     android.app.ApplicationExitInfo.REASON_ANR -> "Not responding"
+                    android.app.ApplicationExitInfo.REASON_SIGNALED -> "Stopped by signal ${exit.status}"
+                    android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "Closed by Android (low memory)"
+                    android.app.ApplicationExitInfo.REASON_EXIT_SELF -> "Emulator quit with error ${exit.status}"
+                    android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "Failed to start"
                     else -> "Crash"
                 }
             val text =
@@ -207,7 +227,7 @@ object CrashLog {
                     }
                 }
             val name = "crash-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(time) + "-native.txt"
-            if (!writeToGamesFolder(context, name, text)) writeToAppFiles(context, name, text)
+            save(context, name, text)
         }
     }
 
@@ -232,6 +252,38 @@ object CrashLog {
         }
         if (current.length >= 4) parts += current.toString()
         return parts
+    }
+
+    /**
+     * Where logs go: Lemuroid/logs next to Lemuroid/bios (owner, 2026-12-16), else the games folder,
+     * else the app's own files.
+     */
+    private fun save(
+        context: Context,
+        name: String,
+        text: String,
+    ) {
+        if (runCatching { writeToLemuroidFolder(context, name, text) }.getOrDefault(false)) return
+        if (runCatching { writeToGamesFolder(context, name, text) }.getOrDefault(false)) return
+        writeToAppFiles(context, name, text)
+    }
+
+    private fun writeToLemuroidFolder(
+        context: Context,
+        name: String,
+        text: String,
+    ): Boolean {
+        if (!com.swordfish.lemuroid.lib.storage.DirectoriesManager.hasPublicStorageAccess(context)) return false
+        val folder =
+            File(com.swordfish.lemuroid.lib.storage.DirectoriesManager.getPublicRootDirectory(), "logs")
+                .takeIf { it.isDirectory || it.mkdirs() } ?: return false
+        File(folder, name).writeText(text)
+        folder.listFiles()
+            ?.filter { it.name.startsWith("crash-") || it.name.startsWith("freeze-") }
+            ?.sortedByDescending { it.name }
+            ?.drop(KEEP)
+            ?.forEach { it.delete() }
+        return true
     }
 
     private fun writeToGamesFolder(
