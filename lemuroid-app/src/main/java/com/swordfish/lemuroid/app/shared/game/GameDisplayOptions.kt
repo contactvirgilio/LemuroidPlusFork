@@ -38,18 +38,19 @@ class GameDisplayOptions(
         // 1-pixel dithering melts into the colour it fakes. TV consoles only.
         COMPOSITE(R.string.game_filter_composite, ShaderConfig.Scanlines(strength = 0f, boost = 0f, composite = true)),
 
-        // Handheld screens (2026-11-23): an even 1 px pixel grid with a look per system, and Sunlit
-        // (soft pixel shadows on a paper-like back layer, Game Boy and Game Boy Color only).
-        LCD(R.string.game_filter_lcd, ShaderConfig.Handheld(grid = true)),
+        // Order by family (owner, 2026-12-16): plain, then Sunlit, then LCD, then CRT.
+        // Sunlit clear (2026-12-16): only the soft pixel shadows, colours and whites untouched. GB, GBC, GBA.
+        // Sunlit bright and Sunlit clear get the stronger shadow (owner, 2026-12-16).
+        SUNLIT_CLEAR(R.string.game_filter_sunlit_clear, ShaderConfig.Handheld(grid = false, clear = true, strong = true)),
+        SUNLIT_BRIGHT(R.string.game_filter_sunlit_bright, ShaderConfig.Handheld(grid = false, sunlit = true, bright = true, strong = true)),
         // Sunlit (2026-11-24): light pixels turn see-through over a grey-beige backing, with soft shadows
         // (inspired by Pixel Transparency).
         SUNLIT(R.string.game_filter_sunlit, ShaderConfig.Handheld(grid = false, transparent = true)),
-        SUNLIT_BRIGHT(R.string.game_filter_sunlit_bright, ShaderConfig.Handheld(grid = false, sunlit = true, bright = true)),
+
+        // Handheld screens (2026-11-23): an even 1 px pixel grid with a look per system.
+        LCD(R.string.game_filter_lcd, ShaderConfig.Handheld(grid = true)),
         LCD_SUNLIT_BRIGHT(R.string.game_filter_lcd_sunlit_bright, ShaderConfig.Handheld(grid = true, sunlit = true, bright = true)),
         SCAN_SUNLIT_BRIGHT(R.string.game_filter_scan_sunlit_bright, ShaderConfig.Handheld(grid = false, sunlit = true, bright = true, scan = 0.35f)),
-        // Sunlit clear (owner, 2026-12-16): only the soft pixel shadows, colours and whites untouched.
-        // Game Boy, Game Boy Color and GBA.
-        SUNLIT_CLEAR(R.string.game_filter_sunlit_clear, ShaderConfig.Handheld(grid = false, clear = true)),
 
         // CRT-style scanlines (soft beams); most even with integer scaling (Pixel-perfect).
         SCAN_25(R.string.game_filter_scan_25, ShaderConfig.Scanlines(strength = 0.35f, boost = 0.06f)),
