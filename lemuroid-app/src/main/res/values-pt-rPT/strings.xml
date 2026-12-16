@@ -240,6 +240,7 @@
     <string name="game_scaling_pixel_perfect">Píxel perfeito</string>
     <string name="game_scaling_fine_integer">Inteiro fino</string>
     <string name="game_scaling_stretch">Esticar para preencher</string>
+    <string name="game_scaling_fill">Preencher (cortar)</string>
     <string name="game_button_states">Guardar</string>
     <string name="games_view_list">Lista</string>
     <string name="games_view_grid_small">Grelha pequena</string>

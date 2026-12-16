@@ -506,6 +506,7 @@ class BaseGameScreenViewModel(
     }
 
     private val staticProfile = GameDisplayOptions.profileFor(system.id, game.fileName)
+    private val fillTrim = GameDisplayOptions.fillTrim(system.id, game.fileName)
 
     // Known in advance for consoles; reported by the core for arcade and DOS.
     // Sizes come from the core while the game runs (crop/overscan, screen layouts, rotation and
@@ -546,7 +547,12 @@ class BaseGameScreenViewModel(
             // still used inside for games without a fixed picture size (most arcade, DOS).
             it != GameDisplayOptions.Scaling.FIT &&
                 it != GameDisplayOptions.Scaling.INTEGER &&
-                (it != GameDisplayOptions.Scaling.STRETCH || GameShortcutsSetting.defaultNested(appContext))
+                (it != GameDisplayOptions.Scaling.STRETCH || GameShortcutsSetting.defaultNested(appContext)) &&
+                // Fill (crop) on near-square screens, for systems with known overscan (owner, 2026-12-16).
+                (
+                    it != GameDisplayOptions.Scaling.FILL ||
+                        (GameShortcutsSetting.defaultNested(appContext) && fillTrim != null)
+                )
         }
 
     private val scalingState =
@@ -595,6 +601,7 @@ class BaseGameScreenViewModel(
             GameDisplayOptions.computeViewport(
                 mode,
                 scalingProfile,
+                fillTrim,
                 alignment,
                 viewWidth,
                 viewHeight,

@@ -291,6 +291,7 @@
     <string name="game_scaling_pixel_perfect">Pixel-perfect</string>
     <string name="game_scaling_fine_integer">Fine integer</string>
     <string name="game_scaling_stretch">Stretch to fill</string>
+    <string name="game_scaling_fill">Fill (crop)</string>
     <string name="game_button_states">Save</string>
     <string name="games_view_list">List</string>
     <string name="games_view_grid_small">Small grid</string>

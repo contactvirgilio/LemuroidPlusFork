@@ -101,6 +101,13 @@ class GameDisplayOptions(
 
         /** Stretch to fill: the picture covers the whole game area, ignoring its shape. */
         STRETCH(R.string.game_scaling_stretch),
+
+        /**
+         * Fill (crop): keeps the right shape and zooms until the screen is full, trimming only the
+         * edges old TVs hid anyway (overscan); never more than the system's safe amount, so bars stay
+         * when filling would cut real game (owner, 2026-12-16).
+         */
+        FILL(R.string.game_scaling_fill),
     }
 
     /**
@@ -238,6 +245,54 @@ class GameDisplayOptions(
             return null
         }
 
+        /**
+         * Safe overscan per side for Fill (crop), as fractions of the picture's width and height
+         * (our own figures from each console's known border sizes). Null: Fill isn't offered.
+         * Handhelds have no overscan (every edge pixel is game), and tall arcade games would lose
+         * too much, so they get none.
+         */
+        fun fillTrim(
+            systemId: SystemID,
+            romFileName: String,
+        ): Pair<Float, Float>? {
+            val isArcade = systemId == SystemID.FBNEO || systemId == SystemID.MAME2003PLUS
+            return when {
+                // Neo Geo draws 320 wide but 8 px each side is junk.
+                isArcade && NeoGeoSets.isNeoGeo(romFileName) -> 8f / 320f to 8f / 224f
+                // CPS boards draw to the edge: a small trim only.
+                isArcade && CpsSets.isCps(romFileName) -> 0.02f to 0.02f
+                isArcade -> 0.02f to 0.02f
+                systemId == SystemID.NES -> 8f / 256f to 8f / 240f
+                systemId == SystemID.SNES -> 8f / 256f to 8f / 224f
+                systemId == SystemID.SMS -> 8f / 256f to 8f / 192f
+                systemId == SystemID.PC_ENGINE -> 8f / 256f to 8f / 224f
+                systemId == SystemID.GENESIS || systemId == SystemID.SEGACD -> 16f / 320f to 8f / 224f
+                systemId == SystemID.PSX || systemId == SystemID.N64 -> 16f / 320f to 8f / 240f
+                else -> null
+            }
+        }
+
+        /**
+         * Fill (crop) size: the right shape, as big as the safe trims allow, never smaller than
+         * fitting and never bigger than covering the area or the whole view. Width to height.
+         */
+        private fun fillSize(
+            aspectRatio: Float,
+            trim: Pair<Float, Float>,
+            areaWidth: Float,
+            areaHeight: Float,
+            viewWidth: Float,
+            viewHeight: Float,
+        ): Pair<Float, Float> {
+            val fitHeight = min(areaHeight, areaWidth / aspectRatio)
+            val coverHeight = kotlin.math.max(areaHeight, areaWidth / aspectRatio)
+            val byWidthTrim = areaWidth / (aspectRatio * (1f - 2f * trim.first))
+            val byHeightTrim = areaHeight / (1f - 2f * trim.second)
+            val byView = min(viewHeight, viewWidth / aspectRatio)
+            val height = kotlin.math.max(fitHeight, minOf(coverHeight, byWidthTrim, byHeightTrim, byView))
+            return height * aspectRatio to height
+        }
+
         /** Modes where the picture fills its viewport exactly (the shape is set by the viewport). */
         fun fillsViewport(scaling: Scaling) = scaling == Scaling.STRETCH || scaling == Scaling.PIXEL_PERFECT
 
@@ -248,6 +303,7 @@ class GameDisplayOptions(
         fun computeViewport(
             scaling: Scaling,
             profile: Profile?,
+            fillTrim: Pair<Float, Float>?,
             alignment: ViewportAlignment,
             viewWidth: Float,
             viewHeight: Float,
@@ -270,6 +326,16 @@ class GameDisplayOptions(
 
             val areaWidth = areaRight - areaLeft
             val areaHeight = areaBottom - areaTop
+
+            if (scaling == Scaling.FILL) {
+                // Tall games (rotated arcade) keep their bars: filling would cut too much.
+                val trim = fillTrim?.takeIf { aspectRatio >= 1f } ?: (0f to 0f)
+                val (w, h) = fillSize(aspectRatio, trim, areaWidth, areaHeight, viewWidth, viewHeight)
+                // Centred on the game area; what spills past the screen edge is the trimmed border.
+                val l = areaLeft + (areaWidth - w) / 2f
+                val t = areaTop + (areaHeight - h) / 2f
+                return RectF(l / viewWidth, t / viewHeight, (l + w) / viewWidth, (t + h) / viewHeight)
+            }
             val fitHeight = min(areaHeight, areaWidth / aspectRatio)
 
             val size =
