@@ -1556,7 +1556,7 @@ index 0000000..12b2c57
 +
 +#endif //LIBRETRODROID_VULKANRENDERER_H
 diff --git a/libretrodroid/src/main/cpp/shadermanager.cpp b/libretrodroid/src/main/cpp/shadermanager.cpp
-index b853a6a..3da8f32 100644
+index b853a6a..b8e5469 100644
 --- a/libretrodroid/src/main/cpp/shadermanager.cpp
 +++ b/libretrodroid/src/main/cpp/shadermanager.cpp
 @@ -125,6 +125,285 @@ const std::string ShaderManager::lcdShaderFragment =
@@ -1777,11 +1777,11 @@ index b853a6a..3da8f32 100644
 +    "      HIGHP vec2 n = base + vec2(float(i), float(j));\n"
 +    "#if CLEAR\n"
 +    "      // Sunlit clear: only a more solid neighbour casts onto this pixel; a pixel never shades itself.\n"
-+    "      mediump float cast = (n.x == own.x && n.y == own.y) ? 0.0 : max(blocks(cell(n)) - mine, 0.0);\n"
++    "      mediump float fall = (n.x == own.x && n.y == own.y) ? 0.0 : max(blocks(cell(n)) - mine, 0.0);\n"
 +    "#else\n"
-+    "      mediump float cast = blocks(cell(n));\n"
++    "      mediump float fall = blocks(cell(n));\n"
 +    "#endif\n"
-+    "      shadow += cast * spread(q.x, n.x) * spread(q.y, n.y);\n"
++    "      shadow += fall * spread(q.x, n.x) * spread(q.y, n.y);\n"
 +    "    }\n"
 +    "  }\n"
 +    "#if CLEAR\n"
