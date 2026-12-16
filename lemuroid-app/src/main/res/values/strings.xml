@@ -203,7 +203,7 @@
         &#8226; Can\'t see the buttons on top of the game? Tap the top part of the screen.<br/>
         &#8226; Sound off? Press a volume key and the sound button appears.<br/>
         &#8226; Press and hold a game, then Start over, to play from the beginning instead of where you left off.<br/>
-        &#8226; Scanlines look most even with Pixel-perfect scaling.<br/><br/>
+        &#8226; Scanlines look most even with Pixel Perfect scaling.<br/><br/>
         <b>Backups</b><br/>
         Settings &#8594; Backup puts everything in one zip file. It can also bring in saves from other emulators (.sav / .srm).
     ]]></string>
@@ -288,10 +288,10 @@
     <string name="game_filter_scan_mask">Scanlines + mask</string>
     <string name="game_scaling_fit">Fit</string>
     <string name="game_scaling_integer">Integer</string>
-    <string name="game_scaling_pixel_perfect">Pixel-perfect</string>
-    <string name="game_scaling_fine_integer">Fine integer</string>
-    <string name="game_scaling_stretch">Stretch to fill</string>
-    <string name="game_scaling_fill">Fill (crop)</string>
+    <string name="game_scaling_pixel_perfect">Pixel Perfect</string>
+    <string name="game_scaling_fine_integer">Integer</string>
+    <string name="game_scaling_stretch">Fullscreen</string>
+    <string name="game_scaling_fill">Crop Fill</string>
     <string name="game_button_states">Save</string>
     <string name="games_view_list">List</string>
     <string name="games_view_grid_small">Small grid</string>
@@ -473,4 +473,5 @@
     <string name="bm_section_start">Start and Select</string>
     <string name="bm_section_dpad">D-pad</string>
     <string name="bm_changed_legend">changed from default</string>
+    <string name="game_filter_sunlit_clear">Sunlit clear</string>
 </resources>

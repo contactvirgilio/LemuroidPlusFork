@@ -237,10 +237,10 @@
     <string name="game_filter_scan_mask">Scanlines + mask</string>
     <string name="game_scaling_fit">Ajustar</string>
     <string name="game_scaling_integer">Inteiro</string>
-    <string name="game_scaling_pixel_perfect">Píxel perfeito</string>
-    <string name="game_scaling_fine_integer">Inteiro fino</string>
-    <string name="game_scaling_stretch">Esticar para preencher</string>
-    <string name="game_scaling_fill">Preencher (cortar)</string>
+    <string name="game_scaling_pixel_perfect">Pixel perfeito</string>
+    <string name="game_scaling_fine_integer">Inteiro</string>
+    <string name="game_scaling_stretch">Ecrã inteiro</string>
+    <string name="game_scaling_fill">Preencher com corte</string>
     <string name="game_button_states">Guardar</string>
     <string name="games_view_list">Lista</string>
     <string name="games_view_grid_small">Grelha pequena</string>
@@ -420,4 +420,5 @@
     <string name="bm_section_start">Start e Select</string>
     <string name="bm_section_dpad">Direcional</string>
     <string name="bm_changed_legend">alterado do padrão</string>
+    <string name="game_filter_sunlit_clear">Sunlit clear</string>
 </resources>

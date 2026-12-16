@@ -238,9 +238,9 @@
     <string name="game_scaling_fit">Ajustar</string>
     <string name="game_scaling_integer">Entero</string>
     <string name="game_scaling_pixel_perfect">Píxel perfecto</string>
-    <string name="game_scaling_fine_integer">Entero fino</string>
-    <string name="game_scaling_stretch">Estirar para llenar</string>
-    <string name="game_scaling_fill">Llenar (recortar)</string>
+    <string name="game_scaling_fine_integer">Entero</string>
+    <string name="game_scaling_stretch">Pantalla completa</string>
+    <string name="game_scaling_fill">Llenar con recorte</string>
     <string name="game_button_states">Guardar</string>
     <string name="games_view_list">Lista</string>
     <string name="games_view_grid_small">Cuadrícula pequeña</string>
@@ -420,4 +420,5 @@
     <string name="bm_section_start">Start y Select</string>
     <string name="bm_section_dpad">Cruceta</string>
     <string name="bm_changed_legend">cambiado del original</string>
+    <string name="game_filter_sunlit_clear">Sunlit clear</string>
 </resources>

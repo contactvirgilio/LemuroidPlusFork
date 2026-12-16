@@ -1556,10 +1556,10 @@ index 0000000..12b2c57
 +
 +#endif //LIBRETRODROID_VULKANRENDERER_H
 diff --git a/libretrodroid/src/main/cpp/shadermanager.cpp b/libretrodroid/src/main/cpp/shadermanager.cpp
-index b853a6a..4505b14 100644
+index b853a6a..3da8f32 100644
 --- a/libretrodroid/src/main/cpp/shadermanager.cpp
 +++ b/libretrodroid/src/main/cpp/shadermanager.cpp
-@@ -125,6 +125,269 @@ const std::string ShaderManager::lcdShaderFragment =
+@@ -125,6 +125,285 @@ const std::string ShaderManager::lcdShaderFragment =
      "  gl_FragColor = vec4(mix(texel, mix(pixelLow, pixelHigh, mask), screenMaskStrength), 1.0);\n"
      "}\n";
  
@@ -1670,6 +1670,7 @@ index b853a6a..4505b14 100644
 +    { "SUN_BLUR", "0.35" },
 +    { "SUN_BRIGHT", "0" },
 +    { "TRANSP", "0" },
++    { "CLEAR", "0" },
 +    { "RAINBOW", "0" },
 +    { "SCAN_ON", "0" },
 +    { "SCAN", "0.35" },
@@ -1704,7 +1705,7 @@ index b853a6a..4505b14 100644
 +    "  return dot(c, vec3(0.299, 0.587, 0.114));\n"
 +    "}\n"
 +    "\n"
-+    "#if SUNLIT || TRANSP\n"
++    "#if SUNLIT || TRANSP || CLEAR\n"
 +    "mediump float blocks(lowp vec3 c) {\n"
 +    "  return clamp((1.0 - luma(c)) * 0.85 + (max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) * 0.35, 0.0, 1.0);\n"
 +    "}\n"
@@ -1763,16 +1764,30 @@ index b853a6a..4505b14 100644
 +    "  color = mix(t, c * BOOST, fade);\n"
 +    "#endif\n"
 +    "\n"
-+    "#if SUNLIT || TRANSP\n"
++    "#if SUNLIT || TRANSP || CLEAR\n"
 +    "  HIGHP vec2 q = sc - vec2(SUN_OFFSET);\n"
 +    "  HIGHP vec2 base = floor(q);\n"
 +    "  mediump float shadow = 0.0;\n"
++    "#if CLEAR\n"
++    "  HIGHP vec2 own = floor(sc);\n"
++    "  mediump float mine = blocks(t);\n"
++    "#endif\n"
 +    "  for (int j = -1; j <= 1; j++) {\n"
 +    "    for (int i = -1; i <= 1; i++) {\n"
 +    "      HIGHP vec2 n = base + vec2(float(i), float(j));\n"
-+    "      shadow += blocks(cell(n)) * spread(q.x, n.x) * spread(q.y, n.y);\n"
++    "#if CLEAR\n"
++    "      // Sunlit clear: only a more solid neighbour casts onto this pixel; a pixel never shades itself.\n"
++    "      mediump float cast = (n.x == own.x && n.y == own.y) ? 0.0 : max(blocks(cell(n)) - mine, 0.0);\n"
++    "#else\n"
++    "      mediump float cast = blocks(cell(n));\n"
++    "#endif\n"
++    "      shadow += cast * spread(q.x, n.x) * spread(q.y, n.y);\n"
 +    "    }\n"
 +    "  }\n"
++    "#if CLEAR\n"
++    "  // Sunlit clear (owner, 2026-12-16): colours and whites untouched, only the soft shadow.\n"
++    "  color *= 1.0 - SUN_STRENGTH * 0.85 * clamp(shadow, 0.0, 1.0);\n"
++    "#else\n"
 +    "#if TRANSP\n"
 +    "  // Sunlit (pixel transparency): light pixels turn see-through and show a grey-beige backing, dark\n"
 +    "  // pixels cast a soft shadow onto it. Own implementation, inspired by Pixel Transparency (M. Akins).\n"
@@ -1810,6 +1825,7 @@ index b853a6a..4505b14 100644
 +    "#endif\n"
 +    "#endif\n"
 +    "#endif\n"
++    "#endif\n"
 +    "#if SCAN_ON\n"
 +    "  mediump float sw = mix(0.14, 0.28, luma(t));\n"
 +    "  mediump float sdy = px.y / 3.0;\n"
@@ -1829,7 +1845,7 @@ index b853a6a..4505b14 100644
  const std::string ShaderManager::defaultSharpFragment =
      "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
      "#define HIGHP highp\n"
-@@ -1545,6 +1808,16 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
+@@ -1545,6 +1824,16 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
          return { { { defaultShaderVertex, defaultSharpFragment, true, 1.0 } }, true };
      }
  
@@ -2124,7 +2140,7 @@ index e567388..8b715d2 100644
  
      void updateForegroundVertices();
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-index 7eb8602..354a358 100644
+index 7eb8602..e8ba609 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 @@ -71,6 +71,21 @@ class GLRetroView(
@@ -2201,7 +2217,7 @@ index 7eb8602..354a358 100644
      override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
          val mappedKey = GamepadsManager.getGamepadKeyEvent(keyCode)
          val port = (event?.device?.controllerNumber ?: 0) - 1
-@@ -413,6 +466,33 @@ class GLRetroView(
+@@ -413,6 +466,34 @@ class GLRetroView(
              is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
              is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
              is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
@@ -2220,13 +2236,14 @@ index 7eb8602..354a358 100644
 +                mapOf(
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_GRID to toParam(config.grid),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_GAP_LIGHT to toParam(config.screen == 0),
-+                    LibretroDroid.SHADER_HANDHELD_PARAM_PIX_SHADOW_ON to toParam(config.screen == 0 && !config.sunlit && !config.transparent),
++                    LibretroDroid.SHADER_HANDHELD_PARAM_PIX_SHADOW_ON to toParam(config.screen == 0 && !config.sunlit && !config.transparent && !config.clear),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_SOFT_X_ON to toParam(config.screen == 1),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_SUBPIX_ON to toParam(config.screen == 2),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_BOOST to toParam(if (config.screen == 0) 1.0f else 1.08f),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_SUNLIT to toParam(config.sunlit),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_SUN_BRIGHT to toParam(config.bright),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_TRANSP to toParam(config.transparent),
++                    LibretroDroid.SHADER_HANDHELD_PARAM_CLEAR to toParam(config.clear),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_RAINBOW to toParam(config.rainbow),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_SCAN to toParam(config.scan),
 +                    LibretroDroid.SHADER_HANDHELD_PARAM_SCAN_ON to toParam(config.scan > 0f),
@@ -2236,10 +2253,10 @@ index 7eb8602..354a358 100644
                  LibretroDroid.SHADER_UPSCALE_CUT,
                  buildParams(
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
-index 50eafa1..bedf275 100644
+index 50eafa1..eb9189d 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
-@@ -37,6 +37,27 @@ public class LibretroDroid {
+@@ -37,6 +37,28 @@ public class LibretroDroid {
      public static final int SHADER_UPSCALE_CUT = 4;
      public static final int SHADER_UPSCALE_CUT2 = 5;
      public static final int SHADER_UPSCALE_CUT3 = 6;
@@ -2255,6 +2272,7 @@ index 50eafa1..bedf275 100644
 +    public static final String SHADER_HANDHELD_PARAM_SUNLIT = "SUNLIT";
 +    public static final String SHADER_HANDHELD_PARAM_SUN_BRIGHT = "SUN_BRIGHT";
 +    public static final String SHADER_HANDHELD_PARAM_TRANSP = "TRANSP";
++    public static final String SHADER_HANDHELD_PARAM_CLEAR = "CLEAR";
 +    public static final String SHADER_HANDHELD_PARAM_RAINBOW = "RAINBOW";
 +    public static final String SHADER_HANDHELD_PARAM_SCAN = "SCAN";
 +    public static final String SHADER_HANDHELD_PARAM_SCAN_ON = "SCAN_ON";
@@ -2267,7 +2285,7 @@ index 50eafa1..bedf275 100644
  
      public static final String SHADER_UPSCALE_CUT_PARAM_USE_DYNAMIC_BLEND = "USE_DYNAMIC_BLEND";
      public static final String SHADER_UPSCALE_CUT_PARAM_BLEND_MIN_CONTRAST_EDGE = "BLEND_MIN_CONTRAST_EDGE";
-@@ -127,6 +148,8 @@ public class LibretroDroid {
+@@ -127,6 +149,8 @@ public class LibretroDroid {
  
      public static native void updateVariable(Variable variable);
      public static native Variable[] getVariables();
@@ -2276,7 +2294,7 @@ index 50eafa1..bedf275 100644
  
      public static native int availableDisks();
      public static native int currentDisk();
-@@ -139,6 +162,22 @@ public class LibretroDroid {
+@@ -139,6 +163,22 @@ public class LibretroDroid {
  
      public static native void refreshAspectRatio();
  
@@ -2300,10 +2318,10 @@ index 50eafa1..bedf275 100644
      public static native void setControllerType(int port, int type);
  }
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
-index 5bf4514..a216497 100644
+index 5bf4514..b588ca6 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/ShaderConfig.kt
-@@ -24,6 +24,33 @@ sealed interface ShaderConfig {
+@@ -24,6 +24,35 @@ sealed interface ShaderConfig {
      object LCD : ShaderConfig
      object Sharp : ShaderConfig
  
@@ -2332,6 +2350,8 @@ index 5bf4514..a216497 100644
 +        val transparent: Boolean = false,
 +        val rainbow: Boolean = false,
 +        val scan: Float = 0f,
++        // Sunlit clear: only the soft shadow, colours untouched.
++        val clear: Boolean = false,
 +    ) : ShaderConfig
 +
      data class CUT(

@@ -47,6 +47,9 @@ class GameDisplayOptions(
         SUNLIT_BRIGHT(R.string.game_filter_sunlit_bright, ShaderConfig.Handheld(grid = false, sunlit = true, bright = true)),
         LCD_SUNLIT_BRIGHT(R.string.game_filter_lcd_sunlit_bright, ShaderConfig.Handheld(grid = true, sunlit = true, bright = true)),
         SCAN_SUNLIT_BRIGHT(R.string.game_filter_scan_sunlit_bright, ShaderConfig.Handheld(grid = false, sunlit = true, bright = true, scan = 0.35f)),
+        // Sunlit clear (owner, 2026-12-16): only the soft pixel shadows, colours and whites untouched.
+        // Game Boy, Game Boy Color and GBA.
+        SUNLIT_CLEAR(R.string.game_filter_sunlit_clear, ShaderConfig.Handheld(grid = false, clear = true)),
 
         // CRT-style scanlines (soft beams); most even with integer scaling (Pixel-perfect).
         SCAN_25(R.string.game_filter_scan_25, ShaderConfig.Scanlines(strength = 0.35f, boost = 0.06f)),
@@ -68,6 +71,7 @@ class GameDisplayOptions(
                 when (shader) {
                     is ShaderConfig.Handheld ->
                         when {
+                            shader.clear -> SUNLIT_CLEAR
                             shader.scan > 0f -> SCAN_SUNLIT_BRIGHT
                             shader.grid && shader.sunlit && shader.bright -> LCD_SUNLIT_BRIGHT
                             shader.sunlit && shader.bright -> SUNLIT_BRIGHT
@@ -118,7 +122,7 @@ class GameDisplayOptions(
 
     private fun offers(filter: Filter): Boolean =
         when (filter) {
-            Filter.LCD -> hasLcd(systemId)
+            Filter.LCD, Filter.SUNLIT_CLEAR -> hasLcd(systemId)
             Filter.COMPOSITE -> hasComposite(systemId)
             Filter.SUNLIT, Filter.SUNLIT_BRIGHT, Filter.LCD_SUNLIT_BRIGHT, Filter.SCAN_SUNLIT_BRIGHT -> hasSunlit(systemId)
             else -> true
