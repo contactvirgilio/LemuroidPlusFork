@@ -150,6 +150,12 @@ enum class CoreID(
         "Azahar",
         "libazahar_libretro_android.so",
     ),
+    /** ARMSX2 (PS2, PCSX2 fork for ARM64, GPLv3), from the libretro build server; a test (owner, 2026-12-16). */
+    ARMSX2(
+        "armsx2",
+        "ARMSX2",
+        "libarmsx2_libretro_android.so",
+    ),
     DOSBOX_PURE(
         "dosbox_pure",
         "DosBox Pure",

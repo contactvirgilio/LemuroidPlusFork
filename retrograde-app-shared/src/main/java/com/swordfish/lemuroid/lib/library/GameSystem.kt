@@ -1450,6 +1450,49 @@ data class GameSystem(
                     uniqueExtensions = listOf("3ds"),
                     hasTouchScreen = true,
                 ),
+                // PlayStation 2 (test, owner, 2026-12-16): ARMSX2. Games are found by folder ("ps2",
+                // "playstation 2"...) since .iso / .chd / .bin are shared with PSP and PS1. Needs the
+                // player's own PS2 BIOS in Lemuroid/bios (see Ps2Setup).
+                GameSystem(
+                    SystemID.PS2,
+                    "Sony - PlayStation 2",
+                    R.string.game_system_title_ps2,
+                    R.string.game_system_abbr_ps2,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.ARMSX2,
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK.copy(libretroDescriptor = null)),
+                                    1 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK.copy(libretroDescriptor = null)),
+                                ),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("armsx2_renderer", "Vulkan"),
+                                ),
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        "armsx2_renderer",
+                                        R.string.setting_citra_graphics_api,
+                                        arrayListOf(
+                                            ExposedSetting.Value("Vulkan", R.string.value_citra_graphics_api_vulkan),
+                                            ExposedSetting.Value("OpenGL", R.string.value_citra_graphics_api_opengl),
+                                        ),
+                                    ),
+                                    ExposedSetting("armsx2_upscale", R.string.setting_armsx2_upscale),
+                                    ExposedSetting("armsx2_ee_cycle_skip", R.string.setting_armsx2_ee_cycle_skip),
+                                    ExposedSetting("armsx2_show_fps", R.string.setting_armsx2_show_fps),
+                                ),
+                            statesSupported = true,
+                            supportsLibretroVFS = false,
+                            skipDuplicateFrames = false,
+                            supportedOnlyArchitectures = setOf("arm64-v8a"),
+                        ),
+                    ),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = listOf("iso", "chd", "cso", "zso", "ciso", "gz", "elf", "bin", "img", "mdf", "nrg", "m3u"),
+                ),
             )
 
         private val byIdCache by lazy { mapOf(*SYSTEMS.map { it.id.dbname to it }.toTypedArray()) }

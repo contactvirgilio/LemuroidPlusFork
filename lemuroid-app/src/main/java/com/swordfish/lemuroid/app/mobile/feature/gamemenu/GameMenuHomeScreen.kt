@@ -425,6 +425,9 @@ private val MENU_CORE_OPTIONS =
         "citra_resolution_factor" to R.string.menu_option_resolution,
         // Azahar: OpenGL or Vulkan, read when the game starts (owner, 2026-12-09)
         "citra_graphics_api" to R.string.menu_option_graphics,
+        // ARMSX2 (PS2 test): Vulkan or OpenGL, and the rendering resolution
+        "armsx2_renderer" to R.string.menu_option_graphics,
+        "armsx2_upscale" to R.string.menu_option_resolution,
     )
 
 /** Group of each core option tile (anything not listed is Picture). */
@@ -432,6 +435,8 @@ private val MENU_OPTION_GROUPS =
     mapOf(
         "pcsx_rearmed_frameskip" to MenuGroup.PERFORMANCE,
         "citra_graphics_api" to MenuGroup.PERFORMANCE,
+        "armsx2_renderer" to MenuGroup.PERFORMANCE,
+        "armsx2_ee_cycle_skip" to MenuGroup.PERFORMANCE,
         "snes9x_overclock_cycles" to MenuGroup.PERFORMANCE,
         "bsnes_cpu_overclock" to MenuGroup.PERFORMANCE,
         "ppsspp_frameskip" to MenuGroup.PERFORMANCE,

@@ -122,4 +122,7 @@
     <string name="value_reduce_slowdown_off">Desactivado</string>
     <string name="value_reduce_slowdown_on">Activado</string>
     <string name="value_reduce_slowdown_strong">Fuerte</string>
+    <string name="setting_armsx2_upscale">Detalle de la imagen</string>
+    <string name="setting_armsx2_ee_cycle_skip">Saltar algo de trabajo (más rápido)</string>
+    <string name="setting_armsx2_show_fps">Mostrar FPS</string>
 </resources>

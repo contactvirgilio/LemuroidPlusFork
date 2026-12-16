@@ -36,6 +36,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         val metadata =
             runCatching {
                 findArcadeByFolder(storageFile, db)
+                    ?: findPs2ByFolder(storageFile)
                     ?: findPaprium(storageFile)
                     ?: findByCRC(storageFile, db)
                     ?: findBySerial(storageFile, db)
@@ -131,6 +132,19 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         )
     }
 
+    /** PS2 games are found by their folder: their file types are shared with PS1 and PSP. */
+    private fun findPs2ByFolder(file: StorageFile): GameMetadata? {
+        val ps2 = GameSystem.findById(SystemID.PS2.dbname)
+        if (file.extension.lowercase(Locale.ROOT) !in ps2.supportedExtensions) return null
+        if (!parentContainsSystem(file.path, SystemID.PS2.dbname)) return null
+        return GameMetadata(
+            name = file.extensionlessName,
+            romName = file.name,
+            system = SystemID.PS2.dbname,
+            developer = null,
+        )
+    }
+
     private fun findByPathAndSupportedExtension(file: StorageFile): GameMetadata? {
         val system =
             sortedSystemIds
@@ -219,6 +233,15 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         /** Folder names recognized for systems that are detected by folder ("psx" works anywhere in the path). */
         private val SYSTEM_FOLDER_ALIASES =
             mapOf(
+                SystemID.PS2.dbname to
+                    setOf(
+                        "playstation2",
+                        "playstation 2",
+                        "sony playstation 2",
+                        "sony - playstation 2",
+                        "pcsx2",
+                        "armsx2",
+                    ),
                 SystemID.PSX.dbname to
                     setOf(
                         "ps",

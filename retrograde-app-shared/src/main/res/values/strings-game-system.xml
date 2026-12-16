@@ -72,4 +72,6 @@
     <string name="game_system_title_3ds">Nintendo 3DS (Beta)</string>
 
     <string name="game_system_title_arcade">Arcade</string>
+    <string name="game_system_title_ps2">PlayStation 2 (Test)</string>
+    <string name="game_system_abbr_ps2">PS2</string>
 </resources>

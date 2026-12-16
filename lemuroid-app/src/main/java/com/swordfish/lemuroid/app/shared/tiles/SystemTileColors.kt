@@ -82,6 +82,7 @@ data class SystemTileColors(
                 SystemID.GENESIS to "#7FD3C3",
                 SystemID.NES to "#D4D4D4",
                 SystemID.PSX to "#8EC5F0",
+                SystemID.PS2 to "#7FA8E0",
                 SystemID.SNES to "#E0B0D0",
                 SystemID.ATARI2600 to "#E8D5B5",
                 SystemID.ATARI7800 to "#B8C4CE",

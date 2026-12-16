@@ -124,6 +124,7 @@ private fun mediaFor(game: Game): Media {
         SystemID.GG -> Media(R.drawable.media_gg, R.drawable.media_gg_label, true)
         SystemID.ATARI2600 -> DEFAULT_MEDIA
         SystemID.PSX -> Media(R.drawable.media_psx, recolor = true, disc = true)
+        SystemID.PS2 -> Media(R.drawable.media_psx, recolor = true, disc = true)
         SystemID.PC_ENGINE -> Media(R.drawable.media_pce, R.drawable.media_pce_label, true)
         SystemID.LYNX -> Media(R.drawable.media_lynx, R.drawable.media_lynx_label, true)
         SystemID.ATARI7800 -> Media(R.drawable.media_a7800, R.drawable.media_a7800_label, true)

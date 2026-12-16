@@ -74,6 +74,7 @@ object ShaderChooser {
             SystemID.GG -> ShaderConfig.Sharp
             SystemID.ATARI2600 -> SCANLINES
             SystemID.PSX -> SCANLINES
+            SystemID.PS2 -> ShaderConfig.Sharp
             SystemID.MAME2003PLUS -> SCANLINES
             SystemID.ATARI7800 -> SCANLINES
             SystemID.PC_ENGINE -> SCANLINES
@@ -307,6 +308,7 @@ object ShaderChooser {
             SystemID.WS -> upscale16BitsMobile
             SystemID.WSC -> upscale16BitsMobile
             SystemID.NINTENDO_3DS -> modern
+            SystemID.PS2 -> modern
         }
     }
 }

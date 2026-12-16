@@ -28,6 +28,7 @@ import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
+import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.migration.DesmumeMigrationHandler
@@ -84,6 +85,13 @@ class GameLoader(
                     }.getOrElse { throw GameLoaderException(GameLoaderError.LoadCore) }
 
                 emit(LoadingState.LoadingGame)
+
+                // PS2 (test): the player's BIOS and the core's resources go where ARMSX2 looks.
+                if (system.id == SystemID.PS2) {
+                    Ps2Setup.prepare(appContext, directoriesManager)?.let {
+                        throw GameLoaderException(GameLoaderError.MissingBiosFiles(listOf(it)))
+                    }
+                }
 
                 val missingBiosFiles = biosManager.getMissingBiosFiles(systemCoreConfig, game)
                 if (missingBiosFiles.isNotEmpty()) {

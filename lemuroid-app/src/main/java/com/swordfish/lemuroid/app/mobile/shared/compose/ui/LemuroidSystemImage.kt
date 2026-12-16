@@ -65,6 +65,7 @@ fun systemLetters(meta: MetaSystemID): String =
         MetaSystemID.GG -> "GG"
         MetaSystemID.ATARI2600 -> "2600"
         MetaSystemID.PSX -> "PS1"
+        MetaSystemID.PS2 -> "PS2"
         MetaSystemID.ARCADE -> "ARC"
         MetaSystemID.ATARI7800 -> "7800"
         MetaSystemID.LYNX -> "LYNX"

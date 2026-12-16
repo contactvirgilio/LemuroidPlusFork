@@ -59,6 +59,24 @@ jobs:
           test -n "$so"
           cp "$so" "$JNI/libazahar_libretro_android.so"
           cp lemuroid-cores/assets/ppsspp.zip lemuroid-app/src/bundle/assets/ppsspp.zip
+          # PS2 test (owner, 2026-12-16): ARMSX2 core from the libretro build server, plus the
+          # emulator's "resources" folder from the ARMSX2 sources (GPLv3). Both optional: if either is
+          # missing the build goes on and the app says so when a PS2 game starts.
+          if curl -fsSL --retry 3 -o /tmp/armsx2.zip "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/armsx2_libretro_android.so.zip"; then
+            unzip -o -q /tmp/armsx2.zip -d /tmp/armsx2
+            so=$(find /tmp/armsx2 -name '*.so' | head -n 1)
+            if [ -n "$so" ]; then cp "$so" "$JNI/libarmsx2_libretro_android.so"; echo "ARMSX2 core added"; fi
+          else
+            echo "::warning::ARMSX2 core not found on the libretro build server"
+          fi
+          if git clone -q --depth 1 --filter=blob:none --sparse https://github.com/ARMSX2/ARMSX2 /tmp/armsx2src \
+              && (cd /tmp/armsx2src && git sparse-checkout set bin/resources) \
+              && [ -d /tmp/armsx2src/bin/resources ]; then
+            (cd /tmp/armsx2src/bin && zip -q -r -9 "$GITHUB_WORKSPACE/lemuroid-app/src/bundle/assets/armsx2-resources.zip" resources)
+            echo "ARMSX2 resources added"
+          else
+            echo "::warning::ARMSX2 resources folder not found"
+          fi
           ls -l "$JNI" lemuroid-app/src/bundle/assets
 
       # Mesen is built from source: it uses its emulator object in the callback setters, which
