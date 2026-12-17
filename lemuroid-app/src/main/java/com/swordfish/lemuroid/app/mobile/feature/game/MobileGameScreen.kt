@@ -67,6 +67,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -765,12 +766,24 @@ private fun OverlayButton(
             }
         }
     }
+    // Lit until a moment in time: another tap or nudge only pushes that moment later, so the button
+    // never blinks off and on while it is being used (holding a volume key, owner 2026-12-17).
     var litNow by remember { mutableStateOf(false) }
+    var litUntil by remember { mutableLongStateOf(0L) }
     LaunchedEffect(lit, wake) {
         if (lit == 0 && wake == 0) return@LaunchedEffect
+        litUntil = android.os.SystemClock.uptimeMillis() + OVERLAY_BUTTONS_IDLE_MILLIS
         litNow = true
-        delay(OVERLAY_BUTTONS_IDLE_MILLIS)
-        litNow = false
+    }
+    LaunchedEffect(litNow) {
+        while (litNow) {
+            val left = litUntil - android.os.SystemClock.uptimeMillis()
+            if (left <= 0) {
+                litNow = false
+            } else {
+                delay(left)
+            }
+        }
     }
     val own by animateFloatAsState(
         targetValue = if (litNow) 1f else 0f,

@@ -372,9 +372,17 @@ class BaseGameScreenViewModel(
      * Volume up or down while this game is muted: the muted speaker shortcut pops out so the user
      * sees why there's no sound. The game stays muted (other audio, e.g. music, is untouched).
      */
-    fun onVolumeKey() {
-        if (!audioEnabledState.value) muteNudgesState.value++
+    fun onVolumeKey(repeatCount: Int = 0) {
+        if (audioEnabledState.value) return
+        // Holding the key repeats it many times a second: only a nudge now and then while held, so
+        // the speaker stays solid instead of flickering (owner, 2026-12-17).
+        val now = android.os.SystemClock.uptimeMillis()
+        if (repeatCount > 0 && now - lastMuteNudgeAt < MUTE_NUDGE_REPEAT_MILLIS) return
+        lastMuteNudgeAt = now
+        muteNudgesState.value++
     }
+
+    private var lastMuteNudgeAt = 0L
 
     fun setAudioEnabled(enabled: Boolean) {
         audioEnabledState.value = enabled
@@ -901,6 +909,7 @@ class BaseGameScreenViewModel(
     }
 
     companion object {
+        private const val MUTE_NUDGE_REPEAT_MILLIS = 1_000L
         private val FAST_FORWARD_SPEEDS = listOf(1, 2)
         private const val AUTO_SAVE_TICK_MILLIS = 1_000L
         private const val RAW_FRAME_EVERY_TICKS = 3
