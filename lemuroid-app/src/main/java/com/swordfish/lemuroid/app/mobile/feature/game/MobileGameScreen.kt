@@ -75,6 +75,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -328,10 +329,13 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 .value
 
         if (!isLoading) {
+            // Pill dock (test, owner, 2026-12-17): top middle instead of top right.
+            val pillContext = LocalContext.current
+            val pillDock = remember { GameShortcutsSetting.isPill(pillContext) }
             GameOverlayButtons(
                 modifier =
                     Modifier
-                        .align(Alignment.TopEnd)
+                        .align(if (pillDock) Alignment.TopCenter else Alignment.TopEnd)
                         .windowInsetsPadding(WindowInsets.safeDrawing)
                         .padding(8.dp),
                 viewModel = viewModel,
@@ -367,7 +371,8 @@ private fun GameOverlayButtons(
     screenTouches: Int,
 ) {
     val context = LocalContext.current
-    val nested = remember { GameShortcutsSetting.isNested(context) }
+    val pill = remember { GameShortcutsSetting.isPill(context) }
+    val nested = remember { !pill && GameShortcutsSetting.isNested(context) }
     var awake by remember { mutableStateOf(true) }
     var open by remember { mutableStateOf(false) }
     // A volume key while muted: only the muted speaker pops out (nested) or the row wakes up.
@@ -430,10 +435,22 @@ private fun GameOverlayButtons(
             LocalOverlayButtonSize provides rowSize,
             LocalOverlayAlpha provides alpha,
             LocalSaveFlash provides saveFlash,
+            LocalPillDock provides pill,
         ) {
+            // Pill dock: one soft dark pill behind the icons, fading with them; the icons lose their
+            // own black circles. A tapped icon can still light up on its own.
+            val pillShape = androidx.compose.foundation.shape.RoundedCornerShape(50)
             Row(
-                modifier = modifier,
-                horizontalArrangement = Arrangement.spacedBy(gap),
+                modifier =
+                    if (pill) {
+                        modifier
+                            .clip(pillShape)
+                            .drawBehind { drawRect(Color.Black.copy(alpha = PILL_DOCK_ALPHA * alpha)) }
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    } else {
+                        modifier
+                    },
+                horizontalArrangement = Arrangement.spacedBy(if (pill) 2.dp else gap),
             ) {
                 ShortcutButtons(viewModel)
             }
@@ -766,7 +783,7 @@ private fun OverlayButton(
                 .size(LocalOverlayButtonSize.current)
                 .alpha(maxOf(LocalOverlayAlpha.current, own))
                 .clip(CircleShape)
-                .background(Color.Black)
+                .background(if (LocalPillDock.current) Color.Transparent else Color.Black)
                 .clickable(
                     interactionSource = interaction,
                     indication = androidx.compose.foundation.LocalIndication.current,
@@ -906,6 +923,10 @@ private const val AUTO_SAVE_PULSE_MILLIS = 500
 
 /** Fade of the shortcut row when idle; each button applies it, so one can stay solid. */
 private val LocalOverlayAlpha = compositionLocalOf { 1f }
+
+/** Pill dock (test): the row sits in one pill, so the icons drop their own black circles. */
+private val LocalPillDock = compositionLocalOf { false }
+private const val PILL_DOCK_ALPHA = 0.45f
 
 /** Colour of the save shortcut while it flashes after a timed auto-save; null when not flashing. */
 private val LocalSaveFlash = compositionLocalOf<Color?> { null }

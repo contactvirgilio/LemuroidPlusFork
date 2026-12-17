@@ -374,8 +374,9 @@ private fun DrawScope.drawOutlinePad() {
 /** In-game shortcuts: always in a row, or behind one grid button. Each card is a tiny game screen. */
 @Composable
 fun ShortcutsPicker(
-    nested: Boolean,
-    onPick: (Boolean) -> Unit,
+    // 0 row, 1 nested, 2 pill dock (owner, 2026-12-17)
+    style: Int,
+    onPick: (Int) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(
@@ -388,7 +389,7 @@ fun ShortcutsPicker(
         ) {
             val card = Modifier.fillMaxWidth().height(84.dp)
             Box(modifier = Modifier.weight(1f)) {
-                ChoiceCard(!nested, stringResource(R.string.settings_shortcuts_row), { onPick(false) }, card) {
+                ChoiceCard(style == 0, stringResource(R.string.settings_shortcuts_row), { onPick(0) }, card) {
                     MiniGameScreen {
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                             ROW_ICONS.forEach { MiniShortcut(it) }
@@ -397,8 +398,20 @@ fun ShortcutsPicker(
                 }
             }
             Box(modifier = Modifier.weight(1f)) {
-                ChoiceCard(nested, stringResource(R.string.settings_shortcuts_nested), { onPick(true) }, card) {
+                ChoiceCard(style == 1, stringResource(R.string.settings_shortcuts_nested), { onPick(1) }, card) {
                     MiniGameScreen { MiniShortcut(Icons.Filled.Apps) }
+                }
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                ChoiceCard(style == 2, stringResource(R.string.settings_shortcuts_pill), { onPick(2) }, card) {
+                    MiniGameScreen(Alignment.TopCenter) {
+                        Row(
+                            modifier = Modifier.background(Color(0x73000000), RoundedCornerShape(50)).padding(horizontal = 3.dp, vertical = 1.dp),
+                            horizontalArrangement = Arrangement.spacedBy(1.dp),
+                        ) {
+                            ROW_ICONS.take(5).forEach { MiniShortcut(it) }
+                        }
+                    }
                 }
             }
         }
@@ -418,7 +431,10 @@ private val ROW_ICONS =
 
 /** A tiny game screen: dark grey picture with the shortcuts at the top right. */
 @Composable
-private fun MiniGameScreen(shortcuts: @Composable () -> Unit) {
+private fun MiniGameScreen(
+    alignment: Alignment = Alignment.TopEnd,
+    shortcuts: @Composable () -> Unit,
+) {
     Box(modifier = Modifier.fillMaxSize().padding(6.dp)) {
         Box(
             modifier =
@@ -429,7 +445,7 @@ private fun MiniGameScreen(shortcuts: @Composable () -> Unit) {
                     .fillMaxHeight(0.7f)
                     .background(Color(0xFF5F5E5A), RoundedCornerShape(2.dp)),
         )
-        Box(modifier = Modifier.align(Alignment.TopEnd)) { shortcuts() }
+        Box(modifier = Modifier.align(alignment)) { shortcuts() }
     }
 }
 

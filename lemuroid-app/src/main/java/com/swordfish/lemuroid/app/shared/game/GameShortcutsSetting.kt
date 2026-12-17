@@ -10,6 +10,11 @@ import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 object GameShortcutsSetting {
     const val KEY = "pref_key_game_shortcuts_nested"
 
+    /** "Pill dock" (test, owner, 2026-12-17): the row sits in one soft dark pill, top middle. */
+    const val PILL_KEY = "pref_key_game_shortcuts_pill"
+
+    fun isPill(context: Context): Boolean = SharedPreferencesHelper.getSharedPreferences(context).getBoolean(PILL_KEY, false)
+
     fun isNested(context: Context): Boolean =
         SharedPreferencesHelper.getSharedPreferences(context).getBoolean(KEY, defaultNested(context))
 

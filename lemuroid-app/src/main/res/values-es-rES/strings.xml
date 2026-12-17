@@ -344,6 +344,7 @@
     <string name="settings_title_nested_shortcuts">Atajos en el juego</string>
     <string name="settings_shortcuts_row">Siempre a la vista</string>
     <string name="settings_shortcuts_nested">Detrás de un botón</string>
+    <string name="settings_shortcuts_pill">Píldora</string>
     <string name="game_menu_state_latest">Más reciente</string>
     <string name="game_menu_state_auto">Auto</string>
     <string name="game_menu_state_auto_title">Guardado automático</string>

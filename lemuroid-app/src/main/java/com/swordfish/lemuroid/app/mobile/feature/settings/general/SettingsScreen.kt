@@ -263,7 +263,14 @@ private fun InGameLookSettings() {
         icon = Icons.Outlined.SportsEsports,
     ) {
         val nestedShortcuts = booleanPreferenceState(GameShortcutsSetting.KEY, GameShortcutsSetting.defaultNested(LocalContext.current))
-        ShortcutsPicker(nested = nestedShortcuts.value, onPick = { nestedShortcuts.value = it })
+        val pillShortcuts = booleanPreferenceState(GameShortcutsSetting.PILL_KEY, false)
+        ShortcutsPicker(
+            style = if (pillShortcuts.value) 2 else if (nestedShortcuts.value) 1 else 0,
+            onPick = {
+                pillShortcuts.value = it == 2
+                if (it != 2) nestedShortcuts.value = it == 1
+            },
+        )
         val shellSkins = booleanPreferenceState(GameShellSkin.SETTING_KEY, false)
         LemuroidSettingsSwitch(
             state = shellSkins,

@@ -344,6 +344,7 @@
     <string name="settings_title_nested_shortcuts">Atalhos no jogo</string>
     <string name="settings_shortcuts_row">Sempre à vista</string>
     <string name="settings_shortcuts_nested">Atrás de um botão</string>
+    <string name="settings_shortcuts_pill">Pílula</string>
     <string name="game_menu_state_latest">Mais recente</string>
     <string name="game_menu_state_auto">Auto</string>
     <string name="game_menu_state_auto_title">Gravação automática</string>
