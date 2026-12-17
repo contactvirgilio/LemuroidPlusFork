@@ -126,7 +126,10 @@ class GameViewModelSaves(
      */
     suspend fun captureButtonNames(onButtons: (List<Int>) -> Unit) {
         val mappingId = com.swordfish.lemuroid.app.shared.input.ButtonMapping
-        if (!mappingId.showsButtonNames(system.id.dbname)) return
+        if (!mappingId.showsButtonNames(system.id.dbname)) {
+            captureConsoleButtonNames()
+            return
+        }
         // Names from an earlier run: the pad is reduced straight away.
         mappingId.buttonNames(appContext, game.fileName).takeIf { it.isNotEmpty() }?.let { onButtons(mappingId.usedFireButtons(it)) }
         runCatching {
@@ -147,6 +150,33 @@ class GameViewModelSaves(
                 onButtons(mappingId.usedFireButtons(named))
             }
         }.onFailure { Timber.e(it, "Cannot read button names") }
+    }
+
+    /**
+     * Console games in our table (owner, 2026-12-17): name each button by what it does. The core's own
+     * button names ("B", "Y", "C"...) say where each one sits; our fixed layout is the fallback. Labels only:
+     * the touch pad and the mapping list keep every button.
+     */
+    private suspend fun captureConsoleButtonNames() {
+        val mapping = com.swordfish.lemuroid.app.shared.input.ButtonMapping
+        val systemId = system.id.dbname
+        val fixed = mapping.CONSOLE_BUTTON_KEYS[systemId] ?: return
+        val labels = mapping.consoleLabels(appContext, systemId, game.title, game.fileName) ?: return
+        runCatching {
+            retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
+            val reported =
+                retroGameView.retroGameView?.getInputDescriptors().orEmpty()
+                    .mapNotNull { (id, name) ->
+                        val key = mapping.RETROPAD_TO_KEYCODE[id] ?: return@mapNotNull null
+                        name.trim().lowercase() to key
+                    }.toMap()
+            val names =
+                labels.mapNotNull { (button, label) ->
+                    val key = reported[button] ?: fixed[button] ?: return@mapNotNull null
+                    key to label
+                }.toMap()
+            if (names.isNotEmpty()) mapping.saveButtonNames(appContext, game.fileName, names)
+        }.onFailure { Timber.e(it, "Cannot name console buttons") }
     }
 
     // On some cores unserialize fails with no reason. So we need to try multiple times.

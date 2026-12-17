@@ -230,15 +230,18 @@ fun ButtonMappingEditor(
     val root = remember { FocusRequester() }
     val firstRow = remember { FocusRequester() }
     val dualShock = remember { systemId != "psx" || ButtonMapping.psxDualShock(context) }
-    // Arcade games only: the game's own name for each button (e.g. "Jump"), next to the usual chip.
-    val gameNames = remember { if (ButtonMapping.showsButtonNames(systemId)) ButtonMapping.buttonNames(context, fileName) else emptyMap() }
-    // When the game reported its buttons, the ones it doesn't use are hidden (owner, 2026-11-28).
+    // The game's own name for each button (e.g. "Jump"), next to the usual chip: arcade games, and
+    // console games in our table (owner, 2026-12-17).
+    val gameNames = remember { ButtonMapping.buttonNames(context, fileName) }
+    // Arcade games: when the game reported its buttons, the ones it doesn't use are hidden
+    // (owner, 2026-11-28). Console games keep every button (only some are named).
+    val hideUnused = ButtonMapping.showsButtonNames(systemId)
     val rows =
         remember {
             spec.buttons
                 .filter { !it.dualShockOnly || dualShock }
                 .filter {
-                    gameNames.isEmpty() || it.key in gameNames ||
+                    !hideUnused || gameNames.isEmpty() || it.key in gameNames ||
                         it.key == KeyEvent.KEYCODE_BUTTON_SELECT || it.key == KeyEvent.KEYCODE_BUTTON_START
                 } + DPAD_ROWS
         }

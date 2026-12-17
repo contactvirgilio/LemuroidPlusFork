@@ -1,0 +1,111 @@
+# Lemuroid Plus: what each button does, per console game (owner, 2026-12-17).
+# system|game title|button=label;button=label...
+# Buttons are the console's own names (SNES B Y A X L R, NES A B, Mega Drive A B C X Y Z, plus Select,
+# Start, Mode). Written by us from how the games play; only buttons we are sure of are named, the rest
+# keep their usual name. Titles are matched loosely (case, punctuation, "The", region tags ignored).
+#
+# --- SNES ---
+snes|Super Mario World|B=Jump;A=Spin jump;Y=Run / Grab;X=Run / Grab;L=Scroll left;R=Scroll right;Select=Reserve item;Start=Pause
+snes|Super Mario World 2 - Yoshi's Island|B=Jump;Y=Tongue;A=Throw egg;Start=Pause
+snes|Super Mario All-Stars|B=Jump;Y=Run / Fire;A=Jump;X=Run / Fire;Start=Pause
+snes|Super Mario Kart|B=Accelerate;Y=Brake;A=Use item;L=Hop;R=Hop;Start=Pause
+snes|Super Mario RPG - Legend of the Seven Stars|A=Confirm / Attack;B=Jump / Cancel;X=Menu / Item;Y=Special;Start=Pause
+snes|Legend of Zelda, The - A Link to the Past|B=Sword;Y=Item;A=Lift / Talk;X=Map;Start=Inventory;Select=Save menu
+snes|Super Metroid|X=Shoot;A=Jump;B=Run;Y=Item cancel;Select=Item select;L=Aim down;R=Aim up;Start=Pause
+snes|Donkey Kong Country|B=Jump;Y=Roll / Run / Throw;A=Switch Kong;Start=Pause
+snes|Donkey Kong Country 2 - Diddy's Kong Quest|B=Jump;Y=Roll / Run / Throw;A=Team up;Start=Pause
+snes|Donkey Kong Country 3 - Dixie Kong's Double Trouble!|B=Jump;Y=Roll / Run / Throw;A=Team up;Start=Pause
+snes|Kirby Super Star|B=Jump;Y=Inhale / Ability;A=Drop ability / Helper;Start=Pause
+snes|Kirby's Dream Land 3|B=Jump;Y=Inhale / Ability;A=Drop ability;Start=Pause
+snes|Mega Man X|Y=Shoot;B=Jump;A=Dash;L=Weapon left;R=Weapon right;Start=Weapon menu
+snes|Mega Man X2|Y=Shoot;B=Jump;A=Dash;L=Weapon left;R=Weapon right;Start=Weapon menu
+snes|Mega Man X3|Y=Shoot;B=Jump;A=Dash;L=Weapon left;R=Weapon right;Start=Weapon menu
+snes|Mega Man 7|Y=Shoot;B=Jump;A=Slide;L=Weapon left;R=Weapon right;Start=Weapon menu
+snes|Street Fighter II|Y=Light punch;X=Medium punch;L=Heavy punch;B=Light kick;A=Medium kick;R=Heavy kick;Start=Pause
+snes|Street Fighter II Turbo|Y=Light punch;X=Medium punch;L=Heavy punch;B=Light kick;A=Medium kick;R=Heavy kick;Start=Pause
+snes|Super Street Fighter II|Y=Light punch;X=Medium punch;L=Heavy punch;B=Light kick;A=Medium kick;R=Heavy kick;Start=Pause
+snes|Street Fighter Alpha 2|Y=Light punch;X=Medium punch;L=Heavy punch;B=Light kick;A=Medium kick;R=Heavy kick;Start=Pause
+snes|Killer Instinct|Y=Quick punch;X=Medium punch;L=Fierce punch;B=Quick kick;A=Medium kick;R=Fierce kick;Start=Pause
+snes|Teenage Mutant Ninja Turtles IV - Turtles in Time|Y=Attack;B=Jump;Start=Pause
+snes|Final Fight|Y=Attack;B=Jump;Start=Pause
+snes|Contra III - The Alien Wars|Y=Shoot;B=Jump;Start=Pause
+snes|Super Castlevania IV|Y=Whip;B=Jump;A=Sub-weapon;Start=Pause
+snes|Super Ghouls'n Ghosts|Y=Fire;B=Jump;Start=Pause
+snes|F-Zero|B=Accelerate;Y=Brake;A=Boost;L=Lean left;R=Lean right;Start=Pause
+snes|Star Fox|B=Shoot;A=Bomb;L=Bank left;R=Bank right;Start=Pause
+snes|Chrono Trigger|A=Confirm / Talk;B=Cancel / Run;X=Menu;Start=Pause
+snes|Final Fantasy III|A=Confirm / Talk;B=Cancel / Dash;X=Menu;Start=Pause
+snes|Final Fantasy II|A=Confirm / Talk;B=Cancel;X=Menu;Start=Pause
+snes|Breath of Fire II|A=Confirm / Talk;B=Cancel;X=Menu;Start=Pause
+snes|EarthBound|A=Command menu;B=Cancel;L=Talk / Check;X=Map;Start=Pause
+snes|Secret of Mana|B=Attack / Confirm;X=Ring menu;Select=Switch character;Start=Pause
+snes|Tetris Attack|A=Swap;B=Swap;L=Raise stack;R=Raise stack;Start=Pause
+snes|Yoshi's Cookie|A=Shift;B=Shift;Start=Pause
+snes|Super Bomberman|B=Bomb;Start=Pause
+snes|Zombies Ate My Neighbors|Y=Weapon;B=Item;Start=Pause
+snes|ActRaiser|Y=Sword;B=Jump;Start=Pause
+snes|Demon's Crest|Y=Fire;B=Jump;Start=Pause
+snes|Disney's Aladdin|Y=Attack;B=Jump;Start=Pause
+#
+# --- NES ---
+nes|Super Mario Bros.|A=Jump;B=Run / Fire;Start=Pause
+nes|Super Mario Bros. 2|A=Jump;B=Pick up / Throw / Run;Start=Pause
+nes|Super Mario Bros. 3|A=Jump;B=Run / Fire / Grab;Start=Pause
+nes|Legend of Zelda, The|A=Sword;B=Item;Start=Inventory;Select=Pause
+nes|Zelda II - The Adventure of Link|A=Jump;B=Sword;Start=Menu;Select=Magic
+nes|Metroid|A=Jump;B=Shoot;Select=Missiles;Start=Pause
+nes|Mega Man|A=Jump;B=Shoot;Start=Weapon menu
+nes|Mega Man 2|A=Jump;B=Shoot;Start=Weapon menu
+nes|Mega Man 3|A=Jump / Slide;B=Shoot;Start=Weapon menu
+nes|Mega Man 4|A=Jump / Slide;B=Shoot;Start=Weapon menu
+nes|Mega Man 5|A=Jump / Slide;B=Shoot;Start=Weapon menu
+nes|Mega Man 6|A=Jump / Slide;B=Shoot;Start=Weapon menu
+nes|Castlevania|A=Jump;B=Whip;Start=Pause
+nes|Castlevania III - Dracula's Curse|A=Jump;B=Whip;Start=Pause
+nes|Contra|A=Jump;B=Shoot;Start=Pause
+nes|Super C|A=Jump;B=Shoot;Start=Pause
+nes|Ninja Gaiden|A=Jump;B=Attack;Start=Pause
+nes|Ninja Gaiden II - The Dark Sword of Chaos|A=Jump;B=Attack;Start=Pause
+nes|Kirby's Adventure|A=Jump;B=Inhale / Ability;Start=Pause
+nes|Kid Icarus|A=Jump;B=Shoot;Start=Pause
+nes|Punch-Out!!|A=Right punch;B=Left punch;Start=Star punch
+nes|Mike Tyson's Punch-Out!!|A=Right punch;B=Left punch;Start=Star punch
+nes|Excitebike|A=Accelerate;B=Turbo;Start=Pause
+nes|Tetris|A=Rotate;B=Rotate;Start=Pause
+nes|Dr. Mario|A=Rotate;B=Rotate;Start=Pause
+nes|Teenage Mutant Ninja Turtles II - The Arcade Game|A=Jump;B=Attack;Start=Pause
+nes|Battletoads|A=Jump;B=Attack;Start=Pause
+nes|DuckTales|A=Jump;B=Cane;Start=Pause
+nes|Chip 'n Dale - Rescue Rangers|A=Jump;B=Pick up / Throw;Start=Pause
+nes|Bubble Bobble|A=Jump;B=Bubble;Start=Pause
+nes|Ice Climber|A=Jump;B=Hammer;Start=Pause
+nes|Donkey Kong|A=Jump;Start=Pause
+nes|Mario Bros.|A=Jump;Start=Pause
+nes|Final Fantasy|A=Confirm;B=Cancel;Start=Menu
+nes|Dragon Warrior|A=Confirm / Command;B=Cancel;Start=Pause
+nes|Blaster Master|A=Jump;B=Shoot;Start=Pause
+nes|River City Ransom|B=Punch;A=Kick;Start=Menu
+nes|Bomberman|A=Bomb;B=Detonate;Start=Pause
+nes|Adventure Island|A=Jump;B=Throw / Run;Start=Pause
+nes|StarTropics|A=Jump;B=Attack;Start=Menu
+nes|Darkwing Duck|A=Jump;B=Shoot;Start=Pause
+nes|Balloon Fight|A=Flap;B=Flap;Start=Pause
+#
+# --- Mega Drive / Genesis (3-button A B C; 6-button adds X Y Z) ---
+genesis|Sonic the Hedgehog|A=Jump;B=Jump;C=Jump;Start=Pause
+genesis|Sonic the Hedgehog 2|A=Jump;B=Jump;C=Jump;Start=Pause
+genesis|Sonic the Hedgehog 3|A=Jump;B=Jump;C=Jump;Start=Pause
+genesis|Sonic & Knuckles|A=Jump;B=Jump;C=Jump;Start=Pause
+genesis|Sonic 3 & Knuckles|A=Jump;B=Jump;C=Jump;Start=Pause
+genesis|Streets of Rage|A=Police special;B=Attack;C=Jump;Start=Pause
+genesis|Streets of Rage 2|A=Special;B=Attack;C=Jump;Start=Pause
+genesis|Streets of Rage 3|A=Special;B=Attack;C=Jump;Start=Pause
+genesis|Golden Axe|A=Magic;B=Attack;C=Jump;Start=Pause
+genesis|Golden Axe II|A=Magic;B=Attack;C=Jump;Start=Pause
+genesis|Altered Beast|A=Punch;B=Kick;C=Jump;Start=Pause
+genesis|Revenge of Shinobi, The|A=Ninjutsu;B=Shuriken;C=Jump;Start=Pause
+genesis|Shinobi III - Return of the Ninja Master|A=Ninjutsu;B=Shuriken;C=Jump;Start=Pause
+genesis|Aladdin|A=Throw apple;B=Sword;C=Jump;Start=Pause
+genesis|Earthworm Jim|A=Shoot;B=Whip;C=Jump;Start=Pause
+genesis|Street Fighter II' - Special Champion Edition|X=Light punch;Y=Medium punch;Z=Heavy punch;A=Light kick;B=Medium kick;C=Heavy kick;Start=Pause
+genesis|Super Street Fighter II|X=Light punch;Y=Medium punch;Z=Heavy punch;A=Light kick;B=Medium kick;C=Heavy kick;Start=Pause
