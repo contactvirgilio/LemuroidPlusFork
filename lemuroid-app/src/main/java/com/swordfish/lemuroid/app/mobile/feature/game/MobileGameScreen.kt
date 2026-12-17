@@ -641,18 +641,48 @@ private fun MenuButton(viewModel: BaseGameScreenViewModel) {
 private fun FilterButton(viewModel: BaseGameScreenViewModel) {
     val filter = viewModel.getFilter().collectAsState(null).value
     val label = stringResource(com.swordfish.lemuroid.R.string.game_button_filter)
-    OverlayButton(active = false, label = label, onClick = { viewModel.cycleFilter() }) {
-        MiniScreenIcon(text = filter?.let { "${viewModel.filterNumber(it)}" } ?: "HD", stand = true)
+    val blink = rememberChangeBlink()
+    OverlayButton(active = false, label = label, onClick = { viewModel.cycleFilter(); blink.fire() }) {
+        MiniScreenIcon(text = filter?.let { "${viewModel.filterNumber(it)}" } ?: "HD", stand = true, color = blink.color)
     }
 }
+
+/**
+ * Filter and scaling: a tap makes the icon blink the highlight colour and ease back to white, so the
+ * change is seen (owner, 2026-12-17).
+ */
+private class ChangeBlink(
+    private val tint: androidx.compose.animation.core.Animatable<Color, androidx.compose.animation.core.AnimationVector4D>,
+    private val scope: kotlinx.coroutines.CoroutineScope,
+) {
+    val color: Color get() = tint.value
+
+    fun fire() {
+        scope.launch {
+            tint.snapTo(FAST_FORWARD_ACTIVE_COLOR)
+            tint.animateTo(MINI_SCREEN_COLOR, tween(CHANGE_BLINK_MILLIS, easing = FastOutSlowInEasing))
+        }
+    }
+}
+
+@Composable
+private fun rememberChangeBlink(): ChangeBlink {
+    val tint = remember { Animatable(MINI_SCREEN_COLOR) }
+    val scope = rememberCoroutineScope()
+    return remember { ChangeBlink(tint, scope) }
+}
+
+private val MINI_SCREEN_COLOR = Color.White.copy(alpha = 0.85f)
+private const val CHANGE_BLINK_MILLIS = 600
 
 /** Switches to the next scaling mode; the tiny screen shows its number (1 Pixel-perfect, 2 Fine integer, 3 Stretch). */
 @Composable
 private fun ScalingButton(viewModel: BaseGameScreenViewModel) {
     val scaling = viewModel.getScaling().collectAsState().value
     val label = stringResource(com.swordfish.lemuroid.R.string.game_button_scaling)
-    OverlayButton(active = false, label = label, onClick = { viewModel.cycleScaling() }) {
-        MiniScreenIcon(text = "${viewModel.scalingNumber(scaling)}", stand = false)
+    val blink = rememberChangeBlink()
+    OverlayButton(active = false, label = label, onClick = { viewModel.cycleScaling(); blink.fire() }) {
+        MiniScreenIcon(text = "${viewModel.scalingNumber(scaling)}", stand = false, color = blink.color)
     }
 }
 
@@ -664,8 +694,8 @@ private fun ScalingButton(viewModel: BaseGameScreenViewModel) {
 private fun MiniScreenIcon(
     text: String,
     stand: Boolean,
+    color: Color = MINI_SCREEN_COLOR,
 ) {
-    val color = Color.White.copy(alpha = 0.85f)
     Canvas(modifier = Modifier.size(LocalOverlayButtonSize.current * 0.6f)) {
         val stroke = 1.8.dp.toPx()
         val screenWidth = 20.dp.toPx()
