@@ -100,6 +100,8 @@ All the real work is [Lemuroid](https://github.com/Swordfish90/Lemuroid) by Fili
 
 GameCube runs on [Dolphin](https://dolphin-emu.org/) by the Dolphin team (GPL-2.0-or-later), through its [libretro port](https://github.com/libretro/dolphin); its `Sys` data folder ships with the app.
 
+The optional Adreno GPU driver is [ARMSX2 Turnip](https://github.com/bmdhacks/armsx2-turnip) by bmdhacks for the [ARMSX2](https://github.com/ARMSX2/ARMSX2) project, built from [Mesa](https://mesa3d.org/) (MIT), loaded with [libadrenotools](https://github.com/bylaws/libadrenotools) by Billy Laws (BSD-2-Clause).
+
 The arcade title list (`arcade_map.txt`) comes from [Cannoli](https://github.com/CannoliHQ/cannoli), also GPL-3.0.
 
 Lemuroid Plus is distributed under the same license, the GNU General Public License v3.0. See [COPYING](COPYING).

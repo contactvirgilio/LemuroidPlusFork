@@ -269,6 +269,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                         if (it.key == GameSystem.LP_GRAPHICS_KEY) {
                             // Lemuroid Plus's own graphics choice: the core doesn't list it.
                             CoreOption(CoreVariable(it.key!!, it.value ?: "Vulkan"), "Graphics", listOf("Vulkan", "OpenGL"))
+                        } else if (it.key == GameSystem.LP_DRIVER_KEY) {
+                            CoreOption(CoreVariable(it.key!!, it.value ?: GpuDriver.DEVICE), "GPU driver", GpuDriver.VALUES)
                         } else {
                             CoreOption.fromLibretroDroidVariable(it)
                         }

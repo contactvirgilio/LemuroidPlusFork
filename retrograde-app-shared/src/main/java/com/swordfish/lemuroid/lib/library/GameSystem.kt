@@ -47,6 +47,20 @@ data class GameSystem(
          */
         const val LP_GRAPHICS_KEY = "lemuroidplus_graphics"
 
+        /** Lemuroid Plus: Vulkan driver for this game ("Device", "Turnip", "Custom"); see GpuDriver. */
+        const val LP_DRIVER_KEY = "lemuroidplus_gpu_driver"
+
+        private val GPU_DRIVER_SETTING =
+            ExposedSetting(
+                LP_DRIVER_KEY,
+                R.string.setting_gpu_driver,
+                arrayListOf(
+                    ExposedSetting.Value("Device", R.string.value_gpu_driver_device),
+                    ExposedSetting.Value("Turnip", R.string.value_gpu_driver_turnip),
+                    ExposedSetting.Value("Custom", R.string.value_gpu_driver_custom),
+                ),
+            )
+
         private val SYSTEMS =
             listOf(
                 GameSystem(
@@ -1388,6 +1402,7 @@ data class GameSystem(
                                             ExposedSetting.Value("Vulkan", R.string.value_citra_graphics_api_vulkan),
                                         ),
                                     ),
+                                    GPU_DRIVER_SETTING,
                                     ExposedSetting(
                                         "citra_layout_option",
                                         R.string.setting_citra_layout_option,
@@ -1487,6 +1502,7 @@ data class GameSystem(
                                             ExposedSetting.Value("OpenGL", R.string.value_citra_graphics_api_opengl),
                                         ),
                                     ),
+                                    GPU_DRIVER_SETTING,
                                     ExposedSetting("armsx2_upscale", R.string.setting_armsx2_upscale),
                                     ExposedSetting("armsx2_ee_cycle_skip", R.string.setting_armsx2_ee_cycle_skip),
                                     ExposedSetting("armsx2_show_fps", R.string.setting_armsx2_show_fps),
@@ -1530,6 +1546,7 @@ data class GameSystem(
                                             ExposedSetting.Value("OpenGL", R.string.value_citra_graphics_api_opengl),
                                         ),
                                     ),
+                                    GPU_DRIVER_SETTING,
                                     ExposedSetting("dolphin_efb_scale", R.string.setting_armsx2_upscale),
                                     ExposedSetting("dolphin_widescreen_hack", R.string.setting_dolphin_widescreen),
                                 ),

@@ -96,6 +96,17 @@ jobs:
           else
             echo "::warning::Dolphin Sys folder not found"
           fi
+          # ARMSX2 Turnip (owner, 2026-12-18): the Adreno 6xx/7xx/8xx Vulkan driver the ARMSX2 project
+          # builds (Mesa, MIT; github.com/bmdhacks/armsx2-turnip), newest Android pack. Optional.
+          mkdir -p lemuroid-app/src/bundle/assets/gpu-drivers
+          url=$(curl -fsSL "https://api.github.com/repos/bmdhacks/armsx2-turnip/releases?per_page=10" \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            | grep -oE '"browser_download_url": *"[^"]*-android\.zip"' | head -n 1 | sed -E 's/.*"(https[^"]*)"/\1/' || true)
+          if [ -n "$url" ] && curl -fsSL --retry 3 -o lemuroid-app/src/bundle/assets/gpu-drivers/turnip.zip "$url"; then
+            echo "ARMSX2 Turnip added: $url"; unzip -l lemuroid-app/src/bundle/assets/gpu-drivers/turnip.zip
+          else
+            echo "::warning::ARMSX2 Turnip driver not found"
+          fi
           # Which N64 cores the build server has (owner wants the Vulkan ParaLLEl-RDP one next).
           curl -fsSL https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/ | grep -oE '(mupen64plus_next|parallel_n64)[a-z0-9_]*_libretro_android\.so\.zip' | sort -u || true
           ls -l "$JNI" lemuroid-app/src/bundle/assets
@@ -190,6 +201,10 @@ jobs:
           git clone --quiet --branch 0.14.0 --depth 1 --recurse-submodules --shallow-submodules \
             https://github.com/Swordfish90/LibretroDroid "$SRC"
           git -C "$SRC" apply "$GITHUB_WORKSPACE/patches/libretrodroid-0.14.0-plus.patch"
+          # Custom Adreno Vulkan drivers (owner, 2026-12-18): libadrenotools (BSD-2-Clause, Billy Laws),
+          # built with LibretroDroid; its hook libraries end up in the APK next to the cores.
+          git clone --quiet --depth 1 --recurse-submodules --shallow-submodules \
+            https://github.com/bylaws/libadrenotools "$SRC/libretrodroid/src/main/cpp/libadrenotools"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" > /dev/null || true
           cd "$SRC"
           chmod +x gradlew

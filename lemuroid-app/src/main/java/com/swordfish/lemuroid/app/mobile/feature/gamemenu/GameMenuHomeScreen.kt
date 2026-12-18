@@ -430,6 +430,7 @@ private val MENU_CORE_OPTIONS =
         "armsx2_upscale" to R.string.menu_option_resolution,
         // Dolphin (GameCube test): Lemuroid Plus's graphics choice, and the rendering resolution
         com.swordfish.lemuroid.lib.library.GameSystem.LP_GRAPHICS_KEY to R.string.menu_option_graphics,
+        com.swordfish.lemuroid.lib.library.GameSystem.LP_DRIVER_KEY to R.string.menu_option_gpu_driver,
         "dolphin_efb_scale" to R.string.menu_option_resolution,
     )
 
@@ -441,6 +442,7 @@ private val MENU_OPTION_GROUPS =
         "armsx2_renderer" to MenuGroup.PERFORMANCE,
         "armsx2_ee_cycle_skip" to MenuGroup.PERFORMANCE,
         com.swordfish.lemuroid.lib.library.GameSystem.LP_GRAPHICS_KEY to MenuGroup.PERFORMANCE,
+        com.swordfish.lemuroid.lib.library.GameSystem.LP_DRIVER_KEY to MenuGroup.PERFORMANCE,
         "snes9x_overclock_cycles" to MenuGroup.PERFORMANCE,
         "bsnes_cpu_overclock" to MenuGroup.PERFORMANCE,
         "ppsspp_frameskip" to MenuGroup.PERFORMANCE,

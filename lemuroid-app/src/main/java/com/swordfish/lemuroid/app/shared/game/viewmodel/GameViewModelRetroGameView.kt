@@ -254,9 +254,13 @@ class GameViewModelRetroGameView(
             systemDirectory = gameData.systemDirectory.absolutePath
             savesDirectory = gameData.savesDirectory.absolutePath
             DsSingleScreen.start(appContext, system.id, systemCoreConfig)
+            val coreVariables = gameData.coreVariables.toList()
             variables =
-                DsSingleScreen.adjust(appContext, system.id, systemCoreConfig, gameData.coreVariables.toList())
-                    .map { Variable(it.key, it.value) }.toTypedArray()
+                (
+                    DsSingleScreen.adjust(appContext, system.id, systemCoreConfig, coreVariables) +
+                        // Lemuroid Plus: where the chosen custom Vulkan driver is (none for the device driver).
+                        com.swordfish.lemuroid.app.shared.game.GpuDriver.variables(appContext, coreVariables)
+                ).map { Variable(it.key, it.value) }.toTypedArray()
             saveRAMState = gameData.saveRAMData
             shader =
                 ShaderChooser.getShaderForSystem(

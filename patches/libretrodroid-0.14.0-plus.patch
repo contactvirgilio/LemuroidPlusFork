@@ -1,5 +1,5 @@
 diff --git a/libretrodroid/src/main/cpp/CMakeLists.txt b/libretrodroid/src/main/cpp/CMakeLists.txt
-index 5a845df..4295f0d 100644
+index 5a845df..b419bad 100644
 --- a/libretrodroid/src/main/cpp/CMakeLists.txt
 +++ b/libretrodroid/src/main/cpp/CMakeLists.txt
 @@ -4,6 +4,8 @@ cmake_minimum_required(VERSION 3.13.2)
@@ -22,8 +22,23 @@ index 5a845df..4295f0d 100644
          audio.h
          audio.cpp
          resamplers/resampler.h
+@@ -93,6 +99,14 @@ add_library(libretrodroid SHARED
+ target_link_options(libretrodroid PRIVATE "-Wl,-z,max-page-size=16384")
+ 
+ # add lib dependencies
++# Lemuroid Plus: custom Adreno Vulkan drivers (Turnip) through libadrenotools (BSD-2-Clause,
++# Billy Laws). CI clones it next to this file; arm64 only. Without it the device driver is used.
++if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/libadrenotools/CMakeLists.txt AND ${CMAKE_ANDROID_ARCH_ABI} STREQUAL arm64-v8a)
++    add_subdirectory(libadrenotools)
++    target_compile_definitions(libretrodroid PRIVATE HAVE_ADRENOTOOLS)
++    target_link_libraries(libretrodroid adrenotools)
++endif()
++
+ target_link_libraries(libretrodroid
+                       android
+                       log 
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
-index 941de81..9298d1d 100644
+index 941de81..2a9b849 100644
 --- a/libretrodroid/src/main/cpp/environment.cpp
 +++ b/libretrodroid/src/main/cpp/environment.cpp
 @@ -30,6 +30,7 @@
@@ -147,10 +162,15 @@ index 941de81..9298d1d 100644
          case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VFS_INTERFACE");
              return environment_handle_get_vfs_interface(static_cast<struct retro_vfs_interface_info*>(data));
-@@ -387,6 +452,10 @@ bool Environment::isUseHwAcceleration() const {
+@@ -387,6 +452,15 @@ bool Environment::isUseHwAcceleration() const {
      return useHWAcceleration;
  }
  
++std::string Environment::getVariableValue(const std::string& key) const {
++    auto found = variables.find(key);
++    return found == variables.end() ? std::string() : found->second.value;
++}
++
 +bool Environment::isUseVulkan() const {
 +    return useVulkan;
 +}
@@ -158,7 +178,7 @@ index 941de81..9298d1d 100644
  bool Environment::isUseDepth() const {
      return useDepth;
  }
-@@ -480,3 +549,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
+@@ -480,3 +554,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
  void Environment::setEnableMicrophone(bool value) {
      this->enableMicrophone = value;
  }
@@ -167,18 +187,20 @@ index 941de81..9298d1d 100644
 +    return inputDescriptors;
 +}
 diff --git a/libretrodroid/src/main/cpp/environment.h b/libretrodroid/src/main/cpp/environment.h
-index 9f4a06c..b62ab6c 100644
+index 9f4a06c..5ccbaac 100644
 --- a/libretrodroid/src/main/cpp/environment.h
 +++ b/libretrodroid/src/main/cpp/environment.h
-@@ -88,6 +88,7 @@ public:
+@@ -88,6 +88,9 @@ public:
  
      int getPixelFormat() const;
      bool isUseHwAcceleration() const;
 +    bool isUseVulkan() const;
++    // Lemuroid Plus: a value the app passed in (empty if none).
++    std::string getVariableValue(const std::string& key) const;
      bool isUseDepth() const;
      bool isUseStencil() const;
      bool isBottomLeftOrigin() const;
-@@ -106,6 +107,8 @@ public:
+@@ -106,6 +109,8 @@ public:
  
      const std::vector<struct Variable> getVariables() const;
  
@@ -187,7 +209,7 @@ index 9f4a06c..b62ab6c 100644
      const std::vector<std::vector<struct Controller>> &getControllers() const;
  
  private:
-@@ -130,6 +133,7 @@ private:
+@@ -130,6 +135,7 @@ private:
  
      int pixelFormat = RETRO_PIXEL_FORMAT_RGB565;
      bool useHWAcceleration = false;
@@ -195,7 +217,7 @@ index 9f4a06c..b62ab6c 100644
      bool useDepth = false;
      bool useStencil = false;
      bool bottomLeftOrigin = false;
-@@ -148,6 +152,7 @@ private:
+@@ -148,6 +154,7 @@ private:
      bool dirtyVariables = false;
  
      std::vector<std::vector<struct Controller>> controllers;
@@ -633,10 +655,10 @@ index dc8e5a9..4f748d1 100644
  }
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
 new file mode 100644
-index 0000000..250f4f4
+index 0000000..7a6f31b
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
-@@ -0,0 +1,461 @@
+@@ -0,0 +1,506 @@
 +/*
 + * Lemuroid Plus: see vulkancontext.h.
 + */
@@ -647,6 +669,11 @@ index 0000000..250f4f4
 +#include <cstring>
 +
 +#include "../../log.h"
++#include "../../environment.h"
++
++#ifdef HAVE_ADRENOTOOLS
++#include <adrenotools/driver.h>
++#endif
 +
 +namespace libretrodroid {
 +
@@ -662,9 +689,49 @@ index 0000000..250f4f4
 +VulkanContext::VulkanContext() = default;
 +
 +bool VulkanContext::loadLoader() {
-+    if (vkGetInstanceProcAddr != nullptr) return true;
++    // Lemuroid Plus: the app may ask for a custom driver (a folder holding the driver .so, its
++    // name, and the app's native library folder where libadrenotools' hooks live).
++    auto& env = Environment::getInstance();
++    std::string driverDir = env.getVariableValue("lemuroidplus_driver_dir");
++    std::string driverLib = env.getVariableValue("lemuroidplus_driver_lib");
++    std::string wanted = driverDir.empty() || driverLib.empty() ? std::string() : driverDir + driverLib;
++    if (vkGetInstanceProcAddr != nullptr && wanted == loadedDriver) return true;
++    if (vkGetInstanceProcAddr != nullptr) {
++        // A different driver than last game: start over (the old handle is left open on purpose,
++        // closing a Vulkan driver is not safe).
++        vkGetInstanceProcAddr = nullptr;
++        vkCreateInstance = nullptr;
++        loaderHandle = nullptr;
++        supported = -1;
++    }
++    loadedDriver = wanted;
++    driverName.clear();
 +
-+    loaderHandle = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
++#ifdef HAVE_ADRENOTOOLS
++    if (!wanted.empty()) {
++        std::string nativeDir = env.getVariableValue("lemuroidplus_native_dir");
++        std::string tmpDir = env.getVariableValue("lemuroidplus_tmp_dir");
++        if (!nativeDir.empty() && nativeDir.back() != '/') nativeDir += '/';
++        if (!tmpDir.empty() && tmpDir.back() != '/') tmpDir += '/';
++        loaderHandle = adrenotools_open_libvulkan(
++            RTLD_NOW | RTLD_LOCAL,
++            ADRENOTOOLS_DRIVER_CUSTOM,
++            tmpDir.empty() ? nullptr : tmpDir.c_str(),
++            nativeDir.c_str(),
++            driverDir.c_str(),
++            driverLib.c_str(),
++            nullptr,
++            nullptr);
++        if (loaderHandle != nullptr) {
++            driverName = driverLib;
++            LOGI("Vulkan: custom driver %s loaded", wanted.c_str());
++        } else {
++            LOGE("Vulkan: custom driver %s failed, using the device driver", wanted.c_str());
++        }
++    }
++#endif
++
++    if (loaderHandle == nullptr) loaderHandle = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);
 +    if (loaderHandle == nullptr) {
 +        LOGE("Vulkan: no libvulkan.so on this device");
 +        return false;
@@ -1100,10 +1167,10 @@ index 0000000..250f4f4
 +}
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
 new file mode 100644
-index 0000000..daa0376
+index 0000000..ef1bc3e
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,142 @@
 +/*
 + * Lemuroid Plus: Vulkan support for libretro cores that render with Vulkan (Azahar).
 + *
@@ -1117,6 +1184,7 @@ index 0000000..daa0376
 +#define LIBRETRODROID_VULKANCONTEXT_H
 +
 +#include <mutex>
++#include <string>
 +#include <vector>
 +
 +#include <libretro.h>
@@ -1183,6 +1251,8 @@ index 0000000..daa0376
 +
 +private:
 +    void* loaderHandle = nullptr;
++    std::string loadedDriver; // Lemuroid Plus: custom driver path asked for ("" = device driver)
++    std::string driverName;   // custom driver actually in use ("" = device driver)
 +    int supported = -1; // -1 unknown, 0 no, 1 yes
 +
 +    const retro_hw_render_context_negotiation_interface_vulkan* negotiation = nullptr;
