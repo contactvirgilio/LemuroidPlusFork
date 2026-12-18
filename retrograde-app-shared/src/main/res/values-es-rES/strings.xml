@@ -129,5 +129,5 @@
     <string name="setting_gpu_driver">Controlador de GPU</string>
     <string name="value_gpu_driver_device">Del dispositivo</string>
     <string name="value_gpu_driver_turnip">ARMSX2 Turnip</string>
-    <string name="value_gpu_driver_custom">De Lemuroid/drivers</string>
+    <string name="value_gpu_driver_custom">De la carpeta drivers</string>
 </resources>

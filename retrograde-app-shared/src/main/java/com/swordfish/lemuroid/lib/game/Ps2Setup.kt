@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream
 object Ps2Setup {
     private const val BIOS_SIZE = 4L * 1024 * 1024
     private const val RESOURCES_ASSET = "armsx2-resources.zip"
-    private const val RESOURCES_MARKER = ".lemuroid-resources-1"
+    private const val RESOURCES_MARKER = ".lemuroid-resources-2"
 
     /** Returns null when ready, or the reason the game can't start. */
     fun prepare(

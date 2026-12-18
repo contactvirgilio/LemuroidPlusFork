@@ -72,6 +72,10 @@ jobs:
           if git clone -q --depth 1 --filter=blob:none --sparse https://github.com/ARMSX2/ARMSX2 /tmp/armsx2src \
               && (cd /tmp/armsx2src && git sparse-checkout set bin/resources) \
               && [ -d /tmp/armsx2src/bin/resources ]; then
+            # PCSX2's game patches (widescreen and fixes), which ARMSX2 reads from resources/patches.zip.
+            curl -fsSL --retry 3 -o /tmp/armsx2src/bin/resources/patches.zip \
+              https://github.com/PCSX2/pcsx2_patches/releases/latest/download/patches.zip \
+              && echo "PCSX2 patches added" || echo "::warning::PCSX2 patches.zip not found"
             (cd /tmp/armsx2src/bin && zip -q -r -9 "$GITHUB_WORKSPACE/lemuroid-app/src/bundle/assets/armsx2-resources.zip" resources)
             echo "ARMSX2 resources added"
           else
