@@ -62,8 +62,15 @@ object Ps2Setup {
         } else if (linked != null) {
             private.delete()
         }
-        android.system.Os.symlink(public.absolutePath, private.absolutePath)
-        Timber.i("PS2 memory cards now in ${public.absolutePath}")
+        val ok = runCatching { android.system.Os.symlink(public.absolutePath, private.absolutePath) }.isSuccess
+        if (ok) {
+            Timber.i("PS2 memory cards now in ${public.absolutePath}")
+        } else {
+            // No link possible here: put the cards back where the core looks, so nothing goes missing.
+            private.mkdirs()
+            public.listFiles()?.filter { it.isFile && !it.name.endsWith(".old") }?.forEach { it.copyTo(File(private, it.name), overwrite = true) }
+            Timber.e("PS2 memory cards: link failed, kept in ${private.absolutePath}")
+        }
     }
 
     private fun copyBios(
