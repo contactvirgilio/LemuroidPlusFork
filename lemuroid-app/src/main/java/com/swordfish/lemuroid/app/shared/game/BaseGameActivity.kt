@@ -262,21 +262,21 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     protected abstract fun getDialogClass(): Class<out Activity>
 
     private fun getCoreOptions(): List<CoreOption> {
-        return baseGameScreenViewModel.retroGameView.retroGameView?.getVariables()
-            ?.mapNotNull {
-                val coreOptionResult =
-                    runCatching {
-                        if (it.key == GameSystem.LP_GRAPHICS_KEY) {
-                            // Lemuroid Plus's own graphics choice: the core doesn't list it.
-                            CoreOption(CoreVariable(it.key!!, it.value ?: "Vulkan"), "Graphics", listOf("Vulkan", "OpenGL"))
-                        } else if (it.key == GameSystem.LP_DRIVER_KEY) {
-                            CoreOption(CoreVariable(it.key!!, it.value ?: GpuDriver.DEVICE), "GPU driver", GpuDriver.VALUES)
-                        } else {
-                            CoreOption.fromLibretroDroidVariable(it)
-                        }
-                    }
-                coreOptionResult.getOrNull()
-            } ?: listOf()
+        val variables = baseGameScreenViewModel.retroGameView.retroGameView?.getVariables() ?: return listOf()
+        val fromCore =
+            variables.mapNotNull {
+                if (it.key in LP_OPTIONS) return@mapNotNull null
+                runCatching { CoreOption.fromLibretroDroidVariable(it) }.getOrNull()
+            }
+        // Lemuroid Plus's own options (graphics API, GPU driver): the core doesn't list them, and
+        // they are only passed to it once set, so they're added here whenever this system has them.
+        val own =
+            systemCoreConfig.exposedSettings.mapNotNull { setting ->
+                val (default, values) = LP_OPTIONS[setting.key] ?: return@mapNotNull null
+                val current = variables.firstOrNull { it.key == setting.key }?.value?.takeIf { it in values } ?: default
+                CoreOption(CoreVariable(setting.key, current), setting.key, values)
+            }
+        return fromCore + own
     }
 
     private suspend fun initializeViewModelsEffectsFlow() {
@@ -565,6 +565,13 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     companion object {
+        /** Lemuroid Plus's own options: default value and choices. */
+        private val LP_OPTIONS =
+            mapOf(
+                GameSystem.LP_GRAPHICS_KEY to ("Vulkan" to listOf("Vulkan", "OpenGL")),
+                GameSystem.LP_DRIVER_KEY to (GpuDriver.DEVICE to GpuDriver.VALUES),
+            )
+
         /** Home or Recents was pressed while the game's menu was on top of the game. */
         @Volatile
         var menuLeftByUser = false
