@@ -173,10 +173,11 @@ object CartridgeRecolor {
         val h = source.height
         val pixels = IntArray(w * h)
         source.getPixels(pixels, 0, w, 0, 0, w, h)
-        val ring = discMask(w, h)
+        val scale = discScale(res)
+        val ring = discMask(w, h, scale)
         val cx = w * (398f / 720f)
         val cy = w * (315f / 720f)
-        val discEdge = w * (268f / 720f)
+        val discEdge = w * (268f / 720f) * scale
 
         if (look != DiscLook.SILVER) {
             // The disc's own light range, spread over dark base -> sheen, keeping a little of the
@@ -267,14 +268,20 @@ object CartridgeRecolor {
     }
 
     /** The disc ring in the jewel-case pictures (PS1, Sega CD), as fractions of the picture width. */
+    /** GameCube's mini disc (8 cm) sits in the same case at two thirds of the size (owner, 2026-12-18). */
+    private fun discScale(
+        @DrawableRes res: Int,
+    ): Float = if (res == com.swordfish.lemuroid.R.drawable.media_gc) 0.667f else 1f
+
     private fun discMask(
         w: Int,
         h: Int,
+        scale: Float = 1f,
     ): BooleanArray {
         val cx = w * (398f / 720f)
         val cy = w * (315f / 720f)
-        val outer = w * (266f / 720f)
-        val inner = w * (99f / 720f)
+        val outer = w * (266f / 720f) * scale
+        val inner = w * (99f / 720f) * scale
         val mask = BooleanArray(w * h)
         for (y in 0 until h) {
             for (x in 0 until w) {
@@ -307,7 +314,7 @@ object CartridgeRecolor {
                 }
             }
 
-        val shell = if (disc) discMask(w, h) else BooleanArray(w * h)
+        val shell = if (disc) discMask(w, h, discScale(res)) else BooleanArray(w * h)
         val histogram = IntArray(256)
         var count = 0
         for (i in pixels.indices) {
