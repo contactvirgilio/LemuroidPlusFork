@@ -37,7 +37,15 @@ fun GamesScreen(
         return
     }
 
-    GamesLayout(modifier, games, rememberGamesViewMode(), onGameClick, onGameLongClick, onGameFavoriteToggle)
+    GamesLayout(
+        modifier,
+        games,
+        rememberGamesViewMode(),
+        onGameClick,
+        onGameLongClick,
+        onGameFavoriteToggle,
+        showSystemTags = viewModel.showsAllSystems(),
+    )
 }
 
 /** A paged list of games in the chosen layout; used by a system's games and by Favorites. */

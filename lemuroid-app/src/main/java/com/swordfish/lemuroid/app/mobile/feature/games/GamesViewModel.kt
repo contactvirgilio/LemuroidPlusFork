@@ -31,6 +31,9 @@ class GamesViewModel(
 
     private val metaSystemId = MutableStateFlow(initialMetaSystem)
 
+    /** "All" (no single system): the Text style tags each game with its system (owner, 2026-12-18). */
+    fun showsAllSystems(): Boolean = metaSystemId.value == null
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val games: Flow<PagingData<Game>> =
         metaSystemId
