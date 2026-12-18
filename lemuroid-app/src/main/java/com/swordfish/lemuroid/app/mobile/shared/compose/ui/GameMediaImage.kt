@@ -164,8 +164,18 @@ fun GameMediaImage(
     modifier: Modifier = Modifier,
     game: Game,
 ) {
-    GameMediaImage(modifier = modifier, game = game, style = rememberCartridgeStyle(game))
+    GameMediaImage(modifier = modifier, game = game, style = rememberCartridgeStyle(game) ?: defaultMediaStyle(game))
 }
+
+/**
+ * The look a game's media has before the player picks one. PS2 uses the PS1 disc, painted the blue
+ * of PS2 discs (owner, 2026-12-18); "Reset" in the colour dialog goes back to this.
+ */
+private fun defaultMediaStyle(game: Game): CartridgeStyle? =
+    if (game.systemId == SystemID.PS2.dbname) CartridgeStyle(PS2_DISC_BLUE, CartridgeFinish.MATTE) else null
+
+/** Index of the blue in [CartridgePalette.colors]. */
+private const val PS2_DISC_BLUE = 5
 
 /** The game's media drawn in [style] (null = the original picture). */
 @Composable
