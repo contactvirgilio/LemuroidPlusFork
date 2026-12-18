@@ -50,8 +50,18 @@ object CrashLog {
             var reported = false
             while (true) {
                 main.post { lastAnswer.set(android.os.SystemClock.uptimeMillis()) }
+                val before = android.os.SystemClock.uptimeMillis()
                 runCatching { Thread.sleep(1_000L) }
-                val stuck = android.os.SystemClock.uptimeMillis() - lastAnswer.get()
+                val now = android.os.SystemClock.uptimeMillis()
+                // If this 1 s nap itself took much longer, Android paused the whole app (it does that
+                // to apps in the background): not a freeze, so start counting again (owner's logs,
+                // 2026-12-18, showed 200+ s "freezes" right after leaving a game).
+                if (now - before > 3_000L) {
+                    lastAnswer.set(now)
+                    reported = false
+                    continue
+                }
+                val stuck = now - lastAnswer.get()
                 if (stuck >= FREEZE_MILLIS && !reported) {
                     reported = true
                     runCatching { writeFreeze(context, stuck) }
