@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -186,6 +187,24 @@ private fun LazyGridScope.homeSection(
     if (games.isEmpty()) return
 
     item(key = "$keyPrefix-title", span = { GridItemSpan(maxLineSpan) }) {
+        // Text style (owner, 2026-12-18): the section name in a light pill, like the system pills.
+        if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextStyleSetting.enabled) {
+            androidx.compose.foundation.layout.Box(
+                modifier = androidx.compose.ui.Modifier.padding(start = 16.dp, top = 14.dp, bottom = 6.dp),
+            ) {
+                Text(
+                    text = stringResource(id = titleId),
+                    color = androidx.compose.ui.graphics.Color(0xFF131410),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier =
+                        androidx.compose.ui.Modifier
+                            .background(androidx.compose.ui.graphics.Color(0xFFEEEEEA), androidx.compose.foundation.shape.RoundedCornerShape(50))
+                            .padding(horizontal = 14.dp, vertical = 5.dp),
+                )
+            }
+            return@item
+        }
         Text(
             text = stringResource(id = titleId),
             style = MaterialTheme.typography.titleLarge,
