@@ -74,4 +74,6 @@
     <string name="game_system_title_arcade">Arcade</string>
     <string name="game_system_title_ps2">PlayStation 2 (Test)</string>
     <string name="game_system_abbr_ps2">PS2</string>
+    <string name="game_system_title_gc">GameCube (Test)</string>
+    <string name="game_system_abbr_gc">GC</string>
 </resources>

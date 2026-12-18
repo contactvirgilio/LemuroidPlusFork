@@ -77,6 +77,27 @@ jobs:
           else
             echo "::warning::ARMSX2 resources folder not found"
           fi
+          # GameCube test (owner, 2026-12-18): Dolphin core from the libretro build server, plus its
+          # "Sys" data folder from the same sources (libretro/dolphin, GPL-2.0+, Dolphin team). Wii-only
+          # parts are left out. Both optional: if either is missing the build goes on.
+          if curl -fsSL --retry 3 -o /tmp/dolphin.zip "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/dolphin_libretro_android.so.zip"; then
+            unzip -o -q /tmp/dolphin.zip -d /tmp/dolphin
+            so=$(find /tmp/dolphin -name '*.so' | head -n 1)
+            if [ -n "$so" ]; then cp "$so" "$JNI/libdolphin_libretro_android.so"; echo "Dolphin core added"; fi
+          else
+            echo "::warning::Dolphin core not found on the libretro build server"
+          fi
+          if git clone -q --depth 1 --filter=blob:none --sparse https://github.com/libretro/dolphin /tmp/dolphinsrc \
+              && (cd /tmp/dolphinsrc && git sparse-checkout set Data/Sys) \
+              && [ -d /tmp/dolphinsrc/Data/Sys ]; then
+            (cd /tmp/dolphinsrc/Data && rm -rf Sys/Wii Sys/Themes Sys/Profiles && find Sys -maxdepth 1 -name 'wiitdb-*' ! -name 'wiitdb-en.txt' -delete \
+              && zip -q -r -9 "$GITHUB_WORKSPACE/lemuroid-app/src/bundle/assets/dolphin-sys.zip" Sys)
+            echo "Dolphin Sys added"
+          else
+            echo "::warning::Dolphin Sys folder not found"
+          fi
+          # Which N64 cores the build server has (owner wants the Vulkan ParaLLEl-RDP one next).
+          curl -fsSL https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/ | grep -oE '(mupen64plus_next|parallel_n64)[a-z0-9_]*_libretro_android\.so\.zip' | sort -u || true
           ls -l "$JNI" lemuroid-app/src/bundle/assets
 
       # Mesen is built from source: it uses its emulator object in the callback setters, which

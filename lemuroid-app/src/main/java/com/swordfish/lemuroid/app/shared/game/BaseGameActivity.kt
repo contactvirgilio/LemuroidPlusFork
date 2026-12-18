@@ -35,6 +35,7 @@ import com.swordfish.lemuroid.common.displayToast
 import com.swordfish.lemuroid.common.dump
 import com.swordfish.lemuroid.common.kotlin.serializable
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
+import com.swordfish.lemuroid.lib.core.CoreVariable
 import com.swordfish.lemuroid.lib.game.GameLoader
 import com.swordfish.lemuroid.lib.library.ExposedSetting
 import com.swordfish.lemuroid.lib.library.GameSystem
@@ -265,7 +266,12 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             ?.mapNotNull {
                 val coreOptionResult =
                     runCatching {
-                        CoreOption.fromLibretroDroidVariable(it)
+                        if (it.key == GameSystem.LP_GRAPHICS_KEY) {
+                            // Lemuroid Plus's own graphics choice: the core doesn't list it.
+                            CoreOption(CoreVariable(it.key!!, it.value ?: "Vulkan"), "Graphics", listOf("Vulkan", "OpenGL"))
+                        } else {
+                            CoreOption.fromLibretroDroidVariable(it)
+                        }
                     }
                 coreOptionResult.getOrNull()
             } ?: listOf()

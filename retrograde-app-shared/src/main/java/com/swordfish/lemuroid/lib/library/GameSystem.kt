@@ -40,6 +40,13 @@ data class GameSystem(
     val hasTouchScreen: Boolean = false,
 ) {
     companion object {
+        /**
+         * Lemuroid Plus: graphics API for cores that ask the frontend which one it prefers
+         * (Dolphin). Not a core option: LibretroDroid reads it ("Vulkan" or "OpenGL") when the core
+         * asks for the preferred renderer, so it applies when the game starts.
+         */
+        const val LP_GRAPHICS_KEY = "lemuroidplus_graphics"
+
         private val SYSTEMS =
             listOf(
                 GameSystem(
@@ -1492,6 +1499,48 @@ data class GameSystem(
                     ),
                     uniqueExtensions = listOf(),
                     supportedExtensions = listOf("iso", "chd", "cso", "zso", "ciso", "gz", "elf", "bin", "img", "mdf", "nrg", "m3u"),
+                ),
+                // GameCube (test, owner, 2026-12-18): Dolphin. GameCube only, no Wii. Games are found by
+                // folder ("gc", "gamecube"...) since .iso is shared with PS2/PSP/PS1 and .rvz with Wii.
+                // No BIOS needed (Dolphin starts games directly); its "Sys" data ships with the app.
+                GameSystem(
+                    SystemID.GC,
+                    "Nintendo - GameCube",
+                    R.string.game_system_title_gc,
+                    R.string.game_system_abbr_gc,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.DOLPHIN,
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK.copy(libretroDescriptor = null)),
+                                    1 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK.copy(libretroDescriptor = null)),
+                                ),
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable(LP_GRAPHICS_KEY, "Vulkan"),
+                                ),
+                            exposedSettings =
+                                listOf(
+                                    ExposedSetting(
+                                        LP_GRAPHICS_KEY,
+                                        R.string.setting_citra_graphics_api,
+                                        arrayListOf(
+                                            ExposedSetting.Value("Vulkan", R.string.value_citra_graphics_api_vulkan),
+                                            ExposedSetting.Value("OpenGL", R.string.value_citra_graphics_api_opengl),
+                                        ),
+                                    ),
+                                    ExposedSetting("dolphin_efb_scale", R.string.setting_armsx2_upscale),
+                                    ExposedSetting("dolphin_widescreen_hack", R.string.setting_dolphin_widescreen),
+                                ),
+                            statesSupported = true,
+                            supportsLibretroVFS = false,
+                            skipDuplicateFrames = false,
+                            supportedOnlyArchitectures = setOf("arm64-v8a"),
+                        ),
+                    ),
+                    uniqueExtensions = listOf(),
+                    supportedExtensions = listOf("iso", "gcm", "gcz", "rvz", "ciso", "wia", "tgc", "dol", "elf", "m3u"),
                 ),
             )
 

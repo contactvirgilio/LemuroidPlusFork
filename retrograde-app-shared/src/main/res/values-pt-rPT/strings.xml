@@ -125,4 +125,5 @@
     <string name="setting_armsx2_upscale">Detalhe da imagem</string>
     <string name="setting_armsx2_ee_cycle_skip">Saltar algum trabalho (mais rápido)</string>
     <string name="setting_armsx2_show_fps">Mostrar FPS</string>
+    <string name="setting_dolphin_widescreen">Ecrã panorâmico (16:9)</string>
 </resources>

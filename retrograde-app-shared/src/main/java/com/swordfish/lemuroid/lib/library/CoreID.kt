@@ -156,6 +156,12 @@ enum class CoreID(
         "ARMSX2",
         "libarmsx2_libretro_android.so",
     ),
+    /** Dolphin (GameCube, GPL-2.0+, by the Dolphin team), libretro port from the libretro build server; a test (owner, 2026-12-18). */
+    DOLPHIN(
+        "dolphin",
+        "Dolphin",
+        "libdolphin_libretro_android.so",
+    ),
     DOSBOX_PURE(
         "dosbox_pure",
         "DosBox Pure",

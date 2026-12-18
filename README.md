@@ -98,6 +98,8 @@ Atari 2600, Atari 7800, Atari Lynx, NES, SNES, Game Boy, Game Boy Color, Game Bo
 
 All the real work is [Lemuroid](https://github.com/Swordfish90/Lemuroid) by Filippo Scognamiglio and its contributors, built on [LibretroDroid](https://github.com/Swordfish90/LibretroDroid) and the [Libretro](https://www.libretro.com/) cores. If you enjoy it, consider supporting the original project.
 
+GameCube runs on [Dolphin](https://dolphin-emu.org/) by the Dolphin team (GPL-2.0-or-later), through its [libretro port](https://github.com/libretro/dolphin); its `Sys` data folder ships with the app.
+
 The arcade title list (`arcade_map.txt`) comes from [Cannoli](https://github.com/CannoliHQ/cannoli), also GPL-3.0.
 
 Lemuroid Plus is distributed under the same license, the GNU General Public License v3.0. See [COPYING](COPYING).

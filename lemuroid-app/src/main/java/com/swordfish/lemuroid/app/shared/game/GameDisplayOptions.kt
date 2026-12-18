@@ -191,7 +191,7 @@ class GameDisplayOptions(
                 SystemID.PC_ENGINE -> 232
                 SystemID.NGP, SystemID.NGC -> 152
                 SystemID.WS, SystemID.WSC -> 144
-                SystemID.FBNEO, SystemID.MAME2003PLUS, SystemID.DOS, SystemID.PS2 -> null
+                SystemID.FBNEO, SystemID.MAME2003PLUS, SystemID.DOS, SystemID.PS2, SystemID.GC -> null
             }
 
         /** Width in pixels of the picture each system outputs (for pixel-perfect scaling). */
@@ -205,7 +205,7 @@ class GameDisplayOptions(
                 SystemID.WS, SystemID.WSC -> 224
                 SystemID.PSP -> 480
                 SystemID.NINTENDO_3DS -> 400
-                SystemID.FBNEO, SystemID.MAME2003PLUS, SystemID.DOS, SystemID.PS2 -> null
+                SystemID.FBNEO, SystemID.MAME2003PLUS, SystemID.DOS, SystemID.PS2, SystemID.GC -> null
             }
 
         /** Size of the picture and its shape, used to work out whole-number sizes. */
@@ -274,6 +274,7 @@ class GameDisplayOptions(
                 systemId == SystemID.GENESIS || systemId == SystemID.SEGACD -> 16f / 320f to 8f / 224f
                 systemId == SystemID.PSX || systemId == SystemID.N64 -> 16f / 320f to 8f / 240f
                 systemId == SystemID.PS2 -> 0.025f to 0.03f
+                systemId == SystemID.GC -> 0.025f to 0.03f
                 else -> null
             }
         }

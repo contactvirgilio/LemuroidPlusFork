@@ -92,6 +92,12 @@ class GameLoader(
                         throw GameLoaderException(GameLoaderError.MissingBiosFiles(listOf(it)))
                     }
                 }
+                // GameCube (test): Dolphin's data folder goes where the core looks.
+                if (system.id == SystemID.GC) {
+                    GcSetup.prepare(appContext, directoriesManager)?.let {
+                        throw GameLoaderException(GameLoaderError.MissingBiosFiles(listOf(it)))
+                    }
+                }
 
                 val missingBiosFiles = biosManager.getMissingBiosFiles(systemCoreConfig, game)
                 if (missingBiosFiles.isNotEmpty()) {

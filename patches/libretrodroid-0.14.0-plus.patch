@@ -23,7 +23,7 @@ index 5a845df..4295f0d 100644
          audio.cpp
          resamplers/resampler.h
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
-index 941de81..e2527c7 100644
+index 941de81..9298d1d 100644
 --- a/libretrodroid/src/main/cpp/environment.cpp
 +++ b/libretrodroid/src/main/cpp/environment.cpp
 @@ -30,6 +30,7 @@
@@ -99,7 +99,22 @@ index 941de81..e2527c7 100644
  
          case RETRO_ENVIRONMENT_GET_VARIABLE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VARIABLE");
-@@ -327,6 +360,32 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -257,7 +290,13 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+ 
+         case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: {
+             LOGD("Called RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER");
+-            *((unsigned*) data) = retro_hw_context_type::RETRO_HW_CONTEXT_OPENGLES3;
++            // Lemuroid Plus: the app's "lemuroidplus_graphics" choice (not a core option) picks
++            // Vulkan for cores that ask, such as Dolphin. Anything else keeps OpenGL ES 3.
++            auto graphics = variables.find("lemuroidplus_graphics");
++            bool vulkan = graphics != variables.end() && graphics->second.value == "Vulkan";
++            *((unsigned*) data) = vulkan
++                ? retro_hw_context_type::RETRO_HW_CONTEXT_VULKAN
++                : retro_hw_context_type::RETRO_HW_CONTEXT_OPENGLES3;
+             return true;
+         }
+ 
+@@ -327,6 +366,32 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
              *((unsigned*) data) = language;
              return true;
  
@@ -132,7 +147,7 @@ index 941de81..e2527c7 100644
          case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VFS_INTERFACE");
              return environment_handle_get_vfs_interface(static_cast<struct retro_vfs_interface_info*>(data));
-@@ -387,6 +446,10 @@ bool Environment::isUseHwAcceleration() const {
+@@ -387,6 +452,10 @@ bool Environment::isUseHwAcceleration() const {
      return useHWAcceleration;
  }
  
@@ -143,7 +158,7 @@ index 941de81..e2527c7 100644
  bool Environment::isUseDepth() const {
      return useDepth;
  }
-@@ -480,3 +543,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
+@@ -480,3 +549,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
  void Environment::setEnableMicrophone(bool value) {
      this->enableMicrophone = value;
  }

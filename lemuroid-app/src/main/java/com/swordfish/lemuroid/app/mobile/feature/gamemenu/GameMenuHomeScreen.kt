@@ -428,6 +428,9 @@ private val MENU_CORE_OPTIONS =
         // ARMSX2 (PS2 test): Vulkan or OpenGL, and the rendering resolution
         "armsx2_renderer" to R.string.menu_option_graphics,
         "armsx2_upscale" to R.string.menu_option_resolution,
+        // Dolphin (GameCube test): Lemuroid Plus's graphics choice, and the rendering resolution
+        com.swordfish.lemuroid.lib.library.GameSystem.LP_GRAPHICS_KEY to R.string.menu_option_graphics,
+        "dolphin_efb_scale" to R.string.menu_option_resolution,
     )
 
 /** Group of each core option tile (anything not listed is Picture). */
@@ -437,6 +440,7 @@ private val MENU_OPTION_GROUPS =
         "citra_graphics_api" to MenuGroup.PERFORMANCE,
         "armsx2_renderer" to MenuGroup.PERFORMANCE,
         "armsx2_ee_cycle_skip" to MenuGroup.PERFORMANCE,
+        com.swordfish.lemuroid.lib.library.GameSystem.LP_GRAPHICS_KEY to MenuGroup.PERFORMANCE,
         "snes9x_overclock_cycles" to MenuGroup.PERFORMANCE,
         "bsnes_cpu_overclock" to MenuGroup.PERFORMANCE,
         "ppsspp_frameskip" to MenuGroup.PERFORMANCE,

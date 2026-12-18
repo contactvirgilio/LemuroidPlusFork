@@ -37,6 +37,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             runCatching {
                 findArcadeByFolder(storageFile, db)
                     ?: findPs2ByFolder(storageFile)
+                    ?: findByFolderOnly(storageFile, SystemID.GC)
                     ?: findPaprium(storageFile)
                     ?: findByCRC(storageFile, db)
                     ?: findBySerial(storageFile, db)
@@ -145,6 +146,22 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         )
     }
 
+    /** Systems found only by their folder (GameCube: .iso is shared with other discs, .rvz with Wii). */
+    private fun findByFolderOnly(
+        file: StorageFile,
+        systemID: SystemID,
+    ): GameMetadata? {
+        val system = GameSystem.findById(systemID.dbname)
+        if (file.extension.lowercase(Locale.ROOT) !in system.supportedExtensions) return null
+        if (!parentContainsSystem(file.path, systemID.dbname)) return null
+        return GameMetadata(
+            name = file.extensionlessName,
+            romName = file.name,
+            system = systemID.dbname,
+            developer = null,
+        )
+    }
+
     private fun findByPathAndSupportedExtension(file: StorageFile): GameMetadata? {
         val system =
             sortedSystemIds
@@ -168,7 +185,8 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         dbname: String,
     ): Boolean {
         val path = parent?.lowercase(Locale.ROOT) ?: return false
-        if (path.contains(dbname)) return true
+        // Short names ("gc") would match inside other words, so those count as whole folder names only.
+        if (dbname !in WHOLE_NAME_ONLY && path.contains(dbname)) return true
 
         // Other common folder names for the system, matched as whole folder names only
         // (a bare "ps" inside "apps" or "psp" must not count).
@@ -231,8 +249,20 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
 
     companion object {
         /** Folder names recognized for systems that are detected by folder ("psx" works anywhere in the path). */
+        private val WHOLE_NAME_ONLY = setOf(SystemID.GC.dbname)
+
         private val SYSTEM_FOLDER_ALIASES =
             mapOf(
+                SystemID.GC.dbname to
+                    setOf(
+                        "gc",
+                        "gcn",
+                        "gamecube",
+                        "game cube",
+                        "nintendo gamecube",
+                        "nintendo - gamecube",
+                        "dolphin",
+                    ),
                 SystemID.PS2.dbname to
                     setOf(
                         "playstation2",

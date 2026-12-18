@@ -119,10 +119,18 @@ enum class MetaSystemID(val titleResId: Int, val imageResId: Int, val systemIDs:
         R.drawable.game_system_ps2,
         listOf(SystemID.PS2),
     ),
+    GC(
+        R.string.game_system_title_gc,
+        // Owner's GameCube tile (2026-12-18): white controller on purple.
+        R.drawable.game_system_gc,
+        listOf(SystemID.GC),
+    ),
     ;
 
     fun color(): Int {
-        return ColorUtils.color(ordinal.toFloat() / values().size)
+        // GameCube keeps the owner's purple; the others keep the hues they had before it was added.
+        if (this == GC) return 0xFF6224D8.toInt()
+        return ColorUtils.color(ordinal.toFloat() / (values().size - 1))
     }
 
     companion object {
@@ -154,6 +162,7 @@ enum class MetaSystemID(val titleResId: Int, val imageResId: Int, val systemIDs:
                 SystemID.WSC -> WS
                 SystemID.NINTENDO_3DS -> NINTENDO_3DS
                 SystemID.PS2 -> PS2
+                SystemID.GC -> GC
             }
         }
     }
