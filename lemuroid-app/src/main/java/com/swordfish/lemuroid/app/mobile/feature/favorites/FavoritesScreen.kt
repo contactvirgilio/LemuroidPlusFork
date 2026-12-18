@@ -43,5 +43,6 @@ fun FavoritesScreen(
         onGameClick = onGameClick,
         onGameLongClick = onGameLongClick,
         onGameFavoriteToggle = onGameFavoriteToggle,
+        showSystemTags = true,
     )
 }

@@ -101,10 +101,13 @@ private fun HomeScreen(
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
 ) {
     // Home has the same four layouts as a system's games, remembered on its own (owner, 2026-12-14).
-    val mode =
+    // The Text style is always a list of text rows with system tags (owner, 2026-12-18).
+    val textStyle = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberTextStyle()
+    val chosenMode =
         com.swordfish.lemuroid.app.mobile.feature.games.rememberGamesViewMode(
             com.swordfish.lemuroid.app.mobile.feature.games.GamesViewModeStore.HOME,
         )
+    val mode = if (textStyle) com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.LIST else chosenMode
     val tileSize =
         if (mode == com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.GRID_SMALL) {
             com.swordfish.lemuroid.app.mobile.feature.games.HomeTileSize.SMALL.size
@@ -128,9 +131,12 @@ private fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         state = gridState,
         columns = if (oneColumn) GridCells.Fixed(1) else gridCells,
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = if (textStyle) PaddingValues(vertical = 8.dp) else PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(if (mode == com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.LIST) 4.dp else 16.dp),
+        verticalArrangement =
+            Arrangement.spacedBy(
+                if (textStyle) 0.dp else if (mode == com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.LIST) 4.dp else 16.dp,
+            ),
     ) {
         if (state.showNoNotificationPermissionCard) {
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -201,6 +207,15 @@ private fun LazyGridScope.homeSection(
             }
         com.swordfish.lemuroid.app.mobile.feature.games.GamesViewMode.LIST ->
             items(games, key = { "$keyPrefix-${it.id}" }) { game ->
+                if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextStyleSetting.enabled) {
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextGameRow(
+                        game = game,
+                        showTag = true,
+                        onClick = { onGameClicked(game) },
+                        onLongClick = { onGameLongClick(game) },
+                    )
+                    return@items
+                }
                 com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow(
                     game = game,
                     onClick = { onGameClicked(game) },

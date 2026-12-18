@@ -464,6 +464,8 @@
     <string name="settings_title_selection_color">Selection colour</string>
     <string name="settings_description_selection_color">The colour that shows which item is selected.</string>
     <string name="settings_game_style_screenshots">Screenshots</string>
+    <string name="settings_game_style_text">Text</string>
+    <string name="text_style_never_played">Never played</string>
     <string name="game_menu_screenshot">Take screenshot</string>
     <string name="game_overlay_screenshot_title">Screenshot</string>
     <string name="game_overlay_screenshot_saved">Saved</string>

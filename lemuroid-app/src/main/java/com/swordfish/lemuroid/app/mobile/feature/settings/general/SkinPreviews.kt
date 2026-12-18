@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -171,12 +172,14 @@ fun LibraryLookPicker(
                     stringResource(R.string.settings_game_style_tiles),
                     stringResource(R.string.settings_game_style_media),
                     stringResource(R.string.settings_game_style_screenshots),
+                    stringResource(R.string.settings_game_style_text),
                 ),
             selected = style,
             onPick = onStyle,
         )
-        // The Screenshots style has one big grid and no layout choice (owner, 2026-11-25).
-        if (style != 2) {
+        // The Screenshots style has one big grid and no layout choice (owner, 2026-11-25); the Text
+        // style is always a list (owner, 2026-12-18).
+        if (style != 2 && style != 3) {
         val layouts =
             listOf(GamesViewMode.LIST, GamesViewMode.GRID_SMALL, GamesViewMode.GRID_LARGE, GamesViewMode.CAROUSEL)
         val layoutNames =
@@ -199,8 +202,9 @@ fun LibraryLookPicker(
             selected = if (pastel) 1 else 0,
             onPick = { onPastel(it == 1) },
         )
-        // Systems as pictures or letters, like game tiles (owner, 2026-12-08).
-        PickerRow(
+        // Systems as pictures or letters, like game tiles (owner, 2026-12-08). Not in the Text style,
+        // where systems are colour pills.
+        if (style != 3) PickerRow(
             title = stringResource(R.string.settings_title_system_icons),
             options = listOf(stringResource(R.string.settings_icons_pictures), stringResource(R.string.settings_icons_letters)),
             selected = if (letters) 1 else 0,
@@ -275,7 +279,13 @@ private fun LibraryPreview(
         size: androidx.compose.ui.unit.Dp,
         alpha: Float = 1f,
     ) {
-        if (style == 2) {
+        if (style == 3) {
+            // Text style: a thin line of "text" with a colour tag.
+            Row(modifier = Modifier.width(size * 1.6f).alpha(alpha), verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.weight(1f).height(size * 0.14f).background(Color(0xFFCCCCC4), RoundedCornerShape(2.dp)))
+                Box(modifier = Modifier.padding(start = 4.dp).size(width = size * 0.34f, height = size * 0.2f).background(colors[index % colors.size], RoundedCornerShape(3.dp)))
+            }
+        } else if (style == 2) {
             Box(modifier = Modifier.size(width = size, height = size * 0.75f).alpha(alpha).background(colors[index % colors.size]))
         } else if (style == 1) {
             val res = listOf(R.drawable.media_snes, R.drawable.media_gba, R.drawable.media_genesis, R.drawable.media_psx, R.drawable.media_gb, R.drawable.media_n64)

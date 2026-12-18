@@ -42,6 +42,30 @@ private fun MetaSystemsScreen(
         return
     }
 
+    // Text style (owner, 2026-12-18): each system's full name in a pill of its colour.
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberTextStyle()) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.foundation.lazy.LazyColumn(modifier = modifier.fillMaxSize()) {
+            if (metaSystems.size > 1) {
+                item(key = ALL_SYSTEMS_ID) {
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextSystemRow(
+                        name = context.getString(com.swordfish.lemuroid.R.string.title_all_systems),
+                        count = metaSystems.sumOf { it.count },
+                        pillColor = androidx.compose.ui.graphics.Color(0xFFE8E8E0),
+                        textColor = androidx.compose.ui.graphics.Color(0xFF1C1C1C),
+                        monospace = true,
+                        onClick = onAllSystemsClicked,
+                    )
+                }
+            }
+            items(metaSystems.size, key = { metaSystems[it].metaSystem }) { index ->
+                val system = metaSystems[index]
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextMetaSystemRow(system = system, onClick = { onSystemClicked(system) })
+            }
+        }
+        return
+    }
+
     // The vertical layout shows small system tiles, so more fit on the RPC's 4:3 screen.
     val vertical = rememberVerticalBar()
     LazyVerticalGrid(

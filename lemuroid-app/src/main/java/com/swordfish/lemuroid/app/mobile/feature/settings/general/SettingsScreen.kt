@@ -303,6 +303,7 @@ private fun LibraryLookSettings() {
         val context = LocalContext.current
         val cartridges = booleanPreferenceState(MediaViewSetting.KEY, false)
         val screenshots = booleanPreferenceState(ScreenshotManager.STYLE_KEY, false)
+        val textStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextStyleSetting.KEY, false)
         val layout by GamesViewModeStore.get(context).collectAsState()
         val letterSystems = booleanPreferenceState(SystemTileColors.LETTER_SYSTEMS_KEY, false)
         LibraryLookPicker(
@@ -311,7 +312,7 @@ private fun LibraryLookSettings() {
                 letterSystems.value = it
                 SystemTileColors.letterSystems = it
             },
-            style = if (cartridges.value) 1 else if (screenshots.value) 2 else 0,
+            style = if (textStyle.value) 3 else if (cartridges.value) 1 else if (screenshots.value) 2 else 0,
             pastel = pastel.value,
             layout = layout,
             onStyle = {
@@ -319,6 +320,9 @@ private fun LibraryLookSettings() {
                 cartridges.value = it == 1
                 MediaViewSetting.set(context, it == 1)
                 screenshots.value = it == 2
+                // Text (owner, 2026-12-18): no pictures at all.
+                textStyle.value = it == 3
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextStyleSetting.set(context, it == 3)
             },
             onPastel = {
                 pastel.value = it

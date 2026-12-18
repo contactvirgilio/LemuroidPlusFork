@@ -49,7 +49,23 @@ fun GamesLayout(
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
+    // Favorites mixes systems: the Text style shows each game's system tag there (owner, 2026-12-18).
+    showSystemTags: Boolean = false,
 ) {
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberTextStyle()) {
+        LazyColumn(modifier = modifier.fillMaxSize()) {
+            items(games.itemCount, key = games.itemKey { it.id }) { index ->
+                val game = games[index] ?: return@items
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextGameRow(
+                    game = game,
+                    showTag = showSystemTags,
+                    onClick = { onGameClick(game) },
+                    onLongClick = { onGameLongClick(game) },
+                )
+            }
+        }
+        return
+    }
     when (mode) {
         GamesViewMode.LIST ->
             GamesList(modifier, games, onGameClick, onGameLongClick, onGameFavoriteToggle)

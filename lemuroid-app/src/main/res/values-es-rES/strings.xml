@@ -411,6 +411,8 @@
     <string name="settings_title_selection_color">Color de selección</string>
     <string name="settings_description_selection_color">El color que muestra qué elemento está seleccionado.</string>
     <string name="settings_game_style_screenshots">Capturas</string>
+    <string name="settings_game_style_text">Texto</string>
+    <string name="text_style_never_played">Nunca jugado</string>
     <string name="game_menu_screenshot">Hacer captura</string>
     <string name="game_overlay_screenshot_title">Captura</string>
     <string name="game_overlay_screenshot_saved">Guardada</string>

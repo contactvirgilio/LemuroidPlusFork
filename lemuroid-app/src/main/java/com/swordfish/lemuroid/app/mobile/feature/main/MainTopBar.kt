@@ -145,11 +145,13 @@ fun LemuroidTopBarActions(
     Row {
         // List / small / large / carousel on a system's games, Home and Favorites; each page keeps
         // its own (owner, 2026-12-14).
-        if (route == MainRoute.SYSTEM_GAMES && !rememberVerticalBar()) {
+        // The Text style has one layout, so no layout buttons (owner, 2026-12-18).
+        val textStyle = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberTextStyle()
+        if (route == MainRoute.SYSTEM_GAMES && !rememberVerticalBar() && !textStyle) {
             GamesViewModeButtons(GamesViewModeStore.GAMES)
         }
-        if (route == MainRoute.HOME) GamesViewModeButtons(GamesViewModeStore.HOME)
-        if (route == MainRoute.FAVORITES) GamesViewModeButtons(GamesViewModeStore.FAVORITES)
+        if (route == MainRoute.HOME && !textStyle) GamesViewModeButtons(GamesViewModeStore.HOME)
+        if (route == MainRoute.FAVORITES && !textStyle) GamesViewModeButtons(GamesViewModeStore.FAVORITES)
         // Info only on Home and Settings (owner, 2026-12-14).
         if (route == MainRoute.HOME || route == MainRoute.SETTINGS) {
             IconButton(
