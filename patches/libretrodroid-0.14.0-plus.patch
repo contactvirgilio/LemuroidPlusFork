@@ -473,7 +473,7 @@ index b507aee..fd610ba 100644
  
      std::mutex coreLock;
 diff --git a/libretrodroid/src/main/cpp/libretrodroidjni.cpp b/libretrodroid/src/main/cpp/libretrodroidjni.cpp
-index 2ec15cf..1c7898a 100644
+index 2ec15cf..56a0ae0 100644
 --- a/libretrodroid/src/main/cpp/libretrodroidjni.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroidjni.cpp
 @@ -85,6 +85,22 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_updateVari
@@ -549,10 +549,12 @@ index 2ec15cf..1c7898a 100644
  JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAspectRatio(
      JNIEnv* env,
      jclass obj
-@@ -608,4 +667,21 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAsp
+@@ -608,4 +667,25 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAsp
  
  }
  
++// Lemuroid Plus: these must have C names too, or Java can't find them (they were outside the block).
++extern "C" {
 +
 +JNIEXPORT jint JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getGameWidth(JNIEnv* env, jclass obj) {
 +    return LibretroDroid::getInstance().getGameWidth();
@@ -568,6 +570,8 @@ index 2ec15cf..1c7898a 100644
 +
 +JNIEXPORT jfloat JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getGameAspectRatio(JNIEnv* env, jclass obj) {
 +    return LibretroDroid::getInstance().getAspectRatio();
++}
++
 +}
 +
  }
