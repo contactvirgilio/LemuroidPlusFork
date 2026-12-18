@@ -28,9 +28,42 @@ object Ps2Setup {
         val biosDir = File(root, "bios").apply { mkdirs() }
         runCatching { copyBios(directoriesManager, biosDir) }.onFailure { Timber.e(it, "PS2 BIOS copy failed") }
         runCatching { unpackResources(context, File(root, "resources")) }.onFailure { Timber.e(it, "PS2 resources failed") }
+        runCatching { linkMemoryCards(context, File(root, "memcards")) }.onFailure { Timber.e(it, "PS2 memory cards failed") }
 
         val hasBios = biosDir.listFiles()?.any { it.isFile && it.length() == BIOS_SIZE } == true
         return if (hasBios) null else "PS2 BIOS (Lemuroid/bios)"
+    }
+
+    /**
+     * PS2 memory cards live in Lemuroid/saves/ps2, where the player can see and back them up
+     * (owner, 2026-12-18). The core still looks in system/pcsx2/memcards, so that folder becomes a
+     * link to the public one; cards already there are moved over first (a card already in the public
+     * folder is kept, and the private copy is kept next to it as "<name>.old").
+     */
+    private fun linkMemoryCards(
+        context: Context,
+        private: File,
+    ) {
+        if (!DirectoriesManager.hasPublicStorageAccess(context)) return
+        val public = File(DirectoriesManager.getPublicRootDirectory(), "saves/ps2")
+        if (!public.isDirectory && !public.mkdirs()) return
+        val linked = runCatching { android.system.Os.readlink(private.absolutePath) }.getOrNull()
+        if (linked == public.absolutePath) return
+
+        if (linked == null && private.isDirectory) {
+            private.listFiles()?.forEach { file ->
+                if (!file.isFile) return@forEach
+                val target = File(public, file.name)
+                val destination = if (target.exists()) File(public, file.name + ".old") else target
+                file.copyTo(destination, overwrite = true)
+                Timber.i("PS2 memory card moved: ${file.name} -> ${destination.name}")
+            }
+            private.deleteRecursively()
+        } else if (linked != null) {
+            private.delete()
+        }
+        android.system.Os.symlink(public.absolutePath, private.absolutePath)
+        Timber.i("PS2 memory cards now in ${public.absolutePath}")
     }
 
     private fun copyBios(
