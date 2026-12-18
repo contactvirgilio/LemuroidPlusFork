@@ -68,9 +68,13 @@ class GameViewModelSaves(
                     statesManager.getSlotSave(game, systemCoreConfig.coreID, index)
                 }
             saveState?.let {
+                // Wait until the game is running again (the menu pauses it), then load, retrying a
+                // few times like the resume does. ARMSX2 (PS2) loads on its own CPU thread and ignored
+                // a load sent while the game was still paused (owner, 2026-12-18).
+                withTimeoutOrNull(3_000) { retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>() }
                 val loaded =
                     withContext(Dispatchers.IO) {
-                        loadSaveState(it)
+                        restoreQuickSave(it)
                     }
 
                 if (!loaded) {
