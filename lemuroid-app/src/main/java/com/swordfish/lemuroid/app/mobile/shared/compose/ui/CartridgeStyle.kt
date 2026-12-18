@@ -39,6 +39,13 @@ object CartridgePalette {
         )
 }
 
+/** The disc's own look in its jewel case: dark base and light sheen (owner, 2026-12-18). */
+enum class DiscLook(val base: FloatArray, val sheen: FloatArray) {
+    SILVER(floatArrayOf(0f, 0f, 0f), floatArrayOf(0f, 0f, 0f)),
+    PEARL_BLACK(floatArrayOf(22f, 22f, 26f), floatArrayOf(120f, 120f, 135f)),
+    PS2_BLUE(floatArrayOf(40f, 28f, 128f), floatArrayOf(146f, 128f, 240f)),
+}
+
 /** How the plastic (or disc) looks. [code] is what is saved; matte and sparkly keep their old codes. */
 enum class CartridgeFinish(val code: Char) {
     MATTE('m'),
@@ -147,6 +154,104 @@ object CartridgeRecolor {
         val painted = paint(context, res, labelRes, style, disc)
         cache.put(key, painted)
         return painted
+    }
+
+    /**
+     * A disc in its jewel case (owner, 2026-12-18): the disc always has its system's look (PS1 pearl
+     * black, PS2 blue-purple, Sega CD silver), and a chosen colour tints only the clear plastic case.
+     */
+    fun disc(
+        context: Context,
+        @DrawableRes res: Int,
+        look: DiscLook,
+        case: CartridgeStyle?,
+    ): ImageBitmap {
+        val key = "disc:$res:$look:${case?.encode()}"
+        cache.get(key)?.let { return it.image }
+        val source = decodeBitmap(context, res)
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+        val ring = discMask(w, h)
+        val cx = w * (398f / 720f)
+        val cy = w * (315f / 720f)
+        val discEdge = w * (268f / 720f)
+
+        if (look != DiscLook.SILVER) {
+            // The disc's own light range, spread over dark base -> sheen, keeping a little of the
+            // rainbow so it still looks like a pressed disc.
+            val histogram = IntArray(256)
+            var count = 0
+            for (i in pixels.indices) {
+                if (!ring[i]) continue
+                val p = pixels[i]
+                histogram[(((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3]++
+                count++
+            }
+            var lo = 0
+            var hi = 255
+            var run = 0
+            for (v in 0..255) {
+                run += histogram[v]
+                if (run >= count * 0.03) {
+                    lo = v
+                    break
+                }
+            }
+            run = 0
+            for (v in 255 downTo 0) {
+                run += histogram[v]
+                if (run >= count * 0.03) {
+                    hi = v
+                    break
+                }
+            }
+            val range = (hi - lo).coerceAtLeast(1).toFloat()
+            for (i in pixels.indices) {
+                if (!ring[i]) continue
+                val p = pixels[i]
+                val r = (p shr 16) and 0xFF
+                val g = (p shr 8) and 0xFF
+                val b = p and 0xFF
+                val l = (r + g + b) / 3f
+                val t = Math.pow(((l - lo) / range).coerceIn(0f, 1f).toDouble(), 1.6).toFloat()
+                val nr = (look.base[0] * (1 - t) + look.sheen[0] * t + (r - l) * 0.6f).toInt().coerceIn(0, 255)
+                val ng = (look.base[1] * (1 - t) + look.sheen[1] * t + (g - l) * 0.6f).toInt().coerceIn(0, 255)
+                val nb = (look.base[2] * (1 - t) + look.sheen[2] * t + (b - l) * 0.6f).toInt().coerceIn(0, 255)
+                pixels[i] = (p and (0xFF shl 24)) or (nr shl 16) or (ng shl 8) or nb
+            }
+        }
+
+        if (case != null) {
+            // Tinted clear plastic: half the picture, half the colour (more where it is light).
+            val color = CartridgePalette.colors[case.color]
+            val cr = color.red * 255f
+            val cg = color.green * 255f
+            val cb = color.blue * 255f
+            for (i in pixels.indices) {
+                val p = pixels[i]
+                if ((p ushr 24) == 0) continue
+                val dx = (i % w) - cx
+                val dy = (i / w) - cy
+                if (dx * dx + dy * dy <= discEdge * discEdge) continue
+                val r = (p shr 16) and 0xFF
+                val g = (p shr 8) and 0xFF
+                val b = p and 0xFF
+                val t = (r + g + b) / 765f
+                val k = 0.22f + 0.45f * t
+                val nr = (r * 0.5f + cr * k).toInt().coerceIn(0, 255)
+                val ng = (g * 0.5f + cg * k).toInt().coerceIn(0, 255)
+                val nb = (b * 0.5f + cb * k).toInt().coerceIn(0, 255)
+                pixels[i] = (p and (0xFF shl 24)) or (nr shl 16) or (ng shl 8) or nb
+            }
+        }
+
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        out.setPixels(pixels, 0, w, 0, 0, w, h)
+        val image = out.asImageBitmap()
+        cache.put(key, PaintedMedia(image, image))
+        return image
     }
 
     private fun decodeBitmap(
