@@ -213,6 +213,7 @@ data class GameSystem(
                                             ExposedSetting.Value("150", R.string.value_reduce_slowdown_strong),
                                         ),
                                     ),
+                                    PRESET_SETTING,
                                 ),
                         ),
                     ),
@@ -930,13 +931,10 @@ data class GameSystem(
                             exposedSettings =
                                 listOf(
                                     ExposedSetting(
-                                        "ppsspp_auto_frameskip",
-                                        R.string.setting_ppsspp_auto_frameskip,
-                                    ),
-                                    ExposedSetting(
                                         "ppsspp_frameskip",
                                         R.string.setting_mgba_frameskip,
                                     ),
+                                    PRESET_SETTING,
                                 ),
                             exposedAdvancedSettings =
                                 listOf(
@@ -954,14 +952,6 @@ data class GameSystem(
                                                 R.string.value_ppsspp_cpu_core_interpreter,
                                             ),
                                         ),
-                                    ),
-                                    ExposedSetting(
-                                        "ppsspp_internal_resolution",
-                                        R.string.setting_ppsspp_internal_resolution,
-                                    ),
-                                    ExposedSetting(
-                                        "ppsspp_texture_scaling_level",
-                                        R.string.setting_ppsspp_texture_scaling_level,
                                     ),
                                 ),
                             controllerConfigs =
@@ -1072,10 +1062,7 @@ data class GameSystem(
                                             ),
                                         ),
                                     ),
-                                    ExposedSetting(
-                                        "desmume_frameskip",
-                                        R.string.setting_desmume_frameskip,
-                                    ),
+                                    PRESET_SETTING,
                                 ),
                             defaultSettings =
                                 listOf(
@@ -1399,18 +1386,11 @@ data class GameSystem(
                                             ExposedSetting.Value("Vulkan", R.string.value_citra_graphics_api_vulkan),
                                         ),
                                     ),
+                                    PRESET_SETTING,
                                     GPU_DRIVER_SETTING,
                                     ExposedSetting(
                                         "citra_layout_option",
                                         R.string.setting_citra_layout_option,
-                                    ),
-                                    ExposedSetting(
-                                        "citra_resolution_factor",
-                                        R.string.setting_citra_resolution_factor,
-                                    ),
-                                    ExposedSetting(
-                                        "citra_shaders_accurate_mul",
-                                        R.string.setting_citra_use_acc_mul,
                                     ),
                                 ),
                             // Azahar supports save states (owner wants them on, 2026-11-26).

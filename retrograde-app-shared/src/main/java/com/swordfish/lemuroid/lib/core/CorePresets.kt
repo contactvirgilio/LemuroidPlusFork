@@ -124,6 +124,107 @@ object CorePresets {
                             "mupen64plus-txEnhancementMode" to "None",
                         ),
                 ),
+            // SNES (bsnes). HD Mode 7 needs the fast PPU, so it stays on.
+            CoreID.BSNES to
+                mapOf(
+                    PERFORMANCE to
+                        mapOf(
+                            "bsnes_ppu_fast" to "ON",
+                            "bsnes_dsp_fast" to "ON",
+                            "bsnes_coprocessor_delayed_sync" to "ON",
+                            "bsnes_coprocessor_prefer_hle" to "ON",
+                            "bsnes_mode7_scale" to "1x",
+                        ),
+                    BALANCED to
+                        mapOf(
+                            "bsnes_ppu_fast" to "ON",
+                            "bsnes_dsp_fast" to "ON",
+                            "bsnes_coprocessor_delayed_sync" to "OFF",
+                            "bsnes_coprocessor_prefer_hle" to "ON",
+                            "bsnes_mode7_scale" to "1x",
+                        ),
+                    QUALITY to
+                        mapOf(
+                            "bsnes_ppu_fast" to "ON",
+                            "bsnes_dsp_fast" to "OFF",
+                            "bsnes_coprocessor_delayed_sync" to "OFF",
+                            "bsnes_coprocessor_prefer_hle" to "ON",
+                            "bsnes_mode7_scale" to "2x",
+                            "bsnes_mode7_perspective" to "ON",
+                        ),
+                ),
+            // PSP (PPSSPP)
+            CoreID.PPSSPP to
+                mapOf(
+                    PERFORMANCE to
+                        mapOf(
+                            "ppsspp_internal_resolution" to "480x272",
+                            "ppsspp_texture_scaling_level" to "disabled",
+                            "ppsspp_texture_anisotropic_filtering" to "disabled",
+                            "ppsspp_texture_filtering" to "Auto",
+                            "ppsspp_auto_frameskip" to "enabled",
+                        ),
+                    BALANCED to
+                        mapOf(
+                            "ppsspp_internal_resolution" to "960x544",
+                            "ppsspp_texture_scaling_level" to "disabled",
+                            "ppsspp_texture_anisotropic_filtering" to "4x",
+                            "ppsspp_texture_filtering" to "Auto",
+                            "ppsspp_auto_frameskip" to "disabled",
+                        ),
+                    QUALITY to
+                        mapOf(
+                            "ppsspp_internal_resolution" to "1440x816",
+                            "ppsspp_texture_scaling_level" to "disabled",
+                            "ppsspp_texture_anisotropic_filtering" to "16x",
+                            "ppsspp_texture_filtering" to "Auto max quality",
+                            "ppsspp_auto_frameskip" to "disabled",
+                        ),
+                ),
+            // DS (DeSmuME, software renderer)
+            CoreID.DESMUME to
+                mapOf(
+                    PERFORMANCE to
+                        mapOf(
+                            "desmume_internal_resolution" to "256x192",
+                            "desmume_frameskip" to "2",
+                            "desmume_gfx_edgemark" to "disabled",
+                            "desmume_advanced_timing" to "disabled",
+                        ),
+                    BALANCED to
+                        mapOf(
+                            "desmume_internal_resolution" to "256x192",
+                            "desmume_frameskip" to "1",
+                            "desmume_gfx_edgemark" to "enabled",
+                            "desmume_advanced_timing" to "enabled",
+                        ),
+                    QUALITY to
+                        mapOf(
+                            "desmume_internal_resolution" to "512x384",
+                            "desmume_frameskip" to "0",
+                            "desmume_gfx_edgemark" to "enabled",
+                            "desmume_advanced_timing" to "enabled",
+                        ),
+                ),
+            // 3DS (Azahar)
+            CoreID.AZAHAR to
+                mapOf(
+                    PERFORMANCE to
+                        mapOf(
+                            "citra_resolution_factor" to "1",
+                            "citra_shaders_accurate_mul" to "disabled",
+                        ),
+                    BALANCED to
+                        mapOf(
+                            "citra_resolution_factor" to "1",
+                            "citra_shaders_accurate_mul" to "enabled",
+                        ),
+                    QUALITY to
+                        mapOf(
+                            "citra_resolution_factor" to "2",
+                            "citra_shaders_accurate_mul" to "enabled",
+                        ),
+                ),
             // PS1 (PCSX ReARMed)
             CoreID.PCSX_REARMED to
                 mapOf(
