@@ -81,7 +81,7 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
         private const val RETRO_OPTION_PREFIX = "cv"
 
         /** Options remembered per game instead of per system (owner, 2026-11-23: SNES Reduce slowdown). */
-        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver", CorePresets.KEY)
+        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver", CorePresets.KEY, "armsx2_vu1_thread")
 
         fun computeGameKey(
             retroVariableName: String,

@@ -1483,6 +1483,17 @@ data class GameSystem(
                                     GPU_DRIVER_SETTING,
                                     PRESET_SETTING,
                                     ExposedSetting("armsx2_show_fps", R.string.setting_armsx2_show_fps),
+                                    // Per game: Off makes save states reliable in games that load to a
+                                    // black screen (owner, 2026-12-19: Xenosaga), at some speed cost.
+                                    ExposedSetting(
+                                        "armsx2_vu1_thread",
+                                        R.string.setting_armsx2_vu1_thread,
+                                        arrayListOf(
+                                            ExposedSetting.Value("auto", R.string.value_armsx2_vu1_thread_auto),
+                                            ExposedSetting.Value("on", R.string.value_armsx2_vu1_thread_on),
+                                            ExposedSetting.Value("off", R.string.value_armsx2_vu1_thread_off),
+                                        ),
+                                    ),
                                 ),
                             statesSupported = true,
                             supportsLibretroVFS = false,

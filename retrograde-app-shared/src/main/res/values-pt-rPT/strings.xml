@@ -134,4 +134,8 @@
     <string name="value_preset_performance">Desempenho</string>
     <string name="value_preset_balanced">Equilibrado</string>
     <string name="value_preset_quality">Qualidade</string>
+    <string name="setting_armsx2_vu1_thread">Thread VU1</string>
+    <string name="value_armsx2_vu1_thread_auto">Auto</string>
+    <string name="value_armsx2_vu1_thread_on">Ligado</string>
+    <string name="value_armsx2_vu1_thread_off">Desligado</string>
 </resources>
