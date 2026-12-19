@@ -225,6 +225,52 @@ index 9f4a06c..5ccbaac 100644
  };
  
  struct Variable {
+diff --git a/libretrodroid/src/main/cpp/fpssync.cpp b/libretrodroid/src/main/cpp/fpssync.cpp
+index ffbe156..fd553b7 100644
+--- a/libretrodroid/src/main/cpp/fpssync.cpp
++++ b/libretrodroid/src/main/cpp/fpssync.cpp
+@@ -22,7 +22,20 @@
+ namespace libretrodroid {
+ 
+ unsigned FPSSync::advanceFrames() {
+-    if (useVSync) return 1;
++    if (useVSync) {
++        // Lemuroid Plus: the screen's refresh rate can rise after the game started (Motorola
++        // phones go to 120 Hz while charging), and running one frame per refresh then plays
++        // the game too fast. Skip a refresh that comes much sooner than a game frame is due.
++        auto now = std::chrono::steady_clock::now();
++        if (lastVSync != MIN_TIME) {
++            auto due = lastVSync + sampleInterval;
++            if (now < due - sampleInterval / 4) return 0;
++            lastVSync = (now - due > sampleInterval * 2) ? now : due;
++        } else {
++            lastVSync = now;
++        }
++        return 1;
++    }
+ 
+     if (lastFrame == MIN_TIME) {
+         start();
+@@ -50,6 +63,7 @@ void FPSSync::start() {
+ 
+ void FPSSync::reset() {
+     lastFrame = MIN_TIME;
++    lastVSync = MIN_TIME;
+ }
+ 
+ double FPSSync::getTimeStretchFactor() {
+diff --git a/libretrodroid/src/main/cpp/fpssync.h b/libretrodroid/src/main/cpp/fpssync.h
+index 324937d..d581b9e 100644
+--- a/libretrodroid/src/main/cpp/fpssync.h
++++ b/libretrodroid/src/main/cpp/fpssync.h
+@@ -46,6 +46,7 @@ private:
+     void start();
+ 
+     TimePoint lastFrame = MIN_TIME;
++    TimePoint lastVSync = MIN_TIME; // Lemuroid Plus: last refresh that ran a game frame
+     Duration sampleInterval;
+ };
+ 
 diff --git a/libretrodroid/src/main/cpp/immersivemode.cpp b/libretrodroid/src/main/cpp/immersivemode.cpp
 index af92350..f998f0b 100644
 --- a/libretrodroid/src/main/cpp/immersivemode.cpp
