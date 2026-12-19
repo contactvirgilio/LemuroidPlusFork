@@ -18,7 +18,8 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
         val coreVariables = retrieveCustomCoreVariables(systemID, systemCoreConfig)
         val customMap = convertCoreVariablesToMap(coreVariables)
         val perGame = perGameVariables(systemID, gameId)
-        // Lemuroid Plus presets: under what the player set by hand, over the defaults.
+        // Lemuroid Plus presets (owner, 2026-12-19): the preset wins over older hand-set values of
+        // the same options, so a preset always does what it says.
         val hasPreset = systemCoreConfig.exposedSettings.any { it.key == CorePresets.KEY }
         val presetMap =
             if (!hasPreset) {
@@ -27,7 +28,7 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
                 val preset = perGame[CorePresets.KEY] ?: customMap[CorePresets.KEY] ?: CorePresets.DEFAULT
                 CorePresets.optionsFor(systemCoreConfig.coreID, preset)
             }
-        val coreVariablesMap = defaultMap + presetMap + customMap + perGame
+        val coreVariablesMap = defaultMap + customMap + presetMap + perGame
         return convertMapToCoreVariables(coreVariablesMap)
     }
 
