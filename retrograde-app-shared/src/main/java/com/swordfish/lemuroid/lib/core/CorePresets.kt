@@ -144,7 +144,9 @@ object CorePresets {
                         ),
                     QUALITY to
                         mapOf(
-                            "swanstation_GPU_Renderer" to "Auto",
+                            // Vulkan: "Auto" picked OpenGL, which showed only a black screen
+                            // (owner's RPC, 2026-12-19).
+                            "swanstation_GPU_Renderer" to "Vulkan",
                             "swanstation_GPU_ResolutionScale" to "2",
                             "swanstation_GPU_TrueColor" to "true",
                             "swanstation_GPU_ScaledDithering" to "true",
