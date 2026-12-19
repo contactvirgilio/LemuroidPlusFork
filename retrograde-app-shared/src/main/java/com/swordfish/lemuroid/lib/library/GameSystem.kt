@@ -758,10 +758,8 @@ data class GameSystem(
                             CoreID.MUPEN64_PLUS_NEXT,
                             exposedSettings =
                                 listOf(
-                                    ExposedSetting(
-                                        "mupen64plus-43screensize",
-                                        R.string.setting_mupen64plus_43screensize,
-                                    ),
+                                    // Preset sets resolution and filtering (owner, 2026-12-19).
+                                    PRESET_SETTING,
                                     ExposedSetting(
                                         "mupen64plus-cpucore",
                                         R.string.setting_mupen64plus_cpucore,
@@ -777,20 +775,6 @@ data class GameSystem(
                                             ExposedSetting.Value(
                                                 "cached_interpreter",
                                                 R.string.value_mupen64plus_cpucore_cachedinterpreter,
-                                            ),
-                                        ),
-                                    ),
-                                    ExposedSetting(
-                                        "mupen64plus-BilinearMode",
-                                        R.string.setting_mupen64plus_BilinearMode,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "standard",
-                                                R.string.value_mupen64plus_bilinearmode_standard,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "3point",
-                                                R.string.value_mupen64plus_bilinearmode_3point,
                                             ),
                                         ),
                                     ),

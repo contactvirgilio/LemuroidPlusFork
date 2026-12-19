@@ -93,6 +93,37 @@ object CorePresets {
                             "dolphin_max_anisotropy" to "2",
                         ),
                 ),
+            // N64 (Mupen64Plus-Next, GLideN64). A native resolution factor replaces the fixed size.
+            CoreID.MUPEN64_PLUS_NEXT to
+                mapOf(
+                    PERFORMANCE to
+                        mapOf(
+                            "mupen64plus-43screensize" to "320x240",
+                            "mupen64plus-EnableNativeResFactor" to "0",
+                            "mupen64plus-BilinearMode" to "standard",
+                            "mupen64plus-MultiSampling" to "0",
+                            "mupen64plus-txFilterMode" to "None",
+                            "mupen64plus-txEnhancementMode" to "None",
+                        ),
+                    BALANCED to
+                        mapOf(
+                            "mupen64plus-43screensize" to "640x480",
+                            "mupen64plus-EnableNativeResFactor" to "0",
+                            "mupen64plus-BilinearMode" to "standard",
+                            "mupen64plus-MultiSampling" to "0",
+                            "mupen64plus-txFilterMode" to "None",
+                            "mupen64plus-txEnhancementMode" to "None",
+                        ),
+                    QUALITY to
+                        mapOf(
+                            "mupen64plus-43screensize" to "640x480",
+                            "mupen64plus-EnableNativeResFactor" to "2",
+                            "mupen64plus-BilinearMode" to "3point",
+                            "mupen64plus-MultiSampling" to "0",
+                            "mupen64plus-txFilterMode" to "None",
+                            "mupen64plus-txEnhancementMode" to "None",
+                        ),
+                ),
             // PS1 (PCSX ReARMed)
             CoreID.PCSX_REARMED to
                 mapOf(
