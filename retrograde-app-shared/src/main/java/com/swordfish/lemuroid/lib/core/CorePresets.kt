@@ -124,6 +124,34 @@ object CorePresets {
                             "mupen64plus-txEnhancementMode" to "None",
                         ),
                 ),
+            // PS1 (SwanStation). Performance and Balanced keep the software renderer (as before);
+            // Quality switches to the hardware renderer for 2x resolution and PGXP (straight 3D).
+            CoreID.SWANSTATION to
+                mapOf(
+                    PERFORMANCE to
+                        mapOf(
+                            "swanstation_GPU_Renderer" to "Software",
+                            "swanstation_GPU_UseThread" to "true",
+                            "swanstation_GPU_TrueColor" to "false",
+                        ),
+                    BALANCED to
+                        mapOf(
+                            "swanstation_GPU_Renderer" to "Software",
+                            "swanstation_GPU_UseThread" to "true",
+                            "swanstation_GPU_TrueColor" to "false",
+                        ),
+                    QUALITY to
+                        mapOf(
+                            "swanstation_GPU_Renderer" to "Auto",
+                            "swanstation_GPU_ResolutionScale" to "2",
+                            "swanstation_GPU_TrueColor" to "true",
+                            "swanstation_GPU_ScaledDithering" to "true",
+                            "swanstation_GPU_TextureFilter" to "Bilinear",
+                            "swanstation_GPU_PGXPEnable" to "true",
+                            "swanstation_GPU_PGXPTextureCorrection" to "true",
+                            "swanstation_GPU_PGXPCulling" to "true",
+                        ),
+                ),
             // SNES (bsnes). HD Mode 7 needs the fast PPU, so it stays on.
             CoreID.BSNES to
                 mapOf(

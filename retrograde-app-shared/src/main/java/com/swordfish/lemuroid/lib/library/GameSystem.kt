@@ -902,6 +902,7 @@ data class GameSystem(
                                 listOf(
                                     CoreVariable("swanstation_GPU_Renderer", "Software"),
                                 ),
+                            exposedSettings = listOf(PRESET_SETTING),
                             rumbleSupported = true,
                             skipDuplicateFrames = false,
                         ),
