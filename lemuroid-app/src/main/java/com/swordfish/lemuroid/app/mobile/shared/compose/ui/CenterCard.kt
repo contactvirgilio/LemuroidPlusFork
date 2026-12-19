@@ -4,11 +4,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -135,9 +139,104 @@ fun CenterCardHost(modifier: Modifier = Modifier) {
         CenterCards.clear(current.id)
     }
 
+    val choice by CenterCards.choices.collectAsState()
+    var lastChoice by remember { mutableStateOf<CenterCards.Choice?>(null) }
+    if (choice != null) lastChoice = choice
+
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AnimatedVisibility(visible = message != null, enter = fadeIn(), exit = fadeOut()) {
             lastShown?.let { CenterCard(title = it.title, value = it.value) }
+        }
+        AnimatedVisibility(visible = choice != null, enter = fadeIn(), exit = fadeOut()) {
+            lastChoice?.let { ChoiceCard(it) }
+        }
+    }
+}
+
+/** Two-button card over a dimmed screen (owner's mock, 2026-12-19: switching games). */
+@Composable
+private fun ChoiceCard(choice: CenterCards.Choice) {
+    androidx.activity.compose.BackHandler { CenterCards.closeChoice() }
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.55f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { CenterCards.closeChoice() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .padding(horizontal = 24.dp)
+                    .widthIn(max = 360.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFF0A0C0E).copy(alpha = 0.96f))
+                    // Taps on the card itself don't cancel.
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .padding(horizontal = 22.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = choice.title.uppercase(),
+                color = CARD_TITLE,
+                fontSize = 11.sp,
+                letterSpacing = 1.2.sp,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                modifier = Modifier.padding(top = 4.dp),
+                text = choice.value,
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                modifier = Modifier.padding(top = 6.dp),
+                text = choice.hint,
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+            )
+            Row(
+                modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(50))
+                            .border(1.5.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(50))
+                            .clickable {
+                                CenterCards.closeChoice()
+                                choice.onSecondary()
+                            }
+                            .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(choice.secondary, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(50))
+                            .background(CARD_ACCENT)
+                            .clickable {
+                                CenterCards.closeChoice()
+                                choice.onPrimary()
+                            }
+                            .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(choice.primary, color = Color(0xFF131410), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }

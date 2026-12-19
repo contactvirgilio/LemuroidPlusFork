@@ -478,4 +478,9 @@
     <string name="bm_section_dpad">D-pad</string>
     <string name="bm_changed_legend">changed from default</string>
     <string name="game_filter_sunlit_clear">Sunlit clear</string>
+    <string name="game_switch_hint">is still open\nSwitching closes it, saving first.</string>
+    <string name="game_switch_back">Back to it</string>
+    <string name="game_switch_switch">Switch</string>
+    <string name="game_switch_closing">Closing %1$s…</string>
+    <string name="game_switch_unknown">The other game</string>
 </resources>

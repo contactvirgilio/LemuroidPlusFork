@@ -425,4 +425,9 @@
     <string name="bm_section_dpad">Direcional</string>
     <string name="bm_changed_legend">alterado do padrão</string>
     <string name="game_filter_sunlit_clear">Sunlit clear</string>
+    <string name="game_switch_hint">ainda está aberto\nMudar fecha-o, guardando primeiro.</string>
+    <string name="game_switch_back">Voltar</string>
+    <string name="game_switch_switch">Mudar</string>
+    <string name="game_switch_closing">A fechar %1$s…</string>
+    <string name="game_switch_unknown">O outro jogo</string>
 </resources>

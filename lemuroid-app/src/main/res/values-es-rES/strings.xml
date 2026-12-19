@@ -425,4 +425,9 @@
     <string name="bm_section_dpad">Cruceta</string>
     <string name="bm_changed_legend">cambiado del original</string>
     <string name="game_filter_sunlit_clear">Sunlit clear</string>
+    <string name="game_switch_hint">sigue abierto\nCambiar lo cierra, guardando antes.</string>
+    <string name="game_switch_back">Volver</string>
+    <string name="game_switch_switch">Cambiar</string>
+    <string name="game_switch_closing">Cerrando %1$s…</string>
+    <string name="game_switch_unknown">El otro juego</string>
 </resources>

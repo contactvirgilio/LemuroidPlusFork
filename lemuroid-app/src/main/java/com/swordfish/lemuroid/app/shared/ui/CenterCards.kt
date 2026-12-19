@@ -46,6 +46,29 @@ object CenterCards {
         }
     }
 
+    /** A card that waits for a choice between two buttons; tapping outside it cancels. */
+    data class Choice(
+        val title: String,
+        val value: String,
+        val hint: String,
+        val secondary: String,
+        val primary: String,
+        val onSecondary: () -> Unit,
+        val onPrimary: () -> Unit,
+        val id: Long = System.nanoTime(),
+    )
+
+    private val choiceState = MutableStateFlow<Choice?>(null)
+    val choices: StateFlow<Choice?> = choiceState
+
+    fun ask(choice: Choice) {
+        choiceState.value = choice
+    }
+
+    fun closeChoice() {
+        choiceState.value = null
+    }
+
     fun dismiss() {
         state.value = null
     }

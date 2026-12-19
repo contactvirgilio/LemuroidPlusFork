@@ -101,6 +101,12 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         GameService.startService(applicationContext, intent)
         game = intent.getSerializableExtra(EXTRA_GAME) as Game
         com.swordfish.lemuroid.app.shared.CrashLog.currentGame = "${game.title} (${game.systemId}, ${game.fileName})"
+        // The library can name this game, and ask it to close when another one is started.
+        RunningGame.remember(applicationContext, game.displayName())
+        closeReceiver =
+            RunningGame.closeReceiver(this) {
+                if (!finishTriggered) baseGameScreenViewModel.requestFinishFromBackground()
+            }
         systemCoreConfig = intent.getSerializableExtra(EXTRA_SYSTEM_CORE_CONFIG) as SystemCoreConfig
         system = GameSystem.findById(game.systemId)
 
@@ -452,7 +458,11 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         super.onStop()
     }
 
+    private var closeReceiver: android.content.BroadcastReceiver? = null
+
     override fun onDestroy() {
+        closeReceiver?.let { runCatching { unregisterReceiver(it) } }
+        closeReceiver = null
         if (!isChangingConfigurations) {
             GameService.requestTermination()
         } else {
