@@ -580,6 +580,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             mapOf(
                 GameSystem.LP_GRAPHICS_KEY to ("Vulkan" to listOf("Vulkan", "OpenGL")),
                 GameSystem.LP_DRIVER_KEY to (GpuDriver.DEVICE to GpuDriver.VALUES),
+                com.swordfish.lemuroid.lib.core.CorePresets.KEY to
+                    (com.swordfish.lemuroid.lib.core.CorePresets.DEFAULT to com.swordfish.lemuroid.lib.core.CorePresets.VALUES),
             )
 
         /** Home or Recents was pressed while the game's menu was on top of the game. */

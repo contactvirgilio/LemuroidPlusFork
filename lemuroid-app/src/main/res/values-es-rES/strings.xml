@@ -282,6 +282,7 @@
     <string name="menu_option_resolution">Detalle de imagen</string>
     <string name="menu_option_graphics">Gráficos</string>
     <string name="menu_option_gpu_driver">Controlador GPU</string>
+    <string name="menu_option_preset">Preajuste</string>
     <string name="game_menu_ds_screens_both">Las dos</string>
     <string name="game_menu_ds_screens_single">Una</string>
     <string name="game_menu_ds_screens_side">Una al lado de otra</string>

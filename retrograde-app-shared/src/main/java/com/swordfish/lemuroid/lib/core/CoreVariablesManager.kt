@@ -16,7 +16,18 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
     ): List<CoreVariable> {
         val defaultMap = convertCoreVariablesToMap(systemCoreConfig.defaultSettings)
         val coreVariables = retrieveCustomCoreVariables(systemID, systemCoreConfig)
-        val coreVariablesMap = defaultMap + convertCoreVariablesToMap(coreVariables) + perGameVariables(systemID, gameId)
+        val customMap = convertCoreVariablesToMap(coreVariables)
+        val perGame = perGameVariables(systemID, gameId)
+        // Lemuroid Plus presets: under what the player set by hand, over the defaults.
+        val hasPreset = systemCoreConfig.exposedSettings.any { it.key == CorePresets.KEY }
+        val presetMap =
+            if (!hasPreset) {
+                emptyMap()
+            } else {
+                val preset = perGame[CorePresets.KEY] ?: customMap[CorePresets.KEY] ?: CorePresets.DEFAULT
+                CorePresets.optionsFor(systemCoreConfig.coreID, preset)
+            }
+        val coreVariablesMap = defaultMap + presetMap + customMap + perGame
         return convertMapToCoreVariables(coreVariablesMap)
     }
 
@@ -69,7 +80,7 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
         private const val RETRO_OPTION_PREFIX = "cv"
 
         /** Options remembered per game instead of per system (owner, 2026-11-23: SNES Reduce slowdown). */
-        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver")
+        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver", CorePresets.KEY)
 
         fun computeGameKey(
             retroVariableName: String,

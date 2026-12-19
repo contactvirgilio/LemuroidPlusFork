@@ -130,4 +130,8 @@
     <string name="value_gpu_driver_device">Do aparelho</string>
     <string name="value_gpu_driver_turnip">ARMSX2 Turnip</string>
     <string name="value_gpu_driver_custom">Da pasta drivers</string>
+    <string name="setting_preset">Predefinição</string>
+    <string name="value_preset_performance">Desempenho</string>
+    <string name="value_preset_balanced">Equilibrado</string>
+    <string name="value_preset_quality">Qualidade</string>
 </resources>

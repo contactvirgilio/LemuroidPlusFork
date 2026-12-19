@@ -50,6 +50,18 @@ data class GameSystem(
         /** Lemuroid Plus: Vulkan driver for this game ("Device", "Turnip", "Custom"); see GpuDriver. */
         const val LP_DRIVER_KEY = "lemuroidplus_gpu_driver"
 
+        /** Performance / Balanced / Quality (see CorePresets). */
+        private val PRESET_SETTING =
+            ExposedSetting(
+                com.swordfish.lemuroid.lib.core.CorePresets.KEY,
+                R.string.setting_preset,
+                arrayListOf(
+                    ExposedSetting.Value("Performance", R.string.value_preset_performance),
+                    ExposedSetting.Value("Balanced", R.string.value_preset_balanced),
+                    ExposedSetting.Value("Quality", R.string.value_preset_quality),
+                ),
+            )
+
         private val GPU_DRIVER_SETTING =
             ExposedSetting(
                 LP_DRIVER_KEY,
@@ -867,6 +879,7 @@ data class GameSystem(
                                         "pcsx_rearmed_frameskip",
                                         R.string.setting_pcsx_rearmed_frameskip,
                                     ),
+                                    PRESET_SETTING,
                                 ),
                             exposedAdvancedSettings =
                                 listOf(
@@ -1503,6 +1516,7 @@ data class GameSystem(
                                         ),
                                     ),
                                     GPU_DRIVER_SETTING,
+                                    PRESET_SETTING,
                                     ExposedSetting("armsx2_upscale", R.string.setting_armsx2_upscale),
                                     ExposedSetting("armsx2_ee_cycle_skip", R.string.setting_armsx2_ee_cycle_skip),
                                     ExposedSetting("armsx2_show_fps", R.string.setting_armsx2_show_fps),
@@ -1547,6 +1561,7 @@ data class GameSystem(
                                         ),
                                     ),
                                     GPU_DRIVER_SETTING,
+                                    PRESET_SETTING,
                                     ExposedSetting("dolphin_efb_scale", R.string.setting_armsx2_upscale),
                                     ExposedSetting("dolphin_widescreen_hack", R.string.setting_dolphin_widescreen),
                                 ),
