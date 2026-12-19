@@ -42,7 +42,9 @@ object CorePresets {
                             "armsx2_mipmapping" to "enabled",
                             "armsx2_trilinear_filtering" to "Automatic",
                             "armsx2_anisotropic_filtering" to "0",
-                            "armsx2_hw_download_mode" to "Unsynchronized",
+                            // Accurate (the core's default): skipping the wait can leave the screen
+                            // black after loading a state (owner, 2026-12-19).
+                            "armsx2_hw_download_mode" to "Accurate",
                             "armsx2_ee_cycle_skip" to "disabled",
                         ),
                     QUALITY to
