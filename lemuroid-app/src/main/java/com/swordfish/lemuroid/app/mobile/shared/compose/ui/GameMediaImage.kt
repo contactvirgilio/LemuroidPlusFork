@@ -171,7 +171,8 @@ fun GameMediaImage(
 /** The disc's own look per system: PS1 pearl black, PS2 blue-purple, others silver (owner, 2026-12-18). */
 private fun discLookFor(game: Game): DiscLook =
     when (game.systemId) {
-        SystemID.PSX.dbname -> DiscLook.PEARL_BLACK
+        // PS1 back to the original disc (owner, 2026-12-19); PS2 keeps its blue.
+        SystemID.PSX.dbname -> DiscLook.SILVER
         SystemID.PS2.dbname -> DiscLook.PS2_BLUE
         else -> DiscLook.SILVER
     }
