@@ -17,6 +17,22 @@ object KidsMode {
     /** SNES, N64, Arcade (Neo Geo included), Mega Drive, PS1, PS2 and GameCube. */
     val SYSTEMS = setOf("snes", "n64", "fbneo", "mame2003plus", "md", "psx", "ps2", "gc")
 
+    /** Apps the kids' Apps tab shows (owner, 2026-12-20): an allow-list, empty until a grown-up picks. */
+    const val ALLOWED_APPS_KEY = "pref_key_kids_allowed_apps"
+
+    fun allowedApps(context: Context): Set<String> =
+        SharedPreferencesHelper.getSharedPreferences(context).getStringSet(ALLOWED_APPS_KEY, emptySet())?.toSet() ?: emptySet()
+
+    fun setAllowed(
+        context: Context,
+        appId: String,
+        allowed: Boolean,
+    ) {
+        val current = allowedApps(context).toMutableSet()
+        if (allowed) current.add(appId) else current.remove(appId)
+        SharedPreferencesHelper.getSharedPreferences(context).edit().putStringSet(ALLOWED_APPS_KEY, current).apply()
+    }
+
     private val stateFlow = MutableStateFlow(false)
     val state: StateFlow<Boolean> = stateFlow
 

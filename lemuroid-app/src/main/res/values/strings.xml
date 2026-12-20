@@ -493,4 +493,7 @@
     <string name="kids_cancel">Cancel</string>
     <string name="settings_title_kids_mode">Kids mode</string>
     <string name="settings_description_kids_mode">Only a game carousel and a simple game menu. To leave, hold the top-right corner for 3 seconds.</string>
+    <string name="settings_title_kids_apps">Kids: allowed apps</string>
+    <string name="settings_description_kids_apps">Apps the Kids mode Apps tab shows, when Lemuroid Plus is the home screen</string>
+    <string name="settings_description_kids_apps_screen">Only the apps switched on here show in Kids mode. New apps stay hidden until you add them.</string>
 </resources>

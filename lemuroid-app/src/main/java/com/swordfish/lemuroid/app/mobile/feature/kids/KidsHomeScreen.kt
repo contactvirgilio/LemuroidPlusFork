@@ -21,6 +21,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -86,33 +90,66 @@ fun KidsHomeScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(KIDS_BACKGROUND)) {
         // Like opening "All systems" (owner, 2026-12-20): only the carousel, no greeting or Play label.
-        val list = games
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            when {
-                list == null -> Unit
-                list.isEmpty() ->
-                    Text(
-                        text = stringResource(R.string.kids_empty),
-                        color = Color(0xFF969892),
-                        fontSize = 18.sp,
-                    )
-                else ->
-                    // Cartridges and discs whatever the game style; titles in light text.
-                    androidx.compose.runtime.CompositionLocalProvider(
-                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalForceMediaView provides true,
-                        androidx.compose.material3.LocalContentColor provides Color(0xFFEEEEEA),
-                    ) {
-                        GameCarousel(
-                            modifier = Modifier.fillMaxSize().wrapContentHeight(),
-                            count = list.size,
-                            gameAt = { list.getOrNull(it) },
-                            key = { list.getOrNull(it)?.id ?: it },
-                            // The app's carousel, a bit bigger (owner, 2026-12-20).
-                            maxItemSize = 280.dp,
-                            onClick = onPlay,
-                            onLongClick = {},
-                        )
+        // Bottom bar: Home, Favorites, and Apps when Lemuroid Plus is the home screen and a grown-up
+        // allowed some apps.
+        val showApps =
+            remember {
+                com.swordfish.lemuroid.app.shared.launcher.HomeLauncher.isDefaultHome(context) &&
+                    KidsMode.allowedApps(context).isNotEmpty()
+            }
+        var tab by remember { mutableStateOf(0) }
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                when (tab) {
+                    2 -> com.swordfish.lemuroid.app.mobile.feature.apps.AppsScreen(onlyIds = KidsMode.allowedApps(context))
+                    else -> {
+                        val list = games?.let { all -> if (tab == 1) all.filter { it.isFavorite } else all }
+                        when {
+                            list == null -> Unit
+                            list.isEmpty() ->
+                                Text(
+                                    text = stringResource(R.string.kids_empty),
+                                    color = Color(0xFF969892),
+                                    fontSize = 18.sp,
+                                )
+                            else ->
+                                // Cartridges and discs whatever the game style; titles in light text.
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalForceMediaView provides true,
+                                    androidx.compose.material3.LocalContentColor provides Color(0xFFEEEEEA),
+                                ) {
+                                    androidx.compose.runtime.key(tab) {
+                                        GameCarousel(
+                                            modifier = Modifier.fillMaxSize().wrapContentHeight(),
+                                            count = list.size,
+                                            gameAt = { list.getOrNull(it) },
+                                            key = { list.getOrNull(it)?.id ?: it },
+                                            // The app's carousel, a bit bigger (owner, 2026-12-20).
+                                            maxItemSize = 280.dp,
+                                            onClick = onPlay,
+                                            onLongClick = {},
+                                        )
+                                    }
+                                }
+                        }
                     }
+                }
+            }
+            androidx.compose.material3.NavigationBar(modifier = Modifier.fillMaxWidth()) {
+                val items =
+                    buildList {
+                        add(Triple(0, R.string.title_home, Icons.Filled.Home))
+                        add(Triple(1, R.string.favorites, Icons.Filled.Favorite))
+                        if (showApps) add(Triple(2, R.string.title_apps, Icons.Filled.Apps))
+                    }
+                items.forEach { (index, title, icon) ->
+                    androidx.compose.material3.NavigationBarItem(
+                        icon = { androidx.compose.material3.Icon(imageVector = icon, contentDescription = stringResource(title)) },
+                        label = { Text(stringResource(title)) },
+                        selected = tab == index,
+                        onClick = { tab = index },
+                    )
+                }
             }
         }
 

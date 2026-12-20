@@ -73,12 +73,17 @@ data class LauncherApp(
 
 /** Grid of the device's Android apps, so Lemuroid Plus can work as the home screen. */
 @Composable
-fun AppsScreen(modifier: Modifier = Modifier) {
+fun AppsScreen(
+    modifier: Modifier = Modifier,
+    // Kids mode (owner, 2026-12-20): only these apps, and no long-press menu.
+    onlyIds: Set<String>? = null,
+) {
     val context = LocalContext.current
+    val visible: (LauncherApp, Set<String>) -> Boolean = { app, hidden -> if (onlyIds != null) app.id in onlyIds else app.id !in hidden }
     // Starts from the last loaded list, so coming back to the tab shows the apps at once.
     var apps by remember {
         val hidden = AppsTabSettings.hiddenApps(context)
-        mutableStateOf(cachedApps()?.filter { it.id !in hidden })
+        mutableStateOf(cachedApps()?.filter { visible(it, hidden) })
     }
     var reloadKey by remember { mutableIntStateOf(0) }
 
@@ -97,7 +102,7 @@ fun AppsScreen(modifier: Modifier = Modifier) {
         apps =
             withContext(Dispatchers.IO) {
                 val hidden = AppsTabSettings.hiddenApps(context)
-                loadApps(context).filter { it.id !in hidden }
+                loadApps(context).filter { visible(it, hidden) }
             }
     }
 
@@ -120,8 +125,10 @@ fun AppsScreen(modifier: Modifier = Modifier) {
             AppTile(
                 app = app,
                 onOpen = { openApp(context, app) },
-                onAppInfo = { openAppInfo(context, app) },
-                onHide = {
+                allowMenu = onlyIds == null,
+                onAppInfo = { if (onlyIds == null) openAppInfo(context, app) },
+                onHide = hide@{
+                    if (onlyIds != null) return@hide
                     // It can be shown again in Settings > Home screen.
                     AppsTabSettings.setHidden(context, app, true)
                     apps = apps?.filter { it.id != app.id }
@@ -139,6 +146,7 @@ private fun AppTile(
     onOpen: () -> Unit,
     onAppInfo: () -> Unit,
     onHide: () -> Unit,
+    allowMenu: Boolean = true,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
 
@@ -149,7 +157,7 @@ private fun AppTile(
                     .fillMaxWidth()
                     .focusHighlight()
                     .clip(RoundedCornerShape(12.dp))
-                    .combinedClickable(onClick = onOpen, onLongClick = { menuOpen = true })
+                    .combinedClickable(onClick = onOpen, onLongClick = { if (allowMenu) menuOpen = true })
                     .padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

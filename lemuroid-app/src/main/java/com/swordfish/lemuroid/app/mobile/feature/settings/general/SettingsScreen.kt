@@ -139,6 +139,12 @@ private fun HomeScreenSettings(navController: NavController) {
             subtitle = { Text(text = stringResource(id = R.string.settings_description_kids_mode)) },
         )
         LaunchedEffect(kids.value) { if (kids.value) com.swordfish.lemuroid.app.shared.KidsMode.set(context, true) }
+        // The apps the kids' Apps tab may show (only while Lemuroid Plus is the home screen).
+        LemuroidSettingsMenuLink(
+            title = { Text(text = stringResource(id = R.string.settings_title_kids_apps)) },
+            subtitle = { Text(text = stringResource(id = R.string.settings_description_kids_apps)) },
+            onClick = { navController.navigateToRoute(MainRoute.SETTINGS_KIDS_APPS) },
+        )
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_use_as_home_screen)) },
             subtitle = {

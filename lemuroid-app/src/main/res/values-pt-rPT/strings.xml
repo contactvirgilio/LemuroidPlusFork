@@ -440,4 +440,7 @@
     <string name="kids_cancel">Cancelar</string>
     <string name="settings_title_kids_mode">Modo crianças</string>
     <string name="settings_description_kids_mode">Só um carrossel de jogos e um menu simples. Para sair, mantém o canto superior direito premido 3 segundos.</string>
+    <string name="settings_title_kids_apps">Crianças: apps permitidas</string>
+    <string name="settings_description_kids_apps">Apps que o separador Apps do modo crianças mostra, quando o Lemuroid Plus é o ecrã principal</string>
+    <string name="settings_description_kids_apps_screen">Só as apps ligadas aqui aparecem no modo crianças. Apps novas ficam escondidas até as adicionares.</string>
 </resources>

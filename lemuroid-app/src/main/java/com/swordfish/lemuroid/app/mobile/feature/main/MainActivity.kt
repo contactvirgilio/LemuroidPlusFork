@@ -503,6 +503,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     composable(MainRoute.SETTINGS_HIDDEN_APPS) {
                         HiddenAppsScreen(modifier = Modifier.padding(padding))
                     }
+                    composable(MainRoute.SETTINGS_KIDS_APPS) {
+                        HiddenAppsScreen(modifier = Modifier.padding(padding), kids = true)
+                    }
                 }
                     }
                 }

@@ -36,10 +36,15 @@ import kotlinx.coroutines.withContext
 
 /** Every app on the device with a switch to show or hide it in the Apps tab. */
 @Composable
-fun HiddenAppsScreen(modifier: Modifier = Modifier) {
+fun HiddenAppsScreen(
+    modifier: Modifier = Modifier,
+    // Kids mode's allowed apps (owner, 2026-12-20): the same list, but switches mean "allowed".
+    kids: Boolean = false,
+) {
     val context = LocalContext.current
     var apps by remember { mutableStateOf<List<LauncherApp>?>(null) }
     var hidden by remember { mutableStateOf(AppsTabSettings.hiddenApps(context)) }
+    var allowed by remember { mutableStateOf(com.swordfish.lemuroid.app.shared.KidsMode.allowedApps(context)) }
 
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) { loadApps(context) }
@@ -60,16 +65,21 @@ fun HiddenAppsScreen(modifier: Modifier = Modifier) {
         item {
             Text(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                text = stringResource(R.string.settings_description_hidden_apps_screen),
+                text = stringResource(if (kids) R.string.settings_description_kids_apps_screen else R.string.settings_description_hidden_apps_screen),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         items(current, key = { it.id }) { app ->
-            val shown = app.id !in hidden
+            val shown = if (kids) app.id in allowed else app.id !in hidden
             val toggle = {
-                AppsTabSettings.setHidden(context, app, shown)
-                hidden = AppsTabSettings.hiddenApps(context)
+                if (kids) {
+                    com.swordfish.lemuroid.app.shared.KidsMode.setAllowed(context, app.id, !shown)
+                    allowed = com.swordfish.lemuroid.app.shared.KidsMode.allowedApps(context)
+                } else {
+                    AppsTabSettings.setHidden(context, app, shown)
+                    hidden = AppsTabSettings.hiddenApps(context)
+                }
             }
             Row(
                 modifier =

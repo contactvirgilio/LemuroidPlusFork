@@ -121,6 +121,12 @@ enum class MainRoute(
         parent = SETTINGS,
         showBottomNavigation = false,
     ),
+    SETTINGS_KIDS_APPS(
+        route = "settings/kidsapps",
+        titleId = R.string.settings_title_kids_apps,
+        parent = SETTINGS,
+        showBottomNavigation = false,
+    ),
     ;
 
     val root = root()
