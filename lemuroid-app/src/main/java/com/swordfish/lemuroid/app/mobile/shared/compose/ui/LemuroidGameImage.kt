@@ -20,11 +20,19 @@ import androidx.compose.ui.graphics.FilterQuality
 import com.swordfish.lemuroid.app.shared.tiles.GameTileUtils
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
+/** True inside Kids mode: games drawn as cartridges and discs. */
+val LocalForceMediaView = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 fun LemuroidGameImage(
     modifier: Modifier = Modifier,
     game: Game,
 ) {
+    // Kids mode always shows cartridges and discs, whatever the game style (owner, 2026-12-20).
+    if (LocalForceMediaView.current) {
+        GameMediaImage(modifier = modifier.fillMaxWidth().aspectRatio(1.0f).padding(6.dp), game = game)
+        return
+    }
     // Screenshots style: a 4:3 picture with square corners; the game's screenshot whole (never
     // squished, black around it), or its normal tile until one is taken.
     if (rememberScreenshotStyle()) {

@@ -102,15 +102,21 @@ fun KidsHomeScreen(
                             fontSize = 18.sp,
                         )
                     else ->
-                        GameCarousel(
-                            count = list.size,
-                            gameAt = { list.getOrNull(it) },
-                            key = { list.getOrNull(it)?.id ?: it },
-                            // The app's carousel, a bit bigger (owner, 2026-12-20).
-                            maxItemSize = 280.dp,
-                            onClick = onPlay,
-                            onLongClick = {},
-                        )
+                        // Cartridges and discs whatever the game style; titles in light text.
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalForceMediaView provides true,
+                            androidx.compose.material3.LocalContentColor provides Color(0xFFEEEEEA),
+                        ) {
+                            GameCarousel(
+                                count = list.size,
+                                gameAt = { list.getOrNull(it) },
+                                key = { list.getOrNull(it)?.id ?: it },
+                                // The app's carousel, a bit bigger (owner, 2026-12-20).
+                                maxItemSize = 280.dp,
+                                onClick = onPlay,
+                                onLongClick = {},
+                            )
+                        }
                 }
             }
             if (!games.isNullOrEmpty()) {
