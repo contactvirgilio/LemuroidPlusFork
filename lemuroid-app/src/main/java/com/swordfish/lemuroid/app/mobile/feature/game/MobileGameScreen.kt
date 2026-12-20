@@ -416,9 +416,11 @@ private fun GameOverlayButtons(
     )
 
     // Every shortcut has to fit across the screen when shown: shrink them on narrow screens.
+    val kidsContext = androidx.compose.ui.platform.LocalContext.current
+    val kids = remember { com.swordfish.lemuroid.app.shared.KidsMode.isOn(kidsContext) }
     val count =
-        4 + (if (viewModel.areStatesSupported()) 1 else 0) + (if (viewModel.isFastForwardSupported()) 1 else 0) +
-            (if (viewModel.isScalingSupported()) 1 else 0)
+        (if (kids) 2 else 4) + (if (viewModel.areStatesSupported()) 1 else 0) + (if (viewModel.isFastForwardSupported()) 1 else 0) +
+            (if (viewModel.isScalingSupported() && !kids) 1 else 0)
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp - OVERLAY_SCREEN_MARGIN
     val gap = 8.dp
     val rowSize = minOf(OVERLAY_BUTTON_SIZE, (screenWidth - gap * (count - 1)) / count)
@@ -554,12 +556,17 @@ private fun GameOverlayButtons(
 
 @Composable
 private fun ShortcutButtons(viewModel: BaseGameScreenViewModel) {
-    // Picture
-    FilterButton(viewModel)
-    if (viewModel.isScalingSupported()) {
-        ScalingButton(viewModel)
+    // Kids mode: only save/load, fast forward, sound and the menu (owner, 2026-12-20).
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val kids = remember { com.swordfish.lemuroid.app.shared.KidsMode.isOn(context) }
+    if (!kids) {
+        // Picture
+        FilterButton(viewModel)
+        if (viewModel.isScalingSupported()) {
+            ScalingButton(viewModel)
+        }
+        ImmersiveButton(viewModel)
     }
-    ImmersiveButton(viewModel)
     // Play
     if (viewModel.areStatesSupported()) {
         StatesButton(viewModel)

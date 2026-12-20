@@ -209,6 +209,19 @@ fun GameMenuHomeScreen(
     // value and is saved at once; the game picks it up when the menu closes.
     entries += coreOptionEntries(gameMenuRequest)
 
+    // Kids mode: only Save, Load, Quit (and the disc change for multi-disc games) (owner, 2026-12-20).
+    val kidsContext = LocalContext.current
+    if (remember { com.swordfish.lemuroid.app.shared.KidsMode.isOn(kidsContext) }) {
+        val keep =
+            setOf(
+                stringResource(id = R.string.game_menu_save),
+                stringResource(id = R.string.game_menu_load),
+                stringResource(id = R.string.game_menu_quit),
+            )
+        val disk = stringResource(id = R.string.game_menu_change_disk_button)
+        entries.retainAll { it.label in keep || it.sublabel == disk }
+    }
+
     val firstTile = remember { FocusRequester() }
     val hasGamepad = LocalMenuHasGamepad.current
     LaunchedEffect(hasGamepad) {

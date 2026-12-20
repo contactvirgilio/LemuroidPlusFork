@@ -431,4 +431,13 @@
     <string name="game_switch_switch">Cambiar</string>
     <string name="game_switch_closing">Cerrando %1$s…</string>
     <string name="game_switch_unknown">El otro juego</string>
+    <string name="kids_greeting">¡Hola!</string>
+    <string name="kids_play">Jugar</string>
+    <string name="kids_empty">Aún no hay juegos</string>
+    <string name="kids_grownups">Solo adultos</string>
+    <string name="kids_question">¿Cuánto es %1$d × %2$d?</string>
+    <string name="kids_unlock_hint">La respuesta correcta abre la app completa</string>
+    <string name="kids_cancel">Cancelar</string>
+    <string name="settings_title_kids_mode">Modo niños</string>
+    <string name="settings_description_kids_mode">Solo un carrusel de juegos y un menú sencillo. Para salir, mantén pulsada la esquina superior derecha 3 segundos.</string>
 </resources>

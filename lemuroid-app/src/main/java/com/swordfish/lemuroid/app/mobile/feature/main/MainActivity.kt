@@ -168,10 +168,22 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
         NavigationSounds.preload(applicationContext)
 
+        com.swordfish.lemuroid.app.shared.KidsMode.isOn(applicationContext)
         setContent {
             val navController = rememberNavController()
+            // Kids mode (owner, 2026-12-20): only the kids' carousel until a grown-up unlocks.
+            val kids = com.swordfish.lemuroid.app.shared.KidsMode.state.collectAsState().value
             Box(modifier = Modifier.fillMaxSize()) {
-                MainScreen(navController)
+                if (kids) {
+                    AppTheme {
+                        com.swordfish.lemuroid.app.mobile.feature.kids.KidsHomeScreen(
+                            retrogradeDb = retrogradeDb,
+                            onPlay = { gameInteractor.onGamePlay(it) },
+                        )
+                    }
+                } else {
+                    MainScreen(navController)
+                }
                 CenterCardHost()
             }
         }

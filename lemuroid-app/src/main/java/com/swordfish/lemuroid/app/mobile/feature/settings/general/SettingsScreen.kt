@@ -17,6 +17,7 @@ import android.net.Uri
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -130,6 +131,14 @@ private fun HomeScreenSettings(navController: NavController) {
         icon = Icons.Outlined.Home,
     ) {
         AppIconPicker()
+        // Kids mode (owner, 2026-12-20): turning it on shows the kids' carousel at once.
+        val kids = booleanPreferenceState(com.swordfish.lemuroid.app.shared.KidsMode.KEY, false)
+        LemuroidSettingsSwitch(
+            state = kids,
+            title = { Text(text = stringResource(id = R.string.settings_title_kids_mode)) },
+            subtitle = { Text(text = stringResource(id = R.string.settings_description_kids_mode)) },
+        )
+        LaunchedEffect(kids.value) { if (kids.value) com.swordfish.lemuroid.app.shared.KidsMode.set(context, true) }
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_use_as_home_screen)) },
             subtitle = {
