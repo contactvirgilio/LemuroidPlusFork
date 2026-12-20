@@ -27,6 +27,9 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -135,7 +138,7 @@ fun KidsHomeScreen(
                     }
                 }
             }
-            androidx.compose.material3.NavigationBar(modifier = Modifier.fillMaxWidth()) {
+            NavigationBar(modifier = Modifier.fillMaxWidth()) {
                 val items =
                     buildList {
                         add(Triple(0, R.string.title_home, Icons.Filled.Home))
@@ -143,8 +146,8 @@ fun KidsHomeScreen(
                         if (showApps) add(Triple(2, R.string.title_apps, Icons.Filled.Apps))
                     }
                 items.forEach { (index, title, icon) ->
-                    androidx.compose.material3.NavigationBarItem(
-                        icon = { androidx.compose.material3.Icon(imageVector = icon, contentDescription = stringResource(title)) },
+                    NavigationBarItem(
+                        icon = { Icon(imageVector = icon, contentDescription = stringResource(title)) },
                         label = { Text(stringResource(title)) },
                         selected = tab == index,
                         onClick = { tab = index },
