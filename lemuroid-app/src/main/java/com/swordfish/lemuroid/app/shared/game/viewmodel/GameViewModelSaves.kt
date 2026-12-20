@@ -18,6 +18,7 @@ import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.GLRetroView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -77,6 +78,7 @@ class GameViewModelSaves(
                         restoreQuickSave(it)
                     }
 
+                if (loaded) watchForBlackScreen("slot ${if (index == GameMenuContract.AUTO_SLOT) "auto" else index.toString()}")
                 if (!loaded) {
                     sideEffects.showCard(
                         appContext.getString(R.string.game_card_load_title),
@@ -162,6 +164,7 @@ class GameViewModelSaves(
         try {
             retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
             if (restoreQuickSave(saveState)) {
+                watchForBlackScreen("resume")
                 // Just "Resuming" (owner, 2026-11-23).
                 sideEffects.showCard("", appContext.getString(R.string.game_card_auto_save_resumed))
             }
@@ -198,6 +201,58 @@ class GameViewModelSaves(
     private var lastRawFrame: Bitmap? = null
 
     /** Reads the game's own picture from the emulator (no filter). Null if the view isn't running. */
+    /**
+     * After a state load, checks the picture twice (2.5 s, then 3 s later). If both are black while
+     * the game runs, a black screen log is written to Lemuroid/logs (owner, 2026-12-20). Loading
+     * screens and fades can be black too, hence two looks.
+     */
+    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+    private fun watchForBlackScreen(source: String) {
+        kotlinx.coroutines.GlobalScope.launch(Dispatchers.Default) {
+            runCatching {
+                kotlinx.coroutines.delay(2_500)
+                val first = captureRawFrame() ?: return@launch
+                if (!isBlack(first)) return@launch
+                kotlinx.coroutines.delay(3_000)
+                val second = captureRawFrame() ?: return@launch
+                if (!isBlack(second)) return@launch
+                val variables =
+                    retroGameView.retroGameView?.getVariables().orEmpty()
+                        .filter { v ->
+                            val key = v.key.orEmpty()
+                            key.startsWith("lemuroidplus_") || key.contains("renderer", true) ||
+                                key.contains("vu1", true) || key.contains("hw_download", true) ||
+                                key.contains("upscale", true) || key.contains("resolution", true)
+                        }
+                        .map { "    ${it.key} = ${it.value}" }
+                val details =
+                    listOf(
+                        "Loaded: $source",
+                        "Core: ${systemCoreConfig.coreID.coreDisplayName}",
+                        "Picture: ${second.width}x${second.height}, black at 2.5 s and 5.5 s after loading",
+                        "Settings:",
+                    ) + variables
+                com.swordfish.lemuroid.app.shared.CrashLog.writeBlackScreen(appContext, details)
+                Timber.w("Black screen after loading ($source)")
+            }
+        }
+    }
+
+    /** True when every sampled pixel is (almost) black. */
+    private fun isBlack(frame: Bitmap): Boolean {
+        val steps = 24
+        for (y in 0 until steps) {
+            for (x in 0 until steps) {
+                val px = frame.getPixel(x * (frame.width - 1) / (steps - 1), y * (frame.height - 1) / (steps - 1))
+                val r = (px shr 16) and 0xFF
+                val g = (px shr 8) and 0xFF
+                val b = px and 0xFF
+                if (r > 12 || g > 12 || b > 12) return false
+            }
+        }
+        return true
+    }
+
     private suspend fun captureRawFrame(): Bitmap? {
         val gameView = retroGameView.retroGameView ?: return null
         val frame =

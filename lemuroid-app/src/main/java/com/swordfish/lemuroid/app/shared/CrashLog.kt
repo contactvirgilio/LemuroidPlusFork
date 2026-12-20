@@ -108,6 +108,40 @@ object CrashLog {
         save(context, name, text)
     }
 
+    /**
+     * The picture stayed black after a save state was loaded while the game kept running
+     * (owner, 2026-12-20: PS2 Xenosaga, SwanStation Quality). Writes blackscreen-<time>.txt with
+     * what was loaded and the game's recent log lines (the core's own messages included).
+     */
+    fun writeBlackScreen(
+        context: Context,
+        details: List<String>,
+    ) {
+        runCatching {
+            val now = Date()
+            val version =
+                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+            val text =
+                buildString {
+                    appendLine("Lemuroid Plus black screen log")
+                    appendLine("Time: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(now)}")
+                    appendLine("App: $version")
+                    appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                    appendLine("Where: the picture stayed black after loading a save state")
+                    currentGame?.let { appendLine("Game: $it") }
+                    details.forEach { appendLine(it) }
+                    val lines = runCatching { readLogcat().takeLast(500) }.getOrDefault(emptyList())
+                    if (lines.isNotEmpty()) {
+                        appendLine()
+                        appendLine("Recent log lines:")
+                        lines.forEach { appendLine(it) }
+                    }
+                }
+            val name = "blackscreen-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(now) + ".txt"
+            save(context, name, text)
+        }
+    }
+
     fun write(
         context: Context,
         error: Throwable,
