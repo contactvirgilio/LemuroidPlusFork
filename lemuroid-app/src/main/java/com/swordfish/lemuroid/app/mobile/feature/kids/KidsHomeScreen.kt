@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,8 +61,8 @@ private val KIDS_BACKGROUND = Color(0xFF131410)
 private const val UNLOCK_HOLD_MILLIS = 3_000
 
 /**
- * Kids mode home (owner's mock, 2026-12-20): a greeting, the app's game carousel a bit bigger, and
- * "(A) Play". Nothing else. A grown-up holds the top-right corner for 3 s and answers a question
+ * Kids mode home (owner, 2026-12-20): like opening "All systems", only the carousel (a bit bigger,
+ * always cartridges and discs). Nothing else. A grown-up holds the top-right corner for 3 s and answers a question
  * to get the full app back.
  */
 @Composable
@@ -84,65 +85,34 @@ fun KidsHomeScreen(
     BackHandler {}
 
     Box(modifier = Modifier.fillMaxSize().background(KIDS_BACKGROUND)) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 18.dp)) {
-            Text(
-                text = stringResource(R.string.kids_greeting),
-                color = Color(0xFFEEEEEA),
-                fontSize = 26.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
-            val list = games
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                when {
-                    list == null -> Unit
-                    list.isEmpty() ->
-                        Text(
-                            text = stringResource(R.string.kids_empty),
-                            color = Color(0xFF969892),
-                            fontSize = 18.sp,
-                        )
-                    else ->
-                        // Cartridges and discs whatever the game style; titles in light text.
-                        androidx.compose.runtime.CompositionLocalProvider(
-                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalForceMediaView provides true,
-                            androidx.compose.material3.LocalContentColor provides Color(0xFFEEEEEA),
-                        ) {
-                            GameCarousel(
-                                count = list.size,
-                                gameAt = { list.getOrNull(it) },
-                                key = { list.getOrNull(it)?.id ?: it },
-                                // The app's carousel, a bit bigger (owner, 2026-12-20).
-                                maxItemSize = 280.dp,
-                                onClick = onPlay,
-                                onLongClick = {},
-                            )
-                        }
-                }
-            }
-            if (!games.isNullOrEmpty()) {
-                Row(
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .clip(RoundedCornerShape(50))
-                            .background(KIDS_ACCENT)
-                            .padding(start = 10.dp, end = 26.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Box(
-                        modifier = Modifier.size(30.dp).clip(RoundedCornerShape(50)).background(KIDS_BACKGROUND),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("A", color = KIDS_ACCENT, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                    }
+        // Like opening "All systems" (owner, 2026-12-20): only the carousel, no greeting or Play label.
+        val list = games
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            when {
+                list == null -> Unit
+                list.isEmpty() ->
                     Text(
-                        text = stringResource(R.string.kids_play),
-                        color = KIDS_BACKGROUND,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        text = stringResource(R.string.kids_empty),
+                        color = Color(0xFF969892),
+                        fontSize = 18.sp,
                     )
-                }
+                else ->
+                    // Cartridges and discs whatever the game style; titles in light text.
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.LocalForceMediaView provides true,
+                        androidx.compose.material3.LocalContentColor provides Color(0xFFEEEEEA),
+                    ) {
+                        GameCarousel(
+                            modifier = Modifier.fillMaxSize().wrapContentHeight(),
+                            count = list.size,
+                            gameAt = { list.getOrNull(it) },
+                            key = { list.getOrNull(it)?.id ?: it },
+                            // The app's carousel, a bit bigger (owner, 2026-12-20).
+                            maxItemSize = 280.dp,
+                            onClick = onPlay,
+                            onLongClick = {},
+                        )
+                    }
             }
         }
 
