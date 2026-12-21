@@ -8,6 +8,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -153,7 +158,15 @@ fun PixelTabBar(
     }
 
     // With icons the tabs and the status fit one line everywhere, phones included.
-    Box(modifier = Modifier.fillMaxWidth().background(PixelBlack).padding(top = if (narrow) 6.dp else 10.dp, bottom = 4.dp)) {
+    // Kept clear of the camera cut-out and the status bar (owner, 2026-12-21).
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(PixelBlack)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .padding(top = if (narrow) 6.dp else 10.dp, bottom = 4.dp),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = if (narrow) 6.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,

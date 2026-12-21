@@ -371,6 +371,9 @@ fun PixelHeart(color: Color) {
     }
 }
 
+/** Shorter list rows (phones held upright). */
+private val LocalPixelCompact = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** A row of a Pixel list: a grey section title, or a game. */
 sealed class PixelEntry {
     data class Title(val text: String) : PixelEntry()
@@ -420,7 +423,7 @@ private fun PixelRow(
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { if (it.isFocused) onFocused() }
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = if (LocalPixelCompact.current) 6.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The chosen row's name scrolls when it's too long (owner, 2026-12-21).
@@ -440,7 +443,7 @@ private fun PixelRow(
 @Composable
 private fun PixelSectionTitle(text: String) {
     Text(
-        modifier = Modifier.padding(start = 26.dp, top = 14.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 26.dp, top = if (LocalPixelCompact.current) 8.dp else 14.dp, bottom = 4.dp),
         text = text.uppercase(),
         color = PIXEL_GREY,
         fontFamily = PixelFont,
@@ -463,9 +466,12 @@ private fun PixelPane(
                 preview(Modifier.weight(0.45f).fillMaxHeight().padding(16.dp))
             }
         } else {
+            // Phones (owner, 2026-12-21, option A): smaller picture, less gap, shorter rows.
             Column(modifier = Modifier.fillMaxSize()) {
-                preview(Modifier.fillMaxWidth().height(tall * 0.36f).padding(12.dp))
-                list(Modifier.fillMaxWidth().weight(1f))
+                preview(Modifier.fillMaxWidth().height(tall * 0.29f).padding(horizontal = 12.dp, vertical = 6.dp))
+                androidx.compose.runtime.CompositionLocalProvider(LocalPixelCompact provides true) {
+                    list(Modifier.fillMaxWidth().weight(1f))
+                }
             }
         }
     }
