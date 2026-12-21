@@ -453,4 +453,9 @@
         <item quantity="one">%d jogo</item>
         <item quantity="other">%d jogos</item>
     </plurals>
+    <string name="settings_title_tap_to_pause">Tocar para pausar</string>
+    <string name="settings_description_tap_to_pause">Toque na imagem do jogo para pausar; toque outra vez para continuar. Na DS e 3DS, o ecrã de cima.</string>
+    <string name="tap_pause_title">Em pausa</string>
+    <string name="tap_pause_hint">Toque para continuar</string>
+    <string name="pixel_just_now">Agora mesmo</string>
 </resources>

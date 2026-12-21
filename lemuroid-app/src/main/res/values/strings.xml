@@ -506,4 +506,9 @@
         <item quantity="one">%d game</item>
         <item quantity="other">%d games</item>
     </plurals>
+    <string name="settings_title_tap_to_pause">Tap to pause</string>
+    <string name="settings_description_tap_to_pause">Tap the game picture to pause; tap again to resume. On DS and 3DS, the top screen.</string>
+    <string name="tap_pause_title">Paused</string>
+    <string name="tap_pause_hint">Tap to resume</string>
+    <string name="pixel_just_now">Just now</string>
 </resources>

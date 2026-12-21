@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.shared.game
 
+import com.swordfish.lemuroid.lib.library.SystemID
 import android.content.Context
 import android.content.SharedPreferences
 import android.view.KeyEvent
@@ -354,6 +355,22 @@ class BaseGameScreenViewModel(
         gameView.frameSpeed = speed
         fastForwardSpeedState.value = speed
         applyAudio()
+    }
+
+    // Tap to pause (owner, 2026-12-21): see TapToPause.
+    val tapToPauseEnabled: Boolean = sharedPreferences.getBoolean(TapToPause.KEY, false)
+
+    /** DS and 3DS: only taps on the top half (the top screen) pause. */
+    val tapToPauseTopHalfOnly: Boolean = system.id == SystemID.NDS || system.id == SystemID.NINTENDO_3DS
+
+    private val tapPausedState = MutableStateFlow(false)
+
+    fun isTapPaused(): StateFlow<Boolean> = tapPausedState
+
+    fun setTapPaused(paused: Boolean) {
+        val view = retroGameView.retroGameView ?: return
+        view.setUserPaused(paused)
+        tapPausedState.value = view.userPaused
     }
 
     // The mute choice is remembered per game, so a game muted once starts muted next time.
@@ -865,6 +882,8 @@ class BaseGameScreenViewModel(
     override fun onPause(owner: LifecycleOwner) {
         super.onPause(owner)
         gameResumed = false
+        // The game view drops a tap pause when the app is paused (menu, Home); so does the card.
+        tapPausedState.value = false
     }
 
     init {

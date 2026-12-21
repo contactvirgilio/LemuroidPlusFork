@@ -553,7 +553,12 @@ private fun PixelGamePreview(
             runCatching { context.getString(GameSystem.findById(game.systemId).shortTitleResId) }.getOrDefault("")
         val played =
             game.lastPlayedAt?.let {
-                DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+                // Under a minute reads "Just now", not "0 minutes ago".
+                if (System.currentTimeMillis() - it < DateUtils.MINUTE_IN_MILLIS) {
+                    context.getString(R.string.pixel_just_now)
+                } else {
+                    DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+                }
             } ?: context.getString(R.string.text_style_never_played)
         Text(
             modifier = Modifier.padding(top = 4.dp),

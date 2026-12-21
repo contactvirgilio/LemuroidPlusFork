@@ -2289,10 +2289,10 @@ index e567388..8b715d2 100644
  
      void updateForegroundVertices();
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-index 7eb8602..a03290e 100644
+index 7eb8602..5e8091a 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-@@ -71,6 +71,21 @@ class GLRetroView(
+@@ -71,10 +71,44 @@ class GLRetroView(
          LibretroDroid.setViewportAlignment(value.value)
      }
  
@@ -2314,7 +2314,30 @@ index 7eb8602..a03290e 100644
      private val openGLESVersion: Int
  
      private var isGameLoaded = false
-@@ -220,6 +235,14 @@ class GLRetroView(
+     private var isEmulationReady = false
++
++    // Lemuroid Plus: tap-to-pause. The game stops (no frames, no sound) and the last picture stays on
++    // screen. Cleared whenever the app itself is paused (it resumes normally after that).
++    var userPaused = false
++        private set
++
++    fun setUserPaused(paused: Boolean) = catchExceptions {
++        if (userPaused == paused) return@catchExceptions
++        userPaused = paused
++        if (paused) {
++            isEmulationReady = false
++            renderMode = RENDERMODE_WHEN_DIRTY
++            LibretroDroid.pause()
++        } else {
++            LibretroDroid.resume()
++            renderMode = RENDERMODE_CONTINUOUSLY
++            isEmulationReady = true
++        }
++    }
+     private var isAborted = false
+ 
+     private val retroGLEventsSubject = MutableSharedFlow<GLRetroEvents>(1)
+@@ -220,6 +254,14 @@ class GLRetroView(
          return LibretroDroid.getVariables()
      }
  
@@ -2329,7 +2352,7 @@ index 7eb8602..a03290e 100644
      fun updateVariables(vararg variables: Variable) {
          variables.forEach {
              LibretroDroid.updateVariable(it)
-@@ -247,6 +270,36 @@ class GLRetroView(
+@@ -247,6 +289,36 @@ class GLRetroView(
          }
      }
  
@@ -2366,7 +2389,18 @@ index 7eb8602..a03290e 100644
      override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
          val mappedKey = GamepadsManager.getGamepadKeyEvent(keyCode)
          val port = (event?.device?.controllerNumber ?: 0) - 1
-@@ -413,6 +466,35 @@ class GLRetroView(
+@@ -309,6 +381,10 @@ class GLRetroView(
+ 
+         @OnLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+         private fun pause() = catchExceptions {
++            if (userPaused) {
++                userPaused = false
++                renderMode = RENDERMODE_CONTINUOUSLY
++            }
+             isEmulationReady = false
+             onPause()
+             LibretroDroid.pause()
+@@ -413,6 +489,35 @@ class GLRetroView(
              is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
              is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
              is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)

@@ -138,14 +138,59 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
     // time while playing. A touch counts if the controls report nothing shortly after it lands.
     var screenTouches by remember { mutableIntStateOf(0) }
     val touchScope = rememberCoroutineScope()
+    // Where the picture is, as fractions of the screen (shell skins, tap to pause).
+    val pictureRect = remember { mutableStateOf<RectF?>(null) }
     BoxWithConstraints(
         modifier =
             Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {
+                    // Tap to pause: a quick tap that lands on the picture and that the touch
+                    // controls and shortcuts didn't take (only watched, never taken).
+                    var tapDownAt = 0L
+                    var tapDown: androidx.compose.ui.geometry.Offset? = null
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (viewModel.tapToPauseEnabled) {
+                                if (event.changes.size == 1) {
+                                    val change = event.changes.first()
+                                    if (change.pressed && !change.previousPressed) {
+                                        tapDownAt = android.os.SystemClock.uptimeMillis()
+                                        tapDown = change.position
+                                    } else if (!change.pressed && change.previousPressed && tapDown != null) {
+                                        val start = tapDown!!
+                                        tapDown = null
+                                        val quick = android.os.SystemClock.uptimeMillis() - tapDownAt < TAP_PAUSE_MAX_MILLIS
+                                        val still = (change.position - start).getDistance() < TAP_PAUSE_SLOP_DP * density
+                                        val picture = pictureRect.value
+                                        val inPicture =
+                                            picture != null && size.width > 0 && size.height > 0 && run {
+                                                val fx = start.x / size.width
+                                                val fy = start.y / size.height
+                                                val bottom =
+                                                    if (viewModel.tapToPauseTopHalfOnly) {
+                                                        (picture.top + picture.bottom) / 2f
+                                                    } else {
+                                                        picture.bottom
+                                                    }
+                                                fx in picture.left..picture.right && fy in picture.top..bottom
+                                            }
+                                        val paused = viewModel.isTapPaused().value
+                                        if (quick && still && (inPicture || paused)) {
+                                            val downAt = tapDownAt
+                                            touchScope.launch {
+                                                delay(TOUCH_CONTROL_CHECK_MILLIS)
+                                                if (viewModel.lastTouchControlInputAt < downAt && ShortcutPress.lastAt < downAt) {
+                                                    viewModel.setTapPaused(!viewModel.isTapPaused().value)
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    tapDown = null
+                                }
+                            }
                             // Only touches in the top band of the screen (near the shortcuts) count.
                             val wakeLimit = size.height * TOUCH_WAKE_TOP_FRACTION
                             if (event.changes.any { it.pressed && !it.previousPressed && it.position.y < wakeLimit }) {
@@ -228,8 +273,6 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             val fullPos = fullScreenPosition.value
             val viewPos = viewportPosition.value
             val scaling = viewModel.getScaling().collectAsState().value
-            // Where the picture is, as fractions of the screen (for the shell skins).
-            val pictureRect = remember { mutableStateOf<RectF?>(null) }
             ShellSkinOverlay(look = viewModel.getLook().collectAsState().value, picture = pictureRect.value)
 
             val runtimeProfile = viewModel.getRuntimeProfile().collectAsState().value
@@ -330,6 +373,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 .value
 
         if (!isLoading) {
+            TapPausedOverlay(viewModel)
             // Pill dock (test, owner, 2026-12-17): top middle instead of top right.
             val pillContext = LocalContext.current
             val pillDock = remember { GameShortcutsSetting.isPill(pillContext) }
@@ -749,6 +793,23 @@ private fun MiniScreenIcon(
 }
 
 /** Card in the middle of the game after changing filter or scaling: number, name and position. */
+/** Tap to pause: the picture dims and a "Paused" card shows until the next tap. */
+@Composable
+private fun TapPausedOverlay(viewModel: BaseGameScreenViewModel) {
+    val paused = viewModel.isTapPaused().collectAsState().value
+    AnimatedVisibility(visible = paused, enter = fadeIn(), exit = fadeOut()) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            CenterCard(
+                title = stringResource(com.swordfish.lemuroid.R.string.tap_pause_title),
+                value = stringResource(com.swordfish.lemuroid.R.string.tap_pause_hint),
+            )
+        }
+    }
+}
+
 @Composable
 private fun GameOverlayCard(
     modifier: Modifier = Modifier,
@@ -967,6 +1028,8 @@ private const val OVERLAY_BUTTONS_IDLE_MILLIS = 4_000L
 
 /** Nested shortcuts (open grid, popped-out icons) stay a little longer before hiding (owner, 2026-12-08). */
 private const val NESTED_IDLE_MILLIS = 6_000L
+private const val TAP_PAUSE_MAX_MILLIS = 300L
+private const val TAP_PAUSE_SLOP_DP = 16f
 private const val TOUCH_CONTROL_CHECK_MILLIS = 80L
 private const val AUTO_SAVE_FLASH_MILLIS = 3_000L
 private const val AUTO_SAVE_PULSE_MILLIS = 500

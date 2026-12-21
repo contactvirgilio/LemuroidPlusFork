@@ -266,6 +266,12 @@ private fun InputSettings(navController: NavController) {
                     onClick = { navController.navigateToRoute(MainRoute.SETTINGS_SHORTCUTS) },
                 )
             }
+            // Tap the game picture to pause (owner, 2026-12-21); off by default.
+            LemuroidSettingsSwitch(
+                state = booleanPreferenceState(com.swordfish.lemuroid.app.shared.game.TapToPause.KEY, false),
+                title = { Text(text = stringResource(id = R.string.settings_title_tap_to_pause)) },
+                subtitle = { Text(text = stringResource(id = R.string.settings_description_tap_to_pause)) },
+            )
         }
     }
 }
