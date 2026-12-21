@@ -172,7 +172,7 @@ private val PIXEL_BLACK = Color(0xFF000000)
 private val PIXEL_WHITE = Color(0xFFF5F5F0)
 private val PIXEL_GREY = Color(0xFF7A7A76)
 
-/** A cartridge or disc picture pixelized in black and white: 48 pixels wide, 6 greys, hard edges. */
+/** A cartridge or disc picture pixelized in black and white: 80 pixels wide, 10 greys, hard edges. */
 /*
  * Cartridge colour in Pixel (owner, 2026-12-21, option A): the shell stays grey; a game's chosen
  * cartridge colour (the same one the Cartridges look uses) fills only the label area, in three
@@ -203,7 +203,8 @@ private object PixelCarts {
         style: CartridgeStyle?,
     ): Bitmap {
         val source = BitmapFactory.decodeResource(context.resources, res)
-        val width = 48
+        // 80 px (owner, 2026-12-21, was 48: too blocky on the RPC).
+        val width = 80
         val height = (source.height * width / source.width.toFloat()).toInt().coerceAtLeast(1)
         val small = Bitmap.createScaledBitmap(source, width, height, true)
         val pixels = IntArray(width * height)
@@ -220,9 +221,9 @@ private object PixelCarts {
             val g = (p shr 8) and 0xFF
             val b = p and 0xFF
             val luma = (0.299f * r + 0.587f * g + 0.114f * b) / 255f
-            val level = Math.round(luma * 5f).coerceIn(0, 5)
+            val level = Math.round(luma * 9f).coerceIn(0, 9)
             levels[i] = level
-            val grey = level * 51
+            val grey = level * 255 / 9
             pixels[i] = (0xFF shl 24) or (grey shl 16) or (grey shl 8) or grey
         }
         if (style != null) {
@@ -236,8 +237,8 @@ private object PixelCarts {
                         if (levels[i] < 0 || !inArea[i]) continue
                         val shade =
                             when {
-                                levels[i] <= 2 -> 0.55f
-                                levels[i] <= 3 -> 0.8f
+                                levels[i] <= 4 -> 0.55f
+                                levels[i] <= 6 -> 0.8f
                                 else -> 1f
                             }
                         var r = color.red * shade
@@ -278,7 +279,7 @@ private object PixelCarts {
             for (y in 1 until height - 1) {
                 for (x in 2..spine) {
                     val i = y * width + x
-                    if (levels[i] in 0..2) mask[i] = true
+                    if (levels[i] in 0..4) mask[i] = true
                 }
             }
         }
