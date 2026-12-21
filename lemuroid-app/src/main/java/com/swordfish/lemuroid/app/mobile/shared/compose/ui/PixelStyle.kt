@@ -496,9 +496,11 @@ fun PixelSystemsList(
                         contentScale = ContentScale.Fit,
                     )
                 }
-                Text(
+                // The picture says which system it is (owner, 2026-12-21); only "All systems",
+                // which has none, gets its name.
+                if (system == null) Text(
                     modifier = Modifier.padding(top = 10.dp),
-                    text = system?.getName(context) ?: allSystemsName.orEmpty(),
+                    text = allSystemsName.orEmpty(),
                     color = PIXEL_WHITE,
                     fontFamily = PixelFont,
                     fontSize = 24.sp,
