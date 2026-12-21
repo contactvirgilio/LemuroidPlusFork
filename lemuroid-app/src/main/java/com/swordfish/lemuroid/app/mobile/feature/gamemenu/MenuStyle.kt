@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,13 +48,23 @@ import com.swordfish.lemuroid.R
 
 /** Colors and shapes of the in-game menu, the same card style as the Tetris DX and DKC menus. */
 object MenuColors {
-    val Card = Color(0xFF0A0C0E).copy(alpha = 0.82f)
-    val Tile = Color(0xFF1E2226)
-    val TileBorder = Color(0x26FFFFFF)
+    /*
+     * Pixel style (owner, 2026-12-21, option A): same tiles, but black with grey outlines, a white
+     * frame round the card, white for the chosen tile and the pixel font (from LibraryTheme).
+     */
+    val pixel: Boolean get() = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled
+    val Card: Color get() = if (pixel) Color.Black else Color(0xFF0A0C0E).copy(alpha = 0.82f)
+    val Tile: Color get() = if (pixel) Color.Black else Color(0xFF1E2226)
+    val TileBorder: Color get() = if (pixel) Color(0xFF5A5A56) else Color(0x26FFFFFF)
     /** The selection colour chosen in Settings (pink by default); named Gold from when it was gold. */
-    val Gold: Color get() = com.swordfish.lemuroid.app.mobile.shared.compose.ui.SelectionStyle.color
-    val Title = Color(0xFF9AA4AD)
-    val Label = Color(0xFFC8CDD2)
+    val Gold: Color get() =
+        if (pixel) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
+        } else {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.SelectionStyle.color
+        }
+    val Title: Color get() = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey else Color(0xFF9AA4AD)
+    val Label: Color get() = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite else Color(0xFFC8CDD2)
 }
 
 /** True when a gamepad is connected, so the menu shows its button hints and starts with focus. */
@@ -88,6 +99,13 @@ fun MenuCard(
                     .width(cardWidth)
                     .height(cardHeight)
                     .background(MenuColors.Card)
+                    .then(
+                        if (MenuColors.pixel) {
+                            Modifier.border(3.dp, com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite)
+                        } else {
+                            Modifier
+                        },
+                    )
                     // Taps on the card itself must not close the menu.
                     .pointerInput(Unit) { detectTapGestures { } },
         ) {
@@ -137,6 +155,22 @@ fun MenuTile(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    // Pixel: rounded tiles, the chosen one filled white (no pulsing outline, no group strip).
+    if (MenuColors.pixel) {
+        val pixelShape = RoundedCornerShape(8.dp)
+        Box(
+            modifier =
+                modifier
+                    .clip(pixelShape)
+                    .background(if (focused) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite else MenuColors.Tile)
+                    .border(BorderStroke(2.dp, if (focused) Color.Transparent else MenuColors.TileBorder), pixelShape)
+                    .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            content(focused)
+        }
+        return
+    }
     Box(
         modifier =
             modifier
@@ -170,7 +204,14 @@ fun MenuTileLabel(
     sublabel: String? = null,
     active: Boolean = false,
 ) {
-    val tint = if (active) MenuColors.Gold else if (focused) Color.White else MenuColors.Label
+    val tint =
+        when {
+            // Pixel: black on the white chosen tile.
+            MenuColors.pixel && focused -> Color.Black
+            active -> MenuColors.Gold
+            focused -> Color.White
+            else -> MenuColors.Label
+        }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),

@@ -190,7 +190,8 @@ class GameMenuActivity : RetrogradeComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun GameMenuScreen(gameMenuRequest: GameMenuRequest) {
-        AppTheme {
+        // Pixel style: the menu takes the pixel font too (owner, 2026-12-21).
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.LibraryTheme {
             val navController = rememberNavController()
             val navBackStackEntry = navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry.value?.destination
