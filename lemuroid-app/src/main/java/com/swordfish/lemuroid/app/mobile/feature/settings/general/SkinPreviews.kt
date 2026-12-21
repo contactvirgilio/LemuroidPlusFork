@@ -243,6 +243,12 @@ fun LibraryLookPicker(
                 selected = pixelFont,
                 onPick = onPixelFont,
                 optionFonts = families,
+                // Each name at its own font's size (the theme already scales for the chosen one),
+                // so Press Start fits its button.
+                optionScales =
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.scales.map {
+                        it / com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.scales[pixelFont]
+                    },
             )
             // Test (owner, 2026-12-21): cartridge pixel size, 64 or 80 px.
             PickerRow(
@@ -281,6 +287,7 @@ private fun PickerRow(
     perRow: Int = options.size,
     enabled: Boolean = true,
     optionFonts: List<androidx.compose.ui.text.font.FontFamily?>? = null,
+    optionScales: List<Float>? = null,
 ) {
     Text(
         modifier = Modifier.padding(top = 14.dp, bottom = 6.dp).alpha(if (enabled) 1f else 0.4f),
@@ -309,6 +316,7 @@ private fun PickerRow(
                     text = label,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = optionFonts?.getOrNull(index),
+                    fontSize = MaterialTheme.typography.bodySmall.fontSize * (optionScales?.getOrNull(index) ?: 1f),
                     color = if (on) TEAL else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
