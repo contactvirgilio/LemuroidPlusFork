@@ -215,6 +215,7 @@ private fun PixelPane(
     preview: @Composable (Modifier) -> Unit,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize().background(PIXEL_BLACK)) {
+        val tall = maxHeight
         if (maxWidth > maxHeight) {
             Row(modifier = Modifier.fillMaxSize()) {
                 list(Modifier.weight(0.55f).fillMaxHeight())
@@ -222,7 +223,7 @@ private fun PixelPane(
             }
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
-                preview(Modifier.fillMaxWidth().height(maxHeight * 0.36f).padding(12.dp))
+                preview(Modifier.fillMaxWidth().height(tall * 0.36f).padding(12.dp))
                 list(Modifier.fillMaxWidth().weight(1f))
             }
         }
