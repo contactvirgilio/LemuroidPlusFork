@@ -68,7 +68,8 @@ fun rememberVerticalBar(): Boolean {
         preferences.registerOnSharedPreferenceChangeListener(listener)
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    return vertical
+    // The Pixel frontend uses the whole screen, never the vertical bar (owner, 2026-12-21).
+    return vertical && !com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
 }
 
 private fun readVerticalBar(context: Context): Boolean =

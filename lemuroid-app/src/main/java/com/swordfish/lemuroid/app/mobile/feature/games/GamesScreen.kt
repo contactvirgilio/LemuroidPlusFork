@@ -68,6 +68,7 @@ fun GamesLayout(
             gameAt = { if (it < games.itemCount) games[it] else null },
             onGameClick = onGameClick,
             onGameLongClick = onGameLongClick,
+            onGameFavoriteToggle = onGameFavoriteToggle,
         )
         return
     }

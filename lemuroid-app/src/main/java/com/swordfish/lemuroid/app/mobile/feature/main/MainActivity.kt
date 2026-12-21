@@ -105,6 +105,18 @@ import javax.inject.Inject
 @OptIn(DelicateCoroutinesApi::class)
 class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Pixel frontend: L1 / R1 move between the tabs, wherever the focus is (owner, 2026-12-21).
+        val shoulder =
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_BUTTON_L1 -> -1
+                KeyEvent.KEYCODE_BUTTON_R1 -> 1
+                else -> 0
+            }
+        val onShoulder = PixelShoulders.onShoulder
+        if (shoulder != 0 && onShoulder != null) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) onShoulder(shoulder)
+            return true
+        }
         val handled = super.dispatchKeyEvent(event)
         NavigationSounds.onKeyEvent(this, event, handled)
         return handled
@@ -237,7 +249,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun MainScreen(navController: NavHostController) {
-        AppTheme {
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.LibraryTheme {
             val navBackStackEntry = navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry.value?.destination
             val currentRoute =
@@ -282,14 +294,19 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
             // Vertical layout: one bar on the left for the main pages. The top bar stays on Search (it
             // holds the search box) and on the inner pages (title and back button).
-            val railVisible = rememberVerticalBar() && currentRoute.showBottomNavigation
+            // Pixel frontend (owner, 2026-12-21): pixel tabs on top and button hints below, on every
+            // screen shape, so no vertical bar and no Material bars.
+            val pixel = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
+            val railVisible = !pixel && rememberVerticalBar() && currentRoute.showBottomNavigation
             // 4:3 screens (RPC): no top bar on the main pages either way; Settings sits in the bar.
             val fourThree = remember { GameShortcutsSetting.defaultNested(applicationContext) }
-            val noTopBar = (railVisible || fourThree) && currentRoute.showBottomNavigation
+            val noTopBar = !pixel && (railVisible || fourThree) && currentRoute.showBottomNavigation
 
             Scaffold(
                 topBar = {
-                    if (!noTopBar || currentRoute == MainRoute.SEARCH) {
+                    if (pixel && currentRoute.showBottomNavigation) {
+                        PixelTabBar(currentRoute, navController)
+                    } else if (!noTopBar || currentRoute == MainRoute.SEARCH) {
                         MainTopBar(
                             currentRoute = currentRoute,
                             navController = navController,
@@ -299,7 +316,13 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                         )
                     }
                 },
-                bottomBar = { if (!railVisible) MainNavigationBar(currentRoute, navController) },
+                bottomBar = {
+                    if (pixel) {
+                        if (currentRoute.showBottomNavigation) PixelHints(currentRoute)
+                    } else if (!railVisible) {
+                        MainNavigationBar(currentRoute, navController)
+                    }
+                },
             ) { padding ->
                 Row(
                     modifier =
@@ -377,6 +400,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                             onGameLongClick = onGameLongClick,
                             onGameFavoriteToggle = onGameFavoriteToggle,
                             onResetSearchQuery = { mainViewModel.changeQueryString("") },
+                            onQueryChange = { mainViewModel.changeQueryString(it) },
                         )
                     }
                     composable(MainRoute.SYSTEMS) {

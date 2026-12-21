@@ -6,6 +6,23 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.text.format.DateUtils
 import androidx.compose.foundation.Canvas
+import android.view.KeyEvent
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import com.swordfish.lemuroid.lib.library.GameSystem
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -159,7 +176,7 @@ private fun PixelCart(
 
 /** A small pixel heart for favourites. */
 @Composable
-private fun PixelHeart(color: Color) {
+fun PixelHeart(color: Color) {
     val rows = listOf("01100110", "11111111", "11111111", "01111110", "00111100", "00011000")
     Canvas(modifier = Modifier.size(width = 16.dp, height = 12.dp)) {
         val cell = size.width / 8f
@@ -171,6 +188,13 @@ private fun PixelHeart(color: Color) {
     }
 }
 
+/** A row of a Pixel list: a grey section title, or a game. */
+sealed class PixelEntry {
+    data class Title(val text: String) : PixelEntry()
+
+    data class Item(val game: Game) : PixelEntry()
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PixelRow(
@@ -179,6 +203,8 @@ private fun PixelRow(
     onFocused: () -> Unit,
     onClick: () -> Unit,
     onLongClick: () -> Unit = {},
+    onFavorite: (() -> Unit)? = null,
+    focusRequester: FocusRequester? = null,
     trailing: @Composable (Color) -> Unit = {},
 ) {
     val color = if (selected) PIXEL_BLACK else PIXEL_WHITE
@@ -189,6 +215,26 @@ private fun PixelRow(
                 .padding(horizontal = 12.dp, vertical = 2.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(if (selected) PIXEL_WHITE else Color.Transparent)
+                // Buttons: A opens, Y favourite, X options (as a long press).
+                .onPreviewKeyEvent { event ->
+                    if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+                    when (event.nativeKeyEvent.keyCode) {
+                        KeyEvent.KEYCODE_BUTTON_A -> {
+                            onClick()
+                            true
+                        }
+                        KeyEvent.KEYCODE_BUTTON_Y -> {
+                            onFavorite?.invoke()
+                            onFavorite != null
+                        }
+                        KeyEvent.KEYCODE_BUTTON_X -> {
+                            onLongClick()
+                            true
+                        }
+                        else -> false
+                    }
+                }
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .onFocusChanged { if (it.isFocused) onFocused() }
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -205,6 +251,17 @@ private fun PixelRow(
         )
         trailing(color)
     }
+}
+
+@Composable
+private fun PixelSectionTitle(text: String) {
+    Text(
+        modifier = Modifier.padding(start = 26.dp, top = 14.dp, bottom = 4.dp),
+        text = text.uppercase(),
+        color = PIXEL_GREY,
+        fontFamily = PixelFont,
+        fontSize = 13.sp,
+    )
 }
 
 /** List on one side, the chosen item's picture on the other (on top when the screen is tall). */
@@ -230,6 +287,110 @@ private fun PixelPane(
     }
 }
 
+/** Takes the keyboard / gamepad focus to the chosen row once the list has rows. */
+@Composable
+private fun rememberInitialFocus(hasRows: Boolean): FocusRequester {
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(hasRows) {
+        if (!hasRows) return@LaunchedEffect
+        delay(120)
+        runCatching { requester.requestFocus() }
+    }
+    return requester
+}
+
+/** Games (with optional section titles) in the Pixel style: list plus the chosen game's cartridge. */
+@Composable
+fun PixelGameEntries(
+    modifier: Modifier = Modifier,
+    count: Int,
+    entryAt: (Int) -> PixelEntry?,
+    onGameClick: (Game) -> Unit,
+    onGameLongClick: (Game) -> Unit,
+    onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
+) {
+    var chosen by remember { mutableIntStateOf(-1) }
+    // Until something is chosen, the first game (skipping titles) is.
+    val selected =
+        if (chosen in 0 until count && entryAt(chosen) is PixelEntry.Item) {
+            chosen
+        } else {
+            (0 until minOf(count, 8)).firstOrNull { entryAt(it) is PixelEntry.Item } ?: -1
+        }
+    val requester = rememberInitialFocus(count > 0)
+    val state = rememberLazyListState()
+    PixelPane(
+        modifier = modifier,
+        list = { listModifier ->
+            LazyColumn(modifier = listModifier, state = state, contentPadding = PaddingValues(vertical = 6.dp)) {
+                items(count) { index ->
+                    when (val entry = entryAt(index)) {
+                        null -> Box(modifier = Modifier.height(46.dp))
+                        is PixelEntry.Title -> PixelSectionTitle(entry.text)
+                        is PixelEntry.Item -> {
+                            val game = entry.game
+                            PixelRow(
+                                text = game.displayName(),
+                                selected = index == selected,
+                                onFocused = { chosen = index },
+                                onClick = { if (index == selected) onGameClick(game) else chosen = index },
+                                onLongClick = { onGameLongClick(game) },
+                                onFavorite = onGameFavoriteToggle?.let { toggle -> { toggle(game, !game.isFavorite) } },
+                                focusRequester = if (index == selected) requester else null,
+                                trailing = { color -> if (game.isFavorite) PixelHeart(color) },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        preview = { previewModifier ->
+            val game = (if (selected >= 0) entryAt(selected) as? PixelEntry.Item else null)?.game
+            PixelGamePreview(previewModifier, game)
+        },
+    )
+}
+
+@Composable
+private fun PixelGamePreview(
+    modifier: Modifier,
+    game: Game?,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (game == null) return@Column
+        PixelCart(modifier = Modifier.weight(1f, fill = false).fillMaxWidth(), game = game)
+        Text(
+            modifier = Modifier.padding(top = 10.dp),
+            text = game.displayName(),
+            color = PIXEL_WHITE,
+            fontFamily = PixelFont,
+            fontSize = 20.sp,
+            maxLines = 2,
+            textAlign = TextAlign.Center,
+            overflow = TextOverflow.Ellipsis,
+        )
+        val context = LocalContext.current
+        val system =
+            runCatching { context.getString(GameSystem.findById(game.systemId).shortTitleResId) }.getOrDefault("")
+        val played =
+            game.lastPlayedAt?.let {
+                DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+            } ?: context.getString(R.string.text_style_never_played)
+        Text(
+            modifier = Modifier.padding(top = 4.dp),
+            text = listOf(system, played).filter { it.isNotEmpty() }.joinToString(" · "),
+            color = PIXEL_GREY,
+            fontFamily = PixelFont,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
 /** A system's (or all systems') games in the Pixel style. */
 @Composable
 fun PixelGamesList(
@@ -238,55 +399,40 @@ fun PixelGamesList(
     gameAt: (Int) -> Game?,
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
+    onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
 ) {
-    var selected by remember { mutableIntStateOf(0) }
-    val state = rememberLazyListState()
-    PixelPane(
+    PixelGameEntries(
         modifier = modifier,
-        list = { listModifier ->
-            LazyColumn(modifier = listModifier, state = state) {
-                items(count) { index ->
-                    val game = gameAt(index) ?: return@items
-                    PixelRow(
-                        text = game.displayName(),
-                        selected = index == selected,
-                        onFocused = { selected = index },
-                        onClick = { if (index == selected) onGameClick(game) else selected = index },
-                        onLongClick = { onGameLongClick(game) },
-                        trailing = { color -> if (game.isFavorite) PixelHeart(color) },
-                    )
-                }
+        count = count,
+        entryAt = { index -> gameAt(index)?.let { PixelEntry.Item(it) } },
+        onGameClick = onGameClick,
+        onGameLongClick = onGameLongClick,
+        onGameFavoriteToggle = onGameFavoriteToggle,
+    )
+}
+
+/** Sections (Home: Recent, Discover) as one Pixel list with grey titles. */
+@Composable
+fun PixelSections(
+    modifier: Modifier = Modifier,
+    sections: List<Pair<String, List<Game>>>,
+    onGameClick: (Game) -> Unit,
+    onGameLongClick: (Game) -> Unit,
+    onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
+) {
+    val entries =
+        remember(sections) {
+            sections.filter { it.second.isNotEmpty() }.flatMap { (title, games) ->
+                listOf<PixelEntry>(PixelEntry.Title(title)) + games.map { PixelEntry.Item(it) }
             }
-        },
-        preview = { previewModifier ->
-            val game = if (selected < count) gameAt(selected) else null
-            Column(modifier = previewModifier, horizontalAlignment = Alignment.CenterHorizontally) {
-                if (game != null) {
-                    PixelCart(modifier = Modifier.weight(1f).fillMaxWidth(), game = game)
-                    Text(
-                        modifier = Modifier.padding(top = 10.dp),
-                        text = game.displayName(),
-                        color = PIXEL_WHITE,
-                        fontFamily = PixelFont,
-                        fontSize = 20.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    val context = LocalContext.current
-                    val played =
-                        game.lastPlayedAt?.let {
-                            DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
-                        } ?: context.getString(R.string.text_style_never_played)
-                    Text(
-                        modifier = Modifier.padding(top = 4.dp),
-                        text = played,
-                        color = PIXEL_GREY,
-                        fontFamily = PixelFont,
-                        fontSize = 14.sp,
-                    )
-                }
-            }
-        },
+        }
+    PixelGameEntries(
+        modifier = modifier,
+        count = entries.size,
+        entryAt = { entries.getOrNull(it) },
+        onGameClick = onGameClick,
+        onGameLongClick = onGameLongClick,
+        onGameFavoriteToggle = onGameFavoriteToggle,
     )
 }
 
@@ -303,10 +449,11 @@ fun PixelSystemsList(
     // Row 0 is "All systems" when shown.
     val offset = if (allSystemsName != null) 1 else 0
     var selected by remember { mutableIntStateOf(0) }
+    val requester = rememberInitialFocus(systems.isNotEmpty())
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
-            LazyColumn(modifier = listModifier) {
+            LazyColumn(modifier = listModifier, contentPadding = PaddingValues(vertical = 6.dp)) {
                 if (allSystemsName != null) {
                     item {
                         PixelRow(
@@ -314,6 +461,7 @@ fun PixelSystemsList(
                             selected = selected == 0,
                             onFocused = { selected = 0 },
                             onClick = { if (selected == 0) onAllSystemsClick() else selected = 0 },
+                            focusRequester = if (selected == 0) requester else null,
                             trailing = { color -> PixelCount(systems.sumOf { it.count }, color) },
                         )
                     }
@@ -326,6 +474,7 @@ fun PixelSystemsList(
                         selected = selected == index,
                         onFocused = { selected = index },
                         onClick = { if (selected == index) onSystemClick(system) else selected = index },
+                        focusRequester = if (selected == index) requester else null,
                         trailing = { color -> PixelCount(system.count, color) },
                     )
                 }
@@ -336,7 +485,7 @@ fun PixelSystemsList(
             Column(
                 modifier = previewModifier,
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                verticalArrangement = Arrangement.Center,
             ) {
                 if (system != null) {
                     Image(
@@ -352,6 +501,7 @@ fun PixelSystemsList(
                     color = PIXEL_WHITE,
                     fontFamily = PixelFont,
                     fontSize = 24.sp,
+                    textAlign = TextAlign.Center,
                 )
                 val count = system?.count ?: systems.sumOf { it.count }
                 Text(
@@ -378,3 +528,165 @@ private fun PixelCount(
         fontSize = 15.sp,
     )
 }
+
+/** The Pixel search box: white outline, pixel font, block cursor. */
+@Composable
+fun PixelSearchField(
+    modifier: Modifier = Modifier,
+    query: String,
+    onQueryChange: (String) -> Unit,
+) {
+    androidx.compose.foundation.text.BasicTextField(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .border(2.dp, PIXEL_WHITE, RoundedCornerShape(6.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = TextStyle(color = PIXEL_WHITE, fontFamily = PixelFont, fontSize = 20.sp),
+        cursorBrush = SolidColor(PIXEL_WHITE),
+        decorationBox = { inner ->
+            Box {
+                if (query.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.title_search),
+                        color = PIXEL_GREY,
+                        fontFamily = PixelFont,
+                        fontSize = 20.sp,
+                    )
+                }
+                inner()
+            }
+        },
+    )
+}
+
+/** A grey line in the middle of an empty Pixel page. */
+@Composable
+fun PixelMessage(
+    modifier: Modifier = Modifier,
+    text: String,
+) {
+    Box(modifier = modifier.fillMaxSize().background(PIXEL_BLACK), contentAlignment = Alignment.Center) {
+        Text(text = text, color = PIXEL_GREY, fontFamily = PixelFont, fontSize = 16.sp, textAlign = TextAlign.Center)
+    }
+}
+
+/*
+ * Pixel frontend theme (owner, 2026-12-21): with the Pixel style on, the library (and its
+ * Settings, Activity and Apps pages) is black and white in the pixel font, so it reads as its
+ * own frontend. Games and their menu keep the normal theme.
+ */
+private val PixelColors =
+    darkColorScheme(
+        primary = PIXEL_WHITE,
+        onPrimary = PIXEL_BLACK,
+        primaryContainer = Color(0xFF2A2A28),
+        onPrimaryContainer = PIXEL_WHITE,
+        inversePrimary = PIXEL_BLACK,
+        secondary = PIXEL_WHITE,
+        onSecondary = PIXEL_BLACK,
+        secondaryContainer = PIXEL_WHITE,
+        onSecondaryContainer = PIXEL_BLACK,
+        tertiary = PIXEL_WHITE,
+        onTertiary = PIXEL_BLACK,
+        tertiaryContainer = Color(0xFF2A2A28),
+        onTertiaryContainer = PIXEL_WHITE,
+        background = PIXEL_BLACK,
+        onBackground = PIXEL_WHITE,
+        surface = PIXEL_BLACK,
+        onSurface = PIXEL_WHITE,
+        surfaceVariant = Color(0xFF1C1C1A),
+        onSurfaceVariant = Color(0xFFB4B4AE),
+        surfaceTint = Color.Transparent,
+        inverseSurface = PIXEL_WHITE,
+        inverseOnSurface = PIXEL_BLACK,
+        outline = Color(0xFF6A6A66),
+        outlineVariant = Color(0xFF333331),
+        surfaceBright = Color(0xFF2A2A28),
+        surfaceDim = PIXEL_BLACK,
+        surfaceContainerLowest = PIXEL_BLACK,
+        surfaceContainerLow = Color(0xFF0E0E0D),
+        surfaceContainer = Color(0xFF141413),
+        surfaceContainerHigh = Color(0xFF1C1C1A),
+        surfaceContainerHighest = Color(0xFF252523),
+    )
+
+private fun pixelTypography(): Typography {
+    val t = Typography()
+
+    fun p(style: TextStyle) = style.copy(fontFamily = PixelFont)
+    return Typography(
+        displayLarge = p(t.displayLarge),
+        displayMedium = p(t.displayMedium),
+        displaySmall = p(t.displaySmall),
+        headlineLarge = p(t.headlineLarge),
+        headlineMedium = p(t.headlineMedium),
+        headlineSmall = p(t.headlineSmall),
+        titleLarge = p(t.titleLarge),
+        titleMedium = p(t.titleMedium),
+        titleSmall = p(t.titleSmall),
+        bodyLarge = p(t.bodyLarge),
+        bodyMedium = p(t.bodyMedium),
+        bodySmall = p(t.bodySmall),
+        labelLarge = p(t.labelLarge),
+        labelMedium = p(t.labelMedium),
+        labelSmall = p(t.labelSmall),
+    )
+}
+
+private val PixelTypography by lazy { pixelTypography() }
+
+/** The library's theme: Pixel when that style is on, the normal one otherwise. */
+@Composable
+fun LibraryTheme(content: @Composable () -> Unit) {
+    if (rememberPixelStyle()) {
+        MaterialTheme(colorScheme = PixelColors, typography = PixelTypography, content = content)
+    } else {
+        AppTheme(content = content)
+    }
+}
+
+/** Pixel battery: outline, nub, and four blocks for the charge. */
+@Composable
+fun PixelBattery(
+    level: Int,
+    charging: Boolean,
+) {
+    Canvas(modifier = Modifier.size(width = 26.dp, height = 13.dp)) {
+        val u = size.height / 13f
+        val w = size.width - 3 * u
+        drawRect(PIXEL_WHITE, Offset(0f, 0f), Size(w, 2 * u))
+        drawRect(PIXEL_WHITE, Offset(0f, size.height - 2 * u), Size(w, 2 * u))
+        drawRect(PIXEL_WHITE, Offset(0f, 0f), Size(2 * u, size.height))
+        drawRect(PIXEL_WHITE, Offset(w - 2 * u, 0f), Size(2 * u, size.height))
+        drawRect(PIXEL_WHITE, Offset(w, 4 * u), Size(3 * u, 5 * u))
+        val blocks = if (charging) 4 else ((level + 12) / 25).coerceIn(0, 4)
+        val inner = w - 6 * u
+        val block = (inner - 3 * u) / 4f
+        repeat(blocks) { i ->
+            drawRect(PIXEL_WHITE, Offset(3 * u + i * (block + u), 3 * u), Size(block, size.height - 6 * u))
+        }
+    }
+}
+
+/** A small pixel gear for Settings. */
+@Composable
+fun PixelGear(color: Color = PIXEL_WHITE) {
+    val rows = listOf("00011000", "01111110", "01100110", "11100111", "11100111", "01100110", "01111110", "00011000")
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val cell = size.width / 8f
+        rows.forEachIndexed { y, row ->
+            row.forEachIndexed { x, c ->
+                if (c == '1') drawRect(color, Offset(x * cell, y * cell), Size(cell, cell))
+            }
+        }
+    }
+}
+
+val PixelWhite get() = PIXEL_WHITE
+val PixelBlack get() = PIXEL_BLACK
+val PixelGrey get() = PIXEL_GREY

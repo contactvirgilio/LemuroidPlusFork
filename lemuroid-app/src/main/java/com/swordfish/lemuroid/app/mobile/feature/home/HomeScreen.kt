@@ -101,6 +101,47 @@ private fun HomeScreen(
     onSetDirectoryClicked: () -> Unit,
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
 ) {
+    // Pixel frontend (owner, 2026-12-21): Recent and Discover as one Pixel list with grey titles,
+    // the chosen game's cartridge beside it. The notices (no games, permissions) stay above.
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+        androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxSize()) {
+            if (state.showNoNotificationPermissionCard) {
+                HomeNotification(
+                    titleId = R.string.home_notification_title,
+                    messageId = R.string.home_notification_message,
+                    actionId = R.string.home_notification_action,
+                    onAction = onEnableNotificationsClicked,
+                )
+            }
+            if (state.showNoGamesCard) {
+                HomeNotification(
+                    titleId = R.string.home_empty_title,
+                    messageId = R.string.home_empty_message,
+                    actionId = R.string.home_empty_action,
+                    onAction = onSetDirectoryClicked,
+                    enabled = !state.indexInProgress,
+                )
+            }
+            if (state.showNoMicrophonePermissionCard) {
+                HomeNotification(
+                    titleId = R.string.home_microphone_title,
+                    messageId = R.string.home_microphone_message,
+                    actionId = R.string.home_microphone_action,
+                    onAction = onEnableMicrophoneClicked,
+                )
+            }
+            val recent = stringResource(R.string.recent)
+            val discover = stringResource(R.string.discover)
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelSections(
+                modifier = Modifier.weight(1f),
+                sections = listOf(recent to state.recentGames, discover to state.discoveryGames),
+                onGameClick = onGameClicked,
+                onGameLongClick = onGameLongClick,
+                onGameFavoriteToggle = onGameFavoriteToggle,
+            )
+        }
+        return
+    }
     // Home has the same four layouts as a system's games, remembered on its own (owner, 2026-12-14).
     // The Text style is always a list of text rows with system tags (owner, 2026-12-18).
     val textStyle = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberTextStyle()

@@ -296,7 +296,10 @@ private fun InGameLookSettings() {
         val padOutline = booleanPreferenceState(PadSkinSetting.KEY, true)
         PadSkinPicker(outline = padOutline.value, onPick = { padOutline.value = it })
         // Vertical bar: only on 4:3-ish screens like the Retroid Pocket Classic.
-        if (GameShortcutsSetting.defaultNested(LocalContext.current)) {
+        // Not with the Pixel style, which always uses the whole screen (owner, 2026-12-21).
+        if (GameShortcutsSetting.defaultNested(LocalContext.current) &&
+            !com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
+        ) {
             LemuroidSettingsSwitch(
                 state = booleanPreferenceState(VERTICAL_BAR_KEY, false),
                 title = { Text(text = stringResource(id = R.string.settings_title_vertical_bar)) },

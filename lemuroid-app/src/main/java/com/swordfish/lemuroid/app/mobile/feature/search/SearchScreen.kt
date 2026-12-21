@@ -32,6 +32,7 @@ fun SearchScreen(
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
     onResetSearchQuery: () -> Unit,
+    onQueryChange: (String) -> Unit = {},
 ) {
     val searchState = viewModel.searchState.collectAsState(SearchViewModel.UIState.Idle)
     val searchGames = viewModel.searchResults.collectAsLazyPagingItems()
@@ -42,6 +43,36 @@ fun SearchScreen(
 
     LaunchedEffect(key1 = searchQuery) {
         viewModel.queryString.value = searchQuery
+    }
+
+    // Pixel frontend (owner, 2026-12-21): its own search box (there's no top bar), results as a
+    // Pixel list with the chosen game's cartridge.
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+        androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxSize()) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelSearchField(
+                query = searchQuery,
+                onQueryChange = onQueryChange,
+            )
+            val rest = Modifier.weight(1f)
+            when {
+                searchState.value == SearchViewModel.UIState.Idle ->
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelMessage(rest, stringResource(R.string.game_page_search_suggestion))
+                searchState.value == SearchViewModel.UIState.Loading ->
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelMessage(rest, "…")
+                searchGames.itemCount == 0 ->
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelMessage(rest, stringResource(R.string.empty_view_default))
+                else ->
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGamesList(
+                        modifier = rest,
+                        count = searchGames.itemCount,
+                        gameAt = { if (it < searchGames.itemCount) searchGames[it] else null },
+                        onGameClick = onGameClick,
+                        onGameLongClick = onGameLongClick,
+                        onGameFavoriteToggle = onGameFavoriteToggle,
+                    )
+            }
+        }
+        return
     }
 
     AnimatedContent(
