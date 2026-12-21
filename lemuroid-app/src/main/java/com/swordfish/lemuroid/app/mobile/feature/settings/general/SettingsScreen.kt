@@ -171,14 +171,7 @@ private fun HomeScreenSettings(navController: NavController) {
                 subtitle = { Text(text = stringResource(id = R.string.settings_description_apps_tab)) },
             )
             if (appsTab.value) {
-                val letterApps = booleanPreferenceState(SystemTileColors.LETTER_APPS_KEY, false)
-                AppIconsPicker(
-                    letters = letterApps.value,
-                    onLetters = {
-                        letterApps.value = it
-                        SystemTileColors.letterApps = it
-                    },
-                )
+                // App icons follow Library look > Icons now (owner, 2026-12-21).
                 LemuroidSettingsMenuLink(
                     title = { Text(text = stringResource(id = R.string.settings_title_hidden_apps)) },
                     subtitle = { Text(text = stringResource(id = R.string.settings_description_hidden_apps)) },
@@ -301,17 +294,7 @@ private fun InGameLookSettings() {
         ShellSkinsPreview(enabled = shellSkins.value)
         val padOutline = booleanPreferenceState(PadSkinSetting.KEY, true)
         PadSkinPicker(outline = padOutline.value, onPick = { padOutline.value = it })
-        // Vertical bar: only on 4:3-ish screens like the Retroid Pocket Classic.
-        // Not with the Pixel style, which always uses the whole screen (owner, 2026-12-21).
-        if (GameShortcutsSetting.defaultNested(LocalContext.current) &&
-            !com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
-        ) {
-            LemuroidSettingsSwitch(
-                state = booleanPreferenceState(VERTICAL_BAR_KEY, false),
-                title = { Text(text = stringResource(id = R.string.settings_title_vertical_bar)) },
-                subtitle = { Text(text = stringResource(id = R.string.settings_description_vertical_bar)) },
-            )
-        }
+        // The vertical bar moved to Library look > Lemuroid theme (owner, 2026-12-21).
     }
 }
 
@@ -322,36 +305,35 @@ private fun LibraryLookSettings() {
         accent = SettingsGroupColors.LIBRARY,
         icon = Icons.Outlined.GridView,
     ) {
-        // Game style, layout and colours in one place, with a live preview (2026-11-20).
+        // Theme (Lemuroid / Pixel) and that theme's options, with a live preview (owner, 2026-12-21).
         val pastel = booleanPreferenceState(SystemTileColors.PASTEL_PREF_KEY, false)
         val context = LocalContext.current
         val cartridges = booleanPreferenceState(MediaViewSetting.KEY, false)
         val screenshots = booleanPreferenceState(ScreenshotManager.STYLE_KEY, false)
         val textStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextStyleSetting.KEY, false)
         val pixelStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.KEY, false)
+        val pixelFont = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFont()
         val layout by GamesViewModeStore.get(context).collectAsState()
         val letterSystems = booleanPreferenceState(SystemTileColors.LETTER_SYSTEMS_KEY, false)
-        // Lemuroid Pixel has only the Pixel look, so no picker (owner, 2026-12-21).
-        if (!com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY) LibraryLookPicker(
-            letters = letterSystems.value,
-            onLetters = {
-                letterSystems.value = it
-                SystemTileColors.letterSystems = it
+        val letterApps = booleanPreferenceState(SystemTileColors.LETTER_APPS_KEY, false)
+        val pixelOnly = com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY
+        LibraryLookPicker(
+            pixel = pixelOnly || pixelStyle.value,
+            onPixel = {
+                // Switching theme keeps the other theme's choices for when you come back.
+                pixelStyle.value = it
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.set(context, it)
             },
-            style = if (pixelStyle.value) 4 else if (textStyle.value) 3 else if (cartridges.value) 1 else if (screenshots.value) 2 else 0,
+            style = if (textStyle.value) 3 else if (cartridges.value) 1 else if (screenshots.value) 2 else 0,
             pastel = pastel.value,
             layout = layout,
             onStyle = {
-                // Tiles, Cartridges or Screenshots (owner, 2026-11-25).
+                // Tiles, Cartridges, Screenshots (owner, 2026-11-25) or Names (Text, 2026-12-18).
                 cartridges.value = it == 1
                 MediaViewSetting.set(context, it == 1)
                 screenshots.value = it == 2
-                // Text (owner, 2026-12-18): no pictures at all.
                 textStyle.value = it == 3
                 com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextStyleSetting.set(context, it == 3)
-                // Pixel (owner, 2026-12-21): black, pixel font, pixel cartridges.
-                pixelStyle.value = it == 4
-                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.set(context, it == 4)
             },
             onPastel = {
                 pastel.value = it
@@ -364,6 +346,28 @@ private fun LibraryLookSettings() {
                 // Home and Favorites only have small and large tiles.
                 HomeTileSizeStore.set(context, if (it == GamesViewMode.GRID_LARGE) HomeTileSize.LARGE else HomeTileSize.SMALL)
             },
+            // One Icons choice for systems and apps (owner, 2026-12-21).
+            letters = letterSystems.value,
+            onLetters = {
+                letterSystems.value = it
+                SystemTileColors.letterSystems = it
+                letterApps.value = it
+                SystemTileColors.letterApps = it
+            },
+            pixelFont = pixelFont,
+            onPixelFont = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.set(context, it) },
+            pixelOnly = pixelOnly,
+            lemuroidExtras = {
+                SelectionColorPicker()
+                // Vertical bar: only on 4:3-ish screens like the Retroid Pocket Classic.
+                if (GameShortcutsSetting.defaultNested(context)) {
+                    LemuroidSettingsSwitch(
+                        state = booleanPreferenceState(VERTICAL_BAR_KEY, false),
+                        title = { Text(text = stringResource(id = R.string.settings_title_vertical_bar)) },
+                        subtitle = { Text(text = stringResource(id = R.string.settings_description_vertical_bar)) },
+                    )
+                }
+            },
         )
         // HD mode is hidden (owner, 2026-11-19): the in-game Filter shortcut covers the look.
         LemuroidSettingsSwitch(
@@ -371,7 +375,6 @@ private fun LibraryLookSettings() {
             title = { Text(text = stringResource(id = R.string.settings_title_navigation_sounds)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_navigation_sounds)) },
         )
-        SelectionColorPicker()
     }
 }
 

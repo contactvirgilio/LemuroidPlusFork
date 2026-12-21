@@ -114,7 +114,59 @@ fun rememberPixelStyle(): Boolean {
     return PixelStyleSetting.enabled
 }
 
-val PixelFont = FontFamily(Font(R.font.pixelify_sans))
+/*
+ * Pixel font (owner, 2026-12-21): Pixelify Sans (default), Silkscreen or Press Start 2P, all SIL OFL.
+ * The other two draw bigger, so the whole Pixel theme scales its text to match (see LibraryTheme).
+ */
+object PixelFontSetting {
+    const val KEY = "pref_key_pixel_font"
+
+    val families =
+        listOf(
+            FontFamily(Font(R.font.pixelify_sans)),
+            FontFamily(Font(R.font.silkscreen)),
+            FontFamily(Font(R.font.press_start_2p)),
+        )
+
+    /** Text size for each font, so they look about the same size. */
+    val scales = listOf(1f, 0.85f, 0.66f)
+
+    var index by mutableIntStateOf(0)
+        private set
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    fun ensureWatching(context: Context) {
+        if (listener != null) return
+        val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        index = preferences.getInt(KEY, 0).coerceIn(0, families.size - 1)
+        val created =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY) index = preferences.getInt(KEY, 0).coerceIn(0, families.size - 1)
+            }
+        listener = created
+        preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    fun set(
+        context: Context,
+        value: Int,
+    ) {
+        ensureWatching(context)
+        SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putInt(KEY, value).apply()
+        index = value.coerceIn(0, families.size - 1)
+    }
+}
+
+@Composable
+fun rememberPixelFont(): Int {
+    val context = LocalContext.current
+    remember { PixelFontSetting.ensureWatching(context) }
+    return PixelFontSetting.index
+}
+
+val PixelFont: FontFamily get() = PixelFontSetting.families[PixelFontSetting.index]
+
 
 private val PIXEL_BLACK = Color(0xFF000000)
 private val PIXEL_WHITE = Color(0xFFF5F5F0)
@@ -811,10 +863,10 @@ private val PixelColors =
         surfaceContainerHighest = Color(0xFF252523),
     )
 
-private fun pixelTypography(): Typography {
+private fun pixelTypography(font: FontFamily): Typography {
     val t = Typography()
 
-    fun p(style: TextStyle) = style.copy(fontFamily = PixelFont)
+    fun p(style: TextStyle) = style.copy(fontFamily = font)
     return Typography(
         displayLarge = p(t.displayLarge),
         displayMedium = p(t.displayMedium),
@@ -834,13 +886,21 @@ private fun pixelTypography(): Typography {
     )
 }
 
-private val PixelTypography by lazy { pixelTypography() }
-
 /** The library's theme: Pixel when that style is on, the normal one otherwise. */
 @Composable
 fun LibraryTheme(content: @Composable () -> Unit) {
     if (rememberPixelStyle()) {
-        MaterialTheme(colorScheme = PixelColors, typography = PixelTypography, content = content)
+        val font = rememberPixelFont()
+        val typography = remember(font) { pixelTypography(PixelFontSetting.families[font]) }
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        // Bigger fonts get smaller text, everywhere in the theme.
+        val scaled =
+            remember(density, font) {
+                androidx.compose.ui.unit.Density(density.density, density.fontScale * PixelFontSetting.scales[font])
+            }
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides scaled) {
+            MaterialTheme(colorScheme = PixelColors, typography = typography, content = content)
+        }
     } else {
         AppTheme(content = content)
     }

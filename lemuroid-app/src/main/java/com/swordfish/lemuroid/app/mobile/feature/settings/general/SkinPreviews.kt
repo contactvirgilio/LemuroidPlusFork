@@ -149,71 +149,103 @@ private fun ChoiceCard(
  * How the library looks, all in one place (2026-11-20): game style (tiles or cartridges), layout
  * of a system's games, and colours (original or pastel), with a live preview on top.
  */
+/*
+ * Library look (owner, 2026-12-21): one Theme choice on top, Lemuroid or Pixel, then only that
+ * theme's options, so nothing jumps around. Lemuroid: how games show, layout (greyed out where it
+ * doesn't apply), colours (+ [lemuroidExtras]: selection colour, vertical bar) and one Icons choice
+ * for systems and apps. Pixel: the font. Lemuroid Pixel ([pixelOnly]) has no Theme row.
+ */
 @Composable
 fun LibraryLookPicker(
+    pixel: Boolean,
+    onPixel: (Boolean) -> Unit,
     style: Int,
     pastel: Boolean,
     layout: GamesViewMode,
     onStyle: (Int) -> Unit,
     onPastel: (Boolean) -> Unit,
     onLayout: (GamesViewMode) -> Unit,
-    letters: Boolean = false,
-    onLetters: (Boolean) -> Unit = {},
+    letters: Boolean,
+    onLetters: (Boolean) -> Unit,
+    pixelFont: Int,
+    onPixelFont: (Int) -> Unit,
+    pixelOnly: Boolean = false,
+    lemuroidExtras: @Composable () -> Unit = {},
 ) {
     val colors = SystemTileColors.previewColors(pastel, PREVIEW_SYSTEMS).map { Color(it) }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         val shownLayout = if (style == 2) GamesViewMode.GRID_LARGE else layout
-        LibraryPreview(style, colors, shownLayout)
+        LibraryPreview(if (pixel) 4 else style, colors, shownLayout)
 
-        PickerRow(
-            title = stringResource(R.string.settings_title_game_style),
-            options =
-                listOf(
-                    stringResource(R.string.settings_game_style_tiles),
-                    stringResource(R.string.settings_game_style_media),
-                    stringResource(R.string.settings_game_style_screenshots),
-                    stringResource(R.string.settings_game_style_text),
-                    "Pixel",
-                ),
-            selected = style,
-            onPick = onStyle,
-            // Five styles don't fit one row on a phone: three, then two (owner, 2026-12-21).
-            perRow = 3,
-        )
-        // The Screenshots style has one big grid and no layout choice (owner, 2026-11-25); the Text
-        // style is always a list (owner, 2026-12-18).
-        if (style != 2 && style != 3 && style != 4) {
-        val layouts =
-            listOf(GamesViewMode.LIST, GamesViewMode.GRID_SMALL, GamesViewMode.GRID_LARGE, GamesViewMode.CAROUSEL)
-        val layoutNames =
-            mapOf(
-                GamesViewMode.LIST to stringResource(R.string.games_view_list),
-                GamesViewMode.GRID_SMALL to stringResource(R.string.games_view_grid_small),
-                GamesViewMode.GRID_LARGE to stringResource(R.string.games_view_grid_large),
-                GamesViewMode.CAROUSEL to stringResource(R.string.games_view_carousel),
+        if (!pixelOnly) {
+            PickerRow(
+                title = stringResource(R.string.settings_title_theme),
+                options = listOf("Lemuroid", "Pixel"),
+                selected = if (pixel) 1 else 0,
+                onPick = { onPixel(it == 1) },
+                optionFonts = listOf(null, com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.families[0]),
             )
-        PickerRow(
-            title = stringResource(R.string.settings_title_layout),
-            options = layouts.map { layoutNames.getValue(it) },
-            selected = layouts.indexOf(shownLayout).coerceAtLeast(0),
-            onPick = { onLayout(layouts[it]) },
-        )
         }
-        PickerRow(
-            title = stringResource(R.string.settings_title_colours),
-            options = listOf(stringResource(R.string.settings_colours_original), stringResource(R.string.settings_colours_pastel)),
-            selected = if (pastel) 1 else 0,
-            onPick = { onPastel(it == 1) },
-        )
-        // Systems as pictures or letters, like game tiles (owner, 2026-12-08). Not in the Text style,
-        // where systems are colour pills.
-        if (style != 3 && style != 4) PickerRow(
-            title = stringResource(R.string.settings_title_system_icons),
-            options = listOf(stringResource(R.string.settings_icons_pictures), stringResource(R.string.settings_icons_letters)),
-            selected = if (letters) 1 else 0,
-            onPick = { onLetters(it == 1) },
-        )
+
+        if (!pixel) {
+            PickerRow(
+                title = stringResource(R.string.settings_title_game_style),
+                options =
+                    listOf(
+                        stringResource(R.string.settings_game_style_tiles),
+                        stringResource(R.string.settings_game_style_media),
+                        stringResource(R.string.settings_game_style_screenshots),
+                        stringResource(R.string.settings_game_style_text),
+                    ),
+                selected = style,
+                onPick = onStyle,
+                perRow = 2,
+            )
+            // Screenshots are one big grid and Names a list (owner, 2026-11-25 / 12-18): the row
+            // stays, greyed out, so nothing moves.
+            val layouts =
+                listOf(GamesViewMode.LIST, GamesViewMode.GRID_SMALL, GamesViewMode.GRID_LARGE, GamesViewMode.CAROUSEL)
+            val layoutNames =
+                mapOf(
+                    GamesViewMode.LIST to stringResource(R.string.games_view_list),
+                    GamesViewMode.GRID_SMALL to stringResource(R.string.games_view_grid_small),
+                    GamesViewMode.GRID_LARGE to stringResource(R.string.games_view_grid_large),
+                    GamesViewMode.CAROUSEL to stringResource(R.string.games_view_carousel),
+                )
+            PickerRow(
+                title = stringResource(R.string.settings_title_layout),
+                options = layouts.map { layoutNames.getValue(it) },
+                selected = layouts.indexOf(shownLayout).coerceAtLeast(0),
+                onPick = { onLayout(layouts[it]) },
+                perRow = 2,
+                enabled = style != 2 && style != 3,
+            )
+            PickerRow(
+                title = stringResource(R.string.settings_title_colours),
+                options = listOf(stringResource(R.string.settings_colours_original), stringResource(R.string.settings_colours_pastel)),
+                selected = if (pastel) 1 else 0,
+                onPick = { onPastel(it == 1) },
+            )
+            // Pictures or letters for systems and apps alike; Names shows no system icons.
+            PickerRow(
+                title = stringResource(R.string.settings_title_system_icons),
+                options = listOf(stringResource(R.string.settings_icons_pictures), stringResource(R.string.settings_icons_letters)),
+                selected = if (letters) 1 else 0,
+                onPick = { onLetters(it == 1) },
+                enabled = style != 3,
+            )
+        } else {
+            val families = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.families
+            PickerRow(
+                title = stringResource(R.string.settings_title_pixel_font),
+                options = listOf("Pixelify", "Silkscreen", "Press Start"),
+                selected = pixelFont,
+                onPick = onPixelFont,
+                optionFonts = families,
+            )
+        }
     }
+    if (!pixel) lemuroidExtras()
 }
 
 /** Apps tab icons: the apps' own icons or letter tiles; no other styles (owner, 2026-12-08). */
@@ -239,15 +271,17 @@ private fun PickerRow(
     selected: Int,
     onPick: (Int) -> Unit,
     perRow: Int = options.size,
+    enabled: Boolean = true,
+    optionFonts: List<androidx.compose.ui.text.font.FontFamily?>? = null,
 ) {
     Text(
-        modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+        modifier = Modifier.padding(top = 14.dp, bottom = 6.dp).alpha(if (enabled) 1f else 0.4f),
         text = title,
         style = MaterialTheme.typography.titleMedium,
     )
     options.withIndex().chunked(perRow.coerceAtLeast(1)).forEachIndexed { rowIndex, row ->
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = if (rowIndex > 0) 8.dp else 0.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = if (rowIndex > 0) 8.dp else 0.dp).alpha(if (enabled) 1f else 0.4f),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         row.forEach { (index, label) ->
@@ -260,12 +294,13 @@ private fun PickerRow(
                         .background(Color(0xFF1D2126))
                         .border(if (on) 2.dp else 0.5.dp, if (on) TEAL else Color(0xFF444441))
                         .focusHighlight(shape = androidx.compose.ui.graphics.RectangleShape, zoom = 1f)
-                        .clickable { onPick(index) },
+                        .clickable(enabled = enabled) { onPick(index) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.bodySmall,
+                    fontFamily = optionFonts?.getOrNull(index),
                     color = if (on) TEAL else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )

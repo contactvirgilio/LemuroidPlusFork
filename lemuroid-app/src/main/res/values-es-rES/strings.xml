@@ -298,7 +298,7 @@
     <string name="game_skin_dark_grey">Dark grey</string>
     <string name="game_menu_on">Activado</string>
     <string name="game_menu_off">Desactivado</string>
-    <string name="settings_title_game_style">Estilo</string>
+    <string name="settings_title_game_style">Los juegos se ven como</string>
     <string name="settings_game_style_tiles">Mosaicos</string>
     <string name="settings_game_style_media">Cartuchos</string>
     <string name="game_card_load_title">Cargar</string>
@@ -365,7 +365,7 @@
     <string name="settings_title_colours">Colores</string>
     <string name="settings_colours_original">Originales</string>
     <string name="settings_colours_pastel">Pastel</string>
-    <string name="settings_title_system_icons">Iconos de sistemas</string>
+    <string name="settings_title_system_icons">Iconos</string>
     <string name="settings_title_app_icons">Iconos de apps</string>
     <string name="settings_icons_pictures">Imágenes</string>
     <string name="settings_icons_letters">Letras</string>
@@ -413,7 +413,7 @@
     <string name="settings_title_selection_color">Color de selección</string>
     <string name="settings_description_selection_color">El color que muestra qué elemento está seleccionado.</string>
     <string name="settings_game_style_screenshots">Capturas</string>
-    <string name="settings_game_style_text">Texto</string>
+    <string name="settings_game_style_text">Nombres</string>
     <string name="text_style_never_played">Nunca jugado</string>
     <string name="game_menu_screenshot">Hacer captura</string>
     <string name="game_overlay_screenshot_title">Captura</string>
@@ -458,4 +458,6 @@
     <string name="tap_pause_title">En pausa</string>
     <string name="tap_pause_hint">Toca para seguir</string>
     <string name="pixel_just_now">Ahora mismo</string>
+    <string name="settings_title_theme">Tema</string>
+    <string name="settings_title_pixel_font">Fuente</string>
 </resources>
