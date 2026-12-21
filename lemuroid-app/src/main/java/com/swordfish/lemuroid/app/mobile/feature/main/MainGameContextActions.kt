@@ -82,6 +82,7 @@ fun MainGameContextActions(
             sheetState = modalSheetState,
             onDismissRequest = { selectedGameState.value = null },
         ) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
             ContextActionContent(
                 selectedGame = selectedGame,
                 onGamePlay = onGamePlay,

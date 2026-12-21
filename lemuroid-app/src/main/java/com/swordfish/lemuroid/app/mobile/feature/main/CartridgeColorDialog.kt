@@ -73,6 +73,7 @@ fun CartridgeColorDialog(
             )
         },
         text = {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
                     com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameMedia(
