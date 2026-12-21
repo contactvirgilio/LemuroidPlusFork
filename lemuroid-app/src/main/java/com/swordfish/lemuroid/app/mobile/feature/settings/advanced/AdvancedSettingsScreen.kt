@@ -125,7 +125,10 @@ private fun FactoryResetDialog(
     }
     AlertDialog(
         title = { Text(stringResource(id = R.string.reset_settings_warning_message_title)) },
-        text = { Text(stringResource(id = R.string.reset_settings_warning_message_description)) },
+        text = {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
+            Text(stringResource(id = R.string.reset_settings_warning_message_description))
+        },
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(

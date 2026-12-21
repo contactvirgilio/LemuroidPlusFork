@@ -550,4 +550,10 @@ private fun MiniShortcut(icon: androidx.compose.ui.graphics.vector.ImageVector) 
 
 private val PREVIEW_SYSTEMS = listOf(SystemID.SNES, SystemID.GBA, SystemID.GENESIS, SystemID.PSX, SystemID.GB, SystemID.N64)
 
-private val TEAL = Color(0xFF5DCAA5)
+// Chosen option: teal, white in the Pixel theme.
+private val TEAL: Color get() =
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
+    } else {
+        Color(0xFF5DCAA5)
+    }

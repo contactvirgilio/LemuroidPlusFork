@@ -124,6 +124,14 @@ fun LemuroidCardSettingsGroup(
     icon: ImageVector? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // Pixel theme: white strips and headings instead of the group colours (owner, 2026-12-21).
+    @Suppress("NAME_SHADOWING")
+    val accent =
+        if (accent != null && com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
+        } else {
+            accent
+        }
     Surface {
         Column(
             modifier =

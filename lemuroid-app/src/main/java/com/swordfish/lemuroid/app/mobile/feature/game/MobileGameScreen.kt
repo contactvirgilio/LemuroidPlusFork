@@ -133,6 +133,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
+    // Pixel theme: in-game highlights (shortcuts, cards) are white from the start, like its menu.
+    com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
     // Counts touches on the game screen (only watched, never taken), so the shortcut buttons can
     // wake up. Touches on the touch controls (D-pad, buttons) don't count: they're pressed all the
     // time while playing. A touch counts if the controls report nothing shortly after it lands.

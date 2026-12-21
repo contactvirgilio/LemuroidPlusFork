@@ -559,6 +559,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
                 AlertDialog(
                     text = {
+                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
                         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                             HtmlText(text = message)
                         }

@@ -66,7 +66,13 @@ object SelectionStyle {
     var name: String by mutableStateOf(DEFAULT)
         private set
 
-    val color: Color get() = options.firstOrNull { it.first == name }?.second ?: options[0].second
+    // Pixel theme: white, like everything else there (owner, 2026-12-21).
+    val color: Color get() =
+        if (PixelStyleSetting.enabled) {
+            PixelWhite
+        } else {
+            options.firstOrNull { it.first == name }?.second ?: options[0].second
+        }
 
     fun load(context: android.content.Context) {
         name =

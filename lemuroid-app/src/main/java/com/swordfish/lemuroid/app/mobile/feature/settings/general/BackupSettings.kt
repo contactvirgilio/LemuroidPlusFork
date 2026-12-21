@@ -215,7 +215,10 @@ fun BackupSettings(
                 pendingSaveFiles = emptyList()
             },
             title = { Text(text = stringResource(id = R.string.backup_import_confirm_title)) },
-            text = { Text(text = stringResource(id = R.string.backup_import_confirm_message)) },
+            text = {
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
+                Text(text = stringResource(id = R.string.backup_import_confirm_message))
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -319,6 +322,7 @@ private fun GamePickerDialog(
         onDismissRequest = onSkip,
         title = { Text(text = stringResource(id = R.string.backup_pick_game_title)) },
         text = {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(id = R.string.backup_pick_game_message, fileName),

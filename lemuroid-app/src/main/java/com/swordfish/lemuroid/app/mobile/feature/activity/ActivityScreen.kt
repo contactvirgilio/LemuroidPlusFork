@@ -291,7 +291,18 @@ private fun BarChart(
                                 .fillMaxHeight((duration.toFloat() / longest).coerceAtLeast(0.03f))
                                 .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
                                 .background(
-                                    if (index == currentBar) TODAY_COLOR else FocusHighlightColor.copy(alpha = 0.85f),
+                                    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+                                        // Pixel: this month white, the others grey.
+                                        if (index == currentBar) {
+                                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
+                                        } else {
+                                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey
+                                        }
+                                    } else if (index == currentBar) {
+                                        TODAY_COLOR
+                                    } else {
+                                        FocusHighlightColor.copy(alpha = 0.85f)
+                                    },
                                 ),
                     )
                 }
@@ -388,7 +399,13 @@ private fun SystemRow(
             }
         }
     val name = shortTitleId?.let { stringResource(it) } ?: stat.systemId
-    val color = Color(SystemTileColors.forSystemId(stat.systemId).base)
+    // Pixel theme: plain white bars (owner, 2026-12-21).
+    val color =
+        if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
+        } else {
+            Color(SystemTileColors.forSystemId(stat.systemId).base)
+        }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(modifier = Modifier.width(64.dp), text = name, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         Box(
