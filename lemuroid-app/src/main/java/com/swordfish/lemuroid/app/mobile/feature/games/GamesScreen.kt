@@ -60,6 +60,17 @@ fun GamesLayout(
     // Favorites mixes systems: the Text style shows each game's system tag there (owner, 2026-12-18).
     showSystemTags: Boolean = false,
 ) {
+    // Pixel style (owner, 2026-12-21): list plus the chosen game's pixel cartridge.
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGamesList(
+            modifier = modifier,
+            count = games.itemCount,
+            gameAt = { if (it < games.itemCount) games[it] else null },
+            onGameClick = onGameClick,
+            onGameLongClick = onGameLongClick,
+        )
+        return
+    }
     if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberTextStyle()) {
         LazyColumn(modifier = modifier.fillMaxSize()) {
             items(games.itemCount, key = games.itemKey { it.id }) { index ->

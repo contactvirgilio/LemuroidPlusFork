@@ -443,4 +443,8 @@
     <string name="settings_title_kids_apps">Niños: apps permitidas</string>
     <string name="settings_description_kids_apps">Apps que muestra la pestaña Apps del modo niños, cuando Lemuroid Plus es la pantalla de inicio</string>
     <string name="settings_description_kids_apps_screen">Solo las apps activadas aquí aparecen en el modo niños. Las apps nuevas quedan ocultas hasta que las añadas.</string>
+    <plurals name="pixel_style_games">
+        <item quantity="one">%d juego</item>
+        <item quantity="other">%d juegos</item>
+    </plurals>
 </resources>

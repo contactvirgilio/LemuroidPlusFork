@@ -80,7 +80,9 @@ object TextStyleSetting {
 fun rememberTextStyle(): Boolean {
     val context = LocalContext.current
     remember { TextStyleSetting.ensureWatching(context) }
-    return TextStyleSetting.enabled
+    // The Pixel style uses the Text style's lists where it has none of its own (Home), and its
+    // top bars (no layout buttons).
+    return TextStyleSetting.enabled || rememberPixelStyle()
 }
 
 private val ROW_DIVIDER = Color(0x1FFFFFFF)

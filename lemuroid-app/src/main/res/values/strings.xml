@@ -496,4 +496,8 @@
     <string name="settings_title_kids_apps">Kids: allowed apps</string>
     <string name="settings_description_kids_apps">Apps the Kids mode Apps tab shows, when Lemuroid Plus is the home screen</string>
     <string name="settings_description_kids_apps_screen">Only the apps switched on here show in Kids mode. New apps stay hidden until you add them.</string>
+    <plurals name="pixel_style_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
 </resources>

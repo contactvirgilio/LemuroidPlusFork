@@ -160,6 +160,10 @@ fun finishesFor(game: Game): List<CartridgeFinish> = mediaFor(game).finishes
 /** Whether this game's media is a disc (its color menu says "Disc color" and offers disc finishes). */
 fun isDiscMedia(game: Game): Boolean = mediaFor(game).disc
 
+/** The plain picture of the game's media (the Pixel style pixelizes it). */
+@DrawableRes
+fun mediaResFor(game: Game): Int = mediaFor(game).res
+
 @Composable
 fun GameMediaImage(
     modifier: Modifier = Modifier,

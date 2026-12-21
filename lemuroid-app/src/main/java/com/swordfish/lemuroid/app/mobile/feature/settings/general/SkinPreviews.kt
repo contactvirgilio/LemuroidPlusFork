@@ -173,13 +173,14 @@ fun LibraryLookPicker(
                     stringResource(R.string.settings_game_style_media),
                     stringResource(R.string.settings_game_style_screenshots),
                     stringResource(R.string.settings_game_style_text),
+                    "Pixel",
                 ),
             selected = style,
             onPick = onStyle,
         )
         // The Screenshots style has one big grid and no layout choice (owner, 2026-11-25); the Text
         // style is always a list (owner, 2026-12-18).
-        if (style != 2 && style != 3) {
+        if (style != 2 && style != 3 && style != 4) {
         val layouts =
             listOf(GamesViewMode.LIST, GamesViewMode.GRID_SMALL, GamesViewMode.GRID_LARGE, GamesViewMode.CAROUSEL)
         val layoutNames =
@@ -204,7 +205,7 @@ fun LibraryLookPicker(
         )
         // Systems as pictures or letters, like game tiles (owner, 2026-12-08). Not in the Text style,
         // where systems are colour pills.
-        if (style != 3) PickerRow(
+        if (style != 3 && style != 4) PickerRow(
             title = stringResource(R.string.settings_title_system_icons),
             options = listOf(stringResource(R.string.settings_icons_pictures), stringResource(R.string.settings_icons_letters)),
             selected = if (letters) 1 else 0,
@@ -279,7 +280,21 @@ private fun LibraryPreview(
         size: androidx.compose.ui.unit.Dp,
         alpha: Float = 1f,
     ) {
-        if (style == 3) {
+        if (style == 4) {
+            // Pixel style: white text lines on black, the first one as the white bar.
+            Box(
+                modifier =
+                    Modifier
+                        .width(size * 1.6f)
+                        .alpha(alpha)
+                        .height(size * 0.22f)
+                        .background(if (index == 0) Color(0xFFF5F5F0) else Color.Black, RoundedCornerShape(2.dp))
+                        .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Box(modifier = Modifier.fillMaxWidth(0.7f).height(size * 0.08f).background(if (index == 0) Color.Black else Color(0xFFCCCCC4)))
+            }
+        } else if (style == 3) {
             // Text style: a thin line of "text" with a colour tag.
             Row(modifier = Modifier.width(size * 1.6f).alpha(alpha), verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f).height(size * 0.14f).background(Color(0xFFCCCCC4), RoundedCornerShape(2.dp)))

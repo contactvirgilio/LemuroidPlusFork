@@ -42,6 +42,19 @@ private fun MetaSystemsScreen(
         return
     }
 
+    // Pixel style (owner, 2026-12-21): list plus the chosen system's controller.
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelSystemsList(
+            modifier = modifier,
+            systems = metaSystems,
+            allSystemsName = if (metaSystems.size > 1) context.getString(com.swordfish.lemuroid.R.string.title_all_systems) else null,
+            onSystemClick = onSystemClicked,
+            onAllSystemsClick = onAllSystemsClicked,
+        )
+        return
+    }
+
     // Text style (owner, 2026-12-18): each system's full name in a pill of its colour.
     if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberTextStyle()) {
         val context = androidx.compose.ui.platform.LocalContext.current
