@@ -96,10 +96,18 @@ fun PixelTabBar(
     }
 
     val narrow = LocalConfiguration.current.screenWidthDp < 600
+    val tabScroll = rememberScrollState()
+    val selectedIndex = tabs.indexOfFirst { currentRoute.root == it.route }
+    // Keep the chosen tab in view when the row doesn't fit (Apps on a phone).
+    LaunchedEffect(selectedIndex, tabScroll.maxValue) {
+        if (tabScroll.maxValue > 0 && selectedIndex >= 0) {
+            tabScroll.animateScrollTo(tabScroll.maxValue * selectedIndex / (tabs.size - 1).coerceAtLeast(1))
+        }
+    }
     val tabRow: @Composable (Modifier) -> Unit = { modifier ->
         Row(
-            modifier = modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(if (narrow) 4.dp else 10.dp),
+            modifier = modifier.horizontalScroll(tabScroll),
+            horizontalArrangement = Arrangement.spacedBy(if (narrow) 2.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { tab ->
@@ -110,11 +118,11 @@ fun PixelTabBar(
                             .clip(RoundedCornerShape(6.dp))
                             .background(if (selected) PixelWhite else Color.Transparent)
                             .clickable { if (currentRoute != tab.route) navController.openTab(tab.route) }
-                            .padding(horizontal = if (narrow) 8.dp else 10.dp, vertical = 5.dp),
+                            .padding(horizontal = if (narrow) 7.dp else 10.dp, vertical = 5.dp),
                     text = stringResource(tab.titleId),
                     color = if (selected) PixelBlack else PixelGrey,
                     fontFamily = PixelFont,
-                    fontSize = if (narrow) 17.sp else 20.sp,
+                    fontSize = if (narrow) 15.sp else 20.sp,
                     maxLines = 1,
                 )
             }
@@ -132,7 +140,7 @@ fun PixelTabBar(
         ) { PixelGear() }
     }
 
-    Box(modifier = Modifier.fillMaxWidth().background(PixelBlack).padding(top = 10.dp, bottom = 4.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().background(PixelBlack).padding(top = if (narrow) 2.dp else 10.dp, bottom = 4.dp)) {
         if (narrow) {
             // Phones (portrait): status line above, tabs below.
             Column(modifier = Modifier.fillMaxWidth()) {

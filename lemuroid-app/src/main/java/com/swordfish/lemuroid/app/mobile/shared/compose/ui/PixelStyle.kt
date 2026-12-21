@@ -362,13 +362,14 @@ private fun PixelGamePreview(
         verticalArrangement = Arrangement.Center,
     ) {
         if (game == null) return@Column
-        PixelCart(modifier = Modifier.weight(1f, fill = false).fillMaxWidth(), game = game)
+        PixelCart(modifier = Modifier.weight(1f).fillMaxWidth(), game = game)
         Text(
             modifier = Modifier.padding(top = 10.dp),
             text = game.displayName(),
             color = PIXEL_WHITE,
             fontFamily = PixelFont,
             fontSize = 20.sp,
+            lineHeight = 26.sp,
             maxLines = 2,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
@@ -501,11 +502,12 @@ fun PixelSystemsList(
                     color = PIXEL_WHITE,
                     fontFamily = PixelFont,
                     fontSize = 24.sp,
+                    lineHeight = 30.sp,
                     textAlign = TextAlign.Center,
                 )
                 val count = system?.count ?: systems.sumOf { it.count }
                 Text(
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 10.dp),
                     text = context.resources.getQuantityString(R.plurals.pixel_style_games, count, count),
                     color = PIXEL_GREY,
                     fontFamily = PixelFont,
