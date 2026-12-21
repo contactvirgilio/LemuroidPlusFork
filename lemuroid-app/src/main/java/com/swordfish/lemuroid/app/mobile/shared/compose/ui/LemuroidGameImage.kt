@@ -33,6 +33,15 @@ fun LemuroidGameImage(
         GameMediaImage(modifier = modifier.fillMaxWidth().aspectRatio(1.0f).padding(6.dp), game = game)
         return
     }
+    // Pixel theme: the game's pixel cartridge (owner, 2026-12-21).
+    if (rememberPixelStyle()) {
+        PixelGameMedia(
+            modifier = modifier.fillMaxWidth().aspectRatio(1.0f).padding(6.dp),
+            game = game,
+            style = rememberCartridgeStyle(game),
+        )
+        return
+    }
     // Screenshots style: a 4:3 picture with square corners; the game's screenshot whole (never
     // squished, black around it), or its normal tile until one is taken.
     if (rememberScreenshotStyle()) {

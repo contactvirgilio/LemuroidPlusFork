@@ -25,6 +25,12 @@ fun LemuroidSmallGameImage(
             .fillMaxWidth()
             .aspectRatio(1.0f)
 
+    // Pixel theme: the game's pixel cartridge everywhere (Activity, menus) (owner, 2026-12-21).
+    if (rememberPixelStyle()) {
+        PixelGameMedia(modifier = imageModifier, game = game, style = rememberCartridgeStyle(game))
+        return
+    }
+
     // Follows the chosen style: with Cartridges, small pictures (menus, lists) show the cartridge too.
     if (rememberMediaView()) {
         GameMediaImage(modifier = imageModifier, game = game)
