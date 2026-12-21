@@ -513,4 +513,5 @@
     <string name="pixel_just_now">Just now</string>
     <string name="settings_title_theme">Theme</string>
     <string name="settings_title_pixel_font">Font</string>
+    <string name="settings_title_pixel_detail">Cartridge pixels</string>
 </resources>

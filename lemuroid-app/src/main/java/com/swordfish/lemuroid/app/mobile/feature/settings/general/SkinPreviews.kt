@@ -173,6 +173,7 @@ fun LibraryLookPicker(
     lemuroidExtras: @Composable () -> Unit = {},
 ) {
     val colors = SystemTileColors.previewColors(pastel, PREVIEW_SYSTEMS).map { Color(it) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         val shownLayout = if (style == 2) GamesViewMode.GRID_LARGE else layout
         LibraryPreview(if (pixel) 4 else style, colors, shownLayout)
@@ -242,6 +243,13 @@ fun LibraryLookPicker(
                 selected = pixelFont,
                 onPick = onPixelFont,
                 optionFonts = families,
+            )
+            // Test (owner, 2026-12-21): cartridge pixel size, 64 or 80 px.
+            PickerRow(
+                title = stringResource(R.string.settings_title_pixel_detail),
+                options = listOf("64 px", "80 px"),
+                selected = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelDetail(),
+                onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelDetailSetting.set(context, it) },
             )
         }
     }

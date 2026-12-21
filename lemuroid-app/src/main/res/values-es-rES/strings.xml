@@ -460,4 +460,5 @@
     <string name="pixel_just_now">Ahora mismo</string>
     <string name="settings_title_theme">Tema</string>
     <string name="settings_title_pixel_font">Fuente</string>
+    <string name="settings_title_pixel_detail">Píxeles de los cartuchos</string>
 </resources>

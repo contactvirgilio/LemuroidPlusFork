@@ -158,6 +158,46 @@ object PixelFontSetting {
     }
 }
 
+/** Cartridge pixel size (test, owner, 2026-12-21): 64 px (default) or 80 px wide. */
+object PixelDetailSetting {
+    const val KEY = "pref_key_pixel_detail"
+
+    val widths = listOf(64, 80)
+
+    var index by mutableIntStateOf(0)
+        private set
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    fun ensureWatching(context: Context) {
+        if (listener != null) return
+        val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        index = preferences.getInt(KEY, 0).coerceIn(0, widths.size - 1)
+        val created =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY) index = preferences.getInt(KEY, 0).coerceIn(0, widths.size - 1)
+            }
+        listener = created
+        preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    fun set(
+        context: Context,
+        value: Int,
+    ) {
+        ensureWatching(context)
+        SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putInt(KEY, value).apply()
+        index = value.coerceIn(0, widths.size - 1)
+    }
+}
+
+@Composable
+fun rememberPixelDetail(): Int {
+    val context = LocalContext.current
+    remember { PixelDetailSetting.ensureWatching(context) }
+    return PixelDetailSetting.index
+}
+
 @Composable
 fun rememberPixelFont(): Int {
     val context = LocalContext.current
@@ -188,10 +228,11 @@ private object PixelCarts {
         label: Int?,
         disc: Boolean,
         style: CartridgeStyle?,
+        width: Int,
     ): Bitmap? {
-        val key = "$res/$label/$disc/${style?.encode()}"
+        val key = "$res/$label/$disc/${style?.encode()}/$width"
         return synchronized(cache) {
-            cache[key] ?: runCatching { pixelize(context, res, label, disc, style) }.getOrNull()?.also { cache[key] = it }
+            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width) }.getOrNull()?.also { cache[key] = it }
         }
     }
 
@@ -201,10 +242,11 @@ private object PixelCarts {
         label: Int?,
         disc: Boolean,
         style: CartridgeStyle?,
+        width: Int,
     ): Bitmap {
         val source = BitmapFactory.decodeResource(context.resources, res)
-        // 64 px (owner, 2026-12-21, was 48: too blocky on the RPC).
-        val width = 64
+        // 64 px, or 80 px as a test (owner, 2026-12-21; was 48: too blocky on the RPC). 8 or 10 greys.
+        val steps = if (width >= 80) 9 else 7
         val height = (source.height * width / source.width.toFloat()).toInt().coerceAtLeast(1)
         val small = Bitmap.createScaledBitmap(source, width, height, true)
         val pixels = IntArray(width * height)
@@ -221,15 +263,15 @@ private object PixelCarts {
             val g = (p shr 8) and 0xFF
             val b = p and 0xFF
             val luma = (0.299f * r + 0.587f * g + 0.114f * b) / 255f
-            val level = Math.round(luma * 7f).coerceIn(0, 7)
+            val level = Math.round(luma * steps).coerceIn(0, steps)
             levels[i] = level
-            val grey = level * 255 / 7
+            val grey = level * 255 / steps
             pixels[i] = (0xFF shl 24) or (grey shl 16) or (grey shl 8) or grey
         }
         if (style != null) {
             val color = CartridgePalette.colors.getOrNull(style.color)
             if (color != null) {
-                val inArea = areaMask(context, label, disc, width, height, levels)
+                val inArea = areaMask(context, label, disc, width, height, levels, steps)
                 val sparkly = style.finish == CartridgeFinish.SPARKLY
                 for (y in 0 until height) {
                     for (x in 0 until width) {
@@ -237,8 +279,8 @@ private object PixelCarts {
                         if (levels[i] < 0 || !inArea[i]) continue
                         val shade =
                             when {
-                                levels[i] <= 3 -> 0.55f
-                                levels[i] <= 5 -> 0.8f
+                                levels[i] * 100 <= steps * 43 -> 0.55f
+                                levels[i] * 100 <= steps * 72 -> 0.8f
                                 else -> 1f
                             }
                         var r = color.red * shade
@@ -266,6 +308,7 @@ private object PixelCarts {
         width: Int,
         height: Int,
         levels: IntArray,
+        steps: Int,
     ): BooleanArray {
         val mask = BooleanArray(width * height)
         if (label != null) {
@@ -279,7 +322,7 @@ private object PixelCarts {
             for (y in 1 until height - 1) {
                 for (x in 2..spine) {
                     val i = y * width + x
-                    if (levels[i] in 0..3) mask[i] = true
+                    if (levels[i] >= 0 && levels[i] * 100 <= steps * 43) mask[i] = true
                 }
             }
         }
@@ -307,7 +350,8 @@ fun PixelGameMedia(
     val label = remember(game.systemId, game.fileName) { mediaLabelResFor(game) }
     val disc = remember(game.systemId, game.fileName) { isDiscMedia(game) }
     val shown = style?.takeIf { isCartridgeColorable(game) }
-    val bitmap = remember(res, shown) { PixelCarts.get(context, res, label, disc, shown)?.asImageBitmap() } ?: return
+    val width = PixelDetailSetting.widths[rememberPixelDetail()]
+    val bitmap = remember(res, shown, width) { PixelCarts.get(context, res, label, disc, shown, width)?.asImageBitmap() } ?: return
     Image(
         bitmap = bitmap,
         contentDescription = game.displayName(),
