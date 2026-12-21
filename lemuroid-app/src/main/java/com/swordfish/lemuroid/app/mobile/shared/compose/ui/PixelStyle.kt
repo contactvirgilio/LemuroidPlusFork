@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.text.format.DateUtils
 import androidx.compose.foundation.Canvas
 import android.view.KeyEvent
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -240,14 +241,15 @@ private fun PixelRow(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // The chosen row's name scrolls when it's too long (owner, 2026-12-21).
         Text(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).then(if (selected) Modifier.basicMarquee(initialDelayMillis = 800) else Modifier),
             text = text,
             color = color,
             fontFamily = PixelFont,
             fontSize = 18.sp,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = if (selected) TextOverflow.Clip else TextOverflow.Ellipsis,
         )
         trailing(color)
     }
@@ -363,17 +365,7 @@ private fun PixelGamePreview(
     ) {
         if (game == null) return@Column
         PixelCart(modifier = Modifier.weight(1f).fillMaxWidth(), game = game)
-        Text(
-            modifier = Modifier.padding(top = 10.dp),
-            text = game.displayName(),
-            color = PIXEL_WHITE,
-            fontFamily = PixelFont,
-            fontSize = 20.sp,
-            lineHeight = 26.sp,
-            maxLines = 2,
-            textAlign = TextAlign.Center,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // No name here: the chosen row already shows it (owner, 2026-12-21).
         val context = LocalContext.current
         val system =
             runCatching { context.getString(GameSystem.findById(game.systemId).shortTitleResId) }.getOrDefault("")
