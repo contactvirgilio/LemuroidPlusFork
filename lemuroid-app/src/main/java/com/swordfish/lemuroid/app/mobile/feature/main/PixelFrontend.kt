@@ -46,6 +46,8 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFont
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGear
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
 import kotlinx.coroutines.delay
 import java.util.Date
@@ -107,24 +109,34 @@ fun PixelTabBar(
     val tabRow: @Composable (Modifier) -> Unit = { modifier ->
         Row(
             modifier = modifier.horizontalScroll(tabScroll),
-            horizontalArrangement = Arrangement.spacedBy(if (narrow) 2.dp else 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (narrow) 2.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Pixel icons; the chosen tab also shows its name (owner, 2026-12-21, option B).
             tabs.forEach { tab ->
                 val selected = currentRoute.root == tab.route
-                Text(
+                val color = if (selected) PixelBlack else PixelGrey
+                Row(
                     modifier =
                         Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .background(if (selected) PixelWhite else Color.Transparent)
                             .clickable { if (currentRoute != tab.route) navController.openTab(tab.route) }
-                            .padding(horizontal = if (narrow) 7.dp else 10.dp, vertical = 5.dp),
-                    text = stringResource(tab.titleId),
-                    color = if (selected) PixelBlack else PixelGrey,
-                    fontFamily = PixelFont,
-                    fontSize = if (narrow) 15.sp else 20.sp,
-                    maxLines = 1,
-                )
+                            .padding(horizontal = 8.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PixelIcon(pixelIconFor(tab), color, if (narrow) 22.dp else 26.dp)
+                    if (selected) {
+                        Text(
+                            modifier = Modifier.padding(start = 8.dp, end = 2.dp),
+                            text = stringResource(tab.titleId),
+                            color = color,
+                            fontFamily = PixelFont,
+                            fontSize = if (narrow) 15.sp else 18.sp,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
         }
     }
@@ -140,27 +152,14 @@ fun PixelTabBar(
         ) { PixelGear() }
     }
 
-    Box(modifier = Modifier.fillMaxWidth().background(PixelBlack).padding(top = if (narrow) 2.dp else 10.dp, bottom = 4.dp)) {
-        if (narrow) {
-            // Phones (portrait): status line above, tabs below.
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    status()
-                }
-                tabRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp))
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                tabRow(Modifier.weight(1f))
-                status()
-            }
+    // With icons the tabs and the status fit one line everywhere, phones included.
+    Box(modifier = Modifier.fillMaxWidth().background(PixelBlack).padding(top = if (narrow) 6.dp else 10.dp, bottom = 4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = if (narrow) 6.dp else 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabRow(Modifier.weight(1f))
+            status()
         }
     }
 }
@@ -237,3 +236,13 @@ private fun Hint(
         fontSize = 15.sp,
     )
 }
+
+private fun pixelIconFor(tab: MainNavigationRoutes): List<String> =
+    when (tab) {
+        MainNavigationRoutes.HOME -> PixelIcons.HOME
+        MainNavigationRoutes.FAVORITES -> PixelIcons.FAVORITES
+        MainNavigationRoutes.SYSTEMS -> PixelIcons.SYSTEMS
+        MainNavigationRoutes.SEARCH -> PixelIcons.SEARCH
+        MainNavigationRoutes.ACTIVITY -> PixelIcons.ACTIVITY
+        MainNavigationRoutes.APPS -> PixelIcons.APPS
+    }

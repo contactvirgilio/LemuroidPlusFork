@@ -177,6 +177,8 @@ fun LibraryLookPicker(
                 ),
             selected = style,
             onPick = onStyle,
+            // Five styles don't fit one row on a phone: three, then two (owner, 2026-12-21).
+            perRow = 3,
         )
         // The Screenshots style has one big grid and no layout choice (owner, 2026-11-25); the Text
         // style is always a list (owner, 2026-12-18).
@@ -236,14 +238,19 @@ private fun PickerRow(
     options: List<String>,
     selected: Int,
     onPick: (Int) -> Unit,
+    perRow: Int = options.size,
 ) {
     Text(
         modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
         text = title,
         style = MaterialTheme.typography.titleMedium,
     )
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEachIndexed { index, label ->
+    options.withIndex().chunked(perRow.coerceAtLeast(1)).forEachIndexed { rowIndex, row ->
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = if (rowIndex > 0) 8.dp else 0.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        row.forEach { (index, label) ->
             val on = index == selected
             Box(
                 modifier =
@@ -264,6 +271,7 @@ private fun PickerRow(
                 )
             }
         }
+    }
     }
 }
 
