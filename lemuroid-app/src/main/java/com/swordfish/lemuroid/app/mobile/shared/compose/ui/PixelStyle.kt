@@ -121,24 +121,42 @@ private val PIXEL_WHITE = Color(0xFFF5F5F0)
 private val PIXEL_GREY = Color(0xFF7A7A76)
 
 /** A cartridge or disc picture pixelized in black and white: 48 pixels wide, 6 greys, hard edges. */
+/*
+ * Cartridge colour in Pixel (owner, 2026-12-21, option A): the shell stays grey; a game's chosen
+ * cartridge colour (the same one the Cartridges look uses) fills only the label area, in three
+ * blocky shades taken from the grey picture. Sparkly adds a few light pixels on the label. Discs
+ * have no label, so their colour goes on the jewel case's spine. Games without a colour stay grey.
+ */
 private object PixelCarts {
-    private val cache = HashMap<Int, Bitmap>()
+    private val cache = HashMap<String, Bitmap>()
 
     fun get(
         context: Context,
         res: Int,
-    ): Bitmap? =
-        synchronized(cache) {
-            cache[res] ?: runCatching { pixelize(BitmapFactory.decodeResource(context.resources, res)) }.getOrNull()
-                ?.also { cache[res] = it }
+        label: Int?,
+        disc: Boolean,
+        style: CartridgeStyle?,
+    ): Bitmap? {
+        val key = "$res/$label/$disc/${style?.encode()}"
+        return synchronized(cache) {
+            cache[key] ?: runCatching { pixelize(context, res, label, disc, style) }.getOrNull()?.also { cache[key] = it }
         }
+    }
 
-    private fun pixelize(source: Bitmap): Bitmap {
+    private fun pixelize(
+        context: Context,
+        res: Int,
+        label: Int?,
+        disc: Boolean,
+        style: CartridgeStyle?,
+    ): Bitmap {
+        val source = BitmapFactory.decodeResource(context.resources, res)
         val width = 48
         val height = (source.height * width / source.width.toFloat()).toInt().coerceAtLeast(1)
         val small = Bitmap.createScaledBitmap(source, width, height, true)
         val pixels = IntArray(width * height)
         small.getPixels(pixels, 0, width, 0, 0, width, height)
+        val levels = IntArray(width * height) { -1 }
         for (i in pixels.indices) {
             val p = pixels[i]
             val alpha = (p ushr 24) and 0xFF
@@ -150,10 +168,69 @@ private object PixelCarts {
             val g = (p shr 8) and 0xFF
             val b = p and 0xFF
             val luma = (0.299f * r + 0.587f * g + 0.114f * b) / 255f
-            val level = (Math.round(luma * 5f) * 51).coerceIn(0, 255)
-            pixels[i] = (0xFF shl 24) or (level shl 16) or (level shl 8) or level
+            val level = Math.round(luma * 5f).coerceIn(0, 5)
+            levels[i] = level
+            val grey = level * 51
+            pixels[i] = (0xFF shl 24) or (grey shl 16) or (grey shl 8) or grey
+        }
+        if (style != null) {
+            val color = CartridgePalette.colors.getOrNull(style.color)
+            if (color != null) {
+                val inArea = areaMask(context, label, disc, width, height, levels)
+                val sparkly = style.finish == CartridgeFinish.SPARKLY
+                for (y in 0 until height) {
+                    for (x in 0 until width) {
+                        val i = y * width + x
+                        if (levels[i] < 0 || !inArea[i]) continue
+                        val shade =
+                            when {
+                                levels[i] <= 2 -> 0.55f
+                                levels[i] <= 3 -> 0.8f
+                                else -> 1f
+                            }
+                        var r = color.red * shade
+                        var g = color.green * shade
+                        var b = color.blue * shade
+                        if (sparkly && (x * 7 + y * 13) % 17 == 0) {
+                            r += (1f - r) * 0.65f
+                            g += (1f - g) * 0.65f
+                            b += (1f - b) * 0.65f
+                        }
+                        pixels[i] =
+                            (0xFF shl 24) or ((r * 255).toInt() shl 16) or ((g * 255).toInt() shl 8) or (b * 255).toInt()
+                    }
+                }
+            }
         }
         return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+    }
+
+    /** Where the colour goes: the label's own shape, or a disc case's spine (left band). */
+    private fun areaMask(
+        context: Context,
+        label: Int?,
+        disc: Boolean,
+        width: Int,
+        height: Int,
+        levels: IntArray,
+    ): BooleanArray {
+        val mask = BooleanArray(width * height)
+        if (label != null) {
+            val labelBitmap = BitmapFactory.decodeResource(context.resources, label) ?: return mask
+            val scaled = Bitmap.createScaledBitmap(labelBitmap, width, height, true)
+            val alpha = IntArray(width * height)
+            scaled.getPixels(alpha, 0, width, 0, 0, width, height)
+            for (i in alpha.indices) mask[i] = (alpha[i] ushr 24) > 128
+        } else if (disc) {
+            val spine = (width * 0.14f).toInt()
+            for (y in 1 until height - 1) {
+                for (x in 2..spine) {
+                    val i = y * width + x
+                    if (levels[i] in 0..2) mask[i] = true
+                }
+            }
+        }
+        return mask
     }
 }
 
@@ -164,7 +241,10 @@ private fun PixelCart(
 ) {
     val context = LocalContext.current
     val res = remember(game.systemId, game.fileName) { mediaResFor(game) }
-    val bitmap = remember(res) { PixelCarts.get(context, res)?.asImageBitmap() } ?: return
+    val label = remember(game.systemId, game.fileName) { mediaLabelResFor(game) }
+    val disc = remember(game.systemId, game.fileName) { isDiscMedia(game) }
+    val style = rememberCartridgeStyle(game)?.takeIf { isCartridgeColorable(game) }
+    val bitmap = remember(res, style) { PixelCarts.get(context, res, label, disc, style)?.asImageBitmap() } ?: return
     Image(
         bitmap = bitmap,
         contentDescription = game.displayName(),
@@ -572,23 +652,32 @@ fun PixelSystemsList(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
+                // The picture says which system it is, no name (owner, 2026-12-21). "All systems"
+                // shows three of your systems, picked at random, small and in a row (option C).
                 if (system != null) {
                     PixelSystemPicture(
                         modifier = Modifier.weight(1f).fillMaxWidth(0.75f),
                         res = system.metaSystem.imageResId,
                     )
+                } else {
+                    val picks = remember(systems.map { it.metaSystem }) { systems.shuffled().take(3) }
+                    Row(
+                        modifier = Modifier.weight(1f).fillMaxWidth(0.95f),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        picks.forEach { pick ->
+                            val bitmap = remember(pick.metaSystem) { PixelSystemPics.get(context, pick.metaSystem.imageResId) }
+                            if (bitmap != null) {
+                                // Same height for all three: each takes width in proportion to its shape.
+                                PixelSystemPicture(
+                                    modifier = Modifier.weight(bitmap.width / bitmap.height.toFloat()).fillMaxHeight(0.55f),
+                                    res = pick.metaSystem.imageResId,
+                                )
+                            }
+                        }
+                    }
                 }
-                // The picture says which system it is (owner, 2026-12-21); only "All systems",
-                // which has none, gets its name.
-                if (system == null) Text(
-                    modifier = Modifier.padding(top = 10.dp),
-                    text = allSystemsName.orEmpty(),
-                    color = PIXEL_WHITE,
-                    fontFamily = PixelFont,
-                    fontSize = 24.sp,
-                    lineHeight = 30.sp,
-                    textAlign = TextAlign.Center,
-                )
                 val count = system?.count ?: systems.sumOf { it.count }
                 Text(
                     modifier = Modifier.padding(top = 10.dp),

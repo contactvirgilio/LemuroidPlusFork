@@ -164,6 +164,9 @@ fun isDiscMedia(game: Game): Boolean = mediaFor(game).disc
 @DrawableRes
 fun mediaResFor(game: Game): Int = mediaFor(game).res
 
+/** The label area of the game's cartridge picture, if it has one (Pixel colours it). */
+fun mediaLabelResFor(game: Game): Int? = mediaFor(game).label
+
 @Composable
 fun GameMediaImage(
     modifier: Modifier = Modifier,
