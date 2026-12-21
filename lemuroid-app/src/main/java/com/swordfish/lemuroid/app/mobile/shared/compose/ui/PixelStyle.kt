@@ -88,10 +88,10 @@ object PixelStyleSetting {
     fun ensureWatching(context: Context) {
         if (listener != null) return
         val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        enabled = preferences.getBoolean(KEY, false)
+        enabled = (com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || preferences.getBoolean(KEY, false))
         val created =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY) enabled = preferences.getBoolean(KEY, false)
+                if (key == KEY) enabled = (com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || preferences.getBoolean(KEY, false))
             }
         listener = created
         preferences.registerOnSharedPreferenceChangeListener(created)
@@ -103,7 +103,7 @@ object PixelStyleSetting {
     ) {
         ensureWatching(context)
         SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
-        enabled = value
+        enabled = com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || value
     }
 }
 

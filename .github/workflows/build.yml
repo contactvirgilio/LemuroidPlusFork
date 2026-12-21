@@ -254,6 +254,18 @@ jobs:
             gh release create latest-build LemuroidPlus-latest.apk --title "Latest test build" --notes "$NOTES" --prerelease --latest=false
           fi
 
+      # Lemuroid Pixel (owner, 2026-12-21): a separate Pixel-only app, built only when the commit
+      # message contains [pixel]; it goes to the same pre-release as LemuroidPixel-latest.apk.
+      - name: Build Lemuroid Pixel APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[pixel]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ./gradlew assembleFreeBundleRelease -PpixelOnly=true
+          cp "$(ls lemuroid-app/build/outputs/apk/freeBundle/release/*.apk | head -n 1)" LemuroidPixel-latest.apk
+          gh release upload latest-build LemuroidPixel-latest.apk --clobber
+
       - name: Publish GitHub Release
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2

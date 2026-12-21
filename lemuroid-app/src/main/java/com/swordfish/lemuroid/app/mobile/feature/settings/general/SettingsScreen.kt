@@ -325,7 +325,8 @@ private fun LibraryLookSettings() {
         val pixelStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.KEY, false)
         val layout by GamesViewModeStore.get(context).collectAsState()
         val letterSystems = booleanPreferenceState(SystemTileColors.LETTER_SYSTEMS_KEY, false)
-        LibraryLookPicker(
+        // Lemuroid Pixel has only the Pixel look, so no picker (owner, 2026-12-21).
+        if (!com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY) LibraryLookPicker(
             letters = letterSystems.value,
             onLetters = {
                 letterSystems.value = it

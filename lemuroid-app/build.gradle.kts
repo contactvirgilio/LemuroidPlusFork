@@ -8,8 +8,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Lemuroid Pixel (owner, 2026-12-21): `-PpixelOnly=true` builds a separate app (own id, own icon
+// name, own settings) that only has the Pixel frontend; first meant for the AYANEO Pocket Vert.
+val pixelOnly = (project.findProperty("pixelOnly") as String?) == "true"
+
 android {
     defaultConfig {
+        buildConfigField("boolean", "PIXEL_ONLY", pixelOnly.toString())
         versionCode = 253
         // Lemuroid Plus version. Based on Lemuroid 1.17.0 (cores tag is pinned in CoreUpdaterImpl).
         // Keep versionCode increasing (never lower it) so updates install over existing installs.
@@ -105,13 +110,13 @@ android {
         getByName("release") {
             isMinifyEnabled = true
             // Lemuroid Plus: separate app id so it installs next to the original Lemuroid.
-            applicationIdSuffix = ".plus"
+            applicationIdSuffix = if (pixelOnly) ".pixel" else ".plus"
             // Sign with release.jks when present, otherwise with the debug key in the repo
             // (fine for sideloading; keep using the same key so updates install over each other).
             signingConfig =
                 if (file("$rootDir/release.jks").exists()) signingConfigs["release"] else signingConfigs["debug"]
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
-            resValue("string", "lemuroid_name", "Lemuroid Plus")
+            resValue("string", "lemuroid_name", if (pixelOnly) "Lemuroid Pixel" else "Lemuroid Plus")
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"
