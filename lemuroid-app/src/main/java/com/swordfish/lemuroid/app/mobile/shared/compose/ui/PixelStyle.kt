@@ -239,12 +239,22 @@ private fun PixelCart(
     modifier: Modifier,
     game: Game,
 ) {
+    PixelGameMedia(modifier = modifier, game = game, style = rememberCartridgeStyle(game))
+}
+
+/** The game's pixel cartridge in [style] (the colour dialog previews a choice with it). */
+@Composable
+fun PixelGameMedia(
+    modifier: Modifier,
+    game: Game,
+    style: CartridgeStyle?,
+) {
     val context = LocalContext.current
     val res = remember(game.systemId, game.fileName) { mediaResFor(game) }
     val label = remember(game.systemId, game.fileName) { mediaLabelResFor(game) }
     val disc = remember(game.systemId, game.fileName) { isDiscMedia(game) }
-    val style = rememberCartridgeStyle(game)?.takeIf { isCartridgeColorable(game) }
-    val bitmap = remember(res, style) { PixelCarts.get(context, res, label, disc, style)?.asImageBitmap() } ?: return
+    val shown = style?.takeIf { isCartridgeColorable(game) }
+    val bitmap = remember(res, shown) { PixelCarts.get(context, res, label, disc, shown)?.asImageBitmap() } ?: return
     Image(
         bitmap = bitmap,
         contentDescription = game.displayName(),

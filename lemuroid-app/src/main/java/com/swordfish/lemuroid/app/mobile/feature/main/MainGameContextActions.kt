@@ -164,8 +164,10 @@ private fun ContextActionContent(
             )
         }
 
-        // Cartridge view only: paint this game's cartridge.
-        if (rememberMediaView() && isCartridgeColorable(selectedGame)) {
+        // Cartridge view (and Pixel, which shows the colour on the label): paint this game's cartridge.
+        if ((rememberMediaView() || com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) &&
+            isCartridgeColorable(selectedGame)
+        ) {
             ContextActionEntry(
                 label =
                     stringResource(
@@ -200,14 +202,27 @@ private fun ContextActionHeader(game: Game) {
                 end = 16.dp,
             ),
     ) {
-        LemuroidSmallGameImage(
-            modifier =
-                Modifier
-                    .width(40.dp)
-                    .height(40.dp)
-                    .align(Alignment.CenterVertically),
-            game = game,
-        )
+        // Pixel: the game's pixel cartridge, not the letter tile (owner, 2026-12-21).
+        if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameMedia(
+                modifier =
+                    Modifier
+                        .width(56.dp)
+                        .height(56.dp)
+                        .align(Alignment.CenterVertically),
+                game = game,
+                style = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberCartridgeStyle(game),
+            )
+        } else {
+            LemuroidSmallGameImage(
+                modifier =
+                    Modifier
+                        .width(40.dp)
+                        .height(40.dp)
+                        .align(Alignment.CenterVertically),
+                game = game,
+            )
+        }
         LemuroidGameTexts(
             modifier =
                 Modifier

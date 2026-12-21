@@ -74,14 +74,25 @@ fun CartridgeColorDialog(
         },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                GameMediaImage(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(140.dp),
-                    game = game,
-                    style = choice,
-                )
+                if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameMedia(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(140.dp),
+                        game = game,
+                        style = choice,
+                    )
+                } else {
+                    GameMediaImage(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(140.dp),
+                        game = game,
+                        style = choice,
+                    )
+                }
                 if (CartridgeFinish.SPARKLY in finishes) {
                     // Centered on/off switch (owner, 2026-12-03).
                     Row(
