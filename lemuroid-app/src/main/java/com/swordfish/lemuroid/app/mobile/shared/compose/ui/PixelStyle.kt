@@ -59,7 +59,6 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -169,6 +168,99 @@ private fun PixelCart(
     Image(
         bitmap = bitmap,
         contentDescription = game.displayName(),
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+        filterQuality = FilterQuality.None,
+    )
+}
+
+/*
+ * A system's picture (controller, Game Boy...) pixelized like the cartridges (owner, 2026-12-21,
+ * option B): drawn large, cropped to the picture itself (so the PS2 controller, a picture with wide
+ * empty edges, comes out as big as the others), averaged down to 64 pixels wide, then pure white or
+ * nothing.
+ */
+private object PixelSystemPics {
+    private val cache = HashMap<Int, Bitmap>()
+
+    fun get(
+        context: Context,
+        res: Int,
+    ): Bitmap? =
+        synchronized(cache) {
+            cache[res] ?: runCatching { pixelize(context, res) }.getOrNull()?.also { cache[res] = it }
+        }
+
+    private fun pixelize(
+        context: Context,
+        res: Int,
+    ): Bitmap? {
+        val drawable = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, res) ?: return null
+        val size = 960
+        val ratio =
+            if (drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0) {
+                drawable.intrinsicHeight / drawable.intrinsicWidth.toFloat()
+            } else {
+                1f
+            }
+        val big = Bitmap.createBitmap(size, (size * ratio).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, big.width, big.height)
+        drawable.draw(android.graphics.Canvas(big))
+        val w = big.width
+        val h = big.height
+        val alpha = IntArray(w * h)
+        big.getPixels(alpha, 0, w, 0, 0, w, h)
+        // Crop to the picture.
+        var left = w
+        var top = h
+        var right = -1
+        var bottom = -1
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                if ((alpha[y * w + x] ushr 24) > 8) {
+                    if (x < left) left = x
+                    if (x > right) right = x
+                    if (y < top) top = y
+                    if (y > bottom) bottom = y
+                }
+            }
+        }
+        if (right < left || bottom < top) return null
+        val cw = right - left + 1
+        val ch = bottom - top + 1
+        val outW = 64
+        val outH = (ch * outW / cw.toFloat()).toInt().coerceAtLeast(1)
+        val out = IntArray(outW * outH)
+        val white = 0xFFF5F5F0.toInt()
+        for (oy in 0 until outH) {
+            val y0 = top + oy * ch / outH
+            val y1 = (top + (oy + 1) * ch / outH).coerceAtLeast(y0 + 1)
+            for (ox in 0 until outW) {
+                val x0 = left + ox * cw / outW
+                val x1 = (left + (ox + 1) * cw / outW).coerceAtLeast(x0 + 1)
+                var sum = 0L
+                for (y in y0 until y1) {
+                    for (x in x0 until x1) sum += alpha[y * w + x] ushr 24
+                }
+                val average = sum / ((y1 - y0) * (x1 - x0))
+                out[oy * outW + ox] = if (average > 200) white else 0
+            }
+        }
+        big.recycle()
+        return Bitmap.createBitmap(out, outW, outH, Bitmap.Config.ARGB_8888)
+    }
+}
+
+@Composable
+private fun PixelSystemPicture(
+    modifier: Modifier,
+    res: Int,
+) {
+    val context = LocalContext.current
+    val bitmap = remember(res) { PixelSystemPics.get(context, res)?.asImageBitmap() } ?: return
+    Image(
+        bitmap = bitmap,
+        contentDescription = null,
         modifier = modifier,
         contentScale = ContentScale.Fit,
         filterQuality = FilterQuality.None,
@@ -481,11 +573,9 @@ fun PixelSystemsList(
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (system != null) {
-                    Image(
-                        modifier = Modifier.weight(1f, fill = false).fillMaxWidth(0.6f),
-                        painter = painterResource(system.metaSystem.imageResId),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
+                    PixelSystemPicture(
+                        modifier = Modifier.weight(1f).fillMaxWidth(0.75f),
+                        res = system.metaSystem.imageResId,
                     )
                 }
                 // The picture says which system it is (owner, 2026-12-21); only "All systems",
