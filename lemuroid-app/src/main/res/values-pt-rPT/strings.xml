@@ -464,4 +464,5 @@
     <string name="pixel_colours_dark">Escuro</string>
     <string name="pixel_colours_light">Claro</string>
     <string name="pixel_carts_normal">Normais</string>
+    <string name="settings_title_pixel_game_icons">Ícones no jogo</string>
 </resources>

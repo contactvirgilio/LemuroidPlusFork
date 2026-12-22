@@ -60,7 +60,7 @@ private fun pixelOr(
     normal: @Composable (Color) -> Unit,
 ): @Composable (Color) -> Unit =
     { tint ->
-        if (MenuColors.pixel) {
+        if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
             com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(rows, tint, 28.dp)
         } else {
             normal(tint)

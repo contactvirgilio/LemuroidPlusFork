@@ -347,7 +347,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                             },
                         // Pixel theme: Select, Start and the D-pad arrows as pixel drawings (owner, 2026-12-22).
                         com.swordfish.touchinput.radial.LocalLemuroidPadPixelIcons provides
-                            if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+                            if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
                                 { res: Int -> padPixelIcon(res) }
                             } else {
                                 null
@@ -776,7 +776,7 @@ private fun MiniScreenIcon(
     color: Color = MINI_SCREEN_COLOR,
 ) {
     // Pixel theme: a pixel screen (filter) or framed screen (scaling), the number in the pixel font.
-    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
         com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
             if (stand) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SCREEN else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SCALE_FRAME,
             color,
@@ -1360,7 +1360,7 @@ private fun ShortcutIcon(
     sizeFactor: Float = 0.5f,
     normal: @Composable () -> Unit,
 ) {
-    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
         com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(pixelRows, tint, LocalOverlayButtonSize.current * sizeFactor)
     } else {
         normal()

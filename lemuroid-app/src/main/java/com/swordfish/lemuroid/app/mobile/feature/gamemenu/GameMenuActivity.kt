@@ -225,8 +225,13 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     navController = navController,
                     startDestination = GameMenuRoute.HOME.route,
-                    enterTransition = { fadeIn() },
-                    exitTransition = { fadeOut() },
+                    // The page being left stays fully drawn while the new one fades in on top, then
+                    // goes at once: both fading together let the game show through (a flicker, most
+                    // visible going back with the edge swipe, owner 2026-12-22).
+                    enterTransition = { fadeIn(androidx.compose.animation.core.tween(MENU_FADE_MILLIS)) },
+                    exitTransition = { fadeOut(androidx.compose.animation.core.tween(0, delayMillis = MENU_FADE_MILLIS)) },
+                    popEnterTransition = { fadeIn(androidx.compose.animation.core.tween(MENU_FADE_MILLIS)) },
+                    popExitTransition = { fadeOut(androidx.compose.animation.core.tween(0, delayMillis = MENU_FADE_MILLIS)) },
                 ) {
                     composable(GameMenuRoute.HOME) {
                         GameMenuHomeScreen(navController, gameMenuRequest, ::onResult)
@@ -306,3 +311,5 @@ class GameMenuActivity : RetrogradeComponentActivity() {
     @dagger.Module
     abstract class Module
 }
+
+private const val MENU_FADE_MILLIS = 180

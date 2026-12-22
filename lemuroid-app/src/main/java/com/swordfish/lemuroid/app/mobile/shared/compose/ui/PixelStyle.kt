@@ -208,6 +208,45 @@ fun rememberPixelDetail(): Int {
     return PixelDetailSetting.index
 }
 
+/** Pixel: in-game icons (shortcuts, touch controls, game menu) as pixel drawings, or the regular ones (owner, 2026-12-22). */
+object PixelGameIconsSetting {
+    const val KEY = "pref_key_pixel_regular_game_icons"
+
+    var regular by mutableStateOf(false)
+        private set
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    fun ensureWatching(context: Context) {
+        if (listener != null) return
+        val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        regular = preferences.getBoolean(KEY, false)
+        val created =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY) regular = preferences.getBoolean(KEY, false)
+            }
+        listener = created
+        preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    fun set(
+        context: Context,
+        value: Boolean,
+    ) {
+        ensureWatching(context)
+        SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
+        regular = value
+    }
+}
+
+/** True when in-game icons should be pixel drawings: Pixel on, and Regular not picked. */
+@Composable
+fun rememberPixelGameIcons(): Boolean {
+    val context = LocalContext.current
+    remember { PixelGameIconsSetting.ensureWatching(context) }
+    return rememberPixelStyle() && !PixelGameIconsSetting.regular
+}
+
 @Composable
 fun rememberPixelFont(): Int {
     val context = LocalContext.current

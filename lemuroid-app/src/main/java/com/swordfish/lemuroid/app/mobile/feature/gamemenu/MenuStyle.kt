@@ -115,7 +115,7 @@ fun MenuCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = if (canGoBack) onBack else onClose) {
-                    if (MenuColors.pixel) {
+                    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
                         com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
                             if (canGoBack) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.BACK
                             else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.CLOSE,
