@@ -68,7 +68,13 @@ fun CartridgeColorDialog(
             Text(
                 text =
                     stringResource(
-                        id = if (disc) R.string.game_context_menu_disc_color else R.string.game_context_menu_cartridge_color,
+                        id =
+                            when {
+                                // Pixel: just "Colour" (owner, 2026-12-22).
+                                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled -> R.string.cartridge_color_colour
+                                disc -> R.string.game_context_menu_disc_color
+                                else -> R.string.game_context_menu_cartridge_color
+                            },
                     ),
             )
         },

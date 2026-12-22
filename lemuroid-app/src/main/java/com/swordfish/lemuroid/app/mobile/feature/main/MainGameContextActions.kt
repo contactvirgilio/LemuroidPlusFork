@@ -172,7 +172,13 @@ private fun ContextActionContent(
             ContextActionEntry(
                 label =
                     stringResource(
-                        id = if (isDiscMedia(selectedGame)) R.string.game_context_menu_disc_color else R.string.game_context_menu_cartridge_color,
+                        id =
+                            when {
+                                // Pixel: just "Colour" (owner, 2026-12-22).
+                                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled -> R.string.cartridge_color_colour
+                                isDiscMedia(selectedGame) -> R.string.game_context_menu_disc_color
+                                else -> R.string.game_context_menu_cartridge_color
+                            },
                     ),
                 icon = Icons.Default.Palette,
                 onClick = { showCartridgeColorDialog = true },
