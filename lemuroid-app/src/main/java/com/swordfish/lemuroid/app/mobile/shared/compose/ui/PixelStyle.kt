@@ -2031,6 +2031,9 @@ fun pixelAccent(color: Color): Color {
         android.graphics.Color.rgb((color.red * 255).toInt(), (color.green * 255).toInt(), (color.blue * 255).toInt()),
         hsv,
     )
+    // Grey stays neutral, like the grey groups in the regular look (owner, 2026-12-22): otherwise
+    // grey and orange both became amber.
+    if (hsv[1] < 0.25f) return PixelWhite
     val hues = listOf(0f, 40f, 160f, 220f, 270f)
     val nearest =
         hues.indices.minBy { i ->
