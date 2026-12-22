@@ -250,6 +250,13 @@ fun LibraryLookPicker(
                         it / com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.scales[pixelFont]
                     },
             )
+            // Dark or light Pixel (owner, 2026-12-22).
+            PickerRow(
+                title = stringResource(R.string.settings_title_colours),
+                options = listOf(stringResource(R.string.pixel_colours_dark), stringResource(R.string.pixel_colours_light)),
+                selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelLight()) 1 else 0,
+                onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelLightSetting.set(context, it == 1) },
+            )
             // Test (owner, 2026-12-21): cartridge pixel size, 64 or 80 px.
             PickerRow(
                 title = stringResource(R.string.settings_title_pixel_detail),
@@ -306,7 +313,13 @@ private fun PickerRow(
                     Modifier
                         .weight(1f)
                         .height(40.dp)
-                        .background(Color(0xFF1D2126))
+                        .background(
+                            if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            } else {
+                                Color(0xFF1D2126)
+                            },
+                        )
                         .border(if (on) 2.dp else 0.5.dp, if (on) TEAL else Color(0xFF444441))
                         .focusHighlight(shape = androidx.compose.ui.graphics.RectangleShape, zoom = 1f)
                         .clickable(enabled = enabled) { onPick(index) },

@@ -211,9 +211,50 @@ fun rememberPixelFont(): Int {
 val PixelFont: FontFamily get() = PixelFontSetting.families[PixelFontSetting.index]
 
 
-private val PIXEL_BLACK = Color(0xFF000000)
-private val PIXEL_WHITE = Color(0xFFF5F5F0)
-private val PIXEL_GREY = Color(0xFF7A7A76)
+/*
+ * Pixel colours: dark (black background, white text) or light (owner, 2026-12-22: off-white
+ * background, black text). PIXEL_BLACK is always the background and PIXEL_WHITE the text.
+ */
+object PixelLightSetting {
+    const val KEY = "pref_key_pixel_light"
+
+    var enabled by mutableStateOf(false)
+        private set
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    fun ensureWatching(context: Context) {
+        if (listener != null) return
+        val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        enabled = preferences.getBoolean(KEY, false)
+        val created =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY) enabled = preferences.getBoolean(KEY, false)
+            }
+        listener = created
+        preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    fun set(
+        context: Context,
+        value: Boolean,
+    ) {
+        ensureWatching(context)
+        SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
+        enabled = value
+    }
+}
+
+@Composable
+fun rememberPixelLight(): Boolean {
+    val context = LocalContext.current
+    remember { PixelLightSetting.ensureWatching(context) }
+    return PixelLightSetting.enabled
+}
+
+private val PIXEL_BLACK: Color get() = if (PixelLightSetting.enabled) Color(0xFFF5F5F0) else Color(0xFF000000)
+private val PIXEL_WHITE: Color get() = if (PixelLightSetting.enabled) Color(0xFF000000) else Color(0xFFF5F5F0)
+private val PIXEL_GREY: Color get() = if (PixelLightSetting.enabled) Color(0xFF8C8C88) else Color(0xFF7A7A76)
 
 /** A cartridge or disc picture pixelized in black and white: 64 pixels wide, 8 greys, hard edges. */
 /*
@@ -233,9 +274,10 @@ private object PixelCarts {
         style: CartridgeStyle?,
         width: Int,
     ): Bitmap? {
-        val key = "$res/$label/$disc/${style?.encode()}/$width"
+        val light = PixelLightSetting.enabled
+        val key = "$res/$label/$disc/${style?.encode()}/$width/$light"
         return synchronized(cache) {
-            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width) }.getOrNull()?.also { cache[key] = it }
+            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width, light) }.getOrNull()?.also { cache[key] = it }
         }
     }
 
@@ -246,6 +288,7 @@ private object PixelCarts {
         disc: Boolean,
         style: CartridgeStyle?,
         width: Int,
+        light: Boolean,
     ): Bitmap {
         val source = BitmapFactory.decodeResource(context.resources, res)
         // 64 px, or 80 px as a test (owner, 2026-12-21; was 48: too blocky on the RPC). 8 or 10 greys.
@@ -300,7 +343,34 @@ private object PixelCarts {
                 }
             }
         }
+        if (light) softenOuterEdge(pixels, width, height)
         return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+    }
+
+    /*
+     * Light Pixel (owner, 2026-12-22): only the outermost dark pixels (next to transparent) turn
+     * mid-grey, so the shape isn't drawn with a harsh black line on the light background. The
+     * picture inside is untouched.
+     */
+    private fun softenOuterEdge(
+        pixels: IntArray,
+        width: Int,
+        height: Int,
+    ) {
+        val soft = 0xFF969692.toInt()
+        val edge = ArrayList<Int>()
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                val i = y * width + x
+                if ((pixels[i] ushr 24) == 0) continue
+                val outer =
+                    x == 0 || y == 0 || x == width - 1 || y == height - 1 ||
+                        (pixels[i - 1] ushr 24) == 0 || (pixels[i + 1] ushr 24) == 0 ||
+                        (pixels[i - width] ushr 24) == 0 || (pixels[i + width] ushr 24) == 0
+                if (outer && ((pixels[i] shr 16) and 0xFF) < 140) edge.add(i)
+            }
+        }
+        edge.forEach { pixels[it] = soft }
     }
 
     /** Where the colour goes: the label's own shape, or a disc case's spine (left band). */
@@ -454,6 +524,8 @@ private fun PixelSystemPicture(
         modifier = modifier,
         contentScale = ContentScale.Fit,
         filterQuality = FilterQuality.None,
+        // Drawn white; black on light Pixel.
+        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(PIXEL_WHITE),
     )
 }
 
@@ -879,39 +951,75 @@ fun PixelMessage(
  * Settings, Activity and Apps pages) is black and white in the pixel font, so it reads as its
  * own frontend. Games and their menu keep the normal theme.
  */
-private val PixelColors =
+private val PixelDarkColors =
     darkColorScheme(
-        primary = PIXEL_WHITE,
-        onPrimary = PIXEL_BLACK,
+        primary = Color(0xFFF5F5F0),
+        onPrimary = Color.Black,
         primaryContainer = Color(0xFF2A2A28),
-        onPrimaryContainer = PIXEL_WHITE,
-        inversePrimary = PIXEL_BLACK,
-        secondary = PIXEL_WHITE,
-        onSecondary = PIXEL_BLACK,
-        secondaryContainer = PIXEL_WHITE,
-        onSecondaryContainer = PIXEL_BLACK,
-        tertiary = PIXEL_WHITE,
-        onTertiary = PIXEL_BLACK,
+        onPrimaryContainer = Color(0xFFF5F5F0),
+        inversePrimary = Color.Black,
+        secondary = Color(0xFFF5F5F0),
+        onSecondary = Color.Black,
+        secondaryContainer = Color(0xFFF5F5F0),
+        onSecondaryContainer = Color.Black,
+        tertiary = Color(0xFFF5F5F0),
+        onTertiary = Color.Black,
         tertiaryContainer = Color(0xFF2A2A28),
-        onTertiaryContainer = PIXEL_WHITE,
-        background = PIXEL_BLACK,
-        onBackground = PIXEL_WHITE,
-        surface = PIXEL_BLACK,
-        onSurface = PIXEL_WHITE,
+        onTertiaryContainer = Color(0xFFF5F5F0),
+        background = Color.Black,
+        onBackground = Color(0xFFF5F5F0),
+        surface = Color.Black,
+        onSurface = Color(0xFFF5F5F0),
         surfaceVariant = Color(0xFF1C1C1A),
         onSurfaceVariant = Color(0xFFB4B4AE),
         surfaceTint = Color.Transparent,
-        inverseSurface = PIXEL_WHITE,
-        inverseOnSurface = PIXEL_BLACK,
+        inverseSurface = Color(0xFFF5F5F0),
+        inverseOnSurface = Color.Black,
         outline = Color(0xFF6A6A66),
         outlineVariant = Color(0xFF333331),
         surfaceBright = Color(0xFF2A2A28),
-        surfaceDim = PIXEL_BLACK,
-        surfaceContainerLowest = PIXEL_BLACK,
+        surfaceDim = Color.Black,
+        surfaceContainerLowest = Color.Black,
         surfaceContainerLow = Color(0xFF0E0E0D),
         surfaceContainer = Color(0xFF141413),
         surfaceContainerHigh = Color(0xFF1C1C1A),
         surfaceContainerHighest = Color(0xFF252523),
+    )
+
+/** Light Pixel (owner, 2026-12-22): the same, inverted. */
+private val PixelLightColors =
+    androidx.compose.material3.lightColorScheme(
+        primary = Color.Black,
+        onPrimary = Color(0xFFF5F5F0),
+        primaryContainer = Color(0xFFDCDCD6),
+        onPrimaryContainer = Color.Black,
+        inversePrimary = Color(0xFFF5F5F0),
+        secondary = Color.Black,
+        onSecondary = Color(0xFFF5F5F0),
+        secondaryContainer = Color.Black,
+        onSecondaryContainer = Color(0xFFF5F5F0),
+        tertiary = Color.Black,
+        onTertiary = Color(0xFFF5F5F0),
+        tertiaryContainer = Color(0xFFDCDCD6),
+        onTertiaryContainer = Color.Black,
+        background = Color(0xFFF5F5F0),
+        onBackground = Color.Black,
+        surface = Color(0xFFF5F5F0),
+        onSurface = Color.Black,
+        surfaceVariant = Color(0xFFE4E4DE),
+        onSurfaceVariant = Color(0xFF4A4A46),
+        surfaceTint = Color.Transparent,
+        inverseSurface = Color.Black,
+        inverseOnSurface = Color(0xFFF5F5F0),
+        outline = Color(0xFF9A9A96),
+        outlineVariant = Color(0xFFD0D0CA),
+        surfaceBright = Color(0xFFFFFFFA),
+        surfaceDim = Color(0xFFDCDCD6),
+        surfaceContainerLowest = Color(0xFFFFFFFA),
+        surfaceContainerLow = Color(0xFFF0F0EA),
+        surfaceContainer = Color(0xFFEAEAE4),
+        surfaceContainerHigh = Color(0xFFE4E4DE),
+        surfaceContainerHighest = Color(0xFFDEDED8),
     )
 
 private fun pixelTypography(font: FontFamily): Typography {
@@ -950,7 +1058,11 @@ fun LibraryTheme(content: @Composable () -> Unit) {
                 androidx.compose.ui.unit.Density(density.density, density.fontScale * PixelFontSetting.scales[font])
             }
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides scaled) {
-            MaterialTheme(colorScheme = PixelColors, typography = typography, content = content)
+            MaterialTheme(
+                colorScheme = if (rememberPixelLight()) PixelLightColors else PixelDarkColors,
+                typography = typography,
+                content = content,
+            )
         }
     } else {
         AppTheme(content = content)

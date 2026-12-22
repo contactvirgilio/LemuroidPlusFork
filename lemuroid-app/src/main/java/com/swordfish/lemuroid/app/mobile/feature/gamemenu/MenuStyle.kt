@@ -53,8 +53,8 @@ object MenuColors {
      * frame round the card, white for the chosen tile and the pixel font (from LibraryTheme).
      */
     val pixel: Boolean get() = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled
-    val Card: Color get() = if (pixel) Color.Black else Color(0xFF0A0C0E).copy(alpha = 0.82f)
-    val Tile: Color get() = if (pixel) Color.Black else Color(0xFF1E2226)
+    val Card: Color get() = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack else Color(0xFF0A0C0E).copy(alpha = 0.82f)
+    val Tile: Color get() = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack else Color(0xFF1E2226)
     val TileBorder: Color get() = if (pixel) Color(0xFF5A5A56) else Color(0x26FFFFFF)
     /** The selection colour chosen in Settings (pink by default); named Gold from when it was gold. */
     val Gold: Color get() =
@@ -207,7 +207,7 @@ fun MenuTileLabel(
     val tint =
         when {
             // Pixel: black on the white chosen tile.
-            MenuColors.pixel && focused -> Color.Black
+            MenuColors.pixel && focused -> com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack
             active -> MenuColors.Gold
             focused -> Color.White
             else -> MenuColors.Label
