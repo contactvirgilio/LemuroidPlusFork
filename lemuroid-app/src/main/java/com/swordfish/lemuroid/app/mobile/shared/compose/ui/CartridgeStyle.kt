@@ -645,21 +645,26 @@ object CartridgeRecolor {
                 break
             }
         }
-        // Labels: the middle shade lands mid-ramp. A label whose shades bunch at the top of its
-        // range (A7800) came out too bright otherwise (owner, 2026-12-22).
-        if (labelAlpha != null) {
-            var median = lo
-            run = 0
-            for (v in 0..255) {
-                run += histogram[v]
-                if (run >= count / 2) {
-                    median = v
-                    break
+        // Labels bunched at the top of their range (A7800) came out too bright, and centring every
+        // label on its middle shade made them all too dark (owner, 2026-12-22). Only such labels move,
+        // and only halfway, so their middle shade sits a bit above the middle of the ramp.
+        if (labelAlpha != null && hi > lo) {
+            var sum = 0f
+            for (v in 0..255) sum += histogram[v] * ((v - lo) / (hi - lo).toFloat()).coerceIn(0f, 1f)
+            if (sum / count > 0.68f) {
+                var median = lo
+                run = 0
+                for (v in 0..255) {
+                    run += histogram[v]
+                    if (run >= count / 2) {
+                        median = v
+                        break
+                    }
                 }
+                val half = maxOf(median - lo, hi - median, 1)
+                lo = (lo + (median - half)) / 2
+                hi = (hi + (median + half)) / 2
             }
-            val half = maxOf(median - lo, hi - median, 1)
-            lo = median - half
-            hi = median + half
         }
         val range = (hi - lo).coerceAtLeast(1).toFloat()
 
