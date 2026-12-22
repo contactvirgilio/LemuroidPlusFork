@@ -30,6 +30,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -237,6 +239,44 @@ object PixelGameIconsSetting {
         SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
         regular = value
     }
+}
+
+/** Pixel carts: the colour on the label / disc spine drawn pixel, or as the regular smooth label (owner, 2026-12-22). */
+object PixelLabelSetting {
+    const val KEY = "pref_key_pixel_regular_labels"
+
+    var regular by mutableStateOf(false)
+        private set
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    fun ensureWatching(context: Context) {
+        if (listener != null) return
+        val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        regular = preferences.getBoolean(KEY, false)
+        val created =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY) regular = preferences.getBoolean(KEY, false)
+            }
+        listener = created
+        preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    fun set(
+        context: Context,
+        value: Boolean,
+    ) {
+        ensureWatching(context)
+        SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
+        regular = value
+    }
+}
+
+@Composable
+fun rememberPixelRegularLabels(): Boolean {
+    val context = LocalContext.current
+    remember { PixelLabelSetting.ensureWatching(context) }
+    return PixelLabelSetting.regular
 }
 
 /** True when in-game icons should be pixel drawings: Pixel on, and Regular not picked. */
@@ -454,6 +494,35 @@ private object PixelCarts {
         edge.forEach { pixels[it] = soft }
     }
 
+    private val masks = HashMap<String, Bitmap>()
+
+    /** Regular labels: an alpha mask, the size of the picture, that lets only the label or disc spine through. */
+    fun regularMask(
+        context: Context,
+        res: Int,
+        label: Int?,
+        disc: Boolean,
+    ): Bitmap? =
+        synchronized(masks) {
+            masks["$res/$label/$disc"] ?: runCatching {
+                val source = BitmapFactory.decodeResource(context.resources, res)
+                val w = source.width
+                val h = source.height
+                val alpha = IntArray(w * h)
+                if (label != null) {
+                    val scaled = Bitmap.createScaledBitmap(BitmapFactory.decodeResource(context.resources, label), w, h, true)
+                    scaled.getPixels(alpha, 0, w, 0, 0, w, h)
+                    for (i in alpha.indices) alpha[i] = if ((alpha[i] ushr 24) > 128) -1 else 0
+                } else {
+                    // The spine card, the same area CartridgeRecolor.disc colours.
+                    for (y in (h * 0.04f).toInt() until (h * 0.944f).toInt()) {
+                        for (x in (w * 0.025f).toInt() until (w * 0.14f).toInt()) alpha[y * w + x] = -1
+                    }
+                }
+                Bitmap.createBitmap(alpha, w, h, Bitmap.Config.ARGB_8888)
+            }.getOrNull()?.also { masks["$res/$label/$disc"] = it }
+        }
+
     /** Where the colour goes: the label's own shape, or a disc case's spine (left band). */
     private fun areaMask(
         context: Context,
@@ -531,6 +600,47 @@ fun PixelGameMedia(
         return
     }
     val width = PixelDetailSetting.widths[detail]
+    val regularLabels = rememberPixelRegularLabels()
+    if (regularLabels && shown != null && arcade == ArcadeAreas.NONE && (label != null || disc)) {
+        // Regular labels (owner, 2026-12-22): the pixel case in grey, with the normal coloured
+        // picture shown only through the label (or the disc case's spine).
+        val plain = remember(res, width, light) { PixelCarts.get(context, res, label, disc, null, width)?.asImageBitmap() } ?: return
+        val mask = remember(res, label, disc) { PixelCarts.regularMask(context, res, label, disc)?.asImageBitmap() } ?: return
+        Box(modifier = modifier) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val scale = minOf(size.width / plain.width, size.height / plain.height)
+                val dw = plain.width * scale
+                val dh = plain.height * scale
+                drawImage(
+                    plain,
+                    dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - dw) / 2f).toInt(), ((size.height - dh) / 2f).toInt()),
+                    dstSize = androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()),
+                    filterQuality = FilterQuality.None,
+                )
+            }
+            GameMediaImage(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+                        .drawWithContent {
+                            drawContent()
+                            val scale = minOf(size.width / mask.width, size.height / mask.height)
+                            val dw = mask.width * scale
+                            val dh = mask.height * scale
+                            drawImage(
+                                mask,
+                                dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - dw) / 2f).toInt(), ((size.height - dh) / 2f).toInt()),
+                                dstSize = androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                            )
+                        },
+                game = game,
+                style = shown,
+            )
+        }
+        return
+    }
     val bitmap = remember(res, shown, width, light) { PixelCarts.get(context, res, label, disc, shown, width, arcade)?.asImageBitmap() } ?: return
     val stars =
         if (animate && shown?.finish == CartridgeFinish.SPARKLY) {

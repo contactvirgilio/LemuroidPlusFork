@@ -272,6 +272,15 @@ fun LibraryLookPicker(
                 selected = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelDetail(),
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelDetailSetting.set(context, it) },
             )
+            // Labels on pixel carts: pixel colour or the regular smooth label (owner, 2026-12-22).
+            val pixelCarts = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelDetail() != com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelDetailSetting.NORMAL
+            PickerRow(
+                title = stringResource(R.string.settings_title_pixel_labels),
+                options = listOf("Pixel", stringResource(R.string.pixel_carts_normal)),
+                selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularLabels()) 1 else 0,
+                onPick = { if (pixelCarts) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelLabelSetting.set(context, it == 1) },
+                enabled = pixelCarts,
+            )
         }
     }
     if (!pixel) lemuroidExtras() else pixelExtras()
