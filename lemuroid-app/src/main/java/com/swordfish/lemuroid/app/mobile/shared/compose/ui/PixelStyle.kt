@@ -389,7 +389,7 @@ private val PIXEL_GREY: Color get() = if (PixelLightSetting.enabled) Color(0xFF8
  * blocky shades taken from the grey picture. Sparkly adds a few light pixels on the label. Discs
  * have no label, so their colour goes on the jewel case's spine. Games without a colour stay grey.
  */
-private object PixelCarts {
+internal object PixelCarts {
     private val cache = HashMap<String, Bitmap>()
 
     /** Sparkly: where the twinkling stars may go (label or disc spine pixels), per picture. */
