@@ -344,7 +344,8 @@ object CartridgeRecolor {
             val x0 = (w * 0.025f).toInt()
             val x1 = (w * 0.14f).toInt()
             val y0 = (h * 0.04f).toInt()
-            val y1 = (h * 0.985f).toInt()
+            // Stop above the case's bottom frame (row 602 of 637), or the colour shows under the case.
+            val y1 = (h * 0.944f).toInt()
             val spine = BooleanArray(w * h)
             for (y in y0 until y1) {
                 for (x in x0 until x1) {
