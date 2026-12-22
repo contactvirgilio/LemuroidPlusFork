@@ -1072,6 +1072,8 @@ fun PixelGameEntries(
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
     indexOfGame: ((Int) -> Int?)? = null,
+    // Search: results must not take the focus from the box while you type.
+    autoFocus: Boolean = true,
 ) {
     var chosen by remember { mutableIntStateOf(-1) }
     var chosenId by remember { mutableStateOf<Int?>(null) }
@@ -1092,14 +1094,29 @@ fun PixelGameEntries(
         } else {
             (0 until minOf(count, 8)).firstOrNull { entryAt(it) is PixelEntry.Item } ?: -1
         }
-    val requester = rememberInitialFocus(count > 0)
+    val requester = rememberInitialFocus(autoFocus && count > 0)
     val state = rememberLazyListState()
+    // A row that goes away under the focus (Y on Favorites removes the game) hands the focus to
+    // the row now in its place, instead of dropping it (owner review, 2026-12-22).
+    var focusLostAt by remember { mutableStateOf(0L) }
+    var listHasFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(count) {
+        if (!listHasFocus && System.currentTimeMillis() - focusLostAt < 600) {
+            delay(60)
+            runCatching { requester.requestFocus() }
+        }
+    }
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
             KeepChosenVisible(state, selected)
             LazyColumn(
-                modifier = listModifier.pixelListFocus(state, selected, requester),
+                modifier =
+                    listModifier
+                        .onFocusChanged {
+                            if (listHasFocus && !it.hasFocus) focusLostAt = System.currentTimeMillis()
+                            listHasFocus = it.hasFocus
+                        }.pixelListFocus(state, selected, requester),
                 state = state,
                 contentPadding = PaddingValues(vertical = 6.dp),
             ) {
@@ -1189,6 +1206,7 @@ fun PixelGamesList(
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
+    autoFocus: Boolean = true,
 ) {
     PixelGameEntries(
         modifier = modifier,
@@ -1197,6 +1215,7 @@ fun PixelGamesList(
         onGameClick = onGameClick,
         onGameLongClick = onGameLongClick,
         onGameFavoriteToggle = onGameFavoriteToggle,
+        autoFocus = autoFocus,
     )
 }
 
@@ -1354,6 +1373,7 @@ fun PixelSearchField(
     query: String,
     onQueryChange: (String) -> Unit,
 ) {
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     androidx.compose.foundation.text.BasicTextField(
         modifier =
             modifier
@@ -1364,6 +1384,12 @@ fun PixelSearchField(
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,
+        // The keyboard's search key closes it and goes down to the results.
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+        keyboardActions =
+            androidx.compose.foundation.text.KeyboardActions(
+                onSearch = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) },
+            ),
         textStyle = TextStyle(color = PIXEL_WHITE, fontFamily = PixelFont, fontSize = 20.sp),
         cursorBrush = SolidColor(PIXEL_WHITE),
         decorationBox = { inner ->

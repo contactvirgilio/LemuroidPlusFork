@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -118,11 +119,16 @@ fun CartridgeColorDialog(
                         )
                     }
                 }
-                Text(
-                    modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
-                    text = stringResource(id = R.string.cartridge_color_colour),
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                // Pixel's title already says "Colour": no second heading (owner review, 2026-12-22).
+                if (!com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+                    Text(
+                        modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+                        text = stringResource(id = R.string.cartridge_color_colour),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                } else {
+                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
+                }
                 CartridgePalette.colors.indices.chunked(8).forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
@@ -146,6 +152,8 @@ fun CartridgeColorDialog(
                                                 Modifier
                                             },
                                         )
+                                        // Shows which swatch a controller is on.
+                                        .focusHighlight(shape = shape, zoom = 1.1f)
                                         .clickable { color = index },
                             )
                         }

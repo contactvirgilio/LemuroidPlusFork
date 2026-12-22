@@ -1,5 +1,12 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.border
 import android.content.res.Configuration
 import android.os.BatteryManager
 import android.text.format.DateFormat
@@ -77,6 +84,7 @@ private fun NavHostController.openTab(route: MainRoute) {
     }
 }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun PixelTabBar(
     currentRoute: MainRoute,
@@ -107,6 +115,7 @@ fun PixelTabBar(
     // Tab icons: pixel drawings or Lemuroid's normal ones (owner, 2026-12-22).
     val regularIcons = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularTabIcons()
     val tabScroll = rememberScrollState()
+    val selectedTab = remember { FocusRequester() }
     val selectedIndex = tabs.indexOfFirst { currentRoute.root == it.route }
     // Keep the chosen tab in view when the row doesn't fit (Apps on a phone).
     LaunchedEffect(selectedIndex, tabScroll.maxValue) {
@@ -124,12 +133,19 @@ fun PixelTabBar(
             tabs.forEach { tab ->
                 val selected = currentRoute.root == tab.route
                 val color = if (selected) PixelBlack else PixelGrey
+                // With a controller, the focused tab gets an outline so you can see where you are.
+                val interaction = remember { MutableInteractionSource() }
+                val focused by interaction.collectIsFocusedAsState()
                 Row(
                     modifier =
                         Modifier
+                            .then(if (selected) Modifier.focusRequester(selectedTab) else Modifier)
                             .clip(RoundedCornerShape(6.dp))
                             .background(if (selected) PixelWhite else Color.Transparent)
-                            .clickable { if (currentRoute != tab.route) navController.openTab(tab.route) }
+                            .border(2.dp, if (focused && !selected) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                            .clickable(interactionSource = interaction, indication = null) {
+                                if (currentRoute != tab.route) navController.openTab(tab.route)
+                            }
                             .padding(horizontal = 8.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -161,12 +177,15 @@ fun PixelTabBar(
         // Phones: no clock and battery, so the tabs fit with any font (owner, 2026-12-22, option C;
         // the other option kept on file: battery alone on a thin line above the tabs).
         if (!narrow) PixelStatus()
+        val gearInteraction = remember { MutableInteractionSource() }
+        val gearFocused by gearInteraction.collectIsFocusedAsState()
         Box(
             modifier =
                 Modifier
                     .padding(start = 10.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .clickable { navController.navigate(MainRoute.SETTINGS.route) }
+                    .border(2.dp, if (gearFocused) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                    .clickable(interactionSource = gearInteraction, indication = null) { navController.navigate(MainRoute.SETTINGS.route) }
                     .padding(8.dp),
         ) {
             if (regularIcons) {
@@ -193,7 +212,13 @@ fun PixelTabBar(
                 .padding(top = if (narrow) 6.dp else 10.dp, bottom = 4.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = if (narrow) 6.dp else 12.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    // Up from a list lands on the chosen tab, not the nearest one (owner, 2026-12-22).
+                    .focusProperties { enter = { if (selectedIndex >= 0) selectedTab else FocusRequester.Default } }
+                    .focusGroup()
+                    .padding(horizontal = if (narrow) 6.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabRow(Modifier.weight(1f))

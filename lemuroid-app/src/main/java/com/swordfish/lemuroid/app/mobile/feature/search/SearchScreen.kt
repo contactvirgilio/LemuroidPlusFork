@@ -69,6 +69,7 @@ fun SearchScreen(
                         onGameClick = onGameClick,
                         onGameLongClick = onGameLongClick,
                         onGameFavoriteToggle = onGameFavoriteToggle,
+                        autoFocus = false,
                     )
             }
         }

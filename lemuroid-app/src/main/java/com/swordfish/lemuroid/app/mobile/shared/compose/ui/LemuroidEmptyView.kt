@@ -15,6 +15,11 @@ fun LemuroidEmptyView(
     modifier: Modifier = Modifier,
     text: String = stringResource(id = R.string.empty_view_default),
 ) {
+    // Pixel: the grey pixel-font line, like the other empty Pixel pages (owner review, 2026-12-22).
+    if (rememberPixelStyle()) {
+        PixelMessage(modifier, text)
+        return
+    }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,

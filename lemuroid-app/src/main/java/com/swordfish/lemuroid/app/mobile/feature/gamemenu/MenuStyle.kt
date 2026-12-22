@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
 import kotlinx.coroutines.launch
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.key
@@ -118,7 +119,11 @@ fun MenuCard(
                 modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = if (canGoBack) onBack else onClose) {
+                // Up from the top tiles lands here: show it like a chosen tile (owner review, 2026-12-22).
+                IconButton(
+                    modifier = Modifier.focusHighlight(shape = androidx.compose.foundation.shape.CircleShape, zoom = 1f),
+                    onClick = if (canGoBack) onBack else onClose,
+                ) {
                     if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
                         com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
                             if (canGoBack) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.BACK

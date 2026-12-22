@@ -1,5 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -117,7 +119,18 @@ private fun ContextActionContent(
     ) {
         ContextActionHeader(game = selectedGame)
         Divider()
+        // With a controller the first entry starts chosen, so the sheet answers the D-pad at once
+        // (owner review, 2026-12-22).
+        val firstEntry = remember { androidx.compose.ui.focus.FocusRequester() }
+        val hasGamepad = com.swordfish.lemuroid.app.mobile.feature.buttonmapping.rememberHasGamepad()
+        androidx.compose.runtime.LaunchedEffect(hasGamepad) {
+            if (hasGamepad) {
+                kotlinx.coroutines.delay(150)
+                runCatching { firstEntry.requestFocus() }
+            }
+        }
         ContextActionEntry(
+            modifier = androidx.compose.ui.Modifier.focusRequester(firstEntry),
             label = stringResource(id = R.string.game_context_menu_resume),
             icon = Icons.Default.PlayArrow,
             onClick = {
@@ -252,6 +265,8 @@ private fun ContextActionEntry(
         modifier =
             modifier
                 .fillMaxWidth()
+                // The controller's choice shows, as on every other list.
+                .focusHighlight(shape = androidx.compose.ui.graphics.RectangleShape, zoom = 1f)
                 .clickable(onClick = onClick)
                 .height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
