@@ -473,6 +473,62 @@ object CartridgeRecolor {
             out
         }.getOrNull()
 
+    /**
+     * Labels with a second tone: every label pixel more than 6 away from the label's main shade
+     * (and 12 pixels around it, the soft shadow at the join) takes the shade of the label pixel
+     * mirrored across the nearest main-shade pixel in its column. [histogram] is rebuilt to match.
+     */
+    private fun evenOutLabel(
+        lum: IntArray,
+        label: BooleanArray,
+        histogram: IntArray,
+        w: Int,
+        h: Int,
+    ) {
+        var peak = 0
+        for (v in 1..255) if (histogram[v] > histogram[peak]) peak = v
+        val off = BooleanArray(w * h)
+        for (i in lum.indices) if (label[i] && kotlin.math.abs(lum[i] - peak) > 6) off[i] = true
+        val spread = off.copyOf()
+        for (i in lum.indices) {
+            if (!off[i]) continue
+            val x = i % w
+            val y = i / w
+            for (d in 1..12) {
+                if (y - d >= 0) spread[(y - d) * w + x] = true
+                if (y + d < h) spread[(y + d) * w + x] = true
+            }
+        }
+        val source = lum.copyOf()
+        val below = IntArray(h)
+        val above = IntArray(h)
+        for (x in 0 until w) {
+            var next = -1
+            for (y in h - 1 downTo 0) {
+                val i = y * w + x
+                if (label[i] && !spread[i]) next = y
+                below[y] = next
+            }
+            var prev = -1
+            for (y in 0 until h) {
+                val i = y * w + x
+                if (label[i] && !spread[i]) prev = y
+                above[y] = prev
+            }
+            for (y in 0 until h) {
+                val i = y * w + x
+                if (!label[i] || !spread[i]) continue
+                val anchor = if (below[y] >= 0) below[y] else above[y]
+                if (anchor < 0) continue
+                val mirror = 2 * anchor - y
+                val m = mirror * w + x
+                lum[i] = if (mirror in 0 until h && label[m] && !spread[m]) source[m] else source[anchor * w + x]
+            }
+        }
+        java.util.Arrays.fill(histogram, 0)
+        for (i in lum.indices) if (label[i]) histogram[lum[i].coerceIn(0, 255)]++
+    }
+
     private fun decodeBitmap(
         context: Context,
         res: Int,
@@ -562,29 +618,29 @@ object CartridgeRecolor {
         }
 
         // Stretch the shell's own light range over a dark-to-light ramp of the chosen color.
-        // Labels: measure only the label's main shade (within 12 of its most common one), so a
-        // second band (the NDS and A7800 top strips) or a darker rim (WSC) doesn't squash the
-        // label's mottled texture; those parts just come out at the ramp's ends (owner, 2026-12-22).
-        var peak = 0
-        for (v in 1..255) if (histogram[v] > histogram[peak]) peak = v
-        val from = if (labelAlpha != null) (peak - 12).coerceAtLeast(0) else 0
-        val to = if (labelAlpha != null) (peak + 12).coerceAtMost(255) else 255
-        var inWindow = 0
-        for (v in from..to) inWindow += histogram[v]
-        var lo = from
-        var hi = to
+        // Labels are one area (owner, 2026-12-22): parts in another tone (the NDS and A7800 top
+        // strips, the WSC rim) take the texture of the label next to them, mirrored, so the whole
+        // label gets the same mottled look.
+        val lum = IntArray(w * h)
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            lum[i] = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3
+        }
+        if (labelAlpha != null) evenOutLabel(lum, shell, histogram, w, h)
+        var lo = 0
+        var hi = 255
         var run = 0
-        for (v in from..to) {
+        for (v in 0..255) {
             run += histogram[v]
-            if (run >= inWindow * 0.03) {
+            if (run >= count * 0.03) {
                 lo = v
                 break
             }
         }
         run = 0
-        for (v in to downTo from) {
+        for (v in 255 downTo 0) {
             run += histogram[v]
-            if (run >= inWindow * 0.03) {
+            if (run >= count * 0.03) {
                 hi = v
                 break
             }
@@ -616,7 +672,7 @@ object CartridgeRecolor {
         for (i in pixels.indices) {
             if (!shell[i]) continue
             val p = pixels[i]
-            val l = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3
+            val l = lum[i]
             var t = ((l - lo) / range).coerceIn(0f, 1f)
             if (curve != 1f) t = Math.pow(t.toDouble(), curve.toDouble()).toFloat()
             val r = (dr * (1f - t) + lr * t).toInt().coerceIn(0, 255)
