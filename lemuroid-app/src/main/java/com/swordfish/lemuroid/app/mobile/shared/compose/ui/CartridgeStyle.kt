@@ -353,13 +353,56 @@ object CartridgeRecolor {
                     val p = pixels[i]
                     if ((p ushr 24) == 0) continue
                     val l = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3
-                    if (l >= 110) continue
-                    spine[i] = true
-                    val t = (l / 110f).coerceIn(0f, 1f)
-                    val k = 0.55f + 0.45f * t
-                    pixels[i] = (p and (0xFF shl 24)) or ((cr * k).toInt().coerceIn(0, 255) shl 16) or
-                        ((cg * k).toInt().coerceIn(0, 255) shl 8) or (cb * k).toInt().coerceIn(0, 255)
+                    if (l < 110) spine[i] = true
                 }
+            }
+            // Owner, 2026-12-22: the spine card borrows the cartridge label's mottled texture
+            // ("like an oil spill"), turned to run down the spine, then shades it like a label.
+            val texture = spineTexture(context, x1 - x0, y1 - y0)
+            val lum = FloatArray(w * h)
+            val histogram = IntArray(256)
+            var count = 0
+            for (y in y0 until y1) {
+                for (x in x0 until x1) {
+                    val i = y * w + x
+                    if (!spine[i]) continue
+                    val p = pixels[i]
+                    val l = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3f
+                    val t = texture?.get((y - y0) * (x1 - x0) + (x - x0))?.toFloat() ?: l
+                    lum[i] = t * 0.8f + l * 0.2f
+                    histogram[lum[i].toInt().coerceIn(0, 255)]++
+                    count++
+                }
+            }
+            var lo = 0
+            var hi = 255
+            var run = 0
+            for (v in 0..255) {
+                run += histogram[v]
+                if (run >= count * 0.03) {
+                    lo = v
+                    break
+                }
+            }
+            run = 0
+            for (v in 255 downTo 0) {
+                run += histogram[v]
+                if (run >= count * 0.03) {
+                    hi = v
+                    break
+                }
+            }
+            val range = (hi - lo).coerceAtLeast(1).toFloat()
+            val lr = minOf(255f, cr * 0.95f + 56f)
+            val lg = minOf(255f, cg * 0.95f + 56f)
+            val lb = minOf(255f, cb * 0.95f + 56f)
+            for (i in pixels.indices) {
+                if (!spine[i]) continue
+                val t = ((lum[i] - lo) / range).coerceIn(0f, 1f)
+                val r = (cr * 0.22f * (1f - t) + lr * t).toInt().coerceIn(0, 255)
+                val g = (cg * 0.22f * (1f - t) + lg * t).toInt().coerceIn(0, 255)
+                val b = (cb * 0.22f * (1f - t) + lb * t).toInt().coerceIn(0, 255)
+                pixels[i] = (pixels[i] and (0xFF shl 24)) or (r shl 16) or (g shl 8) or b
             }
             if (case.finish == CartridgeFinish.SPARKLY) {
                 val random = Random(res * 31 + 11)
@@ -376,6 +419,59 @@ object CartridgeRecolor {
         cache.put(key, PaintedMedia(image, image))
         return image
     }
+
+    /** The Game Boy Color label's light pattern, turned upright and cut to a [width] x [height] strip. */
+    private fun spineTexture(
+        context: Context,
+        width: Int,
+        height: Int,
+    ): IntArray? =
+        runCatching {
+            val cart = decodeBitmap(context, com.swordfish.lemuroid.R.drawable.media_gbc)
+            val label =
+                Bitmap.createScaledBitmap(
+                    decodeBitmap(context, com.swordfish.lemuroid.R.drawable.media_gbc_label),
+                    cart.width,
+                    cart.height,
+                    true,
+                )
+            var left = cart.width
+            var top = cart.height
+            var right = 0
+            var bottom = 0
+            for (y in 0 until cart.height) {
+                for (x in 0 until cart.width) {
+                    if ((label.getPixel(x, y) ushr 24) > 127) {
+                        left = minOf(left, x)
+                        right = maxOf(right, x)
+                        top = minOf(top, y)
+                        bottom = maxOf(bottom, y)
+                    }
+                }
+            }
+            val inset = 6
+            val matrix = android.graphics.Matrix().apply { postRotate(90f) }
+            val upright =
+                Bitmap.createBitmap(
+                    cart,
+                    left + inset,
+                    top + inset,
+                    right - left - 2 * inset,
+                    bottom - top - 2 * inset,
+                    matrix,
+                    true,
+                )
+            val stripWidth = (width * upright.height / height.toFloat()).toInt().coerceIn(1, upright.width)
+            val strip = Bitmap.createBitmap(upright, (upright.width - stripWidth) / 2, 0, stripWidth, upright.height)
+            val sized = Bitmap.createScaledBitmap(strip, width, height, true)
+            val out = IntArray(width * height)
+            sized.getPixels(out, 0, width, 0, 0, width, height)
+            for (i in out.indices) {
+                val p = out[i]
+                out[i] = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3
+            }
+            out
+        }.getOrNull()
 
     private fun decodeBitmap(
         context: Context,
