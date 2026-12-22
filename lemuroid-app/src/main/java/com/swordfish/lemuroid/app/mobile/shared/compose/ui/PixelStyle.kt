@@ -849,11 +849,23 @@ fun PixelGameEntries(
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
+    indexOfGame: ((Int) -> Int?)? = null,
 ) {
     var chosen by remember { mutableIntStateOf(-1) }
+    var chosenId by remember { mutableStateOf<Int?>(null) }
+    // Lists that reorder (Home's recent games): the choice follows the game, not the row
+    // (owner, 2026-12-22).
+    val followed =
+        if (indexOfGame != null && chosenId != null && (entryAt(chosen) as? PixelEntry.Item)?.game?.id != chosenId) {
+            indexOfGame(chosenId!!)
+        } else {
+            null
+        }
     // Until something is chosen, the first game (skipping titles) is.
     val selected =
-        if (chosen in 0 until count && entryAt(chosen) is PixelEntry.Item) {
+        if (followed != null) {
+            followed
+        } else if (chosen in 0 until count && entryAt(chosen) is PixelEntry.Item) {
             chosen
         } else {
             (0 until minOf(count, 8)).firstOrNull { entryAt(it) is PixelEntry.Item } ?: -1
@@ -873,8 +885,18 @@ fun PixelGameEntries(
                             PixelRow(
                                 text = game.displayName(),
                                 selected = index == selected,
-                                onFocused = { chosen = index },
-                                onClick = { if (index == selected) onGameClick(game) else chosen = index },
+                                onFocused = {
+                                    chosen = index
+                                    chosenId = game.id
+                                },
+                                onClick = {
+                                    if (index == selected) {
+                                        onGameClick(game)
+                                    } else {
+                                        chosen = index
+                                        chosenId = game.id
+                                    }
+                                },
                                 onLongClick = { onGameLongClick(game) },
                                 onFavorite = onGameFavoriteToggle?.let { toggle -> { toggle(game, !game.isFavorite) } },
                                 focusRequester = if (index == selected) requester else null,
@@ -960,19 +982,33 @@ fun PixelSections(
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
 ) {
-    val entries =
+    val live =
         remember(sections) {
             sections.filter { it.second.isNotEmpty() }.flatMap { (title, games) ->
                 listOf<PixelEntry>(PixelEntry.Title(title)) + games.map { PixelEntry.Item(it) }
             }
         }
+    // Opening a game makes it the most recent, so Recent reorders. Keep the list as it was for a
+    // moment, until the game is on screen, so the picture doesn't jump to another game (owner, 2026-12-22).
+    var frozen by remember { mutableStateOf<List<PixelEntry>?>(null) }
+    LaunchedEffect(frozen) {
+        if (frozen != null) {
+            delay(3000)
+            frozen = null
+        }
+    }
+    val entries = frozen ?: live
     PixelGameEntries(
         modifier = modifier,
         count = entries.size,
         entryAt = { entries.getOrNull(it) },
-        onGameClick = onGameClick,
+        onGameClick = {
+            frozen = entries
+            onGameClick(it)
+        },
         onGameLongClick = onGameLongClick,
         onGameFavoriteToggle = onGameFavoriteToggle,
+        indexOfGame = { id -> entries.indexOfFirst { (it as? PixelEntry.Item)?.game?.id == id }.takeIf { it >= 0 } },
     )
 }
 
