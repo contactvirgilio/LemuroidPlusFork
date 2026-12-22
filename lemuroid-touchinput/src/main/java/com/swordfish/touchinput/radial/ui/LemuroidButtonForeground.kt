@@ -122,11 +122,13 @@ private fun BoxWithConstraintsScope.LemuroidButtonForegroundLabel(
     pressedTint: Color? = null,
 ) {
     if (label == null) return
-    val fontSize = minOf(maxHeight * 0.5f * scale, maxWidth / label.length * scale)
+    val labelFont = com.swordfish.touchinput.radial.LocalLemuroidPadLabelFont.current
+    val fontSize = minOf(maxHeight * 0.5f * scale, maxWidth / label.length * scale) * (labelFont?.scale ?: 1f)
     Text(
         modifier = Modifier.wrapContentSize(),
         textAlign = TextAlign.Center,
-        fontWeight = FontWeight.Bold,
+        fontWeight = if (labelFont == null) FontWeight.Bold else null,
+        fontFamily = labelFont?.family,
         text = label,
         color =
             if (pressedState.value && pressedTint != null) {

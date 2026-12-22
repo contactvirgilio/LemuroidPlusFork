@@ -75,3 +75,14 @@ val LocalLemuroidPadTheme =
     compositionLocalOf<LemuroidPadTheme> {
         error("LemuroidPadTheme is missing")
     }
+
+/**
+ * Lemuroid Plus (owner, 2026-12-22): the font of the button labels (A, B, START...). Null keeps the
+ * normal bold font; the Pixel theme gives its pixel font, with [scale] so wide fonts still fit.
+ */
+data class LemuroidPadLabelFont(
+    val family: androidx.compose.ui.text.font.FontFamily,
+    val scale: Float = 1f,
+)
+
+val LocalLemuroidPadLabelFont = androidx.compose.runtime.staticCompositionLocalOf<LemuroidPadLabelFont?> { null }

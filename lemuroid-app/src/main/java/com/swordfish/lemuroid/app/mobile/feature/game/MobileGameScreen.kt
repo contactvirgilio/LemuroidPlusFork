@@ -333,6 +333,17 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 if (isVisible) {
                     CompositionLocalProvider(
                         LocalLemuroidPadTheme provides LemuroidPadTheme(outline = PadSkinSetting.isOutline(LocalContext.current)),
+                        // Pixel theme: button labels in the chosen pixel font (owner, 2026-12-22).
+                        com.swordfish.touchinput.radial.LocalLemuroidPadLabelFont provides
+                            if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+                                val font = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFont()
+                                com.swordfish.touchinput.radial.LemuroidPadLabelFont(
+                                    family = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.families[font],
+                                    scale = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.scales[font],
+                                )
+                            } else {
+                                null
+                            },
                     ) {
                         if (!isLandscape) {
                             PadContainer(
