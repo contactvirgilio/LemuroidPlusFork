@@ -517,6 +517,7 @@
     <string name="pixel_colours_dark">Dark</string>
     <string name="pixel_colours_light">Light</string>
     <string name="pixel_carts_normal">Normal</string>
-    <string name="settings_title_pixel_game_icons">In-game icons</string>
+    <string name="settings_title_pixel_game_icons">In-game menu icons</string>
+    <string name="settings_title_pixel_tab_icons">Tab icons</string>
     <string name="settings_title_pixel_labels">Labels</string>
 </resources>

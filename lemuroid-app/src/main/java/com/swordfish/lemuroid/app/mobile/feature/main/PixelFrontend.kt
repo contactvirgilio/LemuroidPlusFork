@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -103,6 +104,8 @@ fun PixelTabBar(
     }
 
     val narrow = LocalConfiguration.current.screenWidthDp < 600
+    // Tab icons: pixel drawings or Lemuroid's normal ones (owner, 2026-12-22).
+    val regularIcons = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularTabIcons()
     val tabScroll = rememberScrollState()
     val selectedIndex = tabs.indexOfFirst { currentRoute.root == it.route }
     // Keep the chosen tab in view when the row doesn't fit (Apps on a phone).
@@ -130,7 +133,16 @@ fun PixelTabBar(
                             .padding(horizontal = 8.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PixelIcon(pixelIconFor(tab), color, if (narrow) 22.dp else 26.dp)
+                    if (regularIcons) {
+                        androidx.compose.material3.Icon(
+                            imageVector = tab.selectedIcon,
+                            contentDescription = null,
+                            tint = color,
+                            modifier = Modifier.size(if (narrow) 24.dp else 28.dp),
+                        )
+                    } else {
+                        PixelIcon(pixelIconFor(tab), color, if (narrow) 22.dp else 26.dp)
+                    }
                     if (selected) {
                         Text(
                             modifier = Modifier.padding(start = 8.dp, end = 2.dp),
@@ -156,7 +168,18 @@ fun PixelTabBar(
                     .clip(RoundedCornerShape(6.dp))
                     .clickable { navController.navigate(MainRoute.SETTINGS.route) }
                     .padding(8.dp),
-        ) { PixelGear() }
+        ) {
+            if (regularIcons) {
+                androidx.compose.material3.Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Filled.Settings,
+                    contentDescription = null,
+                    tint = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite,
+                    modifier = Modifier.size(26.dp),
+                )
+            } else {
+                PixelGear()
+            }
+        }
     }
 
     // With icons the tabs and the status fit one line everywhere, phones included.

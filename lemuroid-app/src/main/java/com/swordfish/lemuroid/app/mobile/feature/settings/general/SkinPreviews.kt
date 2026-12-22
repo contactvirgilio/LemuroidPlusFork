@@ -258,6 +258,13 @@ fun LibraryLookPicker(
                 selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelLight()) 1 else 0,
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelLightSetting.set(context, it == 1) },
             )
+            // Tab icons: pixel drawings or Lemuroid's normal ones (owner, 2026-12-22).
+            PickerRow(
+                title = stringResource(R.string.settings_title_pixel_tab_icons),
+                options = listOf("Pixel", stringResource(R.string.pixel_carts_normal)),
+                selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularTabIcons()) 1 else 0,
+                onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelTabIconsSetting.set(context, it == 1) },
+            )
             // In-game icons: pixel drawings or the regular ones (owner, 2026-12-22).
             PickerRow(
                 title = stringResource(R.string.settings_title_pixel_game_icons),

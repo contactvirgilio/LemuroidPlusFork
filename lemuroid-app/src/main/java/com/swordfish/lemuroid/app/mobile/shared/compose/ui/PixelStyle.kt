@@ -241,6 +241,44 @@ object PixelGameIconsSetting {
     }
 }
 
+/** Pixel: the top tab bar's icons as pixel drawings, or Lemuroid's normal ones (owner, 2026-12-22). */
+object PixelTabIconsSetting {
+    const val KEY = "pref_key_pixel_regular_tab_icons"
+
+    var regular by mutableStateOf(false)
+        private set
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    fun ensureWatching(context: Context) {
+        if (listener != null) return
+        val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        regular = preferences.getBoolean(KEY, false)
+        val created =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY) regular = preferences.getBoolean(KEY, false)
+            }
+        listener = created
+        preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    fun set(
+        context: Context,
+        value: Boolean,
+    ) {
+        ensureWatching(context)
+        SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
+        regular = value
+    }
+}
+
+@Composable
+fun rememberPixelRegularTabIcons(): Boolean {
+    val context = LocalContext.current
+    remember { PixelTabIconsSetting.ensureWatching(context) }
+    return PixelTabIconsSetting.regular
+}
+
 /** Pixel carts: the colour on the label / disc spine drawn pixel, or as the regular smooth label (owner, 2026-12-22). */
 object PixelLabelSetting {
     const val KEY = "pref_key_pixel_regular_labels"
