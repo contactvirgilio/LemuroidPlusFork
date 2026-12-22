@@ -158,7 +158,13 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                             if (viewModel.tapToPauseEnabled) {
                                 if (event.changes.size == 1) {
                                     val change = event.changes.first()
-                                    if (change.pressed && !change.previousPressed) {
+                                    val edge = BACK_SWIPE_EDGE_DP * density
+                                    if (change.pressed && !change.previousPressed &&
+                                        (change.position.x < edge || change.position.x > size.width - edge)
+                                    ) {
+                                        // A back swipe from the side, not a tap.
+                                        tapDown = null
+                                    } else if (change.pressed && !change.previousPressed) {
                                         tapDownAt = android.os.SystemClock.uptimeMillis()
                                         tapDown = change.position
                                     } else if (!change.pressed && change.previousPressed && tapDown != null) {
@@ -194,9 +200,15 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                                     tapDown = null
                                 }
                             }
-                            // Only touches in the top band of the screen (near the shortcuts) count.
+                            // Only touches in the top band of the screen (near the shortcuts) count. Not
+                            // the side edges: that's Android's back swipe (owner, 2026-12-22).
                             val wakeLimit = size.height * TOUCH_WAKE_TOP_FRACTION
-                            if (event.changes.any { it.pressed && !it.previousPressed && it.position.y < wakeLimit }) {
+                            val edge = BACK_SWIPE_EDGE_DP * density
+                            if (event.changes.any {
+                                    it.pressed && !it.previousPressed && it.position.y < wakeLimit &&
+                                        it.position.x > edge && it.position.x < size.width - edge
+                                }
+                            ) {
                                 val downAt = android.os.SystemClock.uptimeMillis()
                                 touchScope.launch {
                                     delay(TOUCH_CONTROL_CHECK_MILLIS)
@@ -1080,6 +1092,7 @@ private const val OVERLAY_BUTTONS_IDLE_MILLIS = 4_000L
 /** Nested shortcuts (open grid, popped-out icons) stay a little longer before hiding (owner, 2026-12-08). */
 private const val NESTED_IDLE_MILLIS = 6_000L
 private const val TAP_PAUSE_MAX_MILLIS = 300L
+private const val BACK_SWIPE_EDGE_DP = 28f
 private const val TAP_PAUSE_SLOP_DP = 16f
 private const val TOUCH_CONTROL_CHECK_MILLIS = 80L
 private const val AUTO_SAVE_FLASH_MILLIS = 3_000L
