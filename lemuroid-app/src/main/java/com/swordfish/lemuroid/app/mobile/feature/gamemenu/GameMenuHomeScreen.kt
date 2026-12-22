@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.outlined.Gamepad
 import androidx.compose.material.icons.outlined.Splitscreen
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -170,7 +171,10 @@ fun GameMenuHomeScreen(
         entries +=
             MenuEntry(
                 label = buttons,
-                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SYSTEMS, drawableIcon(R.drawable.ic_menu_controls, buttons)),
+                // Its own icon: Edit touch controls already uses the hand (owner review, 2026-12-22).
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SYSTEMS, { tint ->
+                    Icon(Icons.Outlined.Gamepad, contentDescription = buttons, tint = tint, modifier = Modifier.size(28.dp))
+                }),
                 onClick = { navController.navigateToRoute(GameMenuRoute.BUTTONS) },
                 group = MenuGroup.CONTROLS,
             )
