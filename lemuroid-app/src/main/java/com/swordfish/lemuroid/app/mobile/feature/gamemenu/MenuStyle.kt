@@ -155,19 +155,25 @@ fun MenuTile(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    // Pixel: rounded tiles, the chosen one filled white (no pulsing outline, no group strip).
+    // Pixel: rounded tiles; the icon takes the tile's group colour from the soft retro palette and the
+    // chosen tile fills with it (owner, 2026-12-22, A); no pulsing outline, no group strip.
     if (MenuColors.pixel) {
         val pixelShape = RoundedCornerShape(8.dp)
+        val pixelAccent =
+            accent?.let { com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelAccent(it) }
+                ?: com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
         Box(
             modifier =
                 modifier
                     .clip(pixelShape)
-                    .background(if (focused) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite else MenuColors.Tile)
+                    .background(if (focused) pixelAccent else MenuColors.Tile)
                     .border(BorderStroke(2.dp, if (focused) Color.Transparent else MenuColors.TileBorder), pixelShape)
                     .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            content(focused)
+            androidx.compose.runtime.CompositionLocalProvider(LocalPixelTileAccent provides pixelAccent) {
+                content(focused)
+            }
         }
         return
     }
@@ -195,6 +201,9 @@ fun MenuTile(
     }
 }
 
+/** Pixel: the colour of the current tile's icon. */
+private val LocalPixelTileAccent = androidx.compose.runtime.staticCompositionLocalOf<Color?> { null }
+
 /** Icon over a label (and an optional small line), used by the tiles of the menu home. */
 @Composable
 fun MenuTileLabel(
@@ -217,7 +226,9 @@ fun MenuTileLabel(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.padding(horizontal = 8.dp),
     ) {
-        icon(tint)
+        // Pixel: the icon in the tile's colour (the label stays white).
+        val pixelIcon = LocalPixelTileAccent.current
+        icon(if (MenuColors.pixel && !focused && !active && pixelIcon != null) pixelIcon else tint)
         Text(
             text = label,
             color = tint,

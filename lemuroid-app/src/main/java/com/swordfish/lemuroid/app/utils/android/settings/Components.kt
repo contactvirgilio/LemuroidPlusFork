@@ -128,7 +128,8 @@ fun LemuroidCardSettingsGroup(
     @Suppress("NAME_SHADOWING")
     val accent =
         if (accent != null && com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
-            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
+            // Pixel (owner, 2026-12-22, A): the group colour from the soft retro palette.
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelAccent(accent)
         } else {
             accent
         }
@@ -147,8 +148,17 @@ fun LemuroidCardSettingsGroup(
                         // Drawn on top: behind, the card's own background would hide it.
                         Modifier.drawWithContent {
                             drawContent()
-                            // Full-height bar on the left edge.
-                            drawRect(accent, size = Size(5.dp.toPx(), size.height))
+                            // Full-height bar on the left edge; in Pixel a dashed strip of blocks.
+                            if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+                                val block = 5.dp.toPx()
+                                var y = 0f
+                                while (y < size.height) {
+                                    drawRect(accent, topLeft = androidx.compose.ui.geometry.Offset(0f, y), size = Size(block, minOf(block * 1.2f, size.height - y)))
+                                    y += block * 2f
+                                }
+                            } else {
+                                drawRect(accent, size = Size(5.dp.toPx(), size.height))
+                            }
                         }
                     } else {
                         Modifier

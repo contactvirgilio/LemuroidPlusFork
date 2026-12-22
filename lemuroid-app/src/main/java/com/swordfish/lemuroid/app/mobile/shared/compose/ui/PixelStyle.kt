@@ -1431,6 +1431,27 @@ fun PixelGear(color: Color = PIXEL_WHITE) {
     PixelIcon(PixelIcons.GEAR, color, 24.dp)
 }
 
+/*
+ * Pixel accents (owner, 2026-12-22, option A): one soft retro palette, flat colours only. Any group
+ * colour maps to its nearest: soft red, amber, mint, blue or violet (deeper on Light).
+ */
+fun pixelAccent(color: Color): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(
+        android.graphics.Color.rgb((color.red * 255).toInt(), (color.green * 255).toInt(), (color.blue * 255).toInt()),
+        hsv,
+    )
+    val hues = listOf(0f, 40f, 160f, 220f, 270f)
+    val nearest =
+        hues.indices.minBy { i ->
+            val d = kotlin.math.abs(hsv[0] - hues[i])
+            minOf(d, 360f - d)
+        }
+    val dark = listOf(0xFFEC8078, 0xFFF0BE5A, 0xFF6EC8AA, 0xFF78A0F0, 0xFFB48CE6)
+    val light = listOf(0xFFC8504A, 0xFFB8862A, 0xFF2E9A78, 0xFF3F6CC8, 0xFF7E56B8)
+    return Color((if (PixelLightSetting.enabled) light else dark)[nearest])
+}
+
 val PixelWhite get() = PIXEL_WHITE
 val PixelBlack get() = PIXEL_BLACK
 val PixelGrey get() = PIXEL_GREY
