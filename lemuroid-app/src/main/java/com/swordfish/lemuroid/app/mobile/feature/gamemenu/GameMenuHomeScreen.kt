@@ -246,7 +246,12 @@ fun GameMenuHomeScreen(
         if (hasGamepad) runCatching { firstTile.requestFocus() }
     }
 
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    val sorted = entries.sortedBy { it.group.ordinal }
+    val requesters = remember(sorted.size) { List(sorted.size) { FocusRequester() } }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     LazyVerticalGrid(
+        state = gridState,
         modifier = Modifier.fillMaxWidth(),
         columns = GridCells.Adaptive(minSize = 128.dp),
         contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 16.dp),
@@ -254,14 +259,16 @@ fun GameMenuHomeScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // One flat grid, no headings; tiles of the same kind sit together, square, with a colour strip.
-        entries.sortedBy { it.group.ordinal }.forEachIndexed { index, entry ->
+        sorted.forEachIndexed { index, entry ->
             item(key = entry.label) {
                 MenuTile(
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .height(96.dp)
-                            .then(if (index == 0) Modifier.focusRequester(firstTile) else Modifier),
+                            .then(if (index == 0) Modifier.focusRequester(firstTile) else Modifier)
+                            .focusRequester(requesters[index])
+                            .menuGridNavigation(index, sorted.size, gridState, requesters, scope),
                     onClick = entry.onClick,
                     accent = entry.group.color,
                 ) { focused ->

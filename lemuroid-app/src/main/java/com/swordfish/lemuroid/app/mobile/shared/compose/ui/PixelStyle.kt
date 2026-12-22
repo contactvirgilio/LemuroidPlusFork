@@ -1,5 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
@@ -955,6 +957,9 @@ private fun PixelRow(
                             onLongClick()
                             true
                         }
+                        // A one-column list: left / right do nothing, instead of jumping to whatever
+                        // is nearest (owner, 2026-12-22). L1 / R1 switch tabs.
+                        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> true
                         else -> false
                     }
                 }
@@ -1015,6 +1020,36 @@ private fun PixelPane(
     }
 }
 
+/**
+ * The list is one focus group: coming back into it (down from the tabs, or after its rows changed)
+ * lands on the chosen row, not on whichever row is nearest (owner, 2026-12-22).
+ */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun Modifier.pixelListFocus(
+    state: androidx.compose.foundation.lazy.LazyListState,
+    selected: Int,
+    requester: FocusRequester,
+): Modifier =
+    this
+        .focusProperties {
+            enter = {
+                if (state.layoutInfo.visibleItemsInfo.any { it.index == selected }) requester else FocusRequester.Default
+            }
+        }.focusGroup()
+
+/** Keeps the chosen row on screen when it moves (Recent reordering) without a key press. */
+@Composable
+private fun KeepChosenVisible(
+    state: androidx.compose.foundation.lazy.LazyListState,
+    selected: Int,
+) {
+    LaunchedEffect(selected) {
+        if (selected < 0) return@LaunchedEffect
+        val visible = state.layoutInfo.visibleItemsInfo
+        if (visible.isNotEmpty() && visible.none { it.index == selected }) state.scrollToItem(selected)
+    }
+}
+
 /** Takes the keyboard / gamepad focus to the chosen row once the list has rows. */
 @Composable
 private fun rememberInitialFocus(hasRows: Boolean): FocusRequester {
@@ -1062,7 +1097,12 @@ fun PixelGameEntries(
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
-            LazyColumn(modifier = listModifier, state = state, contentPadding = PaddingValues(vertical = 6.dp)) {
+            KeepChosenVisible(state, selected)
+            LazyColumn(
+                modifier = listModifier.pixelListFocus(state, selected, requester),
+                state = state,
+                contentPadding = PaddingValues(vertical = 6.dp),
+            ) {
                 items(count) { index ->
                     when (val entry = entryAt(index)) {
                         null -> Box(modifier = Modifier.height(46.dp))
@@ -1213,10 +1253,15 @@ fun PixelSystemsList(
     val offset = if (allSystemsName != null) 1 else 0
     var selected by remember { mutableIntStateOf(0) }
     val requester = rememberInitialFocus(systems.isNotEmpty())
+    val state = rememberLazyListState()
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
-            LazyColumn(modifier = listModifier, contentPadding = PaddingValues(vertical = 6.dp)) {
+            LazyColumn(
+                modifier = listModifier.pixelListFocus(state, selected, requester),
+                state = state,
+                contentPadding = PaddingValues(vertical = 6.dp),
+            ) {
                 if (allSystemsName != null) {
                     item {
                         PixelRow(

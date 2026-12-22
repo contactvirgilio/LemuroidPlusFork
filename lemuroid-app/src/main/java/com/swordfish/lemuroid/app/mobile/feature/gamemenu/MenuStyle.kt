@@ -1,5 +1,9 @@
 package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -290,3 +294,46 @@ fun MenuTheme(content: @Composable () -> Unit) {
         )
     }
 }
+
+/**
+ * D-pad moves on a tile grid by row and column (owner, 2026-12-22): left / right stay in the row,
+ * down from a tile with nothing under it goes to the last tile when that one is on a lower row, and
+ * nothing jumps diagonally. Up from the top row is left to the normal search (the close button).
+ */
+fun Modifier.menuGridNavigation(
+    index: Int,
+    count: Int,
+    state: androidx.compose.foundation.lazy.grid.LazyGridState,
+    requesters: List<androidx.compose.ui.focus.FocusRequester>,
+    scope: kotlinx.coroutines.CoroutineScope,
+): Modifier =
+    this.onPreviewKeyEvent { event ->
+        if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+        val columns = (state.layoutInfo.visibleItemsInfo.maxOfOrNull { it.column } ?: 0) + 1
+        val column = index % columns
+        val target: Int? =
+            when (event.key) {
+                androidx.compose.ui.input.key.Key.DirectionLeft -> if (column > 0) index - 1 else null
+                androidx.compose.ui.input.key.Key.DirectionRight -> if (column < columns - 1 && index + 1 < count) index + 1 else null
+                androidx.compose.ui.input.key.Key.DirectionDown ->
+                    when {
+                        index + columns < count -> index + columns
+                        (count - 1) / columns > index / columns -> count - 1
+                        else -> null
+                    }
+                androidx.compose.ui.input.key.Key.DirectionUp -> if (index - columns >= 0) index - columns else return@onPreviewKeyEvent false
+                else -> return@onPreviewKeyEvent false
+            }
+        if (target != null) {
+            if (state.layoutInfo.visibleItemsInfo.any { it.index == target }) {
+                runCatching { requesters[target].requestFocus() }
+            } else {
+                scope.launch {
+                    state.scrollToItem(target)
+                    runCatching { requesters[target].requestFocus() }
+                }
+            }
+        }
+        // Nothing there: stay put instead of jumping somewhere else.
+        true
+    }
