@@ -361,7 +361,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..c16cddc 100644
+index 60640c4..7320a9d 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,6 +19,7 @@
@@ -380,7 +380,21 @@ index 60640c4..c16cddc 100644
  #include "utils/utils.h"
  #include "utils/rect.h"
  #include "errorcodes.h"
-@@ -201,9 +203,15 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -129,6 +131,13 @@ void LibretroDroid::changeDisk(unsigned int index) {
+ }
+ 
+ void LibretroDroid::updateVariable(const Variable& variable) {
++    // Lemuroid Plus: a changed option (e.g. Game Boy motion blur) can make the core draw a blank or
++    // half-blended frame or two while it switches; keep showing the last picture for a few frames.
++    for (const auto& current : Environment::getInstance().getVariables()) {
++        if (current.key == variable.key && current.value != variable.value) {
++            holdVideoFrames = 6;
++        }
++    }
+     Environment::getInstance().updateVariable(variable.key, variable.value);
+ }
+ 
+@@ -201,9 +210,15 @@ void LibretroDroid::onSurfaceCreated() {
          Environment::getInstance().isUseDepth(),
          Environment::getInstance().isUseStencil(),
          openglESVersion,
@@ -397,7 +411,7 @@ index 60640c4..c16cddc 100644
      auto newVideo = new Video(
          renderingOptions,
          fragmentShaderConfig,
-@@ -217,6 +225,8 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -217,6 +232,8 @@ void LibretroDroid::onSurfaceCreated() {
      );
  
      video = std::unique_ptr<Video>(newVideo);
@@ -406,7 +420,7 @@ index 60640c4..c16cddc 100644
  
      if (Environment::getInstance().getHwContextReset() != nullptr) {
          Environment::getInstance().getHwContextReset()();
-@@ -417,6 +427,8 @@ void LibretroDroid::destroy() {
+@@ -417,6 +434,8 @@ void LibretroDroid::destroy() {
      core->retro_deinit();
  
      video = nullptr;
@@ -415,7 +429,7 @@ index 60640c4..c16cddc 100644
      core = nullptr;
      rumble = nullptr;
      fpsSync = nullptr;
-@@ -479,6 +491,8 @@ void LibretroDroid::step() {
+@@ -479,6 +498,8 @@ void LibretroDroid::step() {
              Environment::getInstance().getGameGeometryWidth(),
              Environment::getInstance().getGameGeometryHeight()
          );
@@ -424,7 +438,19 @@ index 60640c4..c16cddc 100644
  
          dirtyVideo = true;
      }
-@@ -618,6 +632,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -530,6 +551,11 @@ void LibretroDroid::handleVideoRefresh(
+     size_t pitch
+ ) {
+     if (video) {
++        // Lemuroid Plus: see updateVariable. Software frames only (hardware ones draw straight away).
++        if (holdVideoFrames > 0 && data != nullptr && data != RETRO_HW_FRAME_BUFFER_VALID) {
++            holdVideoFrames--;
++            return;
++        }
+         video->onNewFrame(data, width, height, pitch);
+ 
+         if (video->rendersInVideoCallback()) {
+@@ -618,6 +644,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -439,7 +465,7 @@ index 60640c4..c16cddc 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +665,36 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +677,36 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
@@ -477,7 +503,7 @@ index 60640c4..c16cddc 100644
      this-> viewportAlignment = viewportAlignment;
  
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.h b/libretrodroid/src/main/cpp/libretrodroid.h
-index b507aee..fd610ba 100644
+index b507aee..bb917cf 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.h
 +++ b/libretrodroid/src/main/cpp/libretrodroid.h
 @@ -108,6 +108,10 @@ public:
@@ -504,7 +530,15 @@ index b507aee..fd610ba 100644
      void resetGlobalVariables();
  
      // Handle callbacks
-@@ -171,9 +181,13 @@ private:
+@@ -156,6 +166,7 @@ protected:
+     static void callback_retro_set_input_poll();
+ 
+ private:
++    int holdVideoFrames = 0;
+     unsigned int frameSpeed = 1;
+     bool audioEnabled = true;
+     bool preferLowLatencyAudio = false;
+@@ -171,9 +182,13 @@ private:
      int openglESVersion = 2;
      bool skipDuplicateFrames = false;
      bool immersiveModeEnabled = false;
