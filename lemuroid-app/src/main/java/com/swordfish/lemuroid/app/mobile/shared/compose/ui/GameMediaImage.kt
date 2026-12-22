@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -211,7 +213,12 @@ fun GameMediaImage(
         if (look != DiscLook.SILVER || style != null) {
             val context = LocalContext.current
             val image = remember(media.res, look, style) { CartridgeRecolor.disc(context, media.res, look, style) }
-            Image(bitmap = image, contentDescription = game.displayName(), modifier = modifier, contentScale = ContentScale.Fit)
+            if (style?.finish == CartridgeFinish.SPARKLY) {
+                // The sparkly sweep crosses the spine card too, like a cart label (owner, 2026-12-22).
+                DiscSpineSweep(modifier, image, media.res, game.displayName())
+            } else {
+                Image(bitmap = image, contentDescription = game.displayName(), modifier = modifier, contentScale = ContentScale.Fit)
+            }
             return
         }
     }
@@ -384,5 +391,56 @@ fun GameMediaImage(
             }
             else -> Unit
         }
+    }
+}
+
+/** A disc case with the Sparkly light band drifting across its spine card (same band and pace as on carts). */
+@Composable
+private fun DiscSpineSweep(
+    modifier: Modifier,
+    image: ImageBitmap,
+    res: Int,
+    description: String,
+) {
+    val context = LocalContext.current
+    val mask =
+        remember(res) {
+            PixelCarts.regularMask(context, res, null, true)?.asImageBitmap()
+        }
+    val phase =
+        rememberInfiniteTransition(label = "spine").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 7000, easing = LinearEasing), RepeatMode.Restart),
+            label = "spinePhase",
+        )
+    Canvas(modifier = modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
+        val scale = minOf(size.width / image.width, size.height / image.height)
+        val dw = (image.width * scale).toInt()
+        val dh = (image.height * scale).toInt()
+        val dx = ((size.width - dw) / 2f).toInt()
+        val dy = ((size.height - dh) / 2f).toInt()
+        val offset = IntOffset(dx, dy)
+        val dst = IntSize(dw, dh)
+        drawImage(image, dstOffset = offset, dstSize = dst, filterQuality = FilterQuality.High)
+        if (mask == null) return@Canvas
+        val left = dx.toFloat()
+        val top = dy.toFloat()
+        val band = dw * 0.55f
+        val x = left + (-band + (dw + band * 2f) * phase.value)
+        drawIntoCanvas { it.saveLayer(Rect(left, top, left + dw, top + dh), Paint()) }
+        drawImage(mask, dstOffset = offset, dstSize = dst, filterQuality = FilterQuality.High)
+        drawRect(
+            brush =
+                Brush.linearGradient(
+                    colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.35f), Color.Transparent),
+                    start = Offset(x, top),
+                    end = Offset(x + band, top + band * 0.6f),
+                ),
+            topLeft = Offset(left, top),
+            size = Size(dw.toFloat(), dh.toFloat()),
+            blendMode = BlendMode.SrcIn,
+        )
+        drawIntoCanvas { it.restore() }
     }
 }
