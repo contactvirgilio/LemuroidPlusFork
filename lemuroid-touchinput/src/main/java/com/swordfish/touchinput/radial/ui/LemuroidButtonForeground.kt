@@ -101,6 +101,34 @@ private fun BoxWithConstraintsScope.LemuroidButtonForegroundIcon(
 ) {
     if (icon == null) return
 
+    val tint =
+        if (pressedState.value && pressedTint != null) {
+            pressedTint
+        } else {
+            LocalLemuroidPadTheme.current.icons(pressedState.value)
+        }
+    val pixelRows = com.swordfish.touchinput.radial.LocalLemuroidPadPixelIcons.current?.invoke(icon)
+    if (pixelRows != null) {
+        // Pixel theme: the icon as a pixel grid (14 cells wide).
+        androidx.compose.foundation.Canvas(modifier = Modifier.size(maxWidth * scale, maxHeight * scale)) {
+            val cell = minOf(size.width, size.height) / 14f
+            val left = (size.width - cell * 14f) / 2f
+            val top = (size.height - cell * pixelRows.size) / 2f
+            pixelRows.forEachIndexed { y, row ->
+                row.forEachIndexed { x, c ->
+                    if (c == '#') {
+                        drawRect(
+                            tint,
+                            androidx.compose.ui.geometry.Offset(left + x * cell, top + y * cell),
+                            androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f),
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
+
     Icon(
         modifier = Modifier.size(maxWidth * scale, maxHeight * scale),
         painter = painterResource(icon),

@@ -86,3 +86,9 @@ data class LemuroidPadLabelFont(
 )
 
 val LocalLemuroidPadLabelFont = androidx.compose.runtime.staticCompositionLocalOf<LemuroidPadLabelFont?> { null }
+
+/**
+ * Lemuroid Plus (owner, 2026-12-22): icons drawn as pixel grids instead of their pictures (Pixel
+ * theme: Select, Start, the D-pad arrows). Maps an icon's drawable to rows of '#' and '.', or null.
+ */
+val LocalLemuroidPadPixelIcons = androidx.compose.runtime.staticCompositionLocalOf<((Int) -> List<String>?)?> { null }

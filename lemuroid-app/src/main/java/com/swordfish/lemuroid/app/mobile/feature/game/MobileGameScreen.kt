@@ -345,6 +345,13 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                             } else {
                                 null
                             },
+                        // Pixel theme: Select, Start and the D-pad arrows as pixel drawings (owner, 2026-12-22).
+                        com.swordfish.touchinput.radial.LocalLemuroidPadPixelIcons provides
+                            if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+                                { res: Int -> padPixelIcon(res) }
+                            } else {
+                                null
+                            },
                     ) {
                         if (!isLandscape) {
                             PadContainer(
@@ -600,12 +607,14 @@ private fun GameOverlayButtons(
             )
             Box(modifier = Modifier.alpha(hubAlpha)) {
                 OverlayButton(active = open, label = label, onClick = { if (!open) open = true }) {
-                    Icon(
-                        modifier = Modifier.size(OVERLAY_ICON_SIZE + 3.dp),
-                        imageVector = Icons.Filled.Apps,
-                        contentDescription = label,
-                        tint = gridTint,
-                    )
+                    ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.APPS, gridTint) {
+                        Icon(
+                            modifier = Modifier.size(OVERLAY_ICON_SIZE + 3.dp),
+                            imageVector = Icons.Filled.Apps,
+                            contentDescription = label,
+                            tint = gridTint,
+                        )
+                    }
                 }
             }
         }
@@ -645,12 +654,15 @@ private fun ImmersiveButton(viewModel: BaseGameScreenViewModel) {
     val label = stringResource(com.swordfish.lemuroid.R.string.game_menu_immersive_mode)
     OverlayButton(active = look != GameShellSkin.OFF, label = label, onClick = { viewModel.toggleImmersive() }) {
         if (shell == null) {
-            Icon(
-                modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
-                imageVector = Icons.Outlined.BlurOn,
-                contentDescription = label,
-                tint = if (GameShellSkin.isGlow(look)) FAST_FORWARD_ACTIVE_COLOR else Color.White,
-            )
+            val tint = if (GameShellSkin.isGlow(look)) FAST_FORWARD_ACTIVE_COLOR else Color.White
+            ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.DOTS, tint) {
+                Icon(
+                    modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
+                    imageVector = Icons.Outlined.BlurOn,
+                    contentDescription = label,
+                    tint = tint,
+                )
+            }
         } else {
             // A tiny shell in the skin's colour, with its dark screen.
             Canvas(modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f)) {
@@ -692,12 +704,14 @@ private fun ScreenshotFlash(viewModel: BaseGameScreenViewModel) {
 private fun MenuButton(viewModel: BaseGameScreenViewModel) {
     val label = stringResource(com.swordfish.lemuroid.R.string.game_button_menu)
     OverlayButton(active = false, label = label, onClick = { viewModel.openMenu() }) {
-        Icon(
-            modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
-            imageVector = Icons.Filled.Settings,
-            contentDescription = label,
-            tint = Color.White,
-        )
+        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.GEAR, Color.White) {
+            Icon(
+                modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
+                imageVector = Icons.Filled.Settings,
+                contentDescription = label,
+                tint = Color.White,
+            )
+        }
     }
 }
 
@@ -761,6 +775,22 @@ private fun MiniScreenIcon(
     stand: Boolean,
     color: Color = MINI_SCREEN_COLOR,
 ) {
+    // Pixel theme: a pixel screen (filter) or framed screen (scaling), the number in the pixel font.
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
+            if (stand) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SCREEN else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SCALE_FRAME,
+            color,
+            LocalOverlayButtonSize.current * 0.6f,
+        )
+        Text(
+            text = text,
+            color = Color.White,
+            fontFamily = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFont,
+            fontSize = if (text.length > 1) 8.sp else 10.sp,
+            modifier = Modifier.offset(y = if (stand) (-2).dp else 0.dp),
+        )
+        return
+    }
     Canvas(modifier = Modifier.size(LocalOverlayButtonSize.current * 0.6f)) {
         val stroke = 1.8.dp.toPx()
         val screenWidth = 20.dp.toPx()
@@ -979,12 +1009,14 @@ private fun StatesButtonBody(
             }
         },
     ) {
-        Icon(
-            modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
-            imageVector = Icons.Outlined.Save,
-            contentDescription = label,
-            tint = flash ?: pressTint.value,
-        )
+        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SAVE, flash ?: pressTint.value) {
+            Icon(
+                modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
+                imageVector = Icons.Outlined.Save,
+                contentDescription = label,
+                tint = flash ?: pressTint.value,
+            )
+        }
     }
 }
 
@@ -995,13 +1027,16 @@ private fun MuteButton(viewModel: BaseGameScreenViewModel) {
     val muteNudges = viewModel.getMuteNudges().collectAsState().value
     val label = stringResource(com.swordfish.lemuroid.R.string.game_menu_mute_audio)
     OverlayButton(active = !audioEnabled, label = label, onClick = { viewModel.toggleMute() }, wake = muteNudges) {
-        Icon(
-            modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
-            imageVector =
-                if (audioEnabled) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
-            contentDescription = label,
-            tint = if (audioEnabled) Color.White.copy(alpha = 0.8f) else FAST_FORWARD_ACTIVE_COLOR,
-        )
+        val tint = if (audioEnabled) Color.White.copy(alpha = 0.8f) else FAST_FORWARD_ACTIVE_COLOR
+        ShortcutIcon(if (audioEnabled) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.VOLUME else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.MUTE, tint) {
+            Icon(
+                modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
+                imageVector =
+                    if (audioEnabled) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
+                contentDescription = label,
+                tint = tint,
+            )
+        }
     }
 }
 
@@ -1026,15 +1061,17 @@ private fun FastForwardButtonBody(
     label: String,
 ) {
     OverlayButton(active = enabled, label = label, onClick = { viewModel.toggleFastForward() }) {
-        Icon(
-            modifier =
-                Modifier
-                    .size(LocalOverlayButtonSize.current * 0.5f)
-                    .semantics { stateDescription = if (enabled) "On" else "Off" },
-            painter = painterResource(com.swordfish.lemuroid.R.drawable.ic_menu_fast_forward),
-            contentDescription = label,
-            tint = if (enabled) FAST_FORWARD_ACTIVE_COLOR else Color.White,
-        )
+        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.FAST_FORWARD, if (enabled) FAST_FORWARD_ACTIVE_COLOR else Color.White) {
+            Icon(
+                modifier =
+                    Modifier
+                        .size(LocalOverlayButtonSize.current * 0.5f)
+                        .semantics { stateDescription = if (enabled) "On" else "Off" },
+                painter = painterResource(com.swordfish.lemuroid.R.drawable.ic_menu_fast_forward),
+                contentDescription = label,
+                tint = if (enabled) FAST_FORWARD_ACTIVE_COLOR else Color.White,
+            )
+        }
     }
 }
 
@@ -1299,4 +1336,33 @@ private fun fitPicture(
             else -> area.top * screenHeight + (areaH - h) / 2f
         }
     return RectF(left / screenWidth, top / screenHeight, (left + w) / screenWidth, (top + h) / screenHeight)
+}
+
+/** Pixel theme: the touch controls' pictures drawn as pixel grids. */
+private fun padPixelIcon(res: Int): List<String>? {
+    val icons = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons
+    return when (res) {
+        com.swordfish.touchinput.controller.R.drawable.button_select -> icons.PAD_STOP
+        com.swordfish.touchinput.controller.R.drawable.button_start -> icons.PAD_PLAY
+        com.swordfish.touchinput.controller.R.drawable.direction_alt_foreground_up -> icons.PAD_UP
+        com.swordfish.touchinput.controller.R.drawable.direction_alt_foreground_down -> icons.PAD_DOWN
+        com.swordfish.touchinput.controller.R.drawable.direction_alt_foreground_left -> icons.PAD_LEFT
+        com.swordfish.touchinput.controller.R.drawable.direction_alt_foreground_right -> icons.PAD_RIGHT
+        else -> null
+    }
+}
+
+/** Pixel theme: a shortcut icon as a pixel drawing in place of [normal]. */
+@Composable
+private fun ShortcutIcon(
+    pixelRows: List<String>,
+    tint: Color,
+    sizeFactor: Float = 0.5f,
+    normal: @Composable () -> Unit,
+) {
+    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(pixelRows, tint, LocalOverlayButtonSize.current * sizeFactor)
+    } else {
+        normal()
+    }
 }
