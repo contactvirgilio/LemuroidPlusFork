@@ -54,6 +54,19 @@ private enum class MenuGroup(val color: Color) {
     PERFORMANCE(Color(0xFFEF9F27)),
 }
 
+/** Pixel theme: the icon as a pixel drawing (owner, 2026-12-22); [normal] otherwise. */
+private fun pixelOr(
+    rows: List<String>,
+    normal: @Composable (Color) -> Unit,
+): @Composable (Color) -> Unit =
+    { tint ->
+        if (MenuColors.pixel) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(rows, tint, 28.dp)
+        } else {
+            normal(tint)
+        }
+    }
+
 private fun drawableIcon(
     id: Int,
     description: String,
@@ -81,14 +94,14 @@ fun GameMenuHomeScreen(
         entries +=
             MenuEntry(
                 label = save,
-                icon = drawableIcon(R.drawable.ic_menu_save, save),
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.MENU_SAVE, drawableIcon(R.drawable.ic_menu_save, save)),
                 onClick = { navController.navigateToRoute(GameMenuRoute.SAVE) },
             )
         val load = stringResource(id = R.string.game_menu_load)
         entries +=
             MenuEntry(
                 label = load,
-                icon = drawableIcon(R.drawable.ic_menu_load, load),
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.MENU_LOAD, drawableIcon(R.drawable.ic_menu_load, load)),
                 onClick = { navController.navigateToRoute(GameMenuRoute.LOAD) },
             )
     }
@@ -97,7 +110,7 @@ fun GameMenuHomeScreen(
     entries +=
         MenuEntry(
             label = restart,
-            icon = drawableIcon(R.drawable.ic_menu_restart, restart),
+            icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.RESTART, drawableIcon(R.drawable.ic_menu_restart, restart)),
             onClick = { onResult { putExtra(GameMenuContract.RESULT_RESET, true) } },
         )
 
@@ -106,14 +119,14 @@ fun GameMenuHomeScreen(
     entries +=
         MenuEntry(
             label = screenshot,
-            icon = { tint ->
+            icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.CAMERA, { tint ->
                 Icon(
                     androidx.compose.material.icons.Icons.Outlined.PhotoCamera,
                     contentDescription = screenshot,
                     tint = tint,
                     modifier = Modifier.size(28.dp),
                 )
-            },
+            }),
             onClick = { onResult { putExtra(GameMenuContract.RESULT_SCREENSHOT, true) } },
         )
 
@@ -121,7 +134,7 @@ fun GameMenuHomeScreen(
     entries +=
         MenuEntry(
             label = quit,
-            icon = drawableIcon(R.drawable.ic_menu_quit, quit),
+            icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.QUIT, drawableIcon(R.drawable.ic_menu_quit, quit)),
             onClick = { onResult { putExtra(GameMenuContract.RESULT_QUIT, true) } },
         )
 
@@ -133,7 +146,7 @@ fun GameMenuHomeScreen(
             MenuEntry(
                 label = stringResource(R.string.game_menu_change_disk_disk, gameMenuRequest.currentDisk + 1),
                 sublabel = disk,
-                icon = drawableIcon(R.drawable.ic_menu_disk, disk),
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.DISC, drawableIcon(R.drawable.ic_menu_disk, disk)),
                 onClick = { onResult { putExtra(GameMenuContract.RESULT_CHANGE_DISK, nextDisk) } },
             )
     }
@@ -145,7 +158,7 @@ fun GameMenuHomeScreen(
         entries +=
             MenuEntry(
                 label = edit,
-                icon = drawableIcon(R.drawable.ic_menu_controls, edit),
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.HAND, drawableIcon(R.drawable.ic_menu_controls, edit)),
                 onClick = { onResult { putExtra(GameMenuContract.RESULT_EDIT_TOUCH_CONTROLS, true) } },
                 group = MenuGroup.CONTROLS,
             )
@@ -157,7 +170,7 @@ fun GameMenuHomeScreen(
         entries +=
             MenuEntry(
                 label = buttons,
-                icon = drawableIcon(R.drawable.ic_menu_controls, buttons),
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SYSTEMS, drawableIcon(R.drawable.ic_menu_controls, buttons)),
                 onClick = { navController.navigateToRoute(GameMenuRoute.BUTTONS) },
                 group = MenuGroup.CONTROLS,
             )
@@ -171,14 +184,14 @@ fun GameMenuHomeScreen(
                 label = colorCorrection,
                 sublabel = stringResource(if (isOn) R.string.game_menu_on else R.string.game_menu_off),
                 active = isOn,
-                icon = { tint ->
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.PALETTE, { tint ->
                     Icon(
                         Icons.Outlined.Palette,
                         contentDescription = colorCorrection,
                         tint = tint,
                         modifier = Modifier.size(28.dp),
                     )
-                },
+                }),
                 onClick = { onResult { putExtra(GameMenuContract.RESULT_COLOR_CORRECTION, !isOn) } },
                 group = MenuGroup.PICTURE,
             )
@@ -192,14 +205,14 @@ fun GameMenuHomeScreen(
                 label = motionBlur,
                 sublabel = stringResource(if (isOn) R.string.game_menu_on else R.string.game_menu_off),
                 active = isOn,
-                icon = { tint ->
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.BLUR, { tint ->
                     Icon(
                         Icons.Outlined.BlurLinear,
                         contentDescription = motionBlur,
                         tint = tint,
                         modifier = Modifier.size(28.dp),
                     )
-                },
+                }),
                 onClick = { onResult { putExtra(GameMenuContract.RESULT_MOTION_BLUR, !isOn) } },
                 group = MenuGroup.PICTURE,
             )
@@ -298,9 +311,9 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
                     ),
                 // A choice, not on/off: always in the selection colour (owner, 2026-11-26).
                 active = true,
-                icon = { tint ->
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SPLIT, { tint ->
                     Icon(Icons.Outlined.Splitscreen, contentDescription = label, tint = tint, modifier = Modifier.size(28.dp))
-                },
+                }),
                 group = MenuGroup.PICTURE,
                 onClick = {
                     val all = com.swordfish.lemuroid.app.shared.game.DsSingleScreen.Layout.values()
@@ -348,9 +361,9 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
                         plainValue(current, shownName, on, off) != off && !shownName.equals(off, ignoreCase = true) &&
                             !shownName.equals("off", ignoreCase = true)
                     },
-                icon = { tint ->
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SLIDERS, { tint ->
                     Icon(Icons.Outlined.Tune, contentDescription = label, tint = tint, modifier = Modifier.size(28.dp))
-                },
+                }),
                 group = MENU_OPTION_GROUPS[option.getKey()] ?: MenuGroup.PICTURE,
                 onClick = {
                     val next = values[(values.indexOf(current) + 1) % values.size]
@@ -387,9 +400,9 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
                 label = label,
                 sublabel = names.getOrNull(configs.indexOfFirst { it.name == current }),
                 active = true,
-                icon = { tint ->
+                icon = pixelOr(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SYSTEMS, { tint ->
                     Icon(Icons.Outlined.SportsEsports, contentDescription = label, tint = tint, modifier = Modifier.size(28.dp))
-                },
+                }),
                 group = MenuGroup.CONTROLS,
                 onClick = {
                     val i = configs.indexOfFirst { it.name == current }

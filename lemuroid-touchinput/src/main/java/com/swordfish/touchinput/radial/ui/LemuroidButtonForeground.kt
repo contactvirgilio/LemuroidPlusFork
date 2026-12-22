@@ -109,23 +109,7 @@ private fun BoxWithConstraintsScope.LemuroidButtonForegroundIcon(
         }
     val pixelRows = com.swordfish.touchinput.radial.LocalLemuroidPadPixelIcons.current?.invoke(icon)
     if (pixelRows != null) {
-        // Pixel theme: the icon as a pixel grid (14 cells wide).
-        androidx.compose.foundation.Canvas(modifier = Modifier.size(maxWidth * scale, maxHeight * scale)) {
-            val cell = minOf(size.width, size.height) / 14f
-            val left = (size.width - cell * 14f) / 2f
-            val top = (size.height - cell * pixelRows.size) / 2f
-            pixelRows.forEachIndexed { y, row ->
-                row.forEachIndexed { x, c ->
-                    if (c == '#') {
-                        drawRect(
-                            tint,
-                            androidx.compose.ui.geometry.Offset(left + x * cell, top + y * cell),
-                            androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f),
-                        )
-                    }
-                }
-            }
-        }
+        PixelGrid(pixelRows, tint, Modifier.size(maxWidth * scale, maxHeight * scale))
         return
     }
 
@@ -166,4 +150,29 @@ private fun BoxWithConstraintsScope.LemuroidButtonForegroundLabel(
             },
         fontSize = fontSize.textUnit(),
     )
+}
+
+/** Pixel theme: an icon as a pixel grid (rows of '#' and '.', 14 cells wide), centred. */
+@Composable
+internal fun PixelGrid(
+    rows: List<String>,
+    tint: Color,
+    modifier: Modifier,
+) {
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val cell = minOf(size.width, size.height) / 14f
+        val left = (size.width - cell * 14f) / 2f
+        val top = (size.height - cell * rows.size) / 2f
+        rows.forEachIndexed { y, row ->
+            row.forEachIndexed { x, c ->
+                if (c == '#') {
+                    drawRect(
+                        tint,
+                        androidx.compose.ui.geometry.Offset(left + x * cell, top + y * cell),
+                        androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f),
+                    )
+                }
+            }
+        }
+    }
 }

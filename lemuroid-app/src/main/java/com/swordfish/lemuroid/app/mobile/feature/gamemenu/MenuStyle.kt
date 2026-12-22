@@ -115,11 +115,20 @@ fun MenuCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = if (canGoBack) onBack else onClose) {
-                    Icon(
-                        if (canGoBack) Icons.AutoMirrored.Filled.ArrowBack else Icons.Filled.Close,
-                        contentDescription = stringResource(if (canGoBack) R.string.back else R.string.close),
-                        tint = MenuColors.Title,
-                    )
+                    if (MenuColors.pixel) {
+                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
+                            if (canGoBack) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.BACK
+                            else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.CLOSE,
+                            MenuColors.Title,
+                            20.dp,
+                        )
+                    } else {
+                        Icon(
+                            if (canGoBack) Icons.AutoMirrored.Filled.ArrowBack else Icons.Filled.Close,
+                            contentDescription = stringResource(if (canGoBack) R.string.back else R.string.close),
+                            tint = MenuColors.Title,
+                        )
+                    }
                 }
                 Text(
                     text = title.uppercase(),

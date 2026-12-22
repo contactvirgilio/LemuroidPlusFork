@@ -1,5 +1,6 @@
 package com.swordfish.touchinput.radial.ui
 
+import com.swordfish.touchinput.controller.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.draw.drawBehind
@@ -49,16 +50,16 @@ fun LemuroidCrossForeground(
             directionState = directionState,
             allowDiagonals = allowDiagonals,
             leftDial = {
-                LemuroidCrossButton(it, Icons.Default.KeyboardArrowLeft) { d -> report(0, d) }
+                LemuroidCrossButton(it, Icons.Default.KeyboardArrowLeft, R.drawable.direction_alt_foreground_left) { d -> report(0, d) }
             },
             rightDial = {
-                LemuroidCrossButton(it, Icons.Default.KeyboardArrowRight) { d -> report(1, d) }
+                LemuroidCrossButton(it, Icons.Default.KeyboardArrowRight, R.drawable.direction_alt_foreground_right) { d -> report(1, d) }
             },
             topDial = {
-                LemuroidCrossButton(it, Icons.Default.KeyboardArrowUp) { d -> report(2, d) }
+                LemuroidCrossButton(it, Icons.Default.KeyboardArrowUp, R.drawable.direction_alt_foreground_up) { d -> report(2, d) }
             },
             bottomDial = {
-                LemuroidCrossButton(it, Icons.Default.KeyboardArrowDown) { d -> report(3, d) }
+                LemuroidCrossButton(it, Icons.Default.KeyboardArrowDown, R.drawable.direction_alt_foreground_down) { d -> report(3, d) }
             },
             foregroundComposite = {
                 LemuroidCompositeForeground(it)
@@ -71,6 +72,8 @@ fun LemuroidCrossForeground(
 private fun LemuroidCrossButton(
     pressedState: State<Boolean>,
     imageVector: ImageVector,
+    // Pixel theme: the matching arrow picture, looked up in LocalLemuroidPadPixelIcons.
+    pixelKey: Int,
     onPressed: (Boolean) -> Unit,
 ) {
     val down = pressedState.value
@@ -80,12 +83,18 @@ private fun LemuroidCrossButton(
         rectangle = true,
         label = { },
         icon = {
-            Icon(
-                modifier = Modifier.size(maxWidth * 0.5f, maxHeight * 0.5f),
-                imageVector = imageVector,
-                contentDescription = "",
-                tint = LocalLemuroidPadTheme.current.icons(pressedState.value),
-            )
+            val tint = LocalLemuroidPadTheme.current.icons(pressedState.value)
+            val rows = com.swordfish.touchinput.radial.LocalLemuroidPadPixelIcons.current?.invoke(pixelKey)
+            if (rows != null) {
+                PixelGrid(rows, tint, Modifier.size(maxWidth * 0.5f, maxHeight * 0.5f))
+            } else {
+                Icon(
+                    modifier = Modifier.size(maxWidth * 0.5f, maxHeight * 0.5f),
+                    imageVector = imageVector,
+                    contentDescription = "",
+                    tint = tint,
+                )
+            }
         },
     )
 }
