@@ -225,7 +225,7 @@ object CartridgeRecolor {
         }
 
         if (case != null) {
-            // Test (owner, 2026-12-22): only the case's spine insert (the dark band on the left)
+            // Owner, 2026-12-22 (final): only the case's spine insert (the dark band on the left)
             // takes the colour, as a printed card; the clear case and the disc stay as they are.
             // Sparkly adds glints on the spine.
             val color = CartridgePalette.colors[case.color]
@@ -337,7 +337,7 @@ object CartridgeRecolor {
             if (!disc) {
                 if ((p ushr 24) <= 200) continue
                 if (labelAlpha != null) {
-                    // Test (owner, 2026-12-22): with a label, only the label takes the colour;
+                    // Owner, 2026-12-22 (final): with a label, only the label takes the colour;
                     // the shell keeps its own plastic.
                     if ((labelAlpha[i] ushr 24) <= 127) continue
                 } else if (maxOf(r, g, b) - minOf(r, g, b) >= 45) {

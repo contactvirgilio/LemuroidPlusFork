@@ -162,16 +162,17 @@ object PixelFontSetting {
     }
 }
 
-/** Cartridge pixel size (test, owner, 2026-12-21): 64 px (default) or 80 px wide. */
+/** Pixel cartridges (owner, 2026-12-22): pixelized at 80 px (default) or the normal pictures. */
 object PixelDetailSetting {
-    const val KEY = "pref_key_pixel_detail"
+    // New key: the old one stored 64 / 80 / Normal, which no longer line up.
+    const val KEY = "pref_key_pixel_carts"
 
-    val widths = listOf(64, 80)
+    val widths = listOf(80)
 
-    /** Third choice: the normal (not pixelized) cartridges (owner, 2026-12-22). */
-    const val NORMAL = 2
+    /** Second choice: the normal (not pixelized) cartridges. */
+    const val NORMAL = 1
 
-    private const val CHOICES = 3
+    private const val CHOICES = 2
 
     var index by mutableIntStateOf(0)
         private set

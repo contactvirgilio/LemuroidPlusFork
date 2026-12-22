@@ -257,10 +257,10 @@ fun LibraryLookPicker(
                 selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelLight()) 1 else 0,
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelLightSetting.set(context, it == 1) },
             )
-            // Cartridges: pixelized at 64 or 80 px (test, 2026-12-21), or normal (owner, 2026-12-22).
+            // Cartridges: pixelized (80 px) or normal (owner, 2026-12-22).
             PickerRow(
                 title = stringResource(R.string.settings_title_pixel_detail),
-                options = listOf("64 px", "80 px", stringResource(R.string.pixel_carts_normal)),
+                options = listOf("80 px", stringResource(R.string.pixel_carts_normal)),
                 selected = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelDetail(),
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelDetailSetting.set(context, it) },
             )
