@@ -59,7 +59,8 @@ object MenuColors {
     /** The selection colour chosen in Settings (pink by default); named Gold from when it was gold. */
     val Gold: Color get() =
         if (pixel) {
-            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
+            // Active items (sound off, current slot): the selection colour from the retro palette.
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.SelectionStyle.gameColor
         } else {
             com.swordfish.lemuroid.app.mobile.shared.compose.ui.SelectionStyle.color
         }

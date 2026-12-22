@@ -66,13 +66,16 @@ object SelectionStyle {
     var name: String by mutableStateOf(DEFAULT)
         private set
 
+    private val chosen: Color get() = options.firstOrNull { it.first == name }?.second ?: options[0].second
+
     // Pixel theme: white, like everything else there (owner, 2026-12-21).
-    val color: Color get() =
-        if (PixelStyleSetting.enabled) {
-            PixelWhite
-        } else {
-            options.firstOrNull { it.first == name }?.second ?: options[0].second
-        }
+    val color: Color get() = if (PixelStyleSetting.enabled) PixelWhite else chosen
+
+    /**
+     * In-game accents (shortcuts switched on, active cards): in Pixel the chosen selection colour from
+     * the soft retro palette, so an active shortcut still stands out (owner, 2026-12-22).
+     */
+    val gameColor: Color get() = if (PixelStyleSetting.enabled) pixelAccent(chosen) else chosen
 
     fun load(context: android.content.Context) {
         name =
