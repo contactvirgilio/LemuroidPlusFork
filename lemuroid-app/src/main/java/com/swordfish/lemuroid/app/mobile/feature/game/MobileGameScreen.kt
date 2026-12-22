@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -414,7 +413,10 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 modifier =
                     Modifier
                         .align(if (pillDock) Alignment.TopCenter else Alignment.TopEnd)
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        // Only the camera cut-out, not the status bar: the hidden status bar comes back for
+                        // a moment when returning from the menu or on a back swipe, and the bar jumped
+                        // down and up with it (owner, 2026-12-22).
+                        .windowInsetsPadding(WindowInsets.displayCutout)
                         .padding(8.dp),
                 viewModel = viewModel,
                 screenTouches = screenTouches,
