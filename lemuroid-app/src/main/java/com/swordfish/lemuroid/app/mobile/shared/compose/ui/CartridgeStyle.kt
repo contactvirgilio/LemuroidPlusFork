@@ -645,6 +645,22 @@ object CartridgeRecolor {
                 break
             }
         }
+        // Labels: the middle shade lands mid-ramp. A label whose shades bunch at the top of its
+        // range (A7800) came out too bright otherwise (owner, 2026-12-22).
+        if (labelAlpha != null) {
+            var median = lo
+            run = 0
+            for (v in 0..255) {
+                run += histogram[v]
+                if (run >= count / 2) {
+                    median = v
+                    break
+                }
+            }
+            val half = maxOf(median - lo, hi - median, 1)
+            lo = median - half
+            hi = median + half
+        }
         val range = (hi - lo).coerceAtLeast(1).toFloat()
 
         val color = CartridgePalette.colors[style.color]
