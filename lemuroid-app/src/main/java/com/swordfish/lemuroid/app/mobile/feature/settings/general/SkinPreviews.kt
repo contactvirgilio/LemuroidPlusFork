@@ -171,6 +171,7 @@ fun LibraryLookPicker(
     onPixelFont: (Int) -> Unit,
     pixelOnly: Boolean = false,
     lemuroidExtras: @Composable () -> Unit = {},
+    pixelExtras: @Composable () -> Unit = {},
 ) {
     val colors = SystemTileColors.previewColors(pastel, PREVIEW_SYSTEMS).map { Color(it) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -266,7 +267,7 @@ fun LibraryLookPicker(
             )
         }
     }
-    if (!pixel) lemuroidExtras()
+    if (!pixel) lemuroidExtras() else pixelExtras()
 }
 
 /** Apps tab icons: the apps' own icons or letter tiles; no other styles (owner, 2026-12-08). */

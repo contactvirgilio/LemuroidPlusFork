@@ -357,6 +357,9 @@ private fun LibraryLookSettings() {
             pixelFont = pixelFont,
             onPixelFont = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.set(context, it) },
             pixelOnly = pixelOnly,
+            // Pixel too: in-game accents (shortcuts switched on, active items) use it, turned into the
+            // soft retro palette (owner, 2026-12-22).
+            pixelExtras = { SelectionColorPicker() },
             lemuroidExtras = {
                 SelectionColorPicker()
                 // Vertical bar: only on 4:3-ish screens like the Retroid Pocket Classic.
