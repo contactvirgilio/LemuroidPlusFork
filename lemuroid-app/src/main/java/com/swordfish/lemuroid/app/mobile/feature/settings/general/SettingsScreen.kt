@@ -139,12 +139,6 @@ private fun HomeScreenSettings(navController: NavController) {
             subtitle = { Text(text = stringResource(id = R.string.settings_description_kids_mode)) },
         )
         LaunchedEffect(kids.value) { if (kids.value) com.swordfish.lemuroid.app.shared.KidsMode.set(context, true) }
-        // The apps the kids' Apps tab may show (only while Lemuroid Plus is the home screen).
-        LemuroidSettingsMenuLink(
-            title = { Text(text = stringResource(id = R.string.settings_title_kids_apps)) },
-            subtitle = { Text(text = stringResource(id = R.string.settings_description_kids_apps)) },
-            onClick = { navController.navigateToRoute(MainRoute.SETTINGS_KIDS_APPS) },
-        )
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_use_as_home_screen)) },
             subtitle = {
@@ -164,6 +158,12 @@ private fun HomeScreenSettings(navController: NavController) {
         )
         // The Apps tab settings unlock only once Lemuroid Plus is the home screen.
         if (isHome) {
+            // The apps the kids' Apps tab may show: only used while Lemuroid Plus is the home screen.
+            LemuroidSettingsMenuLink(
+                title = { Text(text = stringResource(id = R.string.settings_title_kids_apps)) },
+                subtitle = { Text(text = stringResource(id = R.string.settings_description_kids_apps)) },
+                onClick = { navController.navigateToRoute(MainRoute.SETTINGS_KIDS_APPS) },
+            )
             val appsTab = booleanPreferenceState(AppsTabSettings.SHOW_KEY, AppsTabSettings.isSwitchOn(context))
             LemuroidSettingsSwitch(
                 state = appsTab,
@@ -259,13 +259,14 @@ private fun InputSettings(navController: NavController) {
                     onClick = { navController.navigateToRoute(MainRoute.SETTINGS_SHORTCUTS) },
                 )
             }
-            // Tap the game picture to pause (owner, 2026-12-21); off by default.
-            LemuroidSettingsSwitch(
-                state = booleanPreferenceState(com.swordfish.lemuroid.app.shared.game.TapToPause.KEY, false),
-                title = { Text(text = stringResource(id = R.string.settings_title_tap_to_pause)) },
-                subtitle = { Text(text = stringResource(id = R.string.settings_description_tap_to_pause)) },
-            )
         }
+        // Tap the game picture to pause (owner, 2026-12-21); off by default. A touch feature, so it
+        // shows with or without a controller.
+        LemuroidSettingsSwitch(
+            state = booleanPreferenceState(com.swordfish.lemuroid.app.shared.game.TapToPause.KEY, false),
+            title = { Text(text = stringResource(id = R.string.settings_title_tap_to_pause)) },
+            subtitle = { Text(text = stringResource(id = R.string.settings_description_tap_to_pause)) },
+        )
     }
 }
 
@@ -294,6 +295,11 @@ private fun InGameLookSettings() {
         ShellSkinsPreview(enabled = shellSkins.value)
         val padOutline = booleanPreferenceState(PadSkinSetting.KEY, true)
         PadSkinPicker(outline = padOutline.value, onPick = { padOutline.value = it })
+        // Pixel only: in-game icons as pixel drawings or the regular ones (moved here from Library
+        // look, owner, 2026-12-22).
+        val pixelStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.KEY, false)
+        val pixelOn = com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || pixelStyle.value
+        if (pixelOn) PixelGameIconsPicker()
         // The vertical bar moved to Library look > Lemuroid theme (owner, 2026-12-21).
     }
 }

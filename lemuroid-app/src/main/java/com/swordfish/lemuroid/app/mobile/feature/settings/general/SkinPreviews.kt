@@ -265,13 +265,6 @@ fun LibraryLookPicker(
                 selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularTabIcons()) 1 else 0,
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelTabIconsSetting.set(context, it == 1) },
             )
-            // In-game icons: pixel drawings or the regular ones (owner, 2026-12-22).
-            PickerRow(
-                title = stringResource(R.string.settings_title_pixel_game_icons),
-                options = listOf("Pixel", stringResource(R.string.pixel_carts_normal)),
-                selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) 0 else 1,
-                onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIconsSetting.set(context, it == 1) },
-            )
             // Cartridges: pixelized (80 px) or normal (owner, 2026-12-22).
             PickerRow(
                 title = stringResource(R.string.settings_title_pixel_detail),
@@ -291,6 +284,21 @@ fun LibraryLookPicker(
         }
     }
     if (!pixel) lemuroidExtras() else pixelExtras()
+}
+
+/** Pixel: in-game icons (shortcuts, touch controls, game menu) as pixel drawings or the regular ones. */
+@Composable
+fun PixelGameIconsPicker() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIconsSetting.ensureWatching(context)
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        PickerRow(
+            title = stringResource(R.string.settings_title_pixel_game_icons),
+            options = listOf("Pixel", stringResource(R.string.pixel_carts_normal)),
+            selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIconsSetting.regular) 1 else 0,
+            onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIconsSetting.set(context, it == 1) },
+        )
+    }
 }
 
 /** Apps tab icons: the apps' own icons or letter tiles; no other styles (owner, 2026-12-08). */

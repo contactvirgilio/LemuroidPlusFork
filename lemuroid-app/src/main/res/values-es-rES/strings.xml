@@ -464,7 +464,7 @@
     <string name="pixel_colours_dark">Oscuro</string>
     <string name="pixel_colours_light">Claro</string>
     <string name="pixel_carts_normal">Normales</string>
-    <string name="settings_title_pixel_game_icons">Iconos del menú en el juego</string>
+    <string name="settings_title_pixel_game_icons">Iconos en el juego</string>
     <string name="settings_title_pixel_tab_icons">Iconos de las pestañas</string>
     <string name="settings_title_pixel_labels">Etiquetas</string>
 </resources>
