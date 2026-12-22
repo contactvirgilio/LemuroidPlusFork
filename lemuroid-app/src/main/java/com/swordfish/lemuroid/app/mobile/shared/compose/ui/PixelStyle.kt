@@ -1206,6 +1206,30 @@ private fun pixelTypography(font: FontFamily): Typography {
     )
 }
 
+/**
+ * Pixel theme outside the library (game cards and pop-ups): [content]'s text in the pixel font,
+ * scaled like the theme. Nothing changes when Pixel is off.
+ */
+@Composable
+fun PixelTextScope(content: @Composable () -> Unit) {
+    if (!rememberPixelStyle()) {
+        content()
+        return
+    }
+    val font = rememberPixelFont()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val scaled =
+        remember(density, font) {
+            androidx.compose.ui.unit.Density(density.density, density.fontScale * PixelFontSetting.scales[font])
+        }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalTextStyle provides
+            androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = PixelFontSetting.families[font]),
+        androidx.compose.ui.platform.LocalDensity provides scaled,
+        content = content,
+    )
+}
+
 /** The library's theme: Pixel when that style is on, the normal one otherwise. */
 @Composable
 fun LibraryTheme(content: @Composable () -> Unit) {
