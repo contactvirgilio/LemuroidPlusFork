@@ -816,7 +816,7 @@ private object PixelSystemPics {
         if (right < left || bottom < top) return null
         val cw = right - left + 1
         val ch = bottom - top + 1
-        val outW = 64
+        val outW = 96 // was 64: buttons turned to mush (owner, 2026-12-22)
         val outH = (ch * outW / cw.toFloat()).toInt().coerceAtLeast(1)
         val out = IntArray(outW * outH)
         val white = 0xFFF5F5F0.toInt()
