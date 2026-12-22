@@ -134,6 +134,50 @@ fun rememberCartridgeStyle(game: Game): CartridgeStyle? {
 /** A painted cartridge or disc: the picture, and a mask of the painted part (for moving effects). */
 class PaintedMedia(val image: ImageBitmap, val mask: ImageBitmap)
 
+/** The arcade parts that take a colour, found by their own colours (no extra pictures needed). */
+object ArcadeAreas {
+    const val NONE = 0
+    const val STRIPES = 1
+    const val BOARD = 2
+
+    /** CPS stripes with no colour picked (test, owner, 2026-12-22). */
+    val BONE = androidx.compose.ui.graphics.Color(0xFFE9E3D2)
+
+    /**
+     * How much of a CPS picture pixel is stripe (0..1): saturated pixels in the stripe band under
+     * "HOME CONSOLIZER" (and its slanted end on the right), so edges blend smoothly.
+     */
+    fun stripeWeight(
+        p: Int,
+        x: Int,
+        y: Int,
+        w: Int,
+        h: Int,
+    ): Float {
+        if ((p ushr 24) <= 200) return 0f
+        val fx = x / w.toFloat()
+        val fy = y / h.toFloat()
+        if (fx <= 0.1f || fx >= 0.96f) return 0f
+        val inBand = (fy > 0.655f && fy < 0.8f) || (fx > 0.78f && fy > 0.57f && fy < 0.8f)
+        if (!inBand) return 0f
+        val r = (p shr 16) and 0xFF
+        val g = (p shr 8) and 0xFF
+        val b = p and 0xFF
+        val max = maxOf(r, g, b)
+        val saturation = (max - minOf(r, g, b)) / 255f
+        return ((saturation - 0.12f) / 0.3f).coerceIn(0f, 1f)
+    }
+
+    /** The JAMMA board's green. */
+    fun isBoard(p: Int): Boolean {
+        if ((p ushr 24) <= 200) return false
+        val r = (p shr 16) and 0xFF
+        val g = (p shr 8) and 0xFF
+        val b = p and 0xFF
+        return g > r + 12 && g > b + 4
+    }
+}
+
 /**
  * Paints a cartridge picture in a chosen color. Only the plastic shell changes (low-saturation
  * pixels outside the label); label, gold contacts, stickers and the like keep their pixels.
@@ -141,6 +185,71 @@ class PaintedMedia(val image: ImageBitmap, val mask: ImageBitmap)
  */
 object CartridgeRecolor {
     private val cache = LruCache<String, PaintedMedia>(24)
+
+    /**
+     * Arcade pictures (owner, 2026-12-22). CPS: the label stripes are filled with the colour like
+     * Paint's bucket (edges kept smooth); with no colour picked they are bone white (test). JAMMA
+     * board: the green board takes the colour, keeping its chips and texture; no colour = as drawn.
+     * Sparkly adds glints on the coloured part.
+     */
+    fun arcade(
+        context: Context,
+        @DrawableRes res: Int,
+        area: Int,
+        style: CartridgeStyle?,
+    ): ImageBitmap {
+        val key = "arcade:$res:$area:${style?.encode()}"
+        cache.get(key)?.let { return it.image }
+        val source = decodeBitmap(context, res)
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+        val color = style?.let { CartridgePalette.colors.getOrNull(it.color) }
+        val painted = BooleanArray(w * h)
+        if (area == ArcadeAreas.STRIPES) {
+            val fill = color ?: ArcadeAreas.BONE
+            val fr = fill.red * 255f
+            val fg = fill.green * 255f
+            val fb = fill.blue * 255f
+            for (i in pixels.indices) {
+                val p = pixels[i]
+                val k = ArcadeAreas.stripeWeight(p, i % w, i / w, w, h)
+                if (k <= 0f) continue
+                val r = ((p shr 16) and 0xFF) * (1 - k) + fr * k
+                val g = ((p shr 8) and 0xFF) * (1 - k) + fg * k
+                val b = (p and 0xFF) * (1 - k) + fb * k
+                pixels[i] = (p and (0xFF shl 24)) or (r.toInt().coerceIn(0, 255) shl 16) or
+                    (g.toInt().coerceIn(0, 255) shl 8) or b.toInt().coerceIn(0, 255)
+                if (k > 0.5f) painted[i] = true
+            }
+        } else if (area == ArcadeAreas.BOARD && color != null) {
+            val cr = color.red * 255f
+            val cg = color.green * 255f
+            val cb = color.blue * 255f
+            for (i in pixels.indices) {
+                val p = pixels[i]
+                if (!ArcadeAreas.isBoard(p)) continue
+                val l = (0.299f * ((p shr 16) and 0xFF) + 0.587f * ((p shr 8) and 0xFF) + 0.114f * (p and 0xFF)) / 255f
+                val k = 0.25f + 1.0f * l
+                pixels[i] = (p and (0xFF shl 24)) or ((cr * k).toInt().coerceIn(0, 255) shl 16) or
+                    ((cg * k).toInt().coerceIn(0, 255) shl 8) or (cb * k).toInt().coerceIn(0, 255)
+                painted[i] = true
+            }
+        }
+        if (style?.finish == CartridgeFinish.SPARKLY) {
+            val random = Random(res * 31 + 13)
+            for (i in pixels.indices) {
+                if (!painted[i] || random.nextInt(55) != 0) continue
+                brighten(pixels, i, intArrayOf(70, 110, 160)[random.nextInt(3)])
+            }
+        }
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        out.setPixels(pixels, 0, w, 0, 0, w, h)
+        val image = out.asImageBitmap()
+        cache.put(key, PaintedMedia(image, image))
+        return image
+    }
 
     fun shell(
         context: Context,

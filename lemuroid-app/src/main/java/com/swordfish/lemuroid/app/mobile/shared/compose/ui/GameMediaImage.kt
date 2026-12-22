@@ -94,6 +94,8 @@ private class Media(
     val recolor: Boolean = false,
     /** A disc in a jewel case: the disc ring is painted (owner, 2026-12-03). */
     val disc: Boolean = false,
+    /** Arcade (owner, 2026-12-22): ArcadeAreas.STRIPES (CPS label stripes) or BOARD (JAMMA board). */
+    val arcade: Int = ArcadeAreas.NONE,
 ) {
     /** The finishes this media can take. */
     val finishes: List<CartridgeFinish>
@@ -142,10 +144,10 @@ private fun mediaFor(game: Game): Media {
                     Media(R.drawable.media_neogeo, R.drawable.media_neogeo_label, true)
                 else ->
                     when (CpsSets.generation(game.fileName)) {
-                        1 -> Media(R.drawable.media_cps1)
-                        2 -> Media(R.drawable.media_cps2)
-                        3 -> Media(R.drawable.media_cps3)
-                        else -> Media(R.drawable.media_arcade)
+                        1 -> Media(R.drawable.media_cps1, recolor = true, arcade = ArcadeAreas.STRIPES)
+                        2 -> Media(R.drawable.media_cps2, recolor = true, arcade = ArcadeAreas.STRIPES)
+                        3 -> Media(R.drawable.media_cps3, recolor = true, arcade = ArcadeAreas.STRIPES)
+                        else -> Media(R.drawable.media_arcade, recolor = true, arcade = ArcadeAreas.BOARD)
                     }
             }
     }
@@ -163,6 +165,9 @@ fun isDiscMedia(game: Game): Boolean = mediaFor(game).disc
 /** The plain picture of the game's media (the Pixel style pixelizes it). */
 @DrawableRes
 fun mediaResFor(game: Game): Int = mediaFor(game).res
+
+/** Which arcade part takes the colour (ArcadeAreas), if any. */
+fun mediaArcadeFor(game: Game): Int = mediaFor(game).arcade
 
 /** The label area of the game's cartridge picture, if it has one (Pixel colours it). */
 fun mediaLabelResFor(game: Game): Int? = mediaFor(game).label
@@ -192,6 +197,14 @@ fun GameMediaImage(
     style: CartridgeStyle?,
 ) {
     val media = remember(game.systemId, game.fileName) { mediaFor(game) }
+    // Arcade (owner, 2026-12-22): CPS stripes filled with the colour like a paint bucket (bone white
+    // when none is picked, a test), the JAMMA board tinted.
+    if (media.arcade != ArcadeAreas.NONE) {
+        val context = LocalContext.current
+        val image = remember(media.res, style) { CartridgeRecolor.arcade(context, media.res, media.arcade, style) }
+        Image(bitmap = image, contentDescription = game.displayName(), modifier = modifier, contentScale = ContentScale.Fit)
+        return
+    }
     // Discs: the disc keeps its system's look, a chosen colour tints only the case.
     if (media.disc) {
         val look = discLookFor(game)

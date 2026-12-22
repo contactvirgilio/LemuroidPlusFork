@@ -282,7 +282,8 @@ private object PixelCarts {
         disc: Boolean,
         style: CartridgeStyle?,
         width: Int,
-    ) = "$res/$label/$disc/${style?.encode()}/$width/${PixelLightSetting.enabled}"
+        arcade: Int = ArcadeAreas.NONE,
+    ) = "$res/$label/$disc/${style?.encode()}/$width/${PixelLightSetting.enabled}/$arcade"
 
     fun get(
         context: Context,
@@ -291,11 +292,12 @@ private object PixelCarts {
         disc: Boolean,
         style: CartridgeStyle?,
         width: Int,
+        arcade: Int = ArcadeAreas.NONE,
     ): Bitmap? {
         val light = PixelLightSetting.enabled
-        val key = key(res, label, disc, style, width)
+        val key = key(res, label, disc, style, width, arcade)
         return synchronized(cache) {
-            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width, light, key) }.getOrNull()?.also { cache[key] = it }
+            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width, light, key, arcade) }.getOrNull()?.also { cache[key] = it }
         }
     }
 
@@ -308,6 +310,7 @@ private object PixelCarts {
         width: Int,
         light: Boolean,
         key: String,
+        arcade: Int,
     ): Bitmap {
         val source = BitmapFactory.decodeResource(context.resources, res)
         // 64 px, or 80 px as a test (owner, 2026-12-21; was 48: too blocky on the RPC). 8 or 10 greys.
@@ -316,6 +319,7 @@ private object PixelCarts {
         val small = Bitmap.createScaledBitmap(source, width, height, true)
         val pixels = IntArray(width * height)
         small.getPixels(pixels, 0, width, 0, 0, width, height)
+        val original = pixels.copyOf()
         val levels = IntArray(width * height) { -1 }
         for (i in pixels.indices) {
             val p = pixels[i]
@@ -336,7 +340,20 @@ private object PixelCarts {
         if (style != null) {
             val color = CartridgePalette.colors.getOrNull(style.color)
             if (color != null) {
-                val inArea = areaMask(context, label, disc, width, height, levels, steps)
+                val inArea =
+                    if (arcade != ArcadeAreas.NONE) {
+                        // Arcade: the CPS stripes or the JAMMA board, found by their colours.
+                        BooleanArray(width * height) { i ->
+                            levels[i] >= 0 &&
+                                if (arcade == ArcadeAreas.STRIPES) {
+                                    ArcadeAreas.stripeWeight(original[i] or (0xFF shl 24), i % width, i / width, width, height) > 0.4f
+                                } else {
+                                    ArcadeAreas.isBoard(original[i] or (0xFF shl 24))
+                                }
+                        }
+                    } else {
+                        areaMask(context, label, disc, width, height, levels, steps)
+                    }
                 val sparkly = style.finish == CartridgeFinish.SPARKLY
                 if (sparkly) {
                     // Up to ten star spots spread over the coloured area, always the same ones.
@@ -452,6 +469,7 @@ fun PixelGameMedia(
     val res = remember(game.systemId, game.fileName) { mediaResFor(game) }
     val label = remember(game.systemId, game.fileName) { mediaLabelResFor(game) }
     val disc = remember(game.systemId, game.fileName) { isDiscMedia(game) }
+    val arcade = remember(game.systemId, game.fileName) { mediaArcadeFor(game) }
     val shown = style?.takeIf { isCartridgeColorable(game) }
     val detail = rememberPixelDetail()
     val light = rememberPixelLight()
@@ -474,10 +492,10 @@ fun PixelGameMedia(
         return
     }
     val width = PixelDetailSetting.widths[detail]
-    val bitmap = remember(res, shown, width, light) { PixelCarts.get(context, res, label, disc, shown, width)?.asImageBitmap() } ?: return
+    val bitmap = remember(res, shown, width, light) { PixelCarts.get(context, res, label, disc, shown, width, arcade)?.asImageBitmap() } ?: return
     val stars =
         if (animate && shown?.finish == CartridgeFinish.SPARKLY) {
-            remember(bitmap) { PixelCarts.stars[PixelCarts.key(res, label, disc, shown, width)] }
+            remember(bitmap) { PixelCarts.stars[PixelCarts.key(res, label, disc, shown, width, arcade)] }
         } else {
             null
         }
