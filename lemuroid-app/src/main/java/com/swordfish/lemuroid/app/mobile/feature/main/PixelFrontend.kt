@@ -146,7 +146,9 @@ fun PixelTabBar(
         }
     }
     val status: @Composable () -> Unit = {
-        PixelStatus()
+        // Phones: no clock and battery, so the tabs fit with any font (owner, 2026-12-22, option C;
+        // the other option kept on file: battery alone on a thin line above the tabs).
+        if (!narrow) PixelStatus()
         Box(
             modifier =
                 Modifier
