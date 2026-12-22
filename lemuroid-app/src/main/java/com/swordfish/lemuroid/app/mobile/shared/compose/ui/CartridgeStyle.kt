@@ -562,20 +562,29 @@ object CartridgeRecolor {
         }
 
         // Stretch the shell's own light range over a dark-to-light ramp of the chosen color.
-        var lo = 0
-        var hi = 255
+        // Labels: measure only the label's main shade (within 12 of its most common one), so a
+        // second band (the NDS and A7800 top strips) or a darker rim (WSC) doesn't squash the
+        // label's mottled texture; those parts just come out at the ramp's ends (owner, 2026-12-22).
+        var peak = 0
+        for (v in 1..255) if (histogram[v] > histogram[peak]) peak = v
+        val from = if (labelAlpha != null) (peak - 12).coerceAtLeast(0) else 0
+        val to = if (labelAlpha != null) (peak + 12).coerceAtMost(255) else 255
+        var inWindow = 0
+        for (v in from..to) inWindow += histogram[v]
+        var lo = from
+        var hi = to
         var run = 0
-        for (v in 0..255) {
+        for (v in from..to) {
             run += histogram[v]
-            if (run >= count * 0.03) {
+            if (run >= inWindow * 0.03) {
                 lo = v
                 break
             }
         }
         run = 0
-        for (v in 255 downTo 0) {
+        for (v in to downTo from) {
             run += histogram[v]
-            if (run >= count * 0.03) {
+            if (run >= inWindow * 0.03) {
                 hi = v
                 break
             }
