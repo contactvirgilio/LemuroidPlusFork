@@ -89,6 +89,7 @@ fun CartridgeColorDialog(
                                 .height(140.dp),
                         game = game,
                         style = choice,
+                        animate = true,
                     )
                 } else {
                     GameMediaImage(

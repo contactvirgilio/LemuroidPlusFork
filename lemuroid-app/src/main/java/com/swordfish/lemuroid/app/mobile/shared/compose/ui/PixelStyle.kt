@@ -28,6 +28,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -167,6 +168,11 @@ object PixelDetailSetting {
 
     val widths = listOf(64, 80)
 
+    /** Third choice: the normal (not pixelized) cartridges (owner, 2026-12-22). */
+    const val NORMAL = 2
+
+    private const val CHOICES = 3
+
     var index by mutableIntStateOf(0)
         private set
 
@@ -175,10 +181,10 @@ object PixelDetailSetting {
     fun ensureWatching(context: Context) {
         if (listener != null) return
         val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        index = preferences.getInt(KEY, 0).coerceIn(0, widths.size - 1)
+        index = preferences.getInt(KEY, 0).coerceIn(0, CHOICES - 1)
         val created =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY) index = preferences.getInt(KEY, 0).coerceIn(0, widths.size - 1)
+                if (key == KEY) index = preferences.getInt(KEY, 0).coerceIn(0, CHOICES - 1)
             }
         listener = created
         preferences.registerOnSharedPreferenceChangeListener(created)
@@ -190,7 +196,7 @@ object PixelDetailSetting {
     ) {
         ensureWatching(context)
         SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putInt(KEY, value).apply()
-        index = value.coerceIn(0, widths.size - 1)
+        index = value.coerceIn(0, CHOICES - 1)
     }
 }
 
@@ -266,6 +272,17 @@ private val PIXEL_GREY: Color get() = if (PixelLightSetting.enabled) Color(0xFF8
 private object PixelCarts {
     private val cache = HashMap<String, Bitmap>()
 
+    /** Sparkly: where the twinkling stars may go (label or disc spine pixels), per picture. */
+    val stars = HashMap<String, IntArray>()
+
+    fun key(
+        res: Int,
+        label: Int?,
+        disc: Boolean,
+        style: CartridgeStyle?,
+        width: Int,
+    ) = "$res/$label/$disc/${style?.encode()}/$width/${PixelLightSetting.enabled}"
+
     fun get(
         context: Context,
         res: Int,
@@ -275,9 +292,9 @@ private object PixelCarts {
         width: Int,
     ): Bitmap? {
         val light = PixelLightSetting.enabled
-        val key = "$res/$label/$disc/${style?.encode()}/$width/$light"
+        val key = key(res, label, disc, style, width)
         return synchronized(cache) {
-            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width, light) }.getOrNull()?.also { cache[key] = it }
+            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width, light, key) }.getOrNull()?.also { cache[key] = it }
         }
     }
 
@@ -289,6 +306,7 @@ private object PixelCarts {
         style: CartridgeStyle?,
         width: Int,
         light: Boolean,
+        key: String,
     ): Bitmap {
         val source = BitmapFactory.decodeResource(context.resources, res)
         // 64 px, or 80 px as a test (owner, 2026-12-21; was 48: too blocky on the RPC). 8 or 10 greys.
@@ -319,6 +337,12 @@ private object PixelCarts {
             if (color != null) {
                 val inArea = areaMask(context, label, disc, width, height, levels, steps)
                 val sparkly = style.finish == CartridgeFinish.SPARKLY
+                if (sparkly) {
+                    // Up to ten star spots spread over the coloured area, always the same ones.
+                    val spots = inArea.indices.filter { inArea[it] && levels[it] >= 0 }
+                    val random = java.util.Random(res * 31L + width)
+                    stars[key] = IntArray(minOf(10, spots.size)) { spots[random.nextInt(spots.size)] }
+                }
                 for (y in 0 until height) {
                     for (x in 0 until width) {
                         val i = y * width + x
@@ -408,30 +432,166 @@ private fun PixelCart(
     modifier: Modifier,
     game: Game,
 ) {
-    PixelGameMedia(modifier = modifier, game = game, style = rememberCartridgeStyle(game))
+    PixelGameMedia(modifier = modifier, game = game, style = rememberCartridgeStyle(game), animate = true)
 }
 
-/** The game's pixel cartridge in [style] (the colour dialog previews a choice with it). */
+/**
+ * The game's cartridge in the Pixel theme, in [style] (the colour dialog previews a choice with it):
+ * pixelized (64 / 80 px) or, with Cartridges > Normal, the normal picture. [animate]: Sparkly stars
+ * twinkle (the big picture and the colour dialog only; small pictures stay still).
+ */
 @Composable
 fun PixelGameMedia(
     modifier: Modifier,
     game: Game,
     style: CartridgeStyle?,
+    animate: Boolean = false,
 ) {
     val context = LocalContext.current
     val res = remember(game.systemId, game.fileName) { mediaResFor(game) }
     val label = remember(game.systemId, game.fileName) { mediaLabelResFor(game) }
     val disc = remember(game.systemId, game.fileName) { isDiscMedia(game) }
     val shown = style?.takeIf { isCartridgeColorable(game) }
-    val width = PixelDetailSetting.widths[rememberPixelDetail()]
-    val bitmap = remember(res, shown, width) { PixelCarts.get(context, res, label, disc, shown, width)?.asImageBitmap() } ?: return
-    Image(
-        bitmap = bitmap,
-        contentDescription = game.displayName(),
-        modifier = modifier,
-        contentScale = ContentScale.Fit,
-        filterQuality = FilterQuality.None,
-    )
+    val detail = rememberPixelDetail()
+    val light = rememberPixelLight()
+    if (detail == PixelDetailSetting.NORMAL) {
+        // Normal cartridges (owner, 2026-12-22); on Light their dark outer rim is softened.
+        Box(modifier = modifier) {
+            GameMediaImage(modifier = Modifier.matchParentSize(), game = game, style = shown)
+            if (light) {
+                val edge = remember(res) { SoftEdges.get(context, res)?.asImageBitmap() }
+                if (edge != null) {
+                    Image(
+                        bitmap = edge,
+                        contentDescription = null,
+                        modifier = Modifier.matchParentSize(),
+                        contentScale = ContentScale.Fit,
+                    )
+                }
+            }
+        }
+        return
+    }
+    val width = PixelDetailSetting.widths[detail]
+    val bitmap = remember(res, shown, width, light) { PixelCarts.get(context, res, label, disc, shown, width)?.asImageBitmap() } ?: return
+    val stars =
+        if (animate && shown?.finish == CartridgeFinish.SPARKLY) {
+            remember(bitmap) { PixelCarts.stars[PixelCarts.key(res, label, disc, shown, width)] }
+        } else {
+            null
+        }
+    val phase =
+        if (stars != null && stars.isNotEmpty()) {
+            androidx.compose.animation.core.rememberInfiniteTransition(label = "twinkle").animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec =
+                    androidx.compose.animation.core.infiniteRepeatable(
+                        androidx.compose.animation.core.tween(2600, easing = androidx.compose.animation.core.LinearEasing),
+                    ),
+                label = "twinklePhase",
+            )
+        } else {
+            null
+        }
+    Canvas(modifier = modifier) {
+        val scale = minOf(size.width / bitmap.width, size.height / bitmap.height)
+        val dw = bitmap.width * scale
+        val dh = bitmap.height * scale
+        val left = (size.width - dw) / 2f
+        val top = (size.height - dh) / 2f
+        drawImage(
+            bitmap,
+            dstOffset = androidx.compose.ui.unit.IntOffset(left.toInt(), top.toInt()),
+            dstSize = androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()),
+            filterQuality = FilterQuality.None,
+        )
+        // Sparkly (owner, 2026-12-22): each star fades in and out at its own pace; at its brightest
+        // it flashes into a small 4-point star.
+        if (stars != null && phase != null) {
+            val p = phase.value
+            stars.forEachIndexed { n, index ->
+                val x = index % bitmap.width
+                val y = index / bitmap.width
+                val v = (kotlin.math.sin(2.0 * Math.PI * (p + n * 0.137)).toFloat() + 1f) / 2f
+                if (v < 0.55f) return@forEachIndexed
+                val alpha = ((v - 0.55f) / 0.45f).coerceIn(0f, 1f)
+                val cx = left + x * scale
+                val cy = top + y * scale
+                drawRect(Color.White.copy(alpha = alpha), Offset(cx, cy), Size(scale, scale))
+                if (v > 0.85f) {
+                    listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).forEach { (ox, oy) ->
+                        drawRect(Color(0xFFFFFFF0).copy(alpha = alpha * 0.8f), Offset(cx + ox * scale, cy + oy * scale), Size(scale, scale))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/*
+ * Light Pixel with normal cartridges (owner, 2026-12-22): a see-through layer that lifts the
+ * picture's dark outer rim (about 1% of its width) to a soft grey. The inside is untouched.
+ */
+private object SoftEdges {
+    private val cache = HashMap<Int, Bitmap>()
+
+    fun get(
+        context: Context,
+        res: Int,
+    ): Bitmap? =
+        synchronized(cache) {
+            cache[res] ?: runCatching { build(context, res) }.getOrNull()?.also { cache[res] = it }
+        }
+
+    private fun build(
+        context: Context,
+        res: Int,
+    ): Bitmap {
+        val source = BitmapFactory.decodeResource(context.resources, res)
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+        val r = (w / 100).coerceAtLeast(2)
+        // Distance to the outside, as a square window: inside = solid within r pixels each way.
+        val solid = BooleanArray(w * h) { (pixels[it] ushr 24) > 128 }
+        val rows = BooleanArray(w * h)
+        for (y in 0 until h) {
+            var run = 0
+            val line = BooleanArray(w)
+            for (x in 0 until w) {
+                run = if (solid[y * w + x]) run + 1 else 0
+                line[x] = run > 2 * r
+            }
+            for (x in 0 until w) {
+                val end = (x + r).coerceAtMost(w - 1)
+                rows[y * w + x] = solid[y * w + x] && line[end] && end - x == r
+            }
+        }
+        val inner = BooleanArray(w * h)
+        for (x in 0 until w) {
+            var run = 0
+            val column = BooleanArray(h)
+            for (y in 0 until h) {
+                run = if (rows[y * w + x]) run + 1 else 0
+                column[y] = run > 2 * r
+            }
+            for (y in 0 until h) {
+                val end = (y + r).coerceAtMost(h - 1)
+                inner[y * w + x] = rows[y * w + x] && column[end] && end - y == r
+            }
+        }
+        val soft = (0xA6 shl 24) or 0x969692
+        val out = IntArray(w * h)
+        for (i in out.indices) {
+            val p = pixels[i]
+            if ((p ushr 24) == 0 || inner[i]) continue
+            val l = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3
+            if (l < 140) out[i] = soft
+        }
+        return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+    }
 }
 
 /*

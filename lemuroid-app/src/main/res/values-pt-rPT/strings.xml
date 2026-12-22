@@ -460,7 +460,8 @@
     <string name="pixel_just_now">Agora mesmo</string>
     <string name="settings_title_theme">Tema</string>
     <string name="settings_title_pixel_font">Letra</string>
-    <string name="settings_title_pixel_detail">Píxeis dos cartuchos</string>
+    <string name="settings_title_pixel_detail">Cartuchos</string>
     <string name="pixel_colours_dark">Escuro</string>
     <string name="pixel_colours_light">Claro</string>
+    <string name="pixel_carts_normal">Normais</string>
 </resources>

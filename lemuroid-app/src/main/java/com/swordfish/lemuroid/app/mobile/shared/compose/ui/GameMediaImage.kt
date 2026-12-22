@@ -216,7 +216,8 @@ fun GameMediaImage(
     // Test (2026-11-20): no blank label; the whole cart, label area included, takes the colour.
     // A finish this media can't take (discs: colour only; carts: plain or sparkly) is drawn plain (owner, 2026-12-03).
     val shown = if (style.finish in media.finishes) style else style.copy(finish = media.finishes.first())
-    val painted = remember(media.res, shown) { CartridgeRecolor.shell(context, media.res, null, shown, media.disc) }
+    // Test (owner, 2026-12-22): only the label takes the colour (media without a label: whole shell).
+    val painted = remember(media.res, shown) { CartridgeRecolor.shell(context, media.res, media.label, shown, media.disc) }
     val finish = shown.finish
     val color = CartridgePalette.colors[shown.color]
     // Moving finishes: one looping phase 0..1, its length set by the finish.

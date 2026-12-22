@@ -65,7 +65,7 @@ enum class CartridgeFinish(val code: Char) {
         val forCartridges = listOf(MATTE, SPARKLY)
 
         /** Discs only take a colour, no finish (owner, 2026-12-03). RAINBOW stays readable but unused. */
-        val forDiscs = listOf(MATTE)
+        val forDiscs = listOf(MATTE, SPARKLY)
 
         fun of(code: Char) = values().firstOrNull { it.code == code }
     }
@@ -225,26 +225,38 @@ object CartridgeRecolor {
         }
 
         if (case != null) {
-            // Tinted clear plastic: half the picture, half the colour (more where it is light).
+            // Test (owner, 2026-12-22): only the case's spine insert (the dark band on the left)
+            // takes the colour, as a printed card; the clear case and the disc stay as they are.
+            // Sparkly adds glints on the spine.
             val color = CartridgePalette.colors[case.color]
             val cr = color.red * 255f
             val cg = color.green * 255f
             val cb = color.blue * 255f
-            for (i in pixels.indices) {
-                val p = pixels[i]
-                if ((p ushr 24) == 0) continue
-                val dx = (i % w) - cx
-                val dy = (i / w) - cy
-                if (dx * dx + dy * dy <= discEdge * discEdge) continue
-                val r = (p shr 16) and 0xFF
-                val g = (p shr 8) and 0xFF
-                val b = p and 0xFF
-                val t = (r + g + b) / 765f
-                val k = 0.22f + 0.45f * t
-                val nr = (r * 0.5f + cr * k).toInt().coerceIn(0, 255)
-                val ng = (g * 0.5f + cg * k).toInt().coerceIn(0, 255)
-                val nb = (b * 0.5f + cb * k).toInt().coerceIn(0, 255)
-                pixels[i] = (p and (0xFF shl 24)) or (nr shl 16) or (ng shl 8) or nb
+            val x0 = (w * 0.025f).toInt()
+            val x1 = (w * 0.14f).toInt()
+            val y0 = (h * 0.04f).toInt()
+            val y1 = (h * 0.985f).toInt()
+            val spine = BooleanArray(w * h)
+            for (y in y0 until y1) {
+                for (x in x0 until x1) {
+                    val i = y * w + x
+                    val p = pixels[i]
+                    if ((p ushr 24) == 0) continue
+                    val l = (((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF)) / 3
+                    if (l >= 110) continue
+                    spine[i] = true
+                    val t = (l / 110f).coerceIn(0f, 1f)
+                    val k = 0.55f + 0.45f * t
+                    pixels[i] = (p and (0xFF shl 24)) or ((cr * k).toInt().coerceIn(0, 255) shl 16) or
+                        ((cg * k).toInt().coerceIn(0, 255) shl 8) or (cb * k).toInt().coerceIn(0, 255)
+                }
+            }
+            if (case.finish == CartridgeFinish.SPARKLY) {
+                val random = Random(res * 31 + 11)
+                for (i in pixels.indices) {
+                    if (!spine[i] || random.nextInt(55) != 0) continue
+                    brighten(pixels, i, intArrayOf(70, 110, 160)[random.nextInt(3)])
+                }
             }
         }
 
@@ -324,8 +336,13 @@ object CartridgeRecolor {
             val b = p and 0xFF
             if (!disc) {
                 if ((p ushr 24) <= 200) continue
-                if (maxOf(r, g, b) - minOf(r, g, b) >= 45) continue
-                if (labelAlpha != null && (labelAlpha[i] ushr 24) > 127) continue
+                if (labelAlpha != null) {
+                    // Test (owner, 2026-12-22): with a label, only the label takes the colour;
+                    // the shell keeps its own plastic.
+                    if ((labelAlpha[i] ushr 24) <= 127) continue
+                } else if (maxOf(r, g, b) - minOf(r, g, b) >= 45) {
+                    continue
+                }
                 shell[i] = true
             } else if (!shell[i]) {
                 continue
