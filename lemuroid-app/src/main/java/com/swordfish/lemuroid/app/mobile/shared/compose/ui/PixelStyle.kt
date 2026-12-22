@@ -115,7 +115,7 @@ fun rememberPixelStyle(): Boolean {
 }
 
 /*
- * Pixel font (owner, 2026-12-21): Pixelify Sans (default), Silkscreen or Press Start 2P, all SIL OFL.
+ * Pixel font (owner, 2026-12-21): Pixelify Sans, Silkscreen (default since 2026-12-22) or Press Start 2P, all SIL OFL.
  * The other two draw bigger, so the whole Pixel theme scales its text to match (see LibraryTheme).
  */
 object PixelFontSetting {
@@ -128,10 +128,13 @@ object PixelFontSetting {
             FontFamily(Font(R.font.press_start_2p)),
         )
 
+    /** Silkscreen is the default (owner, 2026-12-22). */
+    const val DEFAULT = 1
+
     /** Text size for each font, so they look about the same size. */
     val scales = listOf(1f, 0.85f, 0.66f)
 
-    var index by mutableIntStateOf(0)
+    var index by mutableIntStateOf(DEFAULT)
         private set
 
     private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
@@ -139,10 +142,10 @@ object PixelFontSetting {
     fun ensureWatching(context: Context) {
         if (listener != null) return
         val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        index = preferences.getInt(KEY, 0).coerceIn(0, families.size - 1)
+        index = preferences.getInt(KEY, DEFAULT).coerceIn(0, families.size - 1)
         val created =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY) index = preferences.getInt(KEY, 0).coerceIn(0, families.size - 1)
+                if (key == KEY) index = preferences.getInt(KEY, DEFAULT).coerceIn(0, families.size - 1)
             }
         listener = created
         preferences.registerOnSharedPreferenceChangeListener(created)
@@ -624,7 +627,10 @@ fun PixelGameEntries(
                                 onLongClick = { onGameLongClick(game) },
                                 onFavorite = onGameFavoriteToggle?.let { toggle -> { toggle(game, !game.isFavorite) } },
                                 focusRequester = if (index == selected) requester else null,
-                                trailing = { color -> if (game.isFavorite) PixelHeart(color) },
+                                // Soft red hearts, a shade deeper on the white chosen row (owner, 2026-12-22, option B).
+                                trailing = { color ->
+                                    if (game.isFavorite) PixelHeart(if (color == PIXEL_BLACK) Color(0xFFD65450) else Color(0xFFEC8078))
+                                },
                             )
                         }
                     }
