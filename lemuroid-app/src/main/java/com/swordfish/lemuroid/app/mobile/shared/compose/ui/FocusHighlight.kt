@@ -71,11 +71,14 @@ object SelectionStyle {
     // Pixel theme: white, like everything else there (owner, 2026-12-21).
     val color: Color get() = if (PixelStyleSetting.enabled) PixelWhite else chosen
 
+    /** Pixel: one colour of the soft retro palette, picked at random for each game (each run). */
+    private val pixelPick = kotlin.random.Random.nextInt(5)
+
     /**
-     * In-game accents (shortcuts switched on, active cards): in Pixel the chosen selection colour from
-     * the soft retro palette, so an active shortcut still stands out (owner, 2026-12-22).
+     * In-game accents (shortcuts switched on, active cards and menu items). In Pixel: a random colour
+     * from the soft retro palette, new each game, no setting (owner, 2026-12-22).
      */
-    val gameColor: Color get() = if (PixelStyleSetting.enabled) pixelAccent(chosen) else chosen
+    val gameColor: Color get() = if (PixelStyleSetting.enabled) pixelPalette(pixelPick) else chosen
 
     fun load(context: android.content.Context) {
         name =

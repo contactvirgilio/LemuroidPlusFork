@@ -1447,9 +1447,14 @@ fun pixelAccent(color: Color): Color {
             val d = kotlin.math.abs(hsv[0] - hues[i])
             minOf(d, 360f - d)
         }
+    return pixelPalette(nearest)
+}
+
+/** The soft retro palette: 0 red, 1 amber, 2 mint, 3 blue, 4 violet (deeper on Light). */
+fun pixelPalette(index: Int): Color {
     val dark = listOf(0xFFEC8078, 0xFFF0BE5A, 0xFF6EC8AA, 0xFF78A0F0, 0xFFB48CE6)
     val light = listOf(0xFFC8504A, 0xFFB8862A, 0xFF2E9A78, 0xFF3F6CC8, 0xFF7E56B8)
-    return Color((if (PixelLightSetting.enabled) light else dark)[nearest])
+    return Color((if (PixelLightSetting.enabled) light else dark)[index.mod(5)])
 }
 
 val PixelWhite get() = PIXEL_WHITE
