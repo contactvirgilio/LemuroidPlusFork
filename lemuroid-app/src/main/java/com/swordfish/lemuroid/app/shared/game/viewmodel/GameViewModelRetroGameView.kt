@@ -197,6 +197,13 @@ class GameViewModelRetroGameView(
 
         lifecycle.lifecycle.addObserver(result)
 
+        // Hiccup log (owner, 2026-12-23): Lemuroid/Logs/hiccups.txt.
+        com.swordfish.lemuroid.app.shared.game.HiccupLog.start(
+            appContext,
+            "${currentState.gameData.game.title} [${system.id.dbname}] core ${currentState.gameData.coreLibrary}",
+        )
+        result.frameTimingListener = com.swordfish.lemuroid.app.shared.game.HiccupLog::onFrame
+
         if (BuildConfig.DEBUG) {
             runCatching {
                 printRetroVariables(result)

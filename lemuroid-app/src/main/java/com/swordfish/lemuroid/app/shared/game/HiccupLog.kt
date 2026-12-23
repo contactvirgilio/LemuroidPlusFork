@@ -1,0 +1,127 @@
+package com.swordfish.lemuroid.app.shared.game
+
+import android.content.Context
+import android.os.Debug
+import android.os.SystemClock
+import com.swordfish.lemuroid.lib.storage.DirectoriesManager
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.Executors
+
+/**
+ * Hiccup log (owner, 2026-12-23): writes Lemuroid/Logs/hiccups.txt while a game runs, to find
+ * the short stutters seen every 10-15 seconds.
+ *
+ * Each slow frame (more than [SLOW_FRAME_MILLIS] since the previous one) gets a line with:
+ * - gap: time since the previous frame; step: time the core and drawing took in this frame
+ *   (a long step points at the core, a long gap with a short step at something else holding the
+ *   phone or the GL thread),
+ * - gc: garbage collections since the previous line (Android pausing the app to free memory),
+ * - what the app did in the second before (picture capture, auto-save, ...).
+ * Every minute a summary line counts frames and slow frames. The file keeps the last ~200 KB.
+ */
+object HiccupLog {
+    private const val SLOW_FRAME_MILLIS = 40L
+    private const val SUMMARY_MILLIS = 60_000L
+    private const val MAX_BYTES = 200_000L
+    private const val EVENT_WINDOW_MILLIS = 1_000L
+
+    private val writer = Executors.newSingleThreadExecutor()
+    private val time = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+
+    @Volatile private var file: File? = null
+    private val events = ArrayDeque<Pair<Long, String>>()
+    private var lastGcCount = gcCount()
+    private var frames = 0
+    private var slow = 0
+    private var worst = 0L
+    private var summaryAt = 0L
+
+    fun start(
+        context: Context,
+        label: String,
+    ) {
+        file = folder(context)?.let { File(it, "hiccups.txt") }
+        lastGcCount = gcCount()
+        frames = 0
+        slow = 0
+        worst = 0L
+        summaryAt = SystemClock.uptimeMillis()
+        write("---- ${time.format(Date())} start: $label")
+    }
+
+    fun stop() {
+        write("---- ${time.format(Date())} stop")
+        file = null
+    }
+
+    /** Something the app did that could cause a stutter; shown on slow frames right after it. */
+    fun note(event: String) {
+        if (file == null) return
+        synchronized(events) {
+            events.addLast(SystemClock.uptimeMillis() to event)
+            while (events.size > 20) events.removeFirst()
+        }
+    }
+
+    /** Called on the GL thread after every frame. */
+    fun onFrame(
+        gapMillis: Long,
+        stepMillis: Long,
+    ) {
+        if (file == null) return
+        // A pause (menu, Home) isn't a hiccup.
+        if (gapMillis > 2_000) return
+        frames++
+        if (gapMillis > worst) worst = gapMillis
+        val now = SystemClock.uptimeMillis()
+        if (gapMillis > SLOW_FRAME_MILLIS) {
+            slow++
+            val gc = gcCount()
+            val gcs = gc - lastGcCount
+            lastGcCount = gc
+            val recent =
+                synchronized(events) {
+                    events.filter { now - it.first <= EVENT_WINDOW_MILLIS }.joinToString(", ") { it.second }
+                }
+            write(
+                "${time.format(Date())} slow frame: gap ${gapMillis}ms step ${stepMillis}ms gc $gcs" +
+                    (if (recent.isNotEmpty()) " | before: $recent" else ""),
+            )
+        }
+        if (now - summaryAt >= SUMMARY_MILLIS) {
+            write("${time.format(Date())} minute: $frames frames, $slow slow, worst gap ${worst}ms")
+            summaryAt = now
+            frames = 0
+            slow = 0
+            worst = 0L
+        }
+    }
+
+    private fun gcCount(): Long = runCatching { Debug.getRuntimeStat("art.gc.gc-count").toLong() }.getOrDefault(0L)
+
+    private fun write(line: String) {
+        val target = file ?: return
+        writer.execute {
+            runCatching {
+                if (target.length() > MAX_BYTES) {
+                    val keep = target.readText().takeLast((MAX_BYTES / 2).toInt())
+                    target.writeText(keep.substringAfter('\n'))
+                }
+                target.appendText(line + "\n")
+            }
+        }
+    }
+
+    private fun folder(context: Context): File? {
+        val public =
+            if (DirectoriesManager.hasPublicStorageAccess(context)) {
+                File(DirectoriesManager.getPublicRootDirectory(), "Logs").takeIf { it.isDirectory || it.mkdirs() }
+            } else {
+                null
+            }
+        return public ?: File(context.getExternalFilesDir(null) ?: context.filesDir, "Logs").takeIf { it.isDirectory || it.mkdirs() }
+    }
+}

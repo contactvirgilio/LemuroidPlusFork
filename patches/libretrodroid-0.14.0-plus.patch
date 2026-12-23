@@ -2323,7 +2323,7 @@ index e567388..8b715d2 100644
  
      void updateForegroundVertices();
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-index 7eb8602..5e8091a 100644
+index 7eb8602..1f6bb21 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 @@ -71,10 +71,44 @@ class GLRetroView(
@@ -2423,7 +2423,7 @@ index 7eb8602..5e8091a 100644
      override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
          val mappedKey = GamepadsManager.getGamepadKeyEvent(keyCode)
          val port = (event?.device?.controllerNumber ?: 0) - 1
-@@ -309,6 +381,10 @@ class GLRetroView(
+@@ -309,16 +381,35 @@ class GLRetroView(
  
          @OnLifecycleEvent(Lifecycle.Event.ON_PAUSE)
          private fun pause() = catchExceptions {
@@ -2434,7 +2434,32 @@ index 7eb8602..5e8091a 100644
              isEmulationReady = false
              onPause()
              LibretroDroid.pause()
-@@ -413,6 +489,35 @@ class GLRetroView(
+         }
+     }
+ 
++    /** Lemuroid Plus: called on the GL thread after every frame with (gap ms, step ms). */
++    @Volatile
++    var frameTimingListener: ((Long, Long) -> Unit)? = null
++
++    private var lastFrameStart = 0L
++
+     inner class Renderer : GLSurfaceView.Renderer {
+         override fun onDrawFrame(gl: GL10) = catchExceptions {
+             if (isEmulationReady) {
++                // Lemuroid Plus: frame timing for the hiccup log. gap = time since the last frame,
++                // step = time the core and drawing took in this one.
++                val start = System.nanoTime()
+                 LibretroDroid.step(this@GLRetroView)
++                val end = System.nanoTime()
++                val listener = frameTimingListener
++                if (listener != null && lastFrameStart != 0L) {
++                    listener((start - lastFrameStart) / 1_000_000L, (end - start) / 1_000_000L)
++                }
++                lastFrameStart = start
+                 lifecycle?.coroutineScope?.launch {
+                     retroGLEventsSubject.emit(GLRetroEvents.FrameRendered)
+                 }
+@@ -413,6 +504,35 @@ class GLRetroView(
              is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
              is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
              is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
