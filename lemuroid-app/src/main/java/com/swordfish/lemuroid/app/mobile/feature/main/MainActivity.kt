@@ -307,7 +307,12 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     if (pixel && (currentRoute.showBottomNavigation || currentRoute.root == MainRoute.SETTINGS)) {
                         // Settings is a Pixel tab too; its inner pages keep the tabs (owner, 2026-12-23).
                         androidx.compose.foundation.layout.Column {
-                            PixelTabBar(currentRoute, navController)
+                            PixelTabBar(
+                                currentRoute = currentRoute,
+                                navController = navController,
+                                operationInProgress = mainUIState.operationInProgress == true,
+                                onHelpPressed = onHelpPressed,
+                            )
                             if (currentRoute.root == MainRoute.SETTINGS) PixelPageHeader(currentRoute)
                         }
                     } else if (!noTopBar || currentRoute == MainRoute.SEARCH) {

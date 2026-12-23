@@ -1,5 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusRequester
@@ -88,6 +90,8 @@ private fun NavHostController.openTab(route: MainRoute) {
 fun PixelTabBar(
     currentRoute: MainRoute,
     navController: NavHostController,
+    operationInProgress: Boolean = false,
+    onHelpPressed: () -> Unit = {},
 ) {
     val appsTabVisible = rememberAppsTabVisible()
     val tabs =
@@ -185,6 +189,37 @@ fun PixelTabBar(
         // Phones: no clock and battery, so the tabs fit with any font (owner, 2026-12-22, option C;
         // the other option kept on file: battery alone on a thin line above the tabs).
         if (!narrow) PixelStatus()
+        // Like the Lemuroid bar (owner, 2026-12-23): a busy marker while games are scanned, and
+        // help on Home and Settings.
+        if (operationInProgress) PixelBusy(Modifier.padding(start = 10.dp))
+        if (currentRoute == MainRoute.HOME || currentRoute == MainRoute.SETTINGS) {
+            val helpInteraction = remember { MutableInteractionSource() }
+            val helpFocused by helpInteraction.collectIsFocusedAsState()
+            Box(
+                modifier =
+                    Modifier
+                        .padding(start = 6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .border(2.dp, if (helpFocused) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                        .clickable(interactionSource = helpInteraction, indication = null) { onHelpPressed() }
+                        .padding(6.dp),
+            ) {
+                if (regularIcons) {
+                    androidx.compose.material3.Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Outlined.Info,
+                        contentDescription = stringResource(R.string.mobile_settings_help),
+                        tint = PixelGrey,
+                        modifier = Modifier.size(if (narrow) 24.dp else 28.dp),
+                    )
+                } else {
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
+                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.INFO,
+                        PixelGrey,
+                        if (narrow) 22.dp else 26.dp,
+                    )
+                }
+            }
+        }
         val gearInteraction = remember { MutableInteractionSource() }
         val gearFocused by gearInteraction.collectIsFocusedAsState()
         // Settings is a tab like the others (owner, 2026-12-23): chosen, the gear grows into a pill
@@ -392,5 +427,30 @@ fun PixelPageHeader(currentRoute: MainRoute) {
             fontSize = 20.sp,
             maxLines = 1,
         )
+    }
+}
+
+/** Three small squares lighting up in turn: games are being scanned. */
+@Composable
+private fun PixelBusy(modifier: Modifier = Modifier) {
+    val step by
+        androidx.compose.animation.core.rememberInfiniteTransition(label = "busy").animateFloat(
+            initialValue = 0f,
+            targetValue = 3f,
+            animationSpec =
+                androidx.compose.animation.core.infiniteRepeatable(
+                    androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
+                ),
+            label = "busyStep",
+        )
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        for (i in 0 until 3) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(6.dp)
+                        .background(if (step.toInt() == i) PixelWhite else PixelGrey),
+            )
+        }
     }
 }
