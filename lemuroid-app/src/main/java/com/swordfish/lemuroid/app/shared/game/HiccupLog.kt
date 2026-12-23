@@ -51,11 +51,38 @@ object HiccupLog {
         worst = 0L
         summaryAt = SystemClock.uptimeMillis()
         write("---- ${time.format(Date())} start: $label")
+        catchCrashes()
+    }
+
+    @Volatile private var crashHandlerSet = false
+
+    /**
+     * A crash in the app's own code is written to the log (owner saw a crash, 2026-12-23), straight
+     * away since the app is about to close. A crash inside a core (native code) leaves no line here:
+     * a log that just stops points there.
+     */
+    private fun catchCrashes() {
+        if (crashHandlerSet) return
+        crashHandlerSet = true
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching {
+                file?.appendText(
+                    "${time.format(Date())} CRASH on ${thread.name}: ${android.util.Log.getStackTraceString(error)}\n",
+                )
+            }
+            previous?.uncaughtException(thread, error)
+        }
     }
 
     fun stop() {
         write("---- ${time.format(Date())} stop")
         file = null
+    }
+
+    /** A core error that closes the game. */
+    fun error(message: String) {
+        runCatching { file?.appendText("${time.format(Date())} ERROR $message\n") }
     }
 
     /** Something the app did that could cause a stutter; shown on slow frames right after it. */

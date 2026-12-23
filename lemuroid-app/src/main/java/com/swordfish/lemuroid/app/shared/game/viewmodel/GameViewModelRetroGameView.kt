@@ -358,7 +358,11 @@ class GameViewModelRetroGameView(
     private suspend fun initializeRetroGameViewErrorsFlow() {
         retroGameViewFlow().getGLRetroErrors()
             .catch { Timber.e(it, "Exception in GLRetroErrors. Ironic.") }
-            .collect { handleRetroViewError(it) }
+            .collect {
+                // The core reported an error and the game will close: keep it in the hiccup log.
+                com.swordfish.lemuroid.app.shared.game.HiccupLog.error("core error code $it")
+                handleRetroViewError(it)
+            }
     }
 
     private fun updateCoreVariables(options: List<CoreVariable>) {
