@@ -566,7 +566,20 @@ class BaseGameScreenViewModel(
 
     // Stretch only looks right on 4:3-ish screens (e.g. Retroid Pocket Classic); on phones and
     // widescreen devices it would pull the picture far out of shape, so it isn't offered there.
+    // 3D systems draw at their own (often raised) size, so Pixel perfect only meant a small 1x
+    // picture: they get Fine integer and Fullscreen (Stretch), on every screen (owner, 2026-12-23).
+    private val threeD =
+        system.id in
+            setOf(SystemID.PS2, SystemID.GC, SystemID.N64, SystemID.PSP, SystemID.NINTENDO_3DS)
+
     private val scalingModes =
+        if (threeD) {
+            listOf(GameDisplayOptions.Scaling.FINE_INTEGER, GameDisplayOptions.Scaling.STRETCH)
+        } else {
+            scalingModes2D()
+        }
+
+    private fun scalingModes2D() =
         GameDisplayOptions.Scaling.values().filter {
             // Fit and Integer aren't offered (owner, 2026-11-18): Fine integer covers both. Fit is
             // still used inside for games without a fixed picture size (most arcade, DOS).
@@ -595,7 +608,11 @@ class BaseGameScreenViewModel(
     private var fineSameAsPixelPerfect = false
 
     private fun offeredScalings(): List<GameDisplayOptions.Scaling> =
-        if (fineSameAsPixelPerfect) scalingModes - GameDisplayOptions.Scaling.FINE_INTEGER else scalingModes
+        if (fineSameAsPixelPerfect && GameDisplayOptions.Scaling.PIXEL_PERFECT in scalingModes) {
+            scalingModes - GameDisplayOptions.Scaling.FINE_INTEGER
+        } else {
+            scalingModes
+        }
 
     /** Position of a scaling mode among the ones offered here, from 1 (shown on the shortcut). */
     fun scalingNumber(scaling: GameDisplayOptions.Scaling): Int = offeredScalings().indexOf(scaling).coerceAtLeast(0) + 1
