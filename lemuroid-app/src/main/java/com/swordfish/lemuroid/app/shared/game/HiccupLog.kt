@@ -81,6 +81,17 @@ object HiccupLog {
                 "last game exit: ${time.format(Date(exit.timestamp))} $reason, status ${exit.status}, " +
                     "memory ${exit.pss / 1024} MB" + (exit.description?.let { " ($it)" } ?: ""),
             )
+            // A native crash comes with Android's crash report (where in the code it died): kept next
+            // to the log as last-crash.tombstone, once per crash.
+            if (exit.reason == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE &&
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+            ) {
+                val target = file?.parentFile?.let { File(it, "last-crash-${exit.timestamp}.tombstone") }
+                if (target != null && !target.exists()) {
+                    exit.traceInputStream?.use { input -> target.outputStream().use { input.copyTo(it) } }
+                    if (target.exists()) write("crash report saved: ${target.name}")
+                }
+            }
         }
     }
 
