@@ -57,7 +57,6 @@ import com.swordfish.lemuroid.app.mobile.feature.apps.rememberAppsTabVisible
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBattery
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFont
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGear
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons
@@ -101,13 +100,21 @@ fun PixelTabBar(
 
     val currentTabs by rememberUpdatedState(tabs)
     val route by rememberUpdatedState(currentRoute)
-    DisposableEffect(navController) {
-        PixelShoulders.onShoulder = { step ->
-            val list = currentTabs
-            val index = list.indexOfFirst { it.route == route.root }.coerceAtLeast(0)
-            val next = list[(index + step + list.size) % list.size]
-            navController.openTab(next.route)
-        }
+    // Settings is the last tab (owner, 2026-12-23). On its inner pages L1 / R1 stay with the page:
+    // Button mapping must be able to take them as buttons.
+    val onSettingsPage = currentRoute.root == MainRoute.SETTINGS && currentRoute.parent != null
+    DisposableEffect(navController, onSettingsPage) {
+        PixelShoulders.onShoulder =
+            if (onSettingsPage) {
+                null
+            } else {
+                { step ->
+                    val list = currentTabs.map { it.route } + MainRoute.SETTINGS
+                    val index = list.indexOfFirst { it == route.root }.coerceAtLeast(0)
+                    val next = list[(index + step + list.size) % list.size]
+                    navController.openTab(next)
+                }
+            }
         onDispose { PixelShoulders.onShoulder = null }
     }
 
@@ -116,7 +123,8 @@ fun PixelTabBar(
     val regularIcons = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularTabIcons()
     val tabScroll = rememberScrollState()
     val selectedTab = remember { FocusRequester() }
-    val selectedIndex = tabs.indexOfFirst { currentRoute.root == it.route }
+    val settingsChosen = currentRoute.root == MainRoute.SETTINGS
+    val selectedIndex = if (settingsChosen) tabs.size else tabs.indexOfFirst { currentRoute.root == it.route }
     // Keep the chosen tab in view when the row doesn't fit (Apps on a phone).
     LaunchedEffect(selectedIndex, tabScroll.maxValue) {
         if (tabScroll.maxValue > 0 && selectedIndex >= 0) {
@@ -179,24 +187,45 @@ fun PixelTabBar(
         if (!narrow) PixelStatus()
         val gearInteraction = remember { MutableInteractionSource() }
         val gearFocused by gearInteraction.collectIsFocusedAsState()
-        Box(
+        // Settings is a tab like the others (owner, 2026-12-23): chosen, the gear grows into a pill
+        // with the name; from an inner settings page it goes back to the settings list.
+        val gearColor = if (settingsChosen) PixelBlack else PixelWhite
+        Row(
             modifier =
                 Modifier
                     .padding(start = 10.dp)
+                    .then(if (settingsChosen) Modifier.focusRequester(selectedTab) else Modifier)
                     .clip(RoundedCornerShape(6.dp))
-                    .border(2.dp, if (gearFocused) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
-                    .clickable(interactionSource = gearInteraction, indication = null) { navController.navigate(MainRoute.SETTINGS.route) }
-                    .padding(8.dp),
+                    .background(if (settingsChosen) PixelWhite else Color.Transparent)
+                    .border(2.dp, if (gearFocused && !settingsChosen) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                    .clickable(interactionSource = gearInteraction, indication = null) {
+                        if (currentRoute != MainRoute.SETTINGS) navController.openTab(MainRoute.SETTINGS)
+                    }.padding(horizontal = 6.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (regularIcons) {
                 androidx.compose.material3.Icon(
                     imageVector = androidx.compose.material.icons.Icons.Filled.Settings,
                     contentDescription = null,
-                    tint = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite,
-                    modifier = Modifier.size(26.dp),
+                    tint = gearColor,
+                    modifier = Modifier.size(if (narrow) 24.dp else 28.dp),
                 )
             } else {
-                PixelGear()
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.GEAR,
+                    gearColor,
+                    if (narrow) 22.dp else 26.dp,
+                )
+            }
+            if (settingsChosen) {
+                Text(
+                    modifier = Modifier.padding(start = 8.dp, end = 2.dp),
+                    text = stringResource(MainRoute.SETTINGS.titleId),
+                    color = PixelBlack,
+                    fontFamily = PixelFont,
+                    fontSize = if (narrow) 15.sp else 18.sp,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -269,9 +298,12 @@ fun PixelHints(currentRoute: MainRoute) {
             Hint("A", stringResource(R.string.pixel_hint_open))
         }
         if (currentRoute.parent != null) Hint("B", stringResource(R.string.pixel_hint_back))
-        HintButton("L")
-        Spacer(modifier = Modifier.width(4.dp))
-        Hint("R", stringResource(R.string.pixel_hint_tabs))
+        // Inner settings pages keep L1 / R1 for themselves (Button mapping), so no tabs hint there.
+        if (!(currentRoute.root == MainRoute.SETTINGS && currentRoute.parent != null)) {
+            HintButton("L")
+            Spacer(modifier = Modifier.width(4.dp))
+            Hint("R", stringResource(R.string.pixel_hint_tabs))
+        }
     }
 }
 
@@ -309,3 +341,56 @@ private fun pixelIconFor(tab: MainNavigationRoutes): List<String> =
         MainNavigationRoutes.ACTIVITY -> PixelIcons.ACTIVITY
         MainNavigationRoutes.APPS -> PixelIcons.APPS
     }
+
+/**
+ * Inner settings pages in Pixel (owner, 2026-12-23): under the tabs, a small "< Settings" line and
+ * the page's name. The line goes back like the Back key, so pages that ask before leaving
+ * (Button mapping) still ask.
+ */
+@Composable
+fun PixelPageHeader(currentRoute: MainRoute) {
+    val parent = currentRoute.parent ?: return
+    val dispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(PixelBlack)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(2.dp, if (focused) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                    .clickable(interactionSource = interaction, indication = null) { dispatcher?.onBackPressed() }
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.BACK,
+                PixelGrey,
+                14.dp,
+            )
+            Text(
+                modifier = Modifier.padding(start = 8.dp),
+                text = stringResource(parent.titleId),
+                color = PixelGrey,
+                fontFamily = PixelFont,
+                fontSize = 13.sp,
+                maxLines = 1,
+            )
+        }
+        Text(
+            modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 4.dp),
+            text = stringResource(currentRoute.titleId),
+            color = PixelWhite,
+            fontFamily = PixelFont,
+            fontSize = 20.sp,
+            maxLines = 1,
+        )
+    }
+}

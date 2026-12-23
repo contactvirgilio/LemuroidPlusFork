@@ -304,8 +304,12 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
             Scaffold(
                 topBar = {
-                    if (pixel && currentRoute.showBottomNavigation) {
-                        PixelTabBar(currentRoute, navController)
+                    if (pixel && (currentRoute.showBottomNavigation || currentRoute.root == MainRoute.SETTINGS)) {
+                        // Settings is a Pixel tab too; its inner pages keep the tabs (owner, 2026-12-23).
+                        androidx.compose.foundation.layout.Column {
+                            PixelTabBar(currentRoute, navController)
+                            if (currentRoute.root == MainRoute.SETTINGS) PixelPageHeader(currentRoute)
+                        }
                     } else if (!noTopBar || currentRoute == MainRoute.SEARCH) {
                         MainTopBar(
                             currentRoute = currentRoute,
@@ -318,7 +322,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 },
                 bottomBar = {
                     if (pixel) {
-                        if (currentRoute.showBottomNavigation) PixelHints(currentRoute)
+                        if (currentRoute.showBottomNavigation || currentRoute.root == MainRoute.SETTINGS) PixelHints(currentRoute)
                     } else if (!railVisible) {
                         MainNavigationBar(currentRoute, navController)
                     }
