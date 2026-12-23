@@ -365,11 +365,18 @@ class GameViewModelRetroGameView(
             }
     }
 
+    // What the core already has: coming back from the menu re-reads every option, but only the ones
+    // that changed are sent, since each send makes the core redo work (a burst of slow frames
+    // after every menu, seen in the hiccup log, owner 2026-12-23).
+    private val appliedVariables = mutableMapOf<String, String>()
+
     private fun updateCoreVariables(options: List<CoreVariable>) {
-        val updatedVariables =
+        val changed =
             DsSingleScreen.adjust(appContext, system.id, systemCoreConfig, options)
-                .map { Variable(it.key, it.value) }
-                .toTypedArray()
+                .filter { appliedVariables[it.key] != it.value }
+        if (changed.isEmpty()) return
+        changed.forEach { appliedVariables[it.key] = it.value }
+        val updatedVariables = changed.map { Variable(it.key, it.value) }.toTypedArray()
 
         updatedVariables.forEach {
             Timber.i("Updating core variable: ${it.key} ${it.value}")
