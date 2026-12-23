@@ -23,7 +23,8 @@ import java.util.concurrent.Executors
  * Every minute a summary line counts frames and slow frames. The file keeps the last ~200 KB.
  */
 object HiccupLog {
-    private const val SLOW_FRAME_MILLIS = 40L
+    // 25: also catches a single dropped frame (33 ms at 60 Hz), the first log showed only those.
+    private const val SLOW_FRAME_MILLIS = 25L
     private const val SUMMARY_MILLIS = 60_000L
     private const val MAX_BYTES = 200_000L
     private const val EVENT_WINDOW_MILLIS = 1_000L
