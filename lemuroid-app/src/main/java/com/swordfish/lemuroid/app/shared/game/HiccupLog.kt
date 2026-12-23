@@ -51,7 +51,37 @@ object HiccupLog {
         worst = 0L
         summaryAt = SystemClock.uptimeMillis()
         write("---- ${time.format(Date())} start: $label")
+        lastExit(context)
         catchCrashes()
+    }
+
+    /**
+     * Why the game's process ended last time, as Android recorded it (Android 11+): a native crash
+     * in a core, the app's own crash, Android freeing memory, an ANR... (owner: the game closed to
+     * Lemuroid's home with no message, 2026-12-23).
+     */
+    private fun lastExit(context: Context) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
+        runCatching {
+            val manager = context.getSystemService(android.app.ActivityManager::class.java) ?: return
+            val exit = manager.getHistoricalProcessExitReasons(context.packageName, 0, 5).firstOrNull { it.processName.endsWith(":game") } ?: return
+            val reason =
+                when (exit.reason) {
+                    android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "native crash (inside a core or the emulator)"
+                    android.app.ApplicationExitInfo.REASON_CRASH -> "app crash"
+                    android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "Android freed memory"
+                    android.app.ApplicationExitInfo.REASON_ANR -> "not responding (ANR)"
+                    android.app.ApplicationExitInfo.REASON_SIGNALED -> "killed by a signal"
+                    android.app.ApplicationExitInfo.REASON_EXIT_SELF -> "closed normally"
+                    android.app.ApplicationExitInfo.REASON_USER_REQUESTED -> "closed by the user"
+                    android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "too much CPU / resources"
+                    else -> "reason ${exit.reason}"
+                }
+            write(
+                "last game exit: ${time.format(Date(exit.timestamp))} $reason, status ${exit.status}, " +
+                    "memory ${exit.pss / 1024} MB" + (exit.description?.let { " ($it)" } ?: ""),
+            )
+        }
     }
 
     @Volatile private var crashHandlerSet = false
