@@ -1045,8 +1045,17 @@ private fun KeepChosenVisible(
 ) {
     LaunchedEffect(selected) {
         if (selected < 0) return@LaunchedEffect
+        // Let a D-pad move scroll the list itself first: checking at once caught the row before it
+        // was on screen and jumped it to the top of the list (owner, 2026-12-23).
+        delay(250)
         val visible = state.layoutInfo.visibleItemsInfo
-        if (visible.isNotEmpty() && visible.none { it.index == selected }) state.scrollToItem(selected)
+        if (visible.isEmpty() || visible.any { it.index == selected }) return@LaunchedEffect
+        if (selected < visible.first().index) {
+            state.scrollToItem(selected)
+        } else {
+            // Below the screen: bring it in at the bottom, not the top.
+            state.scrollToItem((selected - visible.size + 2).coerceAtLeast(0))
+        }
     }
 }
 
