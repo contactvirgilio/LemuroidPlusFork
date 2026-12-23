@@ -369,6 +369,8 @@ class GameViewModelRetroGameView(
 
         updatedVariables.forEach {
             Timber.i("Updating core variable: ${it.key} ${it.value}")
+            // A changed option holds the picture for 6 frames (motion blur fix): worth seeing in the log.
+            com.swordfish.lemuroid.app.shared.game.HiccupLog.note("core option ${it.key}")
         }
 
         retroGameView?.updateVariables(*updatedVariables)
