@@ -1185,10 +1185,24 @@ private fun PixelGamePreview(
         val context = LocalContext.current
         val system =
             runCatching { context.getString(GameSystem.findById(game.systemId).shortTitleResId) }.getOrDefault("")
-        // Just the console, no time, so the cartridge gets more room (owner, 2026-12-23).
+        // Time played in total, not when it was last played (owner, 2026-12-23), from the Activity log.
+        var total by remember(game.id) { mutableStateOf<Long?>(null) }
+        LaunchedEffect(game.id, game.lastPlayedAt) {
+            total =
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.swordfish.lemuroid.app.shared.activity.PlayActivityLog.totalFor(context, game.id)
+                }
+        }
+        val played =
+            when (val millis = total) {
+                null -> ""
+                // Played before the log existed: no total to show, so just the system.
+                0L -> if (game.lastPlayedAt == null) context.getString(R.string.text_style_never_played) else ""
+                else -> formatPlayTime(millis)
+            }
         Text(
             modifier = Modifier.padding(top = 4.dp),
-            text = system,
+            text = listOf(system, played).filter { it.isNotEmpty() }.joinToString(" · "),
             color = PIXEL_GREY,
             fontFamily = PixelFont,
             fontSize = 14.sp,
@@ -2143,3 +2157,16 @@ fun pixelPalette(index: Int): Color {
 val PixelWhite get() = PIXEL_WHITE
 val PixelBlack get() = PIXEL_BLACK
 val PixelGrey get() = PIXEL_GREY
+
+/** "12h 30m", "45m", "<1m"; like the Activity tab. */
+private fun formatPlayTime(millis: Long): String {
+    val totalMinutes = millis / 60_000
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return when {
+        totalMinutes == 0L -> "<1m"
+        hours >= 100 -> "${hours}h"
+        hours > 0 -> "${hours}h ${minutes}m"
+        else -> "${minutes}m"
+    }
+}
