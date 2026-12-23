@@ -64,12 +64,6 @@ object PlayActivityLog {
         }.onFailure { Timber.e(it, "Cannot record play time") }
     }
 
-    /** Total time played for one game, from every session in the log (0 when none). */
-    fun totalFor(
-        context: Context,
-        gameId: Int,
-    ): Long = runCatching { readAll(context).filter { it.gameId == gameId }.sumOf { it.duration } }.getOrDefault(0L)
-
     fun readAll(context: Context): List<Entry> {
         val file = file(context)
         if (!file.exists()) return emptyList()
