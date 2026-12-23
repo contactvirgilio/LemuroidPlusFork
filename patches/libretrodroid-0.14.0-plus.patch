@@ -37,6 +37,62 @@ index 5a845df..b419bad 100644
  target_link_libraries(libretrodroid
                        android
                        log 
+diff --git a/libretrodroid/src/main/cpp/audio.cpp b/libretrodroid/src/main/cpp/audio.cpp
+index c6e721a..0f7a4e3 100644
+--- a/libretrodroid/src/main/cpp/audio.cpp
++++ b/libretrodroid/src/main/cpp/audio.cpp
+@@ -98,7 +98,14 @@ void Audio::stop() {
+ }
+ 
+ void Audio::write(const int16_t *data, size_t frames) {
+-    fifoBuffer->write(data, frames * 2);
++    auto written = fifoBuffer->write(data, frames * 2);
++    if (written < (int32_t) (frames * 2)) droppedCount++;
++}
++
++int32_t Audio::xRunCount() {
++    if (!stream) return 0;
++    auto result = stream->getXRunCount();
++    return result ? result.value() : 0;
+ }
+ 
+ void Audio::setPlaybackSpeed(const double newPlaybackSpeed) {
+@@ -115,7 +122,8 @@ oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream *oboeStream, void
+     int32_t currentFramesToSubmit = std::round(framesToSubmit);
+     framesToSubmit -= currentFramesToSubmit;
+ 
+-    fifoBuffer->readNow(temporaryAudioBuffer.get(), currentFramesToSubmit * 2);
++    auto read = fifoBuffer->readNow(temporaryAudioBuffer.get(), currentFramesToSubmit * 2);
++    if (read < currentFramesToSubmit * 2) starvedCount++;
+ 
+     auto outputArray = reinterpret_cast<int16_t *>(audioData);
+     resampler.resample(temporaryAudioBuffer.get(), currentFramesToSubmit, outputArray, numFrames);
+diff --git a/libretrodroid/src/main/cpp/audio.h b/libretrodroid/src/main/cpp/audio.h
+index b0cb5ed..906222e 100644
+--- a/libretrodroid/src/main/cpp/audio.h
++++ b/libretrodroid/src/main/cpp/audio.h
+@@ -18,6 +18,7 @@
+ #ifndef LIBRETRODROID_AUDIO_H
+ #define LIBRETRODROID_AUDIO_H
+ 
++#include <atomic>
+ #include <array>
+ #include <unistd.h>
+ #include <oboe/Oboe.h>
+@@ -56,6 +57,13 @@ public:
+     void write(const int16_t *data, size_t frames);
+     void setPlaybackSpeed(const double newPlaybackSpeed);
+ 
++    // Lemuroid Plus: audio hiccup counters for the app's log. starved: the speaker asked for more
++    // than the game had made (a gap you hear); dropped: the game made more than fits (cut sound);
++    // xruns: Android's own count of late audio.
++    std::atomic<int32_t> starvedCount { 0 };
++    std::atomic<int32_t> droppedCount { 0 };
++    int32_t xRunCount();
++
+ private:
+     static int32_t roundToEven(int32_t x);
+     double computeDynamicBufferConversionFactor(double dt);
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
 index 941de81..2a9b849 100644
 --- a/libretrodroid/src/main/cpp/environment.cpp
@@ -360,7 +416,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..7320a9d 100644
+index 60640c4..ed38de1 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,6 +19,7 @@
@@ -437,7 +493,19 @@ index 60640c4..7320a9d 100644
  
          dirtyVideo = true;
      }
-@@ -530,6 +551,11 @@ void LibretroDroid::handleVideoRefresh(
+@@ -490,6 +511,11 @@ void LibretroDroid::step() {
+     }
+ }
+ 
++std::vector<int32_t> LibretroDroid::getAudioStats() {
++    if (!audio) return {0, 0, 0};
++    return {audio->starvedCount.load(), audio->droppedCount.load(), audio->xRunCount()};
++}
++
+ float LibretroDroid::getAspectRatio() {
+     float gameAspectRatio = Environment::getInstance().retrieveGameSpecificAspectRatio();
+     return gameAspectRatio > 0 ? gameAspectRatio : defaultAspectRatio;
+@@ -530,6 +556,11 @@ void LibretroDroid::handleVideoRefresh(
      size_t pitch
  ) {
      if (video) {
@@ -449,7 +517,7 @@ index 60640c4..7320a9d 100644
          video->onNewFrame(data, width, height, pitch);
  
          if (video->rendersInVideoCallback()) {
-@@ -618,6 +644,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -618,6 +649,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -464,7 +532,7 @@ index 60640c4..7320a9d 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +677,36 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +682,36 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
@@ -502,13 +570,15 @@ index 60640c4..7320a9d 100644
      this-> viewportAlignment = viewportAlignment;
  
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.h b/libretrodroid/src/main/cpp/libretrodroid.h
-index b507aee..bb917cf 100644
+index b507aee..bcb1a96 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.h
 +++ b/libretrodroid/src/main/cpp/libretrodroid.h
-@@ -108,6 +108,10 @@ public:
+@@ -108,6 +108,12 @@ public:
  
      void refreshAspectRatio();
      float getAspectRatio();
++    // Lemuroid Plus: {starved, dropped, xruns} since the game started (zeros without audio).
++    std::vector<int32_t> getAudioStats();
 +    // Lemuroid Plus: the game's picture size as the core reports it (0 before a game is loaded).
 +    int getGameWidth() const { return gameWidth; }
 +    int getGameHeight() const { return gameHeight; }
@@ -516,7 +586,7 @@ index b507aee..bb917cf 100644
  
      bool requiresVideoRefresh() const;
      void clearRequiresVideoRefresh();
-@@ -134,6 +138,12 @@ public:
+@@ -134,6 +140,12 @@ public:
  
      void setViewportAlignment(unsigned int viewportAlignment);
  
@@ -529,7 +599,7 @@ index b507aee..bb917cf 100644
      void resetGlobalVariables();
  
      // Handle callbacks
-@@ -156,6 +166,7 @@ protected:
+@@ -156,6 +168,7 @@ protected:
      static void callback_retro_set_input_poll();
  
  private:
@@ -537,7 +607,7 @@ index b507aee..bb917cf 100644
      unsigned int frameSpeed = 1;
      bool audioEnabled = true;
      bool preferLowLatencyAudio = false;
-@@ -171,9 +182,13 @@ private:
+@@ -171,9 +184,13 @@ private:
      int openglESVersion = 2;
      bool skipDuplicateFrames = false;
      bool immersiveModeEnabled = false;
@@ -552,10 +622,10 @@ index b507aee..bb917cf 100644
  
      std::mutex coreLock;
 diff --git a/libretrodroid/src/main/cpp/libretrodroidjni.cpp b/libretrodroid/src/main/cpp/libretrodroidjni.cpp
-index 2ec15cf..56a0ae0 100644
+index 2ec15cf..52c9f88 100644
 --- a/libretrodroid/src/main/cpp/libretrodroidjni.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroidjni.cpp
-@@ -85,6 +85,22 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_updateVari
+@@ -85,6 +85,32 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_updateVari
      Environment::getInstance().updateVariable(v.key, v.value);
  }
  
@@ -575,10 +645,20 @@ index 2ec15cf..56a0ae0 100644
 +    return result;
 +}
 +
++JNIEXPORT jintArray JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getAudioStats(
++    JNIEnv* env,
++    jclass obj
++) {
++    auto stats = LibretroDroid::getInstance().getAudioStats();
++    jintArray result = env->NewIntArray((jsize) stats.size());
++    env->SetIntArrayRegion(result, 0, (jsize) stats.size(), stats.data());
++    return result;
++}
++
  JNIEXPORT jobjectArray JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getVariables(
      JNIEnv* env,
      jclass obj
-@@ -599,6 +615,49 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setViewpor
+@@ -599,6 +625,49 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setViewpor
      LibretroDroid::getInstance().setViewportAlignment(viewportAlignment);
  }
  
@@ -628,7 +708,7 @@ index 2ec15cf..56a0ae0 100644
  JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAspectRatio(
      JNIEnv* env,
      jclass obj
-@@ -608,4 +667,25 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAsp
+@@ -608,4 +677,25 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAsp
  
  }
  
@@ -2322,7 +2402,7 @@ index e567388..8b715d2 100644
  
      void updateForegroundVertices();
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-index 7eb8602..1f6bb21 100644
+index 7eb8602..4c94bbe 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 @@ -71,10 +71,44 @@ class GLRetroView(
@@ -2422,7 +2502,7 @@ index 7eb8602..1f6bb21 100644
      override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
          val mappedKey = GamepadsManager.getGamepadKeyEvent(keyCode)
          val port = (event?.device?.controllerNumber ?: 0) - 1
-@@ -309,16 +381,35 @@ class GLRetroView(
+@@ -309,16 +381,38 @@ class GLRetroView(
  
          @OnLifecycleEvent(Lifecycle.Event.ON_PAUSE)
          private fun pause() = catchExceptions {
@@ -2436,6 +2516,9 @@ index 7eb8602..1f6bb21 100644
          }
      }
  
++    /** Lemuroid Plus: audio hiccup counters {starved, dropped, xruns}; see LibretroDroid. */
++    fun audioStats(): IntArray = runCatching { LibretroDroid.getAudioStats() }.getOrDefault(IntArray(3))
++
 +    /** Lemuroid Plus: called on the GL thread after every frame with (gap ms, step ms). */
 +    @Volatile
 +    var frameTimingListener: ((Long, Long) -> Unit)? = null
@@ -2458,7 +2541,7 @@ index 7eb8602..1f6bb21 100644
                  lifecycle?.coroutineScope?.launch {
                      retroGLEventsSubject.emit(GLRetroEvents.FrameRendered)
                  }
-@@ -413,6 +504,35 @@ class GLRetroView(
+@@ -413,6 +507,35 @@ class GLRetroView(
              is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
              is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
              is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
@@ -2495,7 +2578,7 @@ index 7eb8602..1f6bb21 100644
                  LibretroDroid.SHADER_UPSCALE_CUT,
                  buildParams(
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
-index 50eafa1..aa446e2 100644
+index 50eafa1..a12abdc 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
 @@ -37,6 +37,29 @@ public class LibretroDroid {
@@ -2528,16 +2611,19 @@ index 50eafa1..aa446e2 100644
  
      public static final String SHADER_UPSCALE_CUT_PARAM_USE_DYNAMIC_BLEND = "USE_DYNAMIC_BLEND";
      public static final String SHADER_UPSCALE_CUT_PARAM_BLEND_MIN_CONTRAST_EDGE = "BLEND_MIN_CONTRAST_EDGE";
-@@ -127,6 +150,8 @@ public class LibretroDroid {
- 
+@@ -128,6 +151,11 @@ public class LibretroDroid {
      public static native void updateVariable(Variable variable);
      public static native Variable[] getVariables();
+ 
++    // Lemuroid Plus: audio hiccup counters {starved, dropped, xruns} since the game started.
++    public static native int[] getAudioStats();
 +    /** The game's own button names for player 1, as "retropadId|name" (Lemuroid Plus). */
 +    public static native String[] getInputDescriptors();
- 
++
      public static native int availableDisks();
      public static native int currentDisk();
-@@ -139,6 +164,22 @@ public class LibretroDroid {
+     public static native void changeDisk(int index);
+@@ -139,6 +167,22 @@ public class LibretroDroid {
  
      public static native void refreshAspectRatio();
  

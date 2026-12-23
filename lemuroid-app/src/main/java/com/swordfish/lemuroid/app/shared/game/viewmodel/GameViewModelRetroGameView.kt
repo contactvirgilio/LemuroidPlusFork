@@ -201,6 +201,7 @@ class GameViewModelRetroGameView(
         com.swordfish.lemuroid.app.shared.game.HiccupLog.start(
             appContext,
             "${currentState.gameData.game.title} [${system.id.dbname}] core ${currentState.gameData.coreLibrary}",
+            result::audioStats,
         )
         result.frameTimingListener = com.swordfish.lemuroid.app.shared.game.HiccupLog::onFrame
 

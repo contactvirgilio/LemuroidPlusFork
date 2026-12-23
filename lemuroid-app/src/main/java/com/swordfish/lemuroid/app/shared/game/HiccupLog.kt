@@ -20,7 +20,8 @@ import java.util.concurrent.Executors
  *   phone or the GL thread),
  * - gc: garbage collections since the previous line (Android pausing the app to free memory),
  * - what the app did in the second before (picture capture, auto-save, ...).
- * Every minute a summary line counts frames and slow frames. The file keeps the last ~200 KB.
+ * Every minute a summary line counts frames and slow frames, and audio gaps / cuts / late audio
+ * (each second with any of those also gets its own line). The file keeps the last ~200 KB.
  */
 object HiccupLog {
     // 25: also catches a single dropped frame (33 ms at 60 Hz), the first log showed only those.
@@ -40,11 +41,22 @@ object HiccupLog {
     private var worst = 0L
     private var summaryAt = 0L
 
+    // Audio (owner: audio hiccups on PS2, 2026-12-23): {starved, dropped, xruns} from LibretroDroid.
+    @Volatile private var audioStats: (() -> IntArray)? = null
+    private var lastAudio = IntArray(3)
+    private var audioAt = 0L
+    private var audioMinute = IntArray(3)
+
     fun start(
         context: Context,
         label: String,
+        audio: (() -> IntArray)? = null,
     ) {
         file = folder(context)?.let { File(it, "hiccups.txt") }
+        audioStats = audio
+        lastAudio = IntArray(3)
+        audioMinute = IntArray(3)
+        audioAt = SystemClock.uptimeMillis()
         lastGcCount = gcCount()
         frames = 0
         slow = 0
@@ -160,13 +172,39 @@ object HiccupLog {
                     (if (recent.isNotEmpty()) " | before: $recent" else ""),
             )
         }
+        if (now - audioAt >= 1_000) {
+            audioAt = now
+            checkAudio(now)
+        }
         if (now - summaryAt >= SUMMARY_MILLIS) {
-            write("${time.format(Date())} minute: $frames frames, $slow slow, worst gap ${worst}ms")
+            write(
+                "${time.format(Date())} minute: $frames frames, $slow slow, worst gap ${worst}ms" +
+                    " | audio gaps ${audioMinute[0]}, cut ${audioMinute[1]}, late ${audioMinute[2]}",
+            )
+            audioMinute = IntArray(3)
             summaryAt = now
             frames = 0
             slow = 0
             worst = 0L
         }
+    }
+
+    /** Once a second: a line when the sound had gaps (game too slow), was cut (too much) or ran late. */
+    private fun checkAudio(now: Long) {
+        val stats = audioStats?.invoke() ?: return
+        if (stats.size < 3) return
+        val delta = IntArray(3) { (stats[it] - lastAudio[it]).coerceAtLeast(0) }
+        lastAudio = stats
+        for (i in 0 until 3) audioMinute[i] += delta[i]
+        if (delta.all { it == 0 }) return
+        val recent =
+            synchronized(events) {
+                events.filter { now - it.first <= EVENT_WINDOW_MILLIS * 2 }.joinToString(", ") { it.second }
+            }
+        write(
+            "${time.format(Date())} audio: gaps ${delta[0]}, cut ${delta[1]}, late ${delta[2]}" +
+                (if (recent.isNotEmpty()) " | before: $recent" else ""),
+        )
     }
 
     private fun gcCount(): Long = runCatching { Debug.getRuntimeStat("art.gc.gc-count").toLong() }.getOrDefault(0L)
