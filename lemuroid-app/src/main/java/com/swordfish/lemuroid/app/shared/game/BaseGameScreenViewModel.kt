@@ -557,7 +557,8 @@ class BaseGameScreenViewModel(
             }
 
     // Every system now: arcade and DOS get their size from the core.
-    fun isScalingSupported(): Boolean = true
+    // No shortcut when there's nothing to switch between (3D systems on a phone).
+    fun isScalingSupported(): Boolean = scalingModes.size > 1
 
     /** Whether the picture fills its viewport exactly (Stretch, and Pixel-perfect once sized). */
     fun fillsViewport(scaling: GameDisplayOptions.Scaling): Boolean =
@@ -567,14 +568,18 @@ class BaseGameScreenViewModel(
     // Stretch only looks right on 4:3-ish screens (e.g. Retroid Pocket Classic); on phones and
     // widescreen devices it would pull the picture far out of shape, so it isn't offered there.
     // 3D systems draw at their own (often raised) size, so Pixel perfect only meant a small 1x
-    // picture: they get Fine integer and Fullscreen (Stretch), on every screen (owner, 2026-12-23).
+    // picture: they get Fine integer, plus Fullscreen (Stretch) on 4:3-ish screens only, like
+    // every other system (owner, 2026-12-23).
     private val threeD =
         system.id in
             setOf(SystemID.PS2, SystemID.GC, SystemID.N64, SystemID.PSP, SystemID.NINTENDO_3DS)
 
     private val scalingModes =
         if (threeD) {
-            listOf(GameDisplayOptions.Scaling.FINE_INTEGER, GameDisplayOptions.Scaling.STRETCH)
+            listOfNotNull(
+                GameDisplayOptions.Scaling.FINE_INTEGER,
+                GameDisplayOptions.Scaling.STRETCH.takeIf { GameShortcutsSetting.defaultNested(appContext) },
+            )
         } else {
             scalingModes2D()
         }
