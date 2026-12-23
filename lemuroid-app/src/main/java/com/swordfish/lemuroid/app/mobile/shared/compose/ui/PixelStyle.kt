@@ -2170,3 +2170,29 @@ private fun formatPlayTime(millis: Long): String {
         else -> "${minutes}m"
     }
 }
+
+/**
+ * Pixel stand-in for the round spinner: three squares lighting up in turn (owner, 2026-12-23).
+ * Fixed light colours: it sits on the black game screen in both Dark and Light.
+ */
+@Composable
+fun PixelLoading(
+    modifier: Modifier = Modifier,
+    square: androidx.compose.ui.unit.Dp = 10.dp,
+) {
+    val step by
+        androidx.compose.animation.core.rememberInfiniteTransition(label = "pixelLoading").animateFloat(
+            initialValue = 0f,
+            targetValue = 3f,
+            animationSpec =
+                androidx.compose.animation.core.infiniteRepeatable(
+                    androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
+                ),
+            label = "pixelLoadingStep",
+        )
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(square / 2)) {
+        for (i in 0 until 3) {
+            Box(modifier = Modifier.size(square).background(if (step.toInt() == i) Color(0xFFF5F5F0) else Color(0xFF7A7A76)))
+        }
+    }
+}

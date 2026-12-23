@@ -433,7 +433,11 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelLoading()
+                } else {
+                    CircularProgressIndicator()
+                }
             }
         }
     }
