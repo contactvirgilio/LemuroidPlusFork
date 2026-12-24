@@ -10,8 +10,8 @@ import kotlin.random.Random
  *
  * Unplayed games come first, with one game from as many different systems as possible; the rest
  * of the slots are filled with more unplayed games, and only then with played ones (so Discover
- * keeps working once everything has been played). The day's picks are remembered, so playing a
- * Discover game doesn't make the list change until tomorrow.
+ * keeps working once everything has been played). The day's picks are remembered for the day; a
+ * pick you play is swapped for another unplayed game (it shows in Recent instead).
  */
 class DiscoverPicker(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -32,7 +32,9 @@ class DiscoverPicker(context: Context) {
                     .orEmpty()
             // Reuse today's picks unless games were removed or the library grew from empty.
             if (saved.isNotEmpty() && saved.all { it in existingIds } && saved.size >= minOf(count, candidates.size)) {
-                return saved.take(count)
+                val kept = replacePlayed(saved.take(count), candidates, Random(today + saved.size))
+                if (kept != saved) preferences.edit().putString(KEY_IDS, kept.joinToString(",")).apply()
+                return kept
             }
         }
 
@@ -42,6 +44,21 @@ class DiscoverPicker(context: Context) {
             .putString(KEY_IDS, picked.joinToString(","))
             .apply()
         return picked
+    }
+
+    /**
+     * A Discover game you've played moves to Recent, so it leaves Discover (owner, 2026-12-24) and
+     * an unplayed game takes its place. Played picks stay only when nothing unplayed is left.
+     */
+    private fun replacePlayed(
+        picks: List<Int>,
+        candidates: List<DiscoveryCandidate>,
+        random: Random,
+    ): List<Int> {
+        val byId = candidates.associateBy { it.id }
+        val spare =
+            candidates.filter { !it.played && it.id !in picks }.shuffled(random).map { it.id }.iterator()
+        return picks.map { id -> if (byId[id]?.played == true && spare.hasNext()) spare.next() else id }
     }
 
     private fun pickFresh(
