@@ -55,18 +55,18 @@ class GameViewModelSaves(
     }
 
     /** Picture for the auto-save (shown in the Load menu); only while the game is on screen. */
-    // The auto-save has no picture (owner, 2026-12-24): its slot shows black with the Auto pill.
-    // Taking one cost a dropped frame, and the regular grab for saves made in the background
-    // dropped one every 3 s (hiccup logs).
-    @Suppress("RedundantSuspendModifier")
-    suspend fun takeAutoSavePreview() = Unit
+    /** Picture for the timed Auto save, taken right after it (owner, 2026-12-24). */
+    suspend fun takeAutoSavePreview() {
+        runCatching { takeScreenshotPreview(GameMenuContract.AUTO_SLOT) }
+    }
 
     /** True when the slot was loaded (failures show their own card). */
     suspend fun loadSlot(index: Int): Boolean {
         try {
             val saveState =
                 if (index == GameMenuContract.AUTO_SLOT) {
-                    statesManager.getAutoSave(game, systemCoreConfig.coreID)
+                    // Latest spot: the newer of the timed Auto and the Resume save (see the Load menu).
+                    statesManager.getContinueSave(game, systemCoreConfig.coreID)
                 } else {
                     statesManager.getSlotSave(game, systemCoreConfig.coreID, index)
                 }
@@ -111,7 +111,14 @@ class GameViewModelSaves(
         return SaveSnapshot(sramState, autoSaveState)
     }
 
-    suspend fun writeSaveSnapshot(snapshot: SaveSnapshot?) {
+    /**
+     * [resume] true (leaving the game: menu Quit, Home, lock): the state goes to the Resume save, no
+     * picture. false (the timed auto-save): the Auto save, whose picture the caller takes right after.
+     */
+    suspend fun writeSaveSnapshot(
+        snapshot: SaveSnapshot?,
+        resume: Boolean = true,
+    ) {
         if (snapshot == null) return
         Timber.i(
             "GameViewModelSaves.write game=%s core=%s writingSram=%s writingAutoSave=%s",
@@ -122,9 +129,13 @@ class GameViewModelSaves(
         )
         savesManager.setSaveRAM(game, snapshot.sram)
         snapshot.autoSave?.let {
-            statesManager.setAutoSave(game, systemCoreConfig.coreID, it)
-            // The old picture no longer matches; callers that can, take a new one right after.
-            runCatching { statesPreviewManager.deletePreviewForSlot(game, systemCoreConfig.coreID, GameMenuContract.AUTO_SLOT) }
+            if (resume) {
+                statesManager.setResumeSave(game, systemCoreConfig.coreID, it)
+            } else {
+                statesManager.setAutoSave(game, systemCoreConfig.coreID, it)
+                // The old picture no longer matches; the timer takes a new one right after.
+                runCatching { statesPreviewManager.deletePreviewForSlot(game, systemCoreConfig.coreID, GameMenuContract.AUTO_SLOT) }
+            }
         }
     }
 
@@ -255,6 +266,25 @@ class GameViewModelSaves(
         return true
     }
 
+    /**
+     * The game's picture for saves: copied from the core's memory when the game draws in software
+     * (no GPU read, so no dropped frame); 3D games drawn on the GPU fall back to captureRawFrame.
+     */
+    private suspend fun captureSaveFrame(): Bitmap? {
+        val gameView = retroGameView.retroGameView ?: return null
+        val software =
+            withTimeoutOrNull(RAW_FRAME_TIMEOUT_MILLIS) {
+                suspendCancellableCoroutine<Bitmap?> { cont ->
+                    gameView.captureSoftwareFrame { bitmap -> if (cont.isActive) cont.resumeWith(Result.success(bitmap)) }
+                }
+            }
+        if (software != null) {
+            lastRawFrame = software
+            return software
+        }
+        return captureRawFrame()
+    }
+
     private suspend fun captureRawFrame(): Bitmap? {
         val gameView = retroGameView.retroGameView ?: return null
         val frame =
@@ -291,7 +321,7 @@ class GameViewModelSaves(
     suspend fun saveScreenshot(): Boolean {
         val isDs = system.id == com.swordfish.lemuroid.lib.library.SystemID.NDS
         // DS: the game's own picture always has both screens, so it is used (and cut) even in one-screen mode.
-        val frame = (if (rawFrameFits() || isDs) runCatching { captureRawFrame() }.getOrNull() else null) ?: lastRawFrame ?: return false
+        val frame = (if (rawFrameFits() || isDs) runCatching { captureSaveFrame() }.getOrNull() else null) ?: lastRawFrame ?: return false
         return withContext(Dispatchers.IO) {
             val picture =
                 if (isDs) {
@@ -342,7 +372,7 @@ class GameViewModelSaves(
     private suspend fun takeScreenshotPreview(index: Int) {
         // Preferred: the game's own picture, with no filter (owner, 2026-11-23).
         if (rawFrameFits()) {
-            val frame = runCatching { captureRawFrame() }.getOrNull()
+            val frame = runCatching { captureSaveFrame() }.getOrNull()
             if (frame != null) {
                 val preview = withContext(Dispatchers.Default) { sharpPreview(frame) }
                 statesPreviewManager.setPreviewForSlot(game, preview, systemCoreConfig.coreID, index)

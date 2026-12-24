@@ -25,7 +25,7 @@ class SavesCoherencyEngine(val savesManager: SavesManager, val statesManager: St
             } else {
                 savesManager.getSaveRAMInfo(game)
             }
-        val autoSave = statesManager.getAutoSaveInfo(game, coreID)
+        val autoSave = statesManager.getContinueSaveInfo(game, coreID)
         return autoSRAM.exists && autoSave.exists && autoSRAM.date > autoSave.date + TOLERANCE
     }
 

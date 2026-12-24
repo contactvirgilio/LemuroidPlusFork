@@ -128,7 +128,8 @@ class GameLoader(
                             )
 
                         if (systemCoreConfig.statesSupported && loadSave && shouldDiscardSave) {
-                            statesManager.getAutoSave(game, systemCoreConfig.coreID)
+                            // The newer of the Resume (on leaving) and Auto (timed) saves.
+                            statesManager.getContinueSave(game, systemCoreConfig.coreID)
                         } else {
                             null
                         }

@@ -486,5 +486,17 @@ private fun RomsSettings(
             title = { Text(text = stringResource(id = R.string.settings_title_enable_autosave)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_enable_autosave)) },
         )
+        // How often the timed Auto save runs (owner, 2026-12-24): 5, 10, 15 or 30 minutes.
+        val intervals = com.swordfish.lemuroid.app.shared.game.AutoSaveIntervalSetting.VALUES
+        LemuroidSettingsList(
+            state =
+                indexPreferenceState(
+                    com.swordfish.lemuroid.app.shared.game.AutoSaveIntervalSetting.KEY,
+                    com.swordfish.lemuroid.app.shared.game.AutoSaveIntervalSetting.DEFAULT,
+                    intervals,
+                ),
+            title = { Text(text = stringResource(id = R.string.settings_title_auto_save_interval)) },
+            items = intervals.map { stringResource(id = R.string.settings_auto_save_interval_minutes, it.toInt()) },
+        )
     }
 }

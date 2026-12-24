@@ -768,8 +768,8 @@ class BaseGameScreenViewModel(
         viewModelScope.launch {
             withLoading {
                 val snapshot = saves.captureSaveSnapshot(true) ?: return@launch
-                saves.writeSaveSnapshot(snapshot)
-                if (snapshot.autoSave != null) saves.takeAutoSavePreview()
+                // Leaving: the Resume save, no picture (owner, 2026-12-24).
+                saves.writeSaveSnapshot(snapshot, resume = true)
                 sideEffects.requestSuccessfulFinish()
             }
         }
@@ -784,9 +784,7 @@ class BaseGameScreenViewModel(
         viewModelScope.launch {
             runCatching {
                 val snapshot = saves.captureSaveSnapshot(false)
-                saves.writeSaveSnapshot(snapshot)
-                // The game is off screen: its picture comes from the last frame seen while playing.
-                if (snapshot?.autoSave != null) saves.writeAutoSavePreviewFromLastFrame()
+                saves.writeSaveSnapshot(snapshot, resume = true)
             }.onFailure { Timber.e(it, "Save before closing the game failed") }
             sideEffects.requestSuccessfulFinish()
         }
@@ -796,9 +794,7 @@ class BaseGameScreenViewModel(
         if (loadingState.value) return
         GameService.schedule {
             val snapshot = saves.captureSaveSnapshot(false)
-            saves.writeSaveSnapshot(snapshot)
-            // The game is off screen: its picture comes from the last frame seen while playing.
-            if (snapshot?.autoSave != null) saves.writeAutoSavePreviewFromLastFrame()
+            saves.writeSaveSnapshot(snapshot, resume = true)
         }
     }
 
@@ -915,8 +911,8 @@ class BaseGameScreenViewModel(
             while (true) {
                 delay(AUTO_SAVE_TICK_MILLIS)
                 if (!gameResumed) continue
-                // No regular picture grab any more: the auto-save has no picture (owner, 2026-12-24).
-                // A load, save or restart just happened: start the 5 minutes again, so the game
+                // No regular picture grab: the Auto save takes its picture when it saves.
+                // A load, save or restart just happened: start the interval again, so the game
                 // doesn't auto-save (and flash) right after you load.
                 if (loadingState.value || autoSaveTimerRestart) {
                     autoSaveTimerRestart = false
@@ -925,13 +921,14 @@ class BaseGameScreenViewModel(
                     continue
                 }
                 playedMillis += AUTO_SAVE_TICK_MILLIS
-                if (playedMillis < AUTO_SAVE_INTERVAL_MILLIS) continue
+                if (playedMillis < AutoSaveIntervalSetting.millis(appContext)) continue
                 if (lastPlayerInputAt <= lastAutoSaveAt) continue
                 try {
                     HiccupLog.note("auto-save")
                     autoSaving = true
                     val snapshot = saves.captureSaveSnapshot(true) ?: continue
-                    saves.writeSaveSnapshot(snapshot)
+                    // The timed save is the Auto save, with a picture taken right now.
+                    saves.writeSaveSnapshot(snapshot, resume = false)
                     if (snapshot.autoSave != null) {
                         saves.takeAutoSavePreview()
                         autoSaveBusyUntil = android.os.SystemClock.uptimeMillis() + AUTO_SAVE_BUSY_MILLIS
@@ -954,7 +951,6 @@ class BaseGameScreenViewModel(
         private const val AUTO_SAVE_TICK_MILLIS = 1_000L
         private const val RUNTIME_SIZE_POLL_MILLIS = 500L
         const val CORE_PICTURE_SIZE_KEY = "pref_key_core_picture_size"
-        private const val AUTO_SAVE_INTERVAL_MILLIS = 5 * 60_000L
         // Same length as the auto-save pulse on the save shortcut (AUTO_SAVE_FLASH_MILLIS).
         private const val AUTO_SAVE_BUSY_MILLIS = 3_000L
     }

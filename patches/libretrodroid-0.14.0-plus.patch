@@ -432,7 +432,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..ed38de1 100644
+index 60640c4..21aa872 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,6 +19,7 @@
@@ -521,7 +521,7 @@ index 60640c4..ed38de1 100644
  float LibretroDroid::getAspectRatio() {
      float gameAspectRatio = Environment::getInstance().retrieveGameSpecificAspectRatio();
      return gameAspectRatio > 0 ? gameAspectRatio : defaultAspectRatio;
-@@ -530,6 +556,11 @@ void LibretroDroid::handleVideoRefresh(
+@@ -530,6 +556,14 @@ void LibretroDroid::handleVideoRefresh(
      size_t pitch
  ) {
      if (video) {
@@ -530,10 +530,13 @@ index 60640c4..ed38de1 100644
 +            holdVideoFrames--;
 +            return;
 +        }
++        if (softwareFrameRequested.load() && data != nullptr && data != RETRO_HW_FRAME_BUFFER_VALID) {
++            copySoftwareFrame(data, width, height, pitch);
++        }
          video->onNewFrame(data, width, height, pitch);
  
          if (video->rendersInVideoCallback()) {
-@@ -618,6 +649,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -618,6 +652,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -548,7 +551,7 @@ index 60640c4..ed38de1 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +682,36 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +685,89 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
@@ -566,6 +569,59 @@ index 60640c4..ed38de1 100644
 +    if (video) {
 +        video->setImmersiveModeEnabled(immersiveModeEnabled);
 +    }
++}
++
++void LibretroDroid::requestSoftwareFrame() {
++    std::lock_guard<std::mutex> lock(softwareFrameMutex);
++    softwareFrame.clear();
++    softwareFrameWidth = 0;
++    softwareFrameHeight = 0;
++    softwareFrameRequested = true;
++}
++
++// Lemuroid Plus: runs on the emulation thread inside the video callback; a small conversion of the
++// frame the core just made (a SNES frame is 256x224), nothing waits on the GPU.
++void LibretroDroid::copySoftwareFrame(const void* data, unsigned width, unsigned height, size_t pitch) {
++    std::lock_guard<std::mutex> lock(softwareFrameMutex);
++    softwareFrameRequested = false;
++    if (width == 0 || height == 0) return;
++    int format = Environment::getInstance().getPixelFormat();
++    softwareFrame.resize((size_t) width * height);
++    for (unsigned y = 0; y < height; y++) {
++        const uint8_t* row = static_cast<const uint8_t*>(data) + (size_t) y * pitch;
++        int32_t* out = softwareFrame.data() + (size_t) y * width;
++        for (unsigned x = 0; x < width; x++) {
++            uint32_t r, g, b;
++            if (format == RETRO_PIXEL_FORMAT_XRGB8888) {
++                uint32_t p = reinterpret_cast<const uint32_t*>(row)[x];
++                r = (p >> 16) & 0xFF; g = (p >> 8) & 0xFF; b = p & 0xFF;
++            } else if (format == RETRO_PIXEL_FORMAT_RGB565) {
++                uint16_t p = reinterpret_cast<const uint16_t*>(row)[x];
++                r = (p >> 11) & 0x1F; g = (p >> 5) & 0x3F; b = p & 0x1F;
++                r = (r << 3) | (r >> 2); g = (g << 2) | (g >> 4); b = (b << 3) | (b >> 2);
++            } else {
++                // 0RGB1555
++                uint16_t p = reinterpret_cast<const uint16_t*>(row)[x];
++                r = (p >> 10) & 0x1F; g = (p >> 5) & 0x1F; b = p & 0x1F;
++                r = (r << 3) | (r >> 2); g = (g << 3) | (g >> 2); b = (b << 3) | (b >> 2);
++            }
++            out[x] = (int32_t) (0xFF000000u | (r << 16) | (g << 8) | b);
++        }
++    }
++    softwareFrameWidth = (int) width;
++    softwareFrameHeight = (int) height;
++}
++
++bool LibretroDroid::takeSoftwareFrame(std::vector<int32_t>& argb, int& width, int& height, int& quarterTurns) {
++    std::lock_guard<std::mutex> lock(softwareFrameMutex);
++    if (softwareFrameWidth <= 0 || softwareFrameHeight <= 0) return false;
++    argb.swap(softwareFrame);
++    width = softwareFrameWidth;
++    height = softwareFrameHeight;
++    quarterTurns = video ? video->getQuarterTurns() : 0;
++    softwareFrameWidth = 0;
++    softwareFrameHeight = 0;
++    return true;
 +}
 +
 +bool LibretroDroid::captureRawFrame(std::vector<int32_t>& argb, int& width, int& height, int& quarterTurns) {
@@ -586,15 +642,28 @@ index 60640c4..ed38de1 100644
      this-> viewportAlignment = viewportAlignment;
  
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.h b/libretrodroid/src/main/cpp/libretrodroid.h
-index b507aee..bcb1a96 100644
+index b507aee..488ef5e 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.h
 +++ b/libretrodroid/src/main/cpp/libretrodroid.h
-@@ -108,6 +108,12 @@ public:
+@@ -26,6 +26,7 @@
+ #include <vector>
+ #include <unordered_set>
+ #include <mutex>
++#include <atomic>
+ #include <memory>
+ #include <optional>
+ 
+@@ -108,6 +109,17 @@ public:
  
      void refreshAspectRatio();
      float getAspectRatio();
 +    // Lemuroid Plus: {starved, dropped, xruns} since the game started (zeros without audio).
 +    std::vector<int32_t> getAudioStats();
++    // Lemuroid Plus: the next software frame copied straight from the core's memory (no GPU read,
++    // so no dropped frame), for save pictures. request..., then take... after a frame: false while
++    // not ready yet, or always for cores that draw on the GPU.
++    void requestSoftwareFrame();
++    bool takeSoftwareFrame(std::vector<int32_t>& argb, int& width, int& height, int& quarterTurns);
 +    // Lemuroid Plus: the game's picture size as the core reports it (0 before a game is loaded).
 +    int getGameWidth() const { return gameWidth; }
 +    int getGameHeight() const { return gameHeight; }
@@ -602,7 +671,7 @@ index b507aee..bcb1a96 100644
  
      bool requiresVideoRefresh() const;
      void clearRequiresVideoRefresh();
-@@ -134,6 +140,12 @@ public:
+@@ -134,6 +146,12 @@ public:
  
      void setViewportAlignment(unsigned int viewportAlignment);
  
@@ -615,7 +684,7 @@ index b507aee..bcb1a96 100644
      void resetGlobalVariables();
  
      // Handle callbacks
-@@ -156,6 +168,7 @@ protected:
+@@ -156,6 +174,7 @@ protected:
      static void callback_retro_set_input_poll();
  
  private:
@@ -623,7 +692,7 @@ index b507aee..bcb1a96 100644
      unsigned int frameSpeed = 1;
      bool audioEnabled = true;
      bool preferLowLatencyAudio = false;
-@@ -171,9 +184,13 @@ private:
+@@ -171,9 +190,13 @@ private:
      int openglESVersion = 2;
      bool skipDuplicateFrames = false;
      bool immersiveModeEnabled = false;
@@ -637,8 +706,22 @@ index b507aee..bcb1a96 100644
      bool dirtyVideo = false;
  
      std::mutex coreLock;
+@@ -184,6 +207,13 @@ private:
+     std::unique_ptr<FPSSync> fpsSync;
+     std::unique_ptr<Input> input;
+     std::unique_ptr<Rumble> rumble;
++    // Lemuroid Plus: software frame copy for save pictures.
++    void copySoftwareFrame(const void* data, unsigned width, unsigned height, size_t pitch);
++    std::atomic<bool> softwareFrameRequested { false };
++    std::mutex softwareFrameMutex;
++    std::vector<int32_t> softwareFrame;
++    int softwareFrameWidth = 0;
++    int softwareFrameHeight = 0;
+ };
+ 
+ } //namespace libretrodroid
 diff --git a/libretrodroid/src/main/cpp/libretrodroidjni.cpp b/libretrodroid/src/main/cpp/libretrodroidjni.cpp
-index 2ec15cf..52c9f88 100644
+index 2ec15cf..d59ce94 100644
 --- a/libretrodroid/src/main/cpp/libretrodroidjni.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroidjni.cpp
 @@ -85,6 +85,32 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_updateVari
@@ -674,7 +757,7 @@ index 2ec15cf..52c9f88 100644
  JNIEXPORT jobjectArray JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getVariables(
      JNIEnv* env,
      jclass obj
-@@ -599,6 +625,49 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setViewpor
+@@ -599,6 +625,75 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setViewpor
      LibretroDroid::getInstance().setViewportAlignment(viewportAlignment);
  }
  
@@ -692,6 +775,32 @@ index 2ec15cf..52c9f88 100644
 +    jboolean enabled
 +) {
 +    LibretroDroid::getInstance().setImmersiveModeEnabled(enabled);
++}
++
++JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_requestSoftwareFrame(
++    JNIEnv* env,
++    jclass obj
++) {
++    LibretroDroid::getInstance().requestSoftwareFrame();
++}
++
++// Lemuroid Plus: [width, height, quarter turns, pixels...] copied from the core's memory, or null.
++JNIEXPORT jintArray JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_takeSoftwareFrame(
++    JNIEnv* env,
++    jclass obj
++) {
++    std::vector<int32_t> argb;
++    int width = 0;
++    int height = 0;
++    int quarterTurns = 0;
++    if (!LibretroDroid::getInstance().takeSoftwareFrame(argb, width, height, quarterTurns)) return nullptr;
++    jsize size = (jsize) argb.size() + 3;
++    jintArray result = env->NewIntArray(size);
++    if (result == nullptr) return nullptr;
++    jint header[3] = { width, height, quarterTurns };
++    env->SetIntArrayRegion(result, 0, 3, header);
++    env->SetIntArrayRegion(result, 3, (jsize) argb.size(), argb.data());
++    return result;
 +}
 +
 +// Lemuroid Plus: [width, height, quarter turns, pixels...] of the game's own picture, or null.
@@ -724,7 +833,7 @@ index 2ec15cf..52c9f88 100644
  JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAspectRatio(
      JNIEnv* env,
      jclass obj
-@@ -608,4 +677,25 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAsp
+@@ -608,4 +703,25 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_refreshAsp
  
  }
  
@@ -2418,7 +2527,7 @@ index e567388..8b715d2 100644
  
      void updateForegroundVertices();
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-index 7eb8602..4c94bbe 100644
+index 7eb8602..666e712 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 @@ -71,10 +71,44 @@ class GLRetroView(
@@ -2481,7 +2590,7 @@ index 7eb8602..4c94bbe 100644
      fun updateVariables(vararg variables: Variable) {
          variables.forEach {
              LibretroDroid.updateVariable(it)
-@@ -247,6 +289,36 @@ class GLRetroView(
+@@ -247,6 +289,82 @@ class GLRetroView(
          }
      }
  
@@ -2490,6 +2599,52 @@ index 7eb8602..4c94bbe 100644
 +     * for save pictures, turned upright like on screen. [callback] runs on the GL thread with null
 +     * if it couldn't be read.
 +     */
++    // Lemuroid Plus: save picture copied from the core's memory on its next frame. Games drawn on the
++    // GPU never give one: after a few frames the callback gets null (then use captureRawFrame).
++    @Volatile
++    private var softwareFrameCallback: ((android.graphics.Bitmap?) -> Unit)? = null
++    private var softwareFrameWaited = 0
++
++    fun captureSoftwareFrame(callback: (android.graphics.Bitmap?) -> Unit) {
++        softwareFrameWaited = 0
++        softwareFrameCallback = callback
++        runCatching { LibretroDroid.requestSoftwareFrame() }.onFailure {
++            softwareFrameCallback = null
++            callback(null)
++        }
++    }
++
++    private fun deliverSoftwareFrame() {
++        val callback = softwareFrameCallback ?: return
++        val data = runCatching { LibretroDroid.takeSoftwareFrame() }.getOrNull()
++        if (data == null) {
++            if (++softwareFrameWaited < 4) return
++            softwareFrameCallback = null
++            callback(null)
++            return
++        }
++        softwareFrameCallback = null
++        callback(frameBitmap(data))
++    }
++
++    private fun frameBitmap(data: IntArray?): android.graphics.Bitmap? =
++        if (data == null || data.size < 3 || data[0] <= 0 || data[1] <= 0) {
++            null
++        } else {
++            runCatching {
++                val raw =
++                    android.graphics.Bitmap.createBitmap(
++                        data, 3, data[0], data[0], data[1], android.graphics.Bitmap.Config.ARGB_8888,
++                    )
++                if (data[2] == 0) {
++                    raw
++                } else {
++                    val matrix = android.graphics.Matrix().apply { postRotate(-90f * data[2]) }
++                    android.graphics.Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, false)
++                }
++            }.getOrNull()
++        }
++
 +    fun captureRawFrame(callback: (android.graphics.Bitmap?) -> Unit) {
 +        queueEvent {
 +            val data = runCatching { LibretroDroid.captureRawFrame() }.getOrNull()
@@ -2518,7 +2673,7 @@ index 7eb8602..4c94bbe 100644
      override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
          val mappedKey = GamepadsManager.getGamepadKeyEvent(keyCode)
          val port = (event?.device?.controllerNumber ?: 0) - 1
-@@ -309,16 +381,38 @@ class GLRetroView(
+@@ -309,16 +427,39 @@ class GLRetroView(
  
          @OnLifecycleEvent(Lifecycle.Event.ON_PAUSE)
          private fun pause() = catchExceptions {
@@ -2554,10 +2709,11 @@ index 7eb8602..4c94bbe 100644
 +                    listener((start - lastFrameStart) / 1_000_000L, (end - start) / 1_000_000L)
 +                }
 +                lastFrameStart = start
++                deliverSoftwareFrame()
                  lifecycle?.coroutineScope?.launch {
                      retroGLEventsSubject.emit(GLRetroEvents.FrameRendered)
                  }
-@@ -413,6 +507,35 @@ class GLRetroView(
+@@ -413,6 +554,35 @@ class GLRetroView(
              is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
              is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
              is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
@@ -2594,7 +2750,7 @@ index 7eb8602..4c94bbe 100644
                  LibretroDroid.SHADER_UPSCALE_CUT,
                  buildParams(
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
-index 50eafa1..a12abdc 100644
+index 50eafa1..fcd38da 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/LibretroDroid.java
 @@ -37,6 +37,29 @@ public class LibretroDroid {
@@ -2627,19 +2783,24 @@ index 50eafa1..a12abdc 100644
  
      public static final String SHADER_UPSCALE_CUT_PARAM_USE_DYNAMIC_BLEND = "USE_DYNAMIC_BLEND";
      public static final String SHADER_UPSCALE_CUT_PARAM_BLEND_MIN_CONTRAST_EDGE = "BLEND_MIN_CONTRAST_EDGE";
-@@ -128,6 +151,11 @@ public class LibretroDroid {
+@@ -128,6 +151,16 @@ public class LibretroDroid {
      public static native void updateVariable(Variable variable);
      public static native Variable[] getVariables();
  
 +    // Lemuroid Plus: audio hiccup counters {starved, dropped, xruns} since the game started.
 +    public static native int[] getAudioStats();
++
++    // Lemuroid Plus: save picture copied from the core's memory (software-drawn games).
++    public static native void requestSoftwareFrame();
++
++    public static native int[] takeSoftwareFrame();
 +    /** The game's own button names for player 1, as "retropadId|name" (Lemuroid Plus). */
 +    public static native String[] getInputDescriptors();
 +
      public static native int availableDisks();
      public static native int currentDisk();
      public static native void changeDisk(int index);
-@@ -139,6 +167,22 @@ public class LibretroDroid {
+@@ -139,6 +172,22 @@ public class LibretroDroid {
  
      public static native void refreshAspectRatio();
  

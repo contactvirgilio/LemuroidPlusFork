@@ -59,6 +59,44 @@ class StatesManager(private val directoriesManager: DirectoriesManager) {
         setSaveState(getAutoSaveFileName(game), coreID.coreName, saveState)
     }
 
+    /**
+     * Lemuroid Plus (owner, 2026-12-24): the save made when you leave a game (menu Quit, Home, lock)
+     * is the Resume save, kept apart from the timed Auto save (which has a picture and shows in the
+     * Load menu). Opening a game continues from whichever of the two is newer.
+     */
+    suspend fun setResumeSave(
+        game: Game,
+        coreID: CoreID,
+        saveState: SaveState,
+    ) = withContext(Dispatchers.IO) {
+        setSaveState(getResumeSaveFileName(game), coreID.coreName, saveState)
+    }
+
+    /** The newer of the Resume and Auto saves: what opening the game continues from. */
+    suspend fun getContinueSave(
+        game: Game,
+        coreID: CoreID,
+    ) = withContext(Dispatchers.IO) {
+        val resume = getStateFile(getResumeSaveFileName(game), coreID.coreName)
+        val auto = getStateFile(getAutoSaveFileName(game), coreID.coreName)
+        val useResume = resume.length() > 0 && (auto.length() <= 0 || resume.lastModified() >= auto.lastModified())
+        getSaveState(if (useResume) getResumeSaveFileName(game) else getAutoSaveFileName(game), coreID.coreName)
+    }
+
+    /** Like getAutoSaveInfo, for the newer of the Resume and Auto saves. */
+    suspend fun getContinueSaveInfo(
+        game: Game,
+        coreID: CoreID,
+    ): SaveInfo =
+        withContext(Dispatchers.IO) {
+            listOf(getResumeSaveFileName(game), getAutoSaveFileName(game))
+                .map { getStateFile(it, coreID.coreName) }
+                .filter { it.exists() && it.length() > 0 }
+                .maxByOrNull { it.lastModified() }
+                ?.let { SaveInfo(true, it.lastModified()) }
+                ?: SaveInfo(false, 0)
+        }
+
     suspend fun getSavedSlotsInfo(
         game: Game,
         coreID: CoreID,
@@ -141,6 +179,8 @@ class StatesManager(private val directoriesManager: DirectoriesManager) {
     }
 
     private fun getAutoSaveFileName(game: Game) = "${game.fileName}.state"
+
+    private fun getResumeSaveFileName(game: Game) = "${game.fileName}.resume.state"
 
     private fun getSlotSaveFileName(
         game: Game,

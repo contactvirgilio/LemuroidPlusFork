@@ -31,6 +31,8 @@
     <string name="settings_category_misc">Outros</string>
     <string name="settings_title_enable_autosave">Continuar onde parou</string>
     <string name="settings_description_enable_autosave">Ao abrir um jogo, ele continua onde parou. Se estiver desligado, os jogos começam do início e o seu último ponto fica guardado em Carregar.</string>
+    <string name="settings_title_auto_save_interval">Guardar automaticamente a cada</string>
+    <string name="settings_auto_save_interval_minutes">%1$d minutos</string>
     <string name="settings_title_enable_touch_feedback">Vibrar ao tocar</string>
     <string name="settings_title_hd_quality">Qualidade do modo HD</string>
     <string name="settings_title_maximum_cache_usage">Espaço para ficheiros temporários</string>

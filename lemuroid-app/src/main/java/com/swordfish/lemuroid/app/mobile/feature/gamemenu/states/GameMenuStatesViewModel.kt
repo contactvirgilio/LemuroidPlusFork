@@ -84,9 +84,13 @@ class GameMenuStatesViewModel(
             val autoEntry =
                 if (disableMissingEntries) {
                     val coreID = gameMenuRequest.coreConfig.coreID
-                    val autoInfo = statesManager.getAutoSaveInfo(gameMenuRequest.game, coreID)
+                    // The Auto slot loads your latest spot: the timed Auto save or the Resume save made
+                    // on leaving, whichever is newer (so with "Resume where you left off" off, your last
+                    // spot still waits here). Only the timed save has a picture (owner, 2026-12-24).
+                    val autoInfo = statesManager.getContinueSaveInfo(gameMenuRequest.game, coreID)
+                    val timedInfo = statesManager.getAutoSaveInfo(gameMenuRequest.game, coreID)
                     val autoPreview =
-                        if (autoInfo.exists) {
+                        if (autoInfo.exists && timedInfo.exists && timedInfo.date >= autoInfo.date) {
                             statesPreviewManager.getFullPreviewForSlot(gameMenuRequest.game, coreID, GameMenuContract.AUTO_SLOT)
                         } else {
                             null
