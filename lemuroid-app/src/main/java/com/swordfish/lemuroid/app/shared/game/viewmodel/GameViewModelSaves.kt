@@ -208,6 +208,7 @@ class GameViewModelSaves(
 
     /** Called every few seconds while the game is on screen. */
     suspend fun refreshRawFrame() {
+        com.swordfish.lemuroid.app.shared.game.HiccupLog.note("picture capture")
         runCatching { captureRawFrame() }
     }
 

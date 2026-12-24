@@ -105,13 +105,13 @@ android {
         getByName("release") {
             isMinifyEnabled = true
             // Lemuroid Plus: separate app id so it installs next to the original Lemuroid.
-            applicationIdSuffix = ".plus"
+            applicationIdSuffix = ".plustest"
             // Sign with release.jks when present, otherwise with the debug key in the repo
             // (fine for sideloading; keep using the same key so updates install over each other).
             signingConfig =
                 if (file("$rootDir/release.jks").exists()) signingConfigs["release"] else signingConfigs["debug"]
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
-            resValue("string", "lemuroid_name", "Lemuroid Plus")
+            resValue("string", "lemuroid_name", "Lemuroid Test")
         }
         getByName("debug") {
             applicationIdSuffix = ".debug"

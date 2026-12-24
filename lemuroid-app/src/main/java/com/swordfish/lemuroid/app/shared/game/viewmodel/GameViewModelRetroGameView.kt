@@ -197,6 +197,14 @@ class GameViewModelRetroGameView(
 
         lifecycle.lifecycle.addObserver(result)
 
+        // Test build (Dec 17 + hiccup log only).
+        com.swordfish.lemuroid.app.shared.game.HiccupLog.start(
+            appContext,
+            "TEST dec17 ${currentState.gameData.game.title} [${system.id.dbname}] core ${currentState.gameData.coreLibrary}",
+            result::audioStats,
+        )
+        result.frameTimingListener = com.swordfish.lemuroid.app.shared.game.HiccupLog::onFrame
+
         if (BuildConfig.DEBUG) {
             runCatching {
                 printRetroVariables(result)
@@ -358,6 +366,7 @@ class GameViewModelRetroGameView(
 
         updatedVariables.forEach {
             Timber.i("Updating core variable: ${it.key} ${it.value}")
+            com.swordfish.lemuroid.app.shared.game.HiccupLog.note("core option ${it.key}")
         }
 
         retroGameView?.updateVariables(*updatedVariables)

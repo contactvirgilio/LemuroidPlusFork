@@ -889,6 +889,7 @@ class BaseGameScreenViewModel(
                 if (playedMillis < AUTO_SAVE_INTERVAL_MILLIS) continue
                 if (lastPlayerInputAt <= lastAutoSaveAt) continue
                 try {
+                    HiccupLog.note("auto-save")
                     autoSaving = true
                     val snapshot = saves.captureSaveSnapshot(true) ?: continue
                     saves.writeSaveSnapshot(snapshot)
