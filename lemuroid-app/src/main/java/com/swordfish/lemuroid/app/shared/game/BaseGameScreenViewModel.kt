@@ -353,6 +353,7 @@ class BaseGameScreenViewModel(
         Timber.d("Setting fast forward speed: $speed")
         val gameView = retroGameView.retroGameView ?: return
         gameView.frameSpeed = speed
+        if (fastForwardSpeedState.value != speed) HiccupLog.note(if (speed > 1) "fast forward x$speed" else "fast forward off")
         fastForwardSpeedState.value = speed
         applyAudio()
     }

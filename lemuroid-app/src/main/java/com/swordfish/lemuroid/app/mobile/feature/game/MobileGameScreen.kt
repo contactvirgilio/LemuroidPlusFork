@@ -479,10 +479,10 @@ private fun GameOverlayButtons(
     // (owner, 2026-12-08). Nested shortcuts stay a little longer before hiding (owner, 2026-12-08).
     LaunchedEffect(screenTouches, if (nested) muteNudges else 0) {
         awake = true
-        com.swordfish.lemuroid.app.shared.game.HiccupLog.note("shortcuts shown")
+        com.swordfish.lemuroid.app.shared.game.HiccupLog.note("shortcuts shown", quiet = true)
         delay(if (nested) NESTED_IDLE_MILLIS else OVERLAY_BUTTONS_IDLE_MILLIS)
         awake = false
-        com.swordfish.lemuroid.app.shared.game.HiccupLog.note("shortcuts hidden")
+        com.swordfish.lemuroid.app.shared.game.HiccupLog.note("shortcuts hidden", quiet = true)
         open = false
         peekMute = false
     }

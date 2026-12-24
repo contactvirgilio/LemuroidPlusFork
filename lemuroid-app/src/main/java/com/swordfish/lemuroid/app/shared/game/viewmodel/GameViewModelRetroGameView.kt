@@ -204,6 +204,23 @@ class GameViewModelRetroGameView(
             result::audioStats,
         )
         result.frameTimingListener = com.swordfish.lemuroid.app.shared.game.HiccupLog::onFrame
+        // Screen surface events: a flicker right after the menu or Home usually shows up here.
+        result.holder.addCallback(
+            object : android.view.SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: android.view.SurfaceHolder) =
+                    com.swordfish.lemuroid.app.shared.game.HiccupLog.note("screen surface created")
+
+                override fun surfaceChanged(
+                    holder: android.view.SurfaceHolder,
+                    format: Int,
+                    width: Int,
+                    height: Int,
+                ) = com.swordfish.lemuroid.app.shared.game.HiccupLog.note("screen surface changed ${width}x$height")
+
+                override fun surfaceDestroyed(holder: android.view.SurfaceHolder) =
+                    com.swordfish.lemuroid.app.shared.game.HiccupLog.paused("screen surface destroyed")
+            },
+        )
 
         if (BuildConfig.DEBUG) {
             runCatching {

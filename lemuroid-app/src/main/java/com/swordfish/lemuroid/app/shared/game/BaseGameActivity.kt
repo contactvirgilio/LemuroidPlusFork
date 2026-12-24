@@ -261,6 +261,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 // TODO PADS... Make sure to avoid passing this if a physical pad is connected.
                 this.putExtra(GameMenuContract.EXTRA_TILT_ALL_CONFIGS, tiltConfigurations.toTypedArray())
             }
+        HiccupLog.note("menu opened")
         startActivityForResult(intent, DIALOG_REQUEST)
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
@@ -384,6 +385,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     override fun onResume() {
         super.onResume()
+        HiccupLog.note("game resumed")
         leftByUser = false
         menuLeftByUser = false
         playTimeTracker.onGameVisible()
@@ -391,6 +393,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     override fun onPause() {
         playTimeTracker.onGameHidden()
+        HiccupLog.paused("game paused")
         super.onPause()
     }
 
@@ -464,6 +467,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         closeReceiver?.let { runCatching { unregisterReceiver(it) } }
         closeReceiver = null
         if (!isChangingConfigurations) {
+            HiccupLog.stop()
             GameService.requestTermination()
         } else {
             // Android rebuilds this screen (the game keeps running): keep the game's state for it.
@@ -477,6 +481,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         resultCode: Int,
         data: Intent?,
     ) {
+        if (requestCode == DIALOG_REQUEST) HiccupLog.note("menu closed")
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == DIALOG_REQUEST) {
             Timber.i("Game menu dialog response: ${data?.extras.dump()}")
