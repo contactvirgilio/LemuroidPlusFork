@@ -65,8 +65,8 @@ class GameViewModelSaves(
         try {
             val saveState =
                 if (index == GameMenuContract.AUTO_SLOT) {
-                    // Latest spot: the newer of the timed Auto and the Resume save (see the Load menu).
-                    statesManager.getContinueSave(game, systemCoreConfig.coreID)
+                    // The timed Auto save (the Resume save isn't in the Load menu).
+                    statesManager.getAutoSave(game, systemCoreConfig.coreID)
                 } else {
                     statesManager.getSlotSave(game, systemCoreConfig.coreID, index)
                 }

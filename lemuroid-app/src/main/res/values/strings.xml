@@ -31,7 +31,7 @@
     <string name="settings_category_input">Input</string>
     <string name="settings_category_misc">Miscellaneous</string>
     <string name="settings_title_enable_autosave">Resume where you left off</string>
-    <string name="settings_description_enable_autosave">When you open a game, it picks up where you stopped. If this is off, games start from the beginning, and your last spot waits in Load.</string>
+    <string name="settings_description_enable_autosave">When you open a game, it picks up where you stopped. If this is off, games start from the beginning, and your latest auto-save waits in Load.</string>
     <string name="settings_title_auto_save_interval">Auto-save every</string>
     <string name="settings_auto_save_interval_minutes">%1$d minutes</string>
     <string name="settings_title_enable_touch_feedback">Vibrate on touch</string>

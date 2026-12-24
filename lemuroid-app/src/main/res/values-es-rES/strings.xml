@@ -30,8 +30,8 @@
     <string name="settings_category_input">Controles</string>
     <string name="settings_category_misc">Otros</string>
     <string name="settings_title_enable_autosave">Seguir donde lo dejaste</string>
-    <string name="settings_description_enable_autosave">Al abrir un juego, sigue donde lo dejaste. Si está desactivado, los juegos empiezan desde el principio y tu último punto queda guardado en Cargar.</string>
-    <string name="settings_title_auto_save_interval">Guardar automáticamente cada</string>
+    <string name="settings_description_enable_autosave">Al abrir un juego, sigue donde lo dejaste. Si está desactivado, los juegos empiezan desde el principio y el último guardado automático te espera en Cargar.</string>
+    <string name="settings_title_auto_save_interval">Guardado automático cada</string>
     <string name="settings_auto_save_interval_minutes">%1$d minutos</string>
     <string name="settings_title_enable_touch_feedback">Vibrar al tocar</string>
     <string name="settings_title_hd_quality">Calidad del modo HD</string>
