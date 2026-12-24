@@ -154,6 +154,7 @@
     <string name="setting_armsx2_show_fps">Show FPS</string>
     <string name="setting_dolphin_widescreen">Widescreen (16:9)</string>
     <string name="setting_gpu_driver">GPU driver</string>
+    <string name="setting_vulkan" translatable="false">Vulkan</string>
     <string name="value_gpu_driver_device">Device</string>
     <string name="value_gpu_driver_turnip">ARMSX2 Turnip</string>
     <string name="value_gpu_driver_custom">From drivers folder</string>

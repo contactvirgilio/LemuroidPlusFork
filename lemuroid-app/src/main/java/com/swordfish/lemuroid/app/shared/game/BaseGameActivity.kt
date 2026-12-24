@@ -585,6 +585,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             mapOf(
                 GameSystem.LP_GRAPHICS_KEY to ("Vulkan" to listOf("Vulkan", "OpenGL")),
                 GameSystem.LP_DRIVER_KEY to (GpuDriver.DEVICE to GpuDriver.VALUES),
+                GameSystem.LP_VULKAN_KEY to ("disabled" to listOf("disabled", "enabled")),
                 com.swordfish.lemuroid.lib.core.CorePresets.KEY to
                     (com.swordfish.lemuroid.lib.core.CorePresets.DEFAULT to com.swordfish.lemuroid.lib.core.CorePresets.VALUES),
             )

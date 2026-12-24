@@ -162,6 +162,12 @@ enum class CoreID(
         "Dolphin",
         "libdolphin_libretro_android.so",
     ),
+    /** ParaLLEl N64 (GPL-2.0, libretro), Vulkan ParaLLEl-RDP, from the libretro build server; a test (owner, 2026-12-24). */
+    PARALLEL_N64(
+        "parallel_n64",
+        "ParaLLEl N64",
+        "libparallel_n64_libretro_android.so",
+    ),
     DOSBOX_PURE(
         "dosbox_pure",
         "DosBox Pure",

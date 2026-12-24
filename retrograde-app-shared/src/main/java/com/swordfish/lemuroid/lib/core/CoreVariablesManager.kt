@@ -29,7 +29,25 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
                 CorePresets.optionsFor(systemCoreConfig.coreID, preset)
             }
         val coreVariablesMap = defaultMap + customMap + presetMap + perGame
-        return convertMapToCoreVariables(coreVariablesMap)
+        return convertMapToCoreVariables(coreVariablesMap + vulkanOptions(systemCoreConfig, coreVariablesMap))
+    }
+
+    /**
+     * Lemuroid Plus Vulkan switch (PSP, PS1 SwanStation): on, the core draws with Vulkan, which
+     * also lets the GPU driver option work. Off keeps what the preset says (PS1 Quality already
+     * uses Vulkan, since OpenGL showed a black screen there).
+     */
+    private fun vulkanOptions(
+        systemCoreConfig: SystemCoreConfig,
+        variables: Map<String, String>,
+    ): Map<String, String> {
+        if (variables[com.swordfish.lemuroid.lib.library.GameSystem.LP_VULKAN_KEY] != "enabled") return emptyMap()
+        val graphics = com.swordfish.lemuroid.lib.library.GameSystem.LP_GRAPHICS_KEY to "Vulkan"
+        return when (systemCoreConfig.coreID) {
+            com.swordfish.lemuroid.lib.library.CoreID.PPSSPP -> mapOf("ppsspp_backend" to "vulkan", graphics)
+            com.swordfish.lemuroid.lib.library.CoreID.SWANSTATION -> mapOf("swanstation_GPU_Renderer" to "Vulkan", graphics)
+            else -> emptyMap()
+        }
     }
 
     // Options saved for one game only (see PER_GAME_KEYS).
@@ -81,7 +99,7 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
         private const val RETRO_OPTION_PREFIX = "cv"
 
         /** Options remembered per game instead of per system (owner, 2026-11-23: SNES Reduce slowdown). */
-        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver", CorePresets.KEY)
+        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver", "lemuroidplus_vulkan", CorePresets.KEY)
 
         fun computeGameKey(
             retroVariableName: String,

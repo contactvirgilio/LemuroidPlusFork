@@ -111,8 +111,17 @@ jobs:
           else
             echo "::warning::ARMSX2 Turnip driver not found"
           fi
-          # Which N64 cores the build server has (owner wants the Vulkan ParaLLEl-RDP one next).
-          curl -fsSL https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/ | grep -oE '(mupen64plus_next|parallel_n64)[a-z0-9_]*_libretro_android\.so\.zip' | sort -u || true
+          # N64 test (owner, 2026-12-24): ParaLLEl N64 (Vulkan ParaLLEl-RDP), optional.
+          if curl -fsSL --retry 3 -o /tmp/parallel_n64.zip "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/parallel_n64_libretro_android.so.zip"; then
+            unzip -o -q /tmp/parallel_n64.zip -d /tmp/parallel_n64
+            so=$(find /tmp/parallel_n64 -name '*.so' | head -n 1)
+            if [ -n "$so" ]; then
+              cp "$so" "$JNI/libparallel_n64_libretro_android.so"; echo "ParaLLEl N64 core added"
+              strings "$so" | grep -ci "parallel-rdp\|parallel_rdp" | sed 's/^/ParaLLEl-RDP mentions: /' || true
+            fi
+          else
+            echo "::warning::ParaLLEl N64 core not found"
+          fi
           ls -l "$JNI" lemuroid-app/src/bundle/assets
 
       # Mesen is built from source: it uses its emulator object in the callback setters, which

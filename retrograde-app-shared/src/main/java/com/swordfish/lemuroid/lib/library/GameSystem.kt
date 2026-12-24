@@ -47,6 +47,12 @@ data class GameSystem(
          */
         const val LP_GRAPHICS_KEY = "lemuroidplus_graphics"
 
+        /**
+         * Lemuroid Plus: Vulkan on/off for PSP (PPSSPP) and PS1 (SwanStation), per game, off by
+         * default (owner, 2026-12-18 / 2026-12-24). Read when the game starts; see CoreVariablesManager.
+         */
+        const val LP_VULKAN_KEY = "lemuroidplus_vulkan"
+
         /** Lemuroid Plus: Vulkan driver for this game ("Device", "Turnip", "Custom"); see GpuDriver. */
         const val LP_DRIVER_KEY = "lemuroidplus_gpu_driver"
 
@@ -61,6 +67,8 @@ data class GameSystem(
                     ExposedSetting.Value("Quality", R.string.value_preset_quality),
                 ),
             )
+
+        private val VULKAN_SETTING = ExposedSetting(LP_VULKAN_KEY, R.string.setting_vulkan)
 
         private val GPU_DRIVER_SETTING =
             ExposedSetting(
@@ -824,6 +832,26 @@ data class GameSystem(
                             rumbleSupported = true,
                             skipDuplicateFrames = false,
                         ),
+                        // ParaLLEl N64 with the Vulkan ParaLLEl-RDP renderer (owner, 2026-12-18 / 2026-12-24),
+                        // a test: selectable in Settings > Core selection. Pixel-accurate N64 graphics.
+                        SystemCoreConfig(
+                            CoreID.PARALLEL_N64,
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable(LP_GRAPHICS_KEY, "Vulkan"),
+                                    CoreVariable("parallel-n64-gfxplugin", "parallel"),
+                                    CoreVariable("parallel-n64-rspplugin", "auto"),
+                                    CoreVariable("parallel-n64-cpucore", "dynamic_recompiler"),
+                                ),
+                            exposedSettings = listOf(GPU_DRIVER_SETTING),
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.N64),
+                                ),
+                            rumbleSupported = true,
+                            skipDuplicateFrames = false,
+                            supportedOnlyArchitectures = setOf("arm64-v8a"),
+                        ),
                     ),
                     uniqueExtensions = listOf("n64", "z64"),
                 ),
@@ -901,8 +929,9 @@ data class GameSystem(
                             defaultSettings =
                                 listOf(
                                     CoreVariable("swanstation_GPU_Renderer", "Software"),
+                                    CoreVariable(LP_VULKAN_KEY, "disabled"),
                                 ),
-                            exposedSettings = listOf(PRESET_SETTING),
+                            exposedSettings = listOf(PRESET_SETTING, VULKAN_SETTING, GPU_DRIVER_SETTING),
                             rumbleSupported = true,
                             skipDuplicateFrames = false,
                         ),
@@ -928,6 +957,7 @@ data class GameSystem(
                             defaultSettings =
                                 listOf(
                                     CoreVariable("ppsspp_frame_duplication", "enabled"),
+                                    CoreVariable(LP_VULKAN_KEY, "disabled"),
                                 ),
                             exposedSettings =
                                 listOf(
@@ -936,6 +966,8 @@ data class GameSystem(
                                         R.string.setting_mgba_frameskip,
                                     ),
                                     PRESET_SETTING,
+                                    VULKAN_SETTING,
+                                    GPU_DRIVER_SETTING,
                                 ),
                             exposedAdvancedSettings =
                                 listOf(
