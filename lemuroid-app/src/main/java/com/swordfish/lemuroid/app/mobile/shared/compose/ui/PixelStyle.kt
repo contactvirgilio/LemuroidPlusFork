@@ -923,8 +923,8 @@ sealed class PixelEntry {
 @OptIn(ExperimentalFoundationApi::class)
 /**
  * With a controller, only the spot the cursor is on is solid white (owner, 2026-12-24: on the RPC
- * the chosen tab and the chosen row looked the same). A list without the cursor shows its chosen
- * row as a grey outline. Touch only: always solid, as before.
+ * the chosen tab and the chosen row looked the same). A list without the cursor shows no mark at all
+ * (owner picked "no mark"); the picture above still shows the game. Touch only: always solid.
  */
 private val LocalPixelCursorHere = androidx.compose.runtime.compositionLocalOf { true }
 
@@ -954,7 +954,7 @@ private fun PixelRow(
                 .padding(horizontal = 12.dp, vertical = 2.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(if (solid) PIXEL_WHITE else Color.Transparent)
-                .border(2.dp, if (selected && !solid) PIXEL_GREY else Color.Transparent, RoundedCornerShape(6.dp))
+
                 // Buttons: A opens, Y favourite, X options (as a long press).
                 .onPreviewKeyEvent { event ->
                     if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
