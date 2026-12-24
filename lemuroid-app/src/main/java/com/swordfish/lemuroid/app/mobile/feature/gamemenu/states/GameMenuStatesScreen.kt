@@ -299,6 +299,9 @@ private fun StateSlot(
                         contentScale = ContentScale.Fit,
                         contentDescription = entry.title,
                     )
+                } else if (entry.auto) {
+                    // The auto-save has no picture (owner, 2026-12-24): plain black, the pill says what it is.
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black))
                 } else {
                     Text(
                         modifier = Modifier.align(Alignment.Center),
