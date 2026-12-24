@@ -339,6 +339,7 @@
     <string name="game_context_menu_disc_color">Color del disco</string>
     <string name="cartridge_color_finish">Acabado</string>
     <string name="cartridge_color_colour">Color</string>
+    <string name="cartridge_color_specials">Especiales</string>
     <string name="cartridge_color_clear">Transparente</string>
     <string name="cartridge_color_metallic">Metálico</string>
     <string name="cartridge_color_pearl">Perla</string>

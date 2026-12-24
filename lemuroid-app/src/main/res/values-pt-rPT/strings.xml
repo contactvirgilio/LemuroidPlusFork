@@ -339,6 +339,7 @@
     <string name="game_context_menu_disc_color">Cor do disco</string>
     <string name="cartridge_color_finish">Acabamento</string>
     <string name="cartridge_color_colour">Cor</string>
+    <string name="cartridge_color_specials">Especiais</string>
     <string name="cartridge_color_clear">Transparente</string>
     <string name="cartridge_color_metallic">Metálico</string>
     <string name="cartridge_color_pearl">Pérola</string>

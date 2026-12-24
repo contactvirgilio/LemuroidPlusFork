@@ -479,6 +479,23 @@ internal object PixelCarts {
                     val random = java.util.Random(res * 31L + width)
                     stars[key] = IntArray(minOf(10, spots.size)) { spots[random.nextInt(spots.size)] }
                 }
+                // Specials (fades, patterns) run across the coloured area (owner, 2026-12-24).
+                val paint = CartridgePalette.paints[style.color]
+                var minX = width
+                var minY = height
+                var maxX = 0
+                var maxY = 0
+                if (paint.special) {
+                    for (i in inArea.indices) {
+                        if (!inArea[i] || levels[i] < 0) continue
+                        minX = minOf(minX, i % width)
+                        maxX = maxOf(maxX, i % width)
+                        minY = minOf(minY, i / width)
+                        maxY = maxOf(maxY, i / width)
+                    }
+                }
+                val spanX = (maxX - minX).coerceAtLeast(1).toFloat()
+                val spanY = (maxY - minY).coerceAtLeast(1).toFloat()
                 for (y in 0 until height) {
                     for (x in 0 until width) {
                         val i = y * width + x
@@ -489,9 +506,16 @@ internal object PixelCarts {
                                 levels[i] * 100 <= steps * 72 -> 0.8f
                                 else -> 1f
                             }
-                        var r = color.red * shade
-                        var g = color.green * shade
-                        var b = color.blue * shade
+                        val base =
+                            if (paint.special) {
+                                val t = (shade - 0.45f) / 0.55f
+                                Color(paint.shade((x - minX) / spanX, (y - minY) / spanY, spanX / spanY, t, x, y))
+                            } else {
+                                color
+                            }
+                        var r = base.red * (if (paint.special) 1f else shade)
+                        var g = base.green * (if (paint.special) 1f else shade)
+                        var b = base.blue * (if (paint.special) 1f else shade)
                         if (sparkly && (x * 7 + y * 13) % 17 == 0) {
                             r += (1f - r) * 0.65f
                             g += (1f - g) * 0.65f

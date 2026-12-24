@@ -16,27 +16,62 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 import kotlin.random.Random
 
 /** Predefined cartridge colors. The first 8 keep their indexes so saved colors stay the same. */
+/**
+ * Cartridge colours (owner, 2026-12-24): 18 plain colours and 18 specials (fades, patterns, effects).
+ * Saved as "p<index><finish>"; older saves used the 2026-12-03 list of 16 and are mapped through
+ * [LEGACY].
+ */
 object CartridgePalette {
-    val colors: List<Color> =
+    val paints: List<CartridgePaint> =
         listOf(
-            Color(0xFFD63C3C),
-            Color(0xFFEC8428),
-            Color(0xFFE6BE32),
-            Color(0xFF3CAA5A),
-            Color(0xFF28AAAA),
-            Color(0xFF3C6EDC),
-            Color(0xFF8C50D2),
-            Color(0xFFE864AA),
-            // Added 2026-12-03 (owner): black, smoke grey, cream, navy, gold, silver, lime, atomic purple.
-            Color(0xFF2B2B2E),
-            Color(0xFF7C8088),
-            Color(0xFFE9E0C8),
-            Color(0xFF243A73),
-            Color(0xFFC9A23A),
-            Color(0xFFB8BEC6),
-            Color(0xFF9BD43A),
-            Color(0xFF7B4FB8),
+            // Colours
+            CartridgePaint(PaintKind.SOLID, Color(0xFFD63C3C)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFEC8428)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFF2D02E)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF2E9E4E)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF1FA8A0)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF5AB8F0)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF2F4FC8)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF8C50D2)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFF07AB8)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF8A5A34)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF2B2B2E)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFE9E0C8)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF8FE3C0)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF8E1E3A)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFB9A2E8)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFF4806A)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF1F5A32)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFD42A9A)),
+            // Specials
+            CartridgePaint(PaintKind.FADE, Color(0xFFF2A03C), Color(0xFFE0508C)),
+            CartridgePaint(PaintKind.FADE, Color(0xFF2CC8C0), Color(0xFF2F4FC8)),
+            CartridgePaint(PaintKind.FADE, Color(0xFFF2D02E), Color(0xFFD63C3C)),
+            CartridgePaint(PaintKind.GALAXY, Color(0xFF243A73), Color(0xFF8C50D2)),
+            CartridgePaint(PaintKind.DIAGONAL, Color(0xFFB8E03C), Color(0xFF2E9E4E)),
+            CartridgePaint(PaintKind.SPLIT, Color(0xFFB83232), Color(0xFFE9E0C8)),
+            CartridgePaint(PaintKind.RAINBOW, Color(0xFFD63C3C), Color(0xFF8C50D2)),
+            CartridgePaint(PaintKind.HOLO, Color(0xFF8FE3E8), Color(0xFFF07AB8)),
+            CartridgePaint(PaintKind.CAMO, Color(0xFF4A6A32), Color(0xFF2A2418)),
+            CartridgePaint(PaintKind.LAVA, Color(0xFF2A0A08), Color(0xFFFF6A1A)),
+            CartridgePaint(PaintKind.MARBLE, Color(0xFFF0ECE4), Color(0xFF5A6478)),
+            CartridgePaint(PaintKind.CANDY, Color(0xFFF0F0EC), Color(0xFFE0405A)),
+            CartridgePaint(PaintKind.CHECKER, Color(0xFF1E1E22), Color(0xFFF2D02E)),
+            CartridgePaint(PaintKind.DOTS, Color(0xFF5AB8F0), Color(0xFFFFFFFF)),
+            CartridgePaint(PaintKind.DMG, Color(0xFF306230), Color(0xFF9BBC0F)),
+            CartridgePaint(PaintKind.CHROME, Color(0xFF8C9096), Color(0xFFEDEFF2)),
+            CartridgePaint(PaintKind.NEON, Color(0xFF39FF88), Color(0xFFDCFFEB)),
+            CartridgePaint(PaintKind.GLITCH, Color(0xFF2AE0FF), Color(0xFFFF2A8A)),
         )
+
+    /** How many plain colours come first; the rest are specials. */
+    const val COLOURS = 18
+
+    /** Base colour of each entry, for places that need a single colour (arcade, motion effects). */
+    val colors: List<Color> = paints.map { it.base }
+
+    /** Index in the 2026-12-03 list of 16 -> index here (removed colours go to the nearest one). */
+    val LEGACY = intArrayOf(0, 1, 2, 3, 4, 6, 7, 8, 10, 10, 11, 6, 2, 33, 22, 7)
 }
 
 /** The disc's own look in its jewel case: dark base and light sheen (owner, 2026-12-18). */
@@ -73,12 +108,18 @@ enum class CartridgeFinish(val code: Char) {
 
 /** A cartridge's chosen color ([color] indexes [CartridgePalette]) and finish. */
 data class CartridgeStyle(val color: Int, val finish: CartridgeFinish) {
-    fun encode(): String = "$color${finish.code}"
+    fun encode(): String = "p$color${finish.code}"
 
     companion object {
         fun parse(text: String?): CartridgeStyle? {
             if (text == null || text.length < 2) return null
-            val color = text.dropLast(1).toIntOrNull() ?: return null
+            val color =
+                if (text.startsWith("p")) {
+                    text.drop(1).dropLast(1).toIntOrNull() ?: return null
+                } else {
+                    // Saved before 2026-12-24: the old list of 16.
+                    CartridgePalette.LEGACY.getOrNull(text.dropLast(1).toIntOrNull() ?: return null) ?: return null
+                }
             if (color !in CartridgePalette.colors.indices) return null
             val finish = CartridgeFinish.of(text.last()) ?: return null
             return CartridgeStyle(color, finish)
@@ -344,10 +385,7 @@ object CartridgeRecolor {
             // Owner, 2026-12-22 (final): only the case's spine insert (the dark band on the left)
             // takes the colour, as a printed card; the clear case and the disc stay as they are.
             // Sparkly adds glints on the spine.
-            val color = CartridgePalette.colors[case.color]
-            val cr = color.red * 255f
-            val cg = color.green * 255f
-            val cb = color.blue * 255f
+            val paint = CartridgePalette.paints[case.color]
             val x0 = (w * 0.025f).toInt()
             val x1 = (w * 0.14f).toInt()
             val y0 = (h * 0.04f).toInt()
@@ -400,16 +438,15 @@ object CartridgeRecolor {
                 }
             }
             val range = (hi - lo).coerceAtLeast(1).toFloat()
-            val lr = minOf(255f, cr * 0.95f + 56f)
-            val lg = minOf(255f, cg * 0.95f + 56f)
-            val lb = minOf(255f, cb * 0.95f + 56f)
+            val spanX = (x1 - x0).coerceAtLeast(1).toFloat()
+            val spanY = (y1 - y0).coerceAtLeast(1).toFloat()
             for (i in pixels.indices) {
                 if (!spine[i]) continue
                 val t = ((lum[i] - lo) / range).coerceIn(0f, 1f)
-                val r = (cr * 0.22f * (1f - t) + lr * t).toInt().coerceIn(0, 255)
-                val g = (cg * 0.22f * (1f - t) + lg * t).toInt().coerceIn(0, 255)
-                val b = (cb * 0.22f * (1f - t) + lb * t).toInt().coerceIn(0, 255)
-                pixels[i] = (pixels[i] and (0xFF shl 24)) or (r shl 16) or (g shl 8) or b
+                val x = i % w
+                val y = i / w
+                val rgb = paint.shade((x - x0) / spanX, (y - y0) / spanY, spanX / spanY, t, x, y)
+                pixels[i] = (pixels[i] and (0xFF shl 24)) or (rgb and 0xFFFFFF)
             }
             if (case.finish == CartridgeFinish.SPARKLY) {
                 val random = Random(res * 31 + 11)
@@ -675,10 +712,24 @@ object CartridgeRecolor {
         }
         val range = (hi - lo).coerceAtLeast(1).toFloat()
 
-        val color = CartridgePalette.colors[style.color]
-        val cr = color.red * 255f
-        val cg = color.green * 255f
-        val cb = color.blue * 255f
+        val paint = CartridgePalette.paints[style.color]
+        // Where the painted area sits, so fades and patterns run across it (owner, 2026-12-24).
+        var minX = w
+        var minY = h
+        var maxX = 0
+        var maxY = 0
+        for (i in pixels.indices) {
+            if (!shell[i]) continue
+            val x = i % w
+            val y = i / w
+            if (x < minX) minX = x
+            if (x > maxX) maxX = x
+            if (y < minY) minY = y
+            if (y > maxY) maxY = y
+        }
+        val spanX = (maxX - minX).coerceAtLeast(1).toFloat()
+        val spanY = (maxY - minY).coerceAtLeast(1).toFloat()
+        val aspect = spanX / spanY
         // Dark end, light end and curve of the ramp for each finish.
         val (dark, lift, curve) =
             when (style.finish) {
@@ -688,28 +739,20 @@ object CartridgeRecolor {
                 // Discs are a lighter, shinier surface than plastic.
                 else -> if (disc) Triple(0.35f, 80f, 1f) else Triple(0.22f, 56f, 1f)
             }
-        val dr = cr * dark
-        val dg = cg * dark
-        val db = cb * dark
-        val lr = minOf(255f, cr * 0.95f + lift)
-        val lg = minOf(255f, cg * 0.95f + lift)
-        val lb = minOf(255f, cb * 0.95f + lift)
-
         val out = pixels.copyOf()
         val maskPixels = IntArray(w * h)
         for (i in pixels.indices) {
             if (!shell[i]) continue
             val p = pixels[i]
             val l = lum[i]
-            var t = ((l - lo) / range).coerceIn(0f, 1f)
-            if (curve != 1f) t = Math.pow(t.toDouble(), curve.toDouble()).toFloat()
-            val r = (dr * (1f - t) + lr * t).toInt().coerceIn(0, 255)
-            val g = (dg * (1f - t) + lg * t).toInt().coerceIn(0, 255)
-            val b = (db * (1f - t) + lb * t).toInt().coerceIn(0, 255)
+            val t = ((l - lo) / range).coerceIn(0f, 1f)
+            val x = i % w
+            val y = i / w
+            val rgb = paint.shade((x - minX) / spanX, (y - minY) / spanY, aspect, t, x, y, dark, lift, curve)
             // Clear plastic: see-through, a little more where the picture was dark (edges stay solid).
             val alpha =
                 if (style.finish == CartridgeFinish.CLEAR) ((p ushr 24) * (0.5f + 0.25f * (1f - t))).toInt() else (p ushr 24)
-            out[i] = (alpha shl 24) or (r shl 16) or (g shl 8) or b
+            out[i] = (alpha shl 24) or (rgb and 0xFFFFFF)
             maskPixels[i] = (p and (0xFF shl 24)) or 0xFFFFFF
         }
 

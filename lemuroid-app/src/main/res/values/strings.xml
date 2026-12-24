@@ -392,6 +392,7 @@
     <string name="game_context_menu_disc_color">Disc color</string>
     <string name="cartridge_color_finish">Finish</string>
     <string name="cartridge_color_colour">Color</string>
+    <string name="cartridge_color_specials">Specials</string>
     <string name="cartridge_color_clear">Clear</string>
     <string name="cartridge_color_metallic">Metallic</string>
     <string name="cartridge_color_pearl">Pearl</string>

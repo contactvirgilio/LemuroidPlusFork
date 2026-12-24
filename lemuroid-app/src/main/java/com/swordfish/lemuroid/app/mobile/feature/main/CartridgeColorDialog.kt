@@ -129,7 +129,18 @@ fun CartridgeColorDialog(
                 } else {
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
                 }
-                CartridgePalette.colors.indices.chunked(8).forEach { row ->
+                // Colours, then Specials (fades, patterns, effects), 9 a row (owner, 2026-12-24).
+                val colours = (0 until CartridgePalette.COLOURS).toList()
+                val specials = (CartridgePalette.COLOURS until CartridgePalette.paints.size).toList()
+                (colours.chunked(9) + listOf(emptyList<Int>()) + specials.chunked(9)).forEach { row ->
+                    if (row.isEmpty()) {
+                        Text(
+                            modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
+                            text = stringResource(id = R.string.cartridge_color_specials),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        return@forEach
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -143,7 +154,11 @@ fun CartridgeColorDialog(
                                         .weight(1f)
                                         .aspectRatio(1f)
                                         .clip(shape)
-                                        .background(swatchBrush(swatchColor(index), finish))
+                                        .background(
+                                            CartridgePalette.paints[index].let { paint ->
+                                                if (paint.special) paint.swatch() else swatchBrush(swatchColor(index), finish)
+                                            },
+                                        )
                                         // Only the picked colour gets a ring: a 0 dp border still draws a hairline.
                                         .then(
                                             if (color == index) {
