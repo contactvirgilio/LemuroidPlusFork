@@ -354,7 +354,18 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
         val isSwitch = values.toSet() == com.swordfish.lemuroid.app.shared.coreoptions.CoreOptionsPreferenceHelper.BOOLEAN_SET
         val names = option.getEntries(context)
         var current by remember(key) {
-            val saved = if (perGame) prefs.getString(key, null) else option.getCurrentValue()
+            // A per-game switch is kept as text (the game reads it as text); an older build kept a
+            // boolean there, which crashed the menu (Vulkan, owner 2026-12-24).
+            val saved =
+                if (perGame) {
+                    when (val raw = prefs.all[key]) {
+                        is Boolean -> if (raw) "enabled" else "disabled"
+                        is String -> raw
+                        else -> null
+                    }
+                } else {
+                    option.getCurrentValue()
+                }
             mutableStateOf(saved?.takeIf { it in values } ?: values.first())
         }
         val label = stringResource(plainName)
@@ -380,7 +391,7 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
                     val next = values[(values.indexOf(current) + 1) % values.size]
                     current = next
                     // Same storage as the old Settings page: switches as booleans, lists as values.
-                    if (isSwitch) {
+                    if (isSwitch && !perGame) {
                         prefs.edit().putBoolean(key, next == "enabled").apply()
                     } else {
                         prefs.edit().putString(key, next).apply()

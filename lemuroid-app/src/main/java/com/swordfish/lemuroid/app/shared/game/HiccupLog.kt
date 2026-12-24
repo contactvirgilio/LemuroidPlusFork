@@ -344,6 +344,25 @@ object HiccupLog {
                     note("phone heat: ${heatName(status)}")
                 }
             }
+            // Screen refresh rate changes (it went to 90/120 Hz after turning the phone, 2026-12-24).
+            context.getSystemService(android.hardware.display.DisplayManager::class.java)?.let { displays ->
+                var lastHz = displays.getDisplay(0)?.mode?.refreshRate ?: 0f
+                displays.registerDisplayListener(
+                    object : android.hardware.display.DisplayManager.DisplayListener {
+                        override fun onDisplayChanged(displayId: Int) {
+                            val hz = displays.getDisplay(displayId)?.mode?.refreshRate ?: return
+                            if (displayId != 0 || kotlin.math.abs(hz - lastHz) < 1f) return
+                            lastHz = hz
+                            note("screen refresh ${"%.0f".format(Locale.US, hz)} Hz")
+                        }
+
+                        override fun onDisplayAdded(displayId: Int) = Unit
+
+                        override fun onDisplayRemoved(displayId: Int) = Unit
+                    },
+                    android.os.Handler(android.os.Looper.getMainLooper()),
+                )
+            }
             context.registerComponentCallbacks(
                 object : ComponentCallbacks2 {
                     override fun onTrimMemory(level: Int) {

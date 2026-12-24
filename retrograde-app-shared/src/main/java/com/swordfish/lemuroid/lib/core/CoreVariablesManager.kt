@@ -59,7 +59,11 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
             if (gameId == null) return@withContext emptyMap()
             val prefs = sharedPreferences.get()
             PER_GAME_KEYS.mapNotNull { key ->
-                prefs.getString(computeGameKey(key, systemID.dbname, gameId), null)?.let { key to it }
+                when (val raw = prefs.all[computeGameKey(key, systemID.dbname, gameId)]) {
+                    is Boolean -> key to (if (raw) "enabled" else "disabled")
+                    is String -> key to raw
+                    else -> null
+                }
             }.toMap()
         }
 

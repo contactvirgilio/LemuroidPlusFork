@@ -385,6 +385,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     override fun onResume() {
         super.onResume()
+        preferSixtyHertz()
         HiccupLog.resumed("game resumed")
         leftByUser = false
         menuLeftByUser = false
@@ -564,17 +565,25 @@ abstract class BaseGameActivity : ImmersiveActivity() {
      * game is open we ask for the screen's 60 Hz mode at the same resolution, when there is one.
      * 120 Hz-only screens are left alone (60 fps shows evenly there).
      */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        preferSixtyHertz()
+    }
+
     @Suppress("DEPRECATION")
     private fun preferSixtyHertz() {
         runCatching {
             val display = windowManager.defaultDisplay ?: return
             val current = display.mode
-            if (kotlin.math.abs(current.refreshRate - 60f) < 1f) return
+            // Always asked, also when the screen is at 60 Hz right now: after turning the phone the
+            // game's new window had no request, and the screen went back to 90/120 Hz, so the game
+            // ran too fast, then too slow, with broken sound (hiccup log, owner 2026-12-24).
             val sixty =
                 display.supportedModes
                     .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
                     .filter { kotlin.math.abs(it.refreshRate - 60f) < 1f }
                     .minByOrNull { kotlin.math.abs(it.refreshRate - 60f) } ?: return
+            if (window.attributes.preferredDisplayModeId == sixty.modeId) return
             window.attributes = window.attributes.apply { preferredDisplayModeId = sixty.modeId }
         }
     }
