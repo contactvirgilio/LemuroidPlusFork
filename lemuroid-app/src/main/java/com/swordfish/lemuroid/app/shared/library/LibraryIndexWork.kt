@@ -22,6 +22,9 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
     @Inject
     lateinit var lemuroidLibrary: LemuroidLibrary
 
+    @Inject
+    lateinit var retrogradeDb: com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
+
     override suspend fun doWork(): Result {
         AndroidWorkerInjection.inject(this)
 
@@ -39,6 +42,8 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
             withContext(Dispatchers.IO) {
                 kotlin.runCatching {
                     lemuroidLibrary.indexLibrary()
+                    // Imported favorites for games that just showed up.
+                    com.swordfish.lemuroid.app.shared.backup.LibraryExtras.applyPending(applicationContext, retrogradeDb)
                 }
             }
 

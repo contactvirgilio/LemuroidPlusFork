@@ -58,7 +58,7 @@ fun BackupSettings(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val backupManager = remember { SavesBackupManager(context.applicationContext) }
+    val backupManager = remember { SavesBackupManager(context.applicationContext, retrogradeDb) }
     val saveFileImporter = remember { SaveFileImporter(context.applicationContext, retrogradeDb) }
 
     var busy by remember { mutableStateOf(false) }

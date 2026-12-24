@@ -104,6 +104,13 @@ object CartridgeStyles {
         }
     }
 
+    /** Reads the colors again (after a backup import). */
+    fun reload(context: Context) {
+        loaded = false
+        styles.clear()
+        ensureLoaded(context)
+    }
+
     fun get(game: Game): CartridgeStyle? = styles[key(game)]
 
     fun set(

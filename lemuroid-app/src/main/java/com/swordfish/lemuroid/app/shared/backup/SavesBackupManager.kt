@@ -15,9 +15,14 @@ import java.util.zip.ZipOutputStream
  * Exports saves, save states and state previews to a single zip file, and imports them back.
  *
  * The zip contains up to three top-level folders: "saves", "states" and "state-previews",
- * mirroring the Lemuroid folder. Import only ever writes inside those folders.
+ * mirroring the Lemuroid folder, plus library.json (favorites and cartridge colors). Import only
+ * ever writes inside those folders.
  */
-class SavesBackupManager(private val appContext: Context) {
+class SavesBackupManager(
+    private val appContext: Context,
+    // Favorites and cartridge colors travel too, as library.json (owner, 2026-12-24).
+    private val retrogradeDb: com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase? = null,
+) {
     /**
      * [files] restored into the backup folders, plus [looseSaves]: in-game save files (.sav/.srm)
      * found outside those folders, e.g. a zip of saves from another emulator, as (file name, data).
@@ -63,6 +68,13 @@ class SavesBackupManager(private val appContext: Context) {
                     zip.closeEntry()
                     onProgress(index + 1, entries.size)
                 }
+                retrogradeDb?.let { db ->
+                    runCatching { LibraryExtras.export(appContext, db) }.getOrNull()?.let { bytes ->
+                        zip.putNextEntry(ZipEntry(LibraryExtras.ENTRY))
+                        zip.write(bytes)
+                        zip.closeEntry()
+                    }
+                }
             }
             Result(entries.size)
         }
@@ -71,6 +83,7 @@ class SavesBackupManager(private val appContext: Context) {
         withContext(Dispatchers.IO) {
             val folders = backupFolders()
             var count = 0
+            var extras = 0
             val looseSaves = mutableListOf<Pair<String, ByteArray>>()
             val input =
                 appContext.contentResolver.openInputStream(source)
@@ -80,7 +93,12 @@ class SavesBackupManager(private val appContext: Context) {
                 var entry = zip.nextEntry
                 while (entry != null) {
                     val target = resolveTarget(entry, folders)
-                    if (target != null) {
+                    if (entry.name == LibraryExtras.ENTRY && retrogradeDb != null) {
+                        val bytes = zip.readBytes()
+                        runCatching { LibraryExtras.import(appContext, retrogradeDb, bytes) }.getOrNull()?.let { (favorites, colors) ->
+                            extras = favorites + colors
+                        }
+                    } else if (target != null) {
                         target.parentFile?.mkdirs()
                         // Keep the in-game save being replaced, like the single save file import does.
                         if (target.extension.equals("srm", ignoreCase = true) && target.length() > 0) {
@@ -98,7 +116,7 @@ class SavesBackupManager(private val appContext: Context) {
                 }
             }
 
-            if (count == 0 && looseSaves.isEmpty()) {
+            if (count == 0 && looseSaves.isEmpty() && extras == 0) {
                 throw IOException("No saves found in this file")
             }
             Result(count, looseSaves)
