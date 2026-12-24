@@ -9,8 +9,9 @@ import kotlin.random.Random
  * Picks the games shown in Discover: a fresh set every day that stays the same all day.
  *
  * Only unplayed games, one from as many different systems as possible, then more unplayed games.
- * Once every game has been played Discover is empty and Home hides it (owner, 2026-12-24). The day's picks are remembered for the day; a
- * pick you play is swapped for another unplayed game (it shows in Recent instead).
+ * The day's picks are remembered for the day; a pick you play is swapped for another unplayed game
+ * (it shows in Recent instead). Once every game has been played Discover is empty and Home hides
+ * it (owner, 2026-12-24).
  */
 class DiscoverPicker(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -48,7 +49,7 @@ class DiscoverPicker(context: Context) {
 
     /**
      * A Discover game you've played moves to Recent, so it leaves Discover (owner, 2026-12-24) and
-     * an unplayed game takes its place. Played picks stay only when nothing unplayed is left.
+     * an unplayed game takes its place; with none left, it just goes.
      */
     private fun replacePlayed(
         picks: List<Int>,
@@ -60,7 +61,13 @@ class DiscoverPicker(context: Context) {
             candidates.filter { !it.played && it.id !in picks }.shuffled(random).map { it.id }.iterator()
         // With nothing unplayed left to swap in, the played pick just goes: once every game has
         // been played, Discover is empty and Home hides it (owner, 2026-12-24).
-        return picks.mapNotNull { id -> if (byId[id]?.played == true) (if (spare.hasNext()) spare.next() else null) else id }
+        return picks.mapNotNull { id ->
+            when {
+                byId[id]?.played != true -> id
+                spare.hasNext() -> spare.next()
+                else -> null
+            }
+        }
     }
 
     private fun pickFresh(
