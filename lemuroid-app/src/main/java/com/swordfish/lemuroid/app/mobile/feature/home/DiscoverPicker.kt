@@ -8,9 +8,8 @@ import kotlin.random.Random
 /**
  * Picks the games shown in Discover: a fresh set every day that stays the same all day.
  *
- * Unplayed games come first, with one game from as many different systems as possible; the rest
- * of the slots are filled with more unplayed games, and only then with played ones (so Discover
- * keeps working once everything has been played). The day's picks are remembered for the day; a
+ * Only unplayed games, one from as many different systems as possible, then more unplayed games.
+ * Once every game has been played Discover is empty and Home hides it (owner, 2026-12-24). The day's picks are remembered for the day; a
  * pick you play is swapped for another unplayed game (it shows in Recent instead).
  */
 class DiscoverPicker(context: Context) {
@@ -31,7 +30,8 @@ class DiscoverPicker(context: Context) {
                     ?.mapNotNull { it.toIntOrNull() }
                     .orEmpty()
             // Reuse today's picks unless games were removed or the library grew from empty.
-            if (saved.isNotEmpty() && saved.all { it in existingIds } && saved.size >= minOf(count, candidates.size)) {
+            val unplayedCount = candidates.count { !it.played }
+            if (saved.isNotEmpty() && saved.all { it in existingIds } && saved.size >= minOf(count, unplayedCount)) {
                 val kept = replacePlayed(saved.take(count), candidates, Random(today + saved.size))
                 if (kept != saved) preferences.edit().putString(KEY_IDS, kept.joinToString(",")).apply()
                 return kept
@@ -58,7 +58,9 @@ class DiscoverPicker(context: Context) {
         val byId = candidates.associateBy { it.id }
         val spare =
             candidates.filter { !it.played && it.id !in picks }.shuffled(random).map { it.id }.iterator()
-        return picks.map { id -> if (byId[id]?.played == true && spare.hasNext()) spare.next() else id }
+        // With nothing unplayed left to swap in, the played pick just goes: once every game has
+        // been played, Discover is empty and Home hides it (owner, 2026-12-24).
+        return picks.mapNotNull { id -> if (byId[id]?.played == true) (if (spare.hasNext()) spare.next() else null) else id }
     }
 
     private fun pickFresh(
@@ -66,7 +68,7 @@ class DiscoverPicker(context: Context) {
         count: Int,
         random: Random,
     ): List<Int> {
-        val (unplayed, played) = candidates.partition { !it.played }
+        val unplayed = candidates.filter { !it.played }
         val result = LinkedHashSet<Int>()
 
         // One unplayed game per system, systems in a random order.
@@ -77,9 +79,8 @@ class DiscoverPicker(context: Context) {
                 if (result.size < count) result.add(games.random(random).id)
             }
 
-        // Then any other unplayed games, then played ones.
+        // Then any other unplayed games. Never played ones: Discover is only for games not tried yet.
         unplayed.shuffled(random).forEach { if (result.size < count) result.add(it.id) }
-        played.shuffled(random).forEach { if (result.size < count) result.add(it.id) }
 
         return result.toList()
     }
