@@ -385,7 +385,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     override fun onResume() {
         super.onResume()
-        HiccupLog.note("game resumed")
+        HiccupLog.resumed("game resumed")
         leftByUser = false
         menuLeftByUser = false
         playTimeTracker.onGameVisible()

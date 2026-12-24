@@ -38,10 +38,24 @@ index 5a845df..b419bad 100644
                        android
                        log 
 diff --git a/libretrodroid/src/main/cpp/audio.cpp b/libretrodroid/src/main/cpp/audio.cpp
-index c6e721a..0f7a4e3 100644
+index c6e721a..2a91735 100644
 --- a/libretrodroid/src/main/cpp/audio.cpp
 +++ b/libretrodroid/src/main/cpp/audio.cpp
-@@ -98,7 +98,14 @@ void Audio::stop() {
+@@ -87,6 +87,13 @@ double Audio::computeMaximumLatency() const {
+ 
+ void Audio::start() {
+     startRequested = true;
++    // Lemuroid Plus: sound left over from before a pause (menu, Home) filled the buffer, so the
++    // first second after resuming dropped sound ("cut" in the hiccup log, owner 2026-12-24).
++    // Start from an empty buffer and a fresh speed controller. The stream isn't running yet, so
++    // nothing reads the buffer meanwhile.
++    if (fifoBuffer != nullptr) fifoBuffer->setReadCounter(fifoBuffer->getWriteCounter());
++    errorIntegral = 0.0;
++    framesToSubmit = 0.0;
+     if (stream != nullptr)
+         stream->requestStart();
+ }
+@@ -98,7 +105,14 @@ void Audio::stop() {
  }
  
  void Audio::write(const int16_t *data, size_t frames) {
@@ -57,7 +71,7 @@ index c6e721a..0f7a4e3 100644
  }
  
  void Audio::setPlaybackSpeed(const double newPlaybackSpeed) {
-@@ -115,7 +122,8 @@ oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream *oboeStream, void
+@@ -115,7 +129,8 @@ oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream *oboeStream, void
      int32_t currentFramesToSubmit = std::round(framesToSubmit);
      framesToSubmit -= currentFramesToSubmit;
  

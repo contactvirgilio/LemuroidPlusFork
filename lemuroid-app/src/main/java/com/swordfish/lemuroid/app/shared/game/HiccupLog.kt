@@ -68,6 +68,8 @@ object HiccupLog {
     @Volatile private var slow25 = 0
     @Volatile private var slow34 = 0
     @Volatile private var slow50 = 0
+    @Volatile private var activeMillis = 0L
+    @Volatile private var skipNextFrame = false
 
     // Slow frames: when (uptime ms), gap, step. The GL thread writes, then moves [ringHead].
     private val ringAt = LongArray(RING)
@@ -81,6 +83,7 @@ object HiccupLog {
     private var lastFlush = 0L
     private var summaryAt = 0L
     private var lastFrames = 0
+    private var lastActive = 0L
     private var last25 = 0
     private var last34 = 0
     private var last50 = 0
@@ -109,6 +112,7 @@ object HiccupLog {
             slow34 = 0
             slow50 = 0
             lastFrames = 0
+            lastActive = 0L
             last25 = 0
             last34 = 0
             last50 = 0
@@ -174,6 +178,15 @@ object HiccupLog {
         writer.execute { flush() }
     }
 
+    /**
+     * Game back on screen: the first frame's gap holds the time spent in the menu or Home, not a
+     * hiccup (it showed as "gap 1552ms" after the menu, owner 2026-12-24).
+     */
+    fun resumed(why: String) {
+        skipNextFrame = true
+        note(why)
+    }
+
     /** Called on the GL thread after every frame: counters and numbers only. */
     fun onFrame(
         gapMillis: Long,
@@ -182,7 +195,12 @@ object HiccupLog {
         if (!running) return
         // A pause (menu, Home) isn't a hiccup.
         if (gapMillis > 2_000) return
+        if (skipNextFrame) {
+            skipNextFrame = false
+            return
+        }
         frames++
+        activeMillis += gapMillis
         if (gapMillis > worst) worst = gapMillis
         if (gapMillis <= SLOW_FRAME_MILLIS) return
         when {
@@ -233,9 +251,16 @@ object HiccupLog {
         val s34 = slow34
         val s50 = slow50
         val count = f - lastFrames
-        val seconds = (now - summaryAt) / 1000f
+        // fps over the time the game was running: menu and Home time left out (owner, 2026-12-24).
+        val active = activeMillis
+        val seconds = ((active - lastActive) / 1000f).coerceAtLeast(0.001f)
+        lastActive = active
+        if (count == 0) {
+            summaryAt = now
+            return
+        }
         line(
-            "${stamp()} minute: $count frames (${"%.1f".format(Locale.US, count / seconds)} fps), " +
+            "${stamp()} minute: $count frames in ${"%.0f".format(Locale.US, seconds)} s played (${"%.1f".format(Locale.US, count / seconds)} fps), " +
                 "slow ${s25 - last25} / ${s34 - last34} / ${s50 - last50} (25-34 / 34-50 / 50+ ms), worst gap ${worst}ms" +
                 " | audio gaps ${audioMinute[0]}, cut ${audioMinute[1]}, late ${audioMinute[2]}" +
                 (appContext?.let { heatAndBattery(it) } ?: ""),
@@ -269,7 +294,15 @@ object HiccupLog {
         window: Long,
     ): String =
         synchronized(events) {
-            events.filter { it.first <= at && at - it.first <= window }.joinToString(", ") { it.second }
+            events.filter { it.first <= at && at - it.first <= window }.map { it.second }
+        }.let { list ->
+            // Core options come in batches (8 for PS2): one short entry instead of every name.
+            val options = list.count { it.startsWith("core option ") }
+            if (options <= 2) {
+                list.joinToString(", ")
+            } else {
+                (list.filterNot { it.startsWith("core option ") } + "$options core options").joinToString(", ")
+            }
         }
 
     private fun line(text: String) {
