@@ -55,9 +55,11 @@ class GameViewModelSaves(
     }
 
     /** Picture for the auto-save (shown in the Load menu); only while the game is on screen. */
-    suspend fun takeAutoSavePreview() {
-        runCatching { takeScreenshotPreview(GameMenuContract.AUTO_SLOT) }
-    }
+    // The auto-save has no picture (owner, 2026-12-24): its slot shows black with the Auto pill.
+    // Taking one cost a dropped frame, and the regular grab for saves made in the background
+    // dropped one every 3 s (hiccup logs).
+    @Suppress("RedundantSuspendModifier")
+    suspend fun takeAutoSavePreview() = Unit
 
     /** True when the slot was loaded (failures show their own card). */
     suspend fun loadSlot(index: Int): Boolean {
@@ -271,14 +273,9 @@ class GameViewModelSaves(
         runCatching { captureRawFrame() }
     }
 
-    /** Auto-save picture for saves made in the background, from the last frame seen while playing. */
-    suspend fun writeAutoSavePreviewFromLastFrame() {
-        val frame = lastRawFrame ?: return
-        runCatching {
-            val preview = withContext(Dispatchers.Default) { sharpPreview(frame) }
-            statesPreviewManager.setPreviewForSlot(game, preview, systemCoreConfig.coreID, GameMenuContract.AUTO_SLOT)
-        }.onFailure { Timber.w(it, "Auto-save picture from the last frame failed") }
-    }
+    /** No auto-save picture (see takeAutoSavePreview). */
+    @Suppress("RedundantSuspendModifier")
+    suspend fun writeAutoSavePreviewFromLastFrame() = Unit
 
     // DS with one screen shown: the game's own picture has both screens, so use the screen capture.
     private fun rawFrameFits(): Boolean = !(system.id == com.swordfish.lemuroid.lib.library.SystemID.NDS && com.swordfish.lemuroid.app.shared.game.DsSingleScreen.active)

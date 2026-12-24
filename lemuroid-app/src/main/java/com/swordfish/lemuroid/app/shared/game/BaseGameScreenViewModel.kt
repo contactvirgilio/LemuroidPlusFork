@@ -912,12 +912,10 @@ class BaseGameScreenViewModel(
         viewModelScope.launch {
             var playedMillis = 0L
             var lastAutoSaveAt = 0L
-            var ticks = 0
             while (true) {
                 delay(AUTO_SAVE_TICK_MILLIS)
                 if (!gameResumed) continue
-                // Keep a recent copy of the game's picture for saves made off screen (Home, lock).
-                if (++ticks % RAW_FRAME_EVERY_TICKS == 0 && !loadingState.value) saves.refreshRawFrame()
+                // No regular picture grab any more: the auto-save has no picture (owner, 2026-12-24).
                 // A load, save or restart just happened: start the 5 minutes again, so the game
                 // doesn't auto-save (and flash) right after you load.
                 if (loadingState.value || autoSaveTimerRestart) {
@@ -954,9 +952,6 @@ class BaseGameScreenViewModel(
         private const val MUTE_NUDGE_REPEAT_MILLIS = 1_000L
         private val FAST_FORWARD_SPEEDS = listOf(1, 2)
         private const val AUTO_SAVE_TICK_MILLIS = 1_000L
-        // Was 3: each capture dropped a frame, a hiccup every 3 s on the RPC (hiccup log, owner,
-        // 2026-12-24). A Home / lock save can now show a picture up to 30 s old.
-        private const val RAW_FRAME_EVERY_TICKS = 30
         private const val RUNTIME_SIZE_POLL_MILLIS = 500L
         const val CORE_PICTURE_SIZE_KEY = "pref_key_core_picture_size"
         private const val AUTO_SAVE_INTERVAL_MILLIS = 5 * 60_000L
