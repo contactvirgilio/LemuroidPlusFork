@@ -954,7 +954,9 @@ class BaseGameScreenViewModel(
         private const val MUTE_NUDGE_REPEAT_MILLIS = 1_000L
         private val FAST_FORWARD_SPEEDS = listOf(1, 2)
         private const val AUTO_SAVE_TICK_MILLIS = 1_000L
-        private const val RAW_FRAME_EVERY_TICKS = 3
+        // Was 3: each capture dropped a frame, a hiccup every 3 s on the RPC (hiccup log, owner,
+        // 2026-12-24). A Home / lock save can now show a picture up to 30 s old.
+        private const val RAW_FRAME_EVERY_TICKS = 30
         private const val RUNTIME_SIZE_POLL_MILLIS = 500L
         const val CORE_PICTURE_SIZE_KEY = "pref_key_core_picture_size"
         private const val AUTO_SAVE_INTERVAL_MILLIS = 5 * 60_000L
