@@ -42,7 +42,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -127,6 +126,10 @@ fun PixelTabBar(
     val regularIcons = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularTabIcons()
     val tabScroll = rememberScrollState()
     val selectedTab = remember { FocusRequester() }
+    // Only the spot the cursor is on is solid white (owner, 2026-12-24); the chosen tab without the
+    // cursor is a grey outline.
+    // With a controller the solid white one is the tab the cursor is on; touch: the chosen tab.
+    val gamepadMode = !com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelCursorHere(false)
     val settingsChosen = currentRoute.root == MainRoute.SETTINGS
     val selectedIndex = if (settingsChosen) tabs.size else tabs.indexOfFirst { currentRoute.root == it.route }
     // Keep the chosen tab in view when the row doesn't fit (Apps on a phone).
@@ -144,17 +147,17 @@ fun PixelTabBar(
             // Pixel icons; the chosen tab also shows its name (owner, 2026-12-21, option B).
             tabs.forEach { tab ->
                 val selected = currentRoute.root == tab.route
-                val color = if (selected) PixelBlack else PixelGrey
-                // With a controller, the focused tab gets an outline so you can see where you are.
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
+                val solid = if (gamepadMode) focused else selected
+                val color = if (solid) PixelBlack else if (selected) PixelWhite else PixelGrey
                 Row(
                     modifier =
                         Modifier
                             .then(if (selected) Modifier.focusRequester(selectedTab) else Modifier)
                             .clip(RoundedCornerShape(6.dp))
-                            .background(if (selected) PixelWhite else Color.Transparent)
-                            .border(2.dp, if (focused && !selected) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                            .background(if (solid) PixelWhite else Color.Transparent)
+                            .border(2.dp, if ((focused || selected) && !solid) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
                             .clickable(interactionSource = interaction, indication = null) {
                                 if (currentRoute != tab.route) navController.openTab(tab.route)
                             }
@@ -224,15 +227,16 @@ fun PixelTabBar(
         val gearFocused by gearInteraction.collectIsFocusedAsState()
         // Settings is a tab like the others (owner, 2026-12-23): chosen, the gear grows into a pill
         // with the name; from an inner settings page it goes back to the settings list.
-        val gearColor = if (settingsChosen) PixelBlack else PixelWhite
+        val gearSolid = if (gamepadMode) gearFocused else settingsChosen
+        val gearColor = if (gearSolid) PixelBlack else PixelWhite
         Row(
             modifier =
                 Modifier
                     .padding(start = 10.dp)
                     .then(if (settingsChosen) Modifier.focusRequester(selectedTab) else Modifier)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (settingsChosen) PixelWhite else Color.Transparent)
-                    .border(2.dp, if (gearFocused && !settingsChosen) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                    .background(if (gearSolid) PixelWhite else Color.Transparent)
+                    .border(2.dp, if ((gearFocused || settingsChosen) && !gearSolid) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
                     .clickable(interactionSource = gearInteraction, indication = null) {
                         if (currentRoute != MainRoute.SETTINGS) navController.openTab(MainRoute.SETTINGS)
                     }.padding(horizontal = 6.dp, vertical = 5.dp),
@@ -256,7 +260,7 @@ fun PixelTabBar(
                 Text(
                     modifier = Modifier.padding(start = 8.dp, end = 2.dp),
                     text = stringResource(MainRoute.SETTINGS.titleId),
-                    color = PixelBlack,
+                    color = gearColor,
                     fontFamily = PixelFont,
                     fontSize = if (narrow) 15.sp else 18.sp,
                     maxLines = 1,

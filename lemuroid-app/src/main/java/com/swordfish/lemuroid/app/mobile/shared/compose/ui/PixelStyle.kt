@@ -921,6 +921,19 @@ sealed class PixelEntry {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
+/**
+ * With a controller, only the spot the cursor is on is solid white (owner, 2026-12-24: on the RPC
+ * the chosen tab and the chosen row looked the same). A list without the cursor shows its chosen
+ * row as a grey outline. Touch only: always solid, as before.
+ */
+private val LocalPixelCursorHere = androidx.compose.runtime.compositionLocalOf { true }
+
+@Composable
+fun rememberPixelCursorHere(hasFocus: Boolean): Boolean {
+    val gamepad = com.swordfish.lemuroid.app.mobile.feature.buttonmapping.rememberHasGamepad()
+    return !gamepad || hasFocus
+}
+
 @Composable
 private fun PixelRow(
     text: String,
@@ -932,14 +945,16 @@ private fun PixelRow(
     focusRequester: FocusRequester? = null,
     trailing: @Composable (Color) -> Unit = {},
 ) {
-    val color = if (selected) PIXEL_BLACK else PIXEL_WHITE
+    val solid = selected && LocalPixelCursorHere.current
+    val color = if (solid) PIXEL_BLACK else PIXEL_WHITE
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 2.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(if (selected) PIXEL_WHITE else Color.Transparent)
+                .background(if (solid) PIXEL_WHITE else Color.Transparent)
+                .border(2.dp, if (selected && !solid) PIXEL_GREY else Color.Transparent, RoundedCornerShape(6.dp))
                 // Buttons: A opens, Y favourite, X options (as a long press).
                 .onPreviewKeyEvent { event ->
                     if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
@@ -1118,6 +1133,7 @@ fun PixelGameEntries(
         modifier = modifier,
         list = { listModifier ->
             KeepChosenVisible(state, selected)
+            androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides rememberPixelCursorHere(listHasFocus)) {
             LazyColumn(
                 modifier =
                     listModifier
@@ -1160,6 +1176,7 @@ fun PixelGameEntries(
                         }
                     }
                 }
+            }
             }
         },
         preview = { previewModifier ->
@@ -1287,11 +1304,13 @@ fun PixelSystemsList(
     var selected by remember { mutableIntStateOf(0) }
     val requester = rememberInitialFocus(systems.isNotEmpty())
     val state = rememberLazyListState()
+    var listHasFocus by remember { mutableStateOf(false) }
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
+            androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides rememberPixelCursorHere(listHasFocus)) {
             LazyColumn(
-                modifier = listModifier.pixelListFocus(state, selected, requester),
+                modifier = listModifier.onFocusChanged { listHasFocus = it.hasFocus }.pixelListFocus(state, selected, requester),
                 state = state,
                 contentPadding = PaddingValues(vertical = 6.dp),
             ) {
@@ -1319,6 +1338,7 @@ fun PixelSystemsList(
                         trailing = { color -> PixelCount(system.count, color) },
                     )
                 }
+            }
             }
         },
         preview = { previewModifier ->
