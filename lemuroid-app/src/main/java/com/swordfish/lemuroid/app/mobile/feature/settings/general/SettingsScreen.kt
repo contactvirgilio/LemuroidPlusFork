@@ -237,14 +237,10 @@ private fun InputSettings(navController: NavController) {
             },
             onClick = { navController.navigateToRoute(MainRoute.SETTINGS_INPUT_DEVICES) },
         )
-        // Lemuroid Plus: which button does what, per system (and per game from the game menu).
-        // Only with a controller connected: there is nothing to press otherwise.
+        // Lemuroid Plus: shortcuts, only with a controller connected. Button mapping itself lives in
+        // the game menu only ("Map buttons", with Save for system / for this game); the Settings
+        // list of systems was dropped (owner, 2026-12-25).
         if (com.swordfish.lemuroid.app.mobile.feature.buttonmapping.rememberHasGamepad()) {
-            LemuroidSettingsMenuLink(
-                title = { Text(text = stringResource(id = R.string.settings_title_button_mapping)) },
-                subtitle = { Text(text = stringResource(id = R.string.settings_description_button_mapping)) },
-                onClick = { navController.navigateToRoute(MainRoute.SETTINGS_BUTTON_MAPPING) },
-            )
             // Shortcuts switch: on shows "Set shortcuts"; off turns them off in games and hides them.
             val shortcutsOn = booleanPreferenceState(com.swordfish.lemuroid.app.shared.input.ButtonMapping.SHORTCUTS_ENABLED_KEY, true)
             LemuroidSettingsSwitch(
