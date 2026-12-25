@@ -53,6 +53,13 @@ data class GameSystem(
          */
         const val LP_VULKAN_KEY = "lemuroidplus_vulkan"
 
+        /**
+         * Lemuroid Plus: widescreen hack on/off, per game, off by default, only offered on wide
+         * screens such as the RP5 (owner, 2026-12-25). PS2 widescreen patches, GameCube hack,
+         * PS1 SwanStation hack, N64 Mupen64Plus "16:9 adjusted"; see CoreVariablesManager.
+         */
+        const val LP_WIDESCREEN_KEY = "lemuroidplus_widescreen"
+
         /** Lemuroid Plus: Vulkan driver for this game ("Device", "Turnip", "Custom"); see GpuDriver. */
         const val LP_DRIVER_KEY = "lemuroidplus_gpu_driver"
 
@@ -69,6 +76,8 @@ data class GameSystem(
             )
 
         private val VULKAN_SETTING = ExposedSetting(LP_VULKAN_KEY, R.string.setting_vulkan)
+
+        private val WIDESCREEN_SETTING = ExposedSetting(LP_WIDESCREEN_KEY, R.string.setting_widescreen)
 
         private val GPU_DRIVER_SETTING =
             ExposedSetting(
@@ -767,6 +776,7 @@ data class GameSystem(
                             CoreID.MUPEN64_PLUS_NEXT,
                             exposedSettings =
                                 listOf(
+                                    WIDESCREEN_SETTING,
                                     // Preset sets resolution and filtering (owner, 2026-12-19).
                                     PRESET_SETTING,
                                     ExposedSetting(
@@ -931,7 +941,7 @@ data class GameSystem(
                                     CoreVariable("swanstation_GPU_Renderer", "Software"),
                                     CoreVariable(LP_VULKAN_KEY, "disabled"),
                                 ),
-                            exposedSettings = listOf(PRESET_SETTING, VULKAN_SETTING, GPU_DRIVER_SETTING),
+                            exposedSettings = listOf(PRESET_SETTING, VULKAN_SETTING, GPU_DRIVER_SETTING, WIDESCREEN_SETTING),
                             rumbleSupported = true,
                             skipDuplicateFrames = false,
                         ),
@@ -1504,6 +1514,7 @@ data class GameSystem(
                                 ),
                             exposedSettings =
                                 listOf(
+                                    WIDESCREEN_SETTING,
                                     ExposedSetting(
                                         "armsx2_renderer",
                                         R.string.setting_citra_graphics_api,
@@ -1557,7 +1568,7 @@ data class GameSystem(
                                     ),
                                     GPU_DRIVER_SETTING,
                                     PRESET_SETTING,
-                                    ExposedSetting("dolphin_widescreen_hack", R.string.setting_dolphin_widescreen),
+                                    WIDESCREEN_SETTING,
                                 ),
                             statesSupported = true,
                             supportsLibretroVFS = false,

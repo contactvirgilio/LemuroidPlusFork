@@ -470,4 +470,5 @@
     <string name="settings_title_pixel_game_icons">Iconos en el juego</string>
     <string name="settings_title_pixel_tab_icons">Iconos de las pestañas</string>
     <string name="settings_title_pixel_labels">Etiquetas</string>
+    <string name="menu_option_widescreen">Pantalla panorámica</string>
 </resources>

@@ -280,10 +280,19 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         val own =
             systemCoreConfig.exposedSettings.mapNotNull { setting ->
                 val (default, values) = LP_OPTIONS[setting.key] ?: return@mapNotNull null
+                // Widescreen only on wide screens (RP5, phones sideways), not 4:3 or square ones.
+                if (setting.key == GameSystem.LP_WIDESCREEN_KEY && !isWideScreen()) return@mapNotNull null
                 val current = variables.firstOrNull { it.key == setting.key }?.value?.takeIf { it in values } ?: default
                 CoreOption(CoreVariable(setting.key, current), setting.key, values)
             }
         return fromCore + own
+    }
+
+    private fun isWideScreen(): Boolean {
+        val metrics = resources.displayMetrics
+        val long = maxOf(metrics.widthPixels, metrics.heightPixels).toFloat()
+        val short = minOf(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
+        return long / short >= 1.6f
     }
 
     private suspend fun initializeViewModelsEffectsFlow() {
@@ -595,6 +604,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 GameSystem.LP_GRAPHICS_KEY to ("Vulkan" to listOf("Vulkan", "OpenGL")),
                 GameSystem.LP_DRIVER_KEY to (GpuDriver.DEVICE to GpuDriver.VALUES),
                 GameSystem.LP_VULKAN_KEY to ("disabled" to listOf("disabled", "enabled")),
+                GameSystem.LP_WIDESCREEN_KEY to ("disabled" to listOf("disabled", "enabled")),
                 com.swordfish.lemuroid.lib.core.CorePresets.KEY to
                     (com.swordfish.lemuroid.lib.core.CorePresets.DEFAULT to com.swordfish.lemuroid.lib.core.CorePresets.VALUES),
             )

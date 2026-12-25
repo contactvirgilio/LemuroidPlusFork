@@ -29,7 +29,28 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
                 CorePresets.optionsFor(systemCoreConfig.coreID, preset)
             }
         val coreVariablesMap = defaultMap + customMap + presetMap + perGame
-        return convertMapToCoreVariables(coreVariablesMap + vulkanOptions(systemCoreConfig, coreVariablesMap))
+        return convertMapToCoreVariables(
+            coreVariablesMap + vulkanOptions(systemCoreConfig, coreVariablesMap) + widescreenOptions(systemCoreConfig, coreVariablesMap),
+        )
+    }
+
+    /** Lemuroid Plus widescreen switch: each core's own widescreen hack, as a 16:9 picture. */
+    private fun widescreenOptions(
+        systemCoreConfig: SystemCoreConfig,
+        variables: Map<String, String>,
+    ): Map<String, String> {
+        val on = variables[com.swordfish.lemuroid.lib.library.GameSystem.LP_WIDESCREEN_KEY] == "enabled"
+        return when (systemCoreConfig.coreID) {
+            com.swordfish.lemuroid.lib.library.CoreID.ARMSX2 ->
+                if (on) mapOf("armsx2_widescreen_patches" to "enabled", "armsx2_aspect_ratio" to "16:9") else emptyMap()
+            com.swordfish.lemuroid.lib.library.CoreID.DOLPHIN ->
+                mapOf("dolphin_widescreen_hack" to if (on) "enabled" else "disabled")
+            com.swordfish.lemuroid.lib.library.CoreID.SWANSTATION ->
+                if (on) mapOf("swanstation_GPU_WidescreenHack" to "true", "swanstation_Display_AspectRatio" to "16:9") else emptyMap()
+            com.swordfish.lemuroid.lib.library.CoreID.MUPEN64_PLUS_NEXT ->
+                if (on) mapOf("mupen64plus-aspect" to "16:9 adjusted") else emptyMap()
+            else -> emptyMap()
+        }
     }
 
     /**
@@ -103,7 +124,7 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
         private const val RETRO_OPTION_PREFIX = "cv"
 
         /** Options remembered per game instead of per system (owner, 2026-11-23: SNES Reduce slowdown). */
-        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver", "lemuroidplus_vulkan", CorePresets.KEY)
+        val PER_GAME_KEYS = setOf("snes9x_overclock_cycles", "bsnes_cpu_overclock", "lemuroidplus_gpu_driver", "lemuroidplus_vulkan", "lemuroidplus_widescreen", CorePresets.KEY)
 
         fun computeGameKey(
             retroVariableName: String,

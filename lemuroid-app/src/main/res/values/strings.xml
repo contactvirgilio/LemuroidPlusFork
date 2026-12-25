@@ -524,4 +524,5 @@
     <string name="settings_title_pixel_game_icons">In-game icons</string>
     <string name="settings_title_pixel_tab_icons">Tab icons</string>
     <string name="settings_title_pixel_labels">Labels</string>
+    <string name="menu_option_widescreen">Widescreen</string>
 </resources>

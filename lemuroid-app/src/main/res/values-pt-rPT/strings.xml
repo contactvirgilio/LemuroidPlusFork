@@ -470,4 +470,5 @@
     <string name="settings_title_pixel_game_icons">Ícones no jogo</string>
     <string name="settings_title_pixel_tab_icons">Ícones dos separadores</string>
     <string name="settings_title_pixel_labels">Etiquetas</string>
+    <string name="menu_option_widescreen">Ecrã panorâmico</string>
 </resources>

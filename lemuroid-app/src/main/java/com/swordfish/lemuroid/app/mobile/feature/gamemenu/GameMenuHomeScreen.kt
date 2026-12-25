@@ -480,6 +480,7 @@ private val MENU_CORE_OPTIONS =
         com.swordfish.lemuroid.lib.library.GameSystem.LP_GRAPHICS_KEY to R.string.menu_option_graphics,
         com.swordfish.lemuroid.lib.library.GameSystem.LP_DRIVER_KEY to R.string.menu_option_gpu_driver,
         com.swordfish.lemuroid.lib.library.GameSystem.LP_VULKAN_KEY to R.string.menu_option_vulkan,
+        com.swordfish.lemuroid.lib.library.GameSystem.LP_WIDESCREEN_KEY to R.string.menu_option_widescreen,
         com.swordfish.lemuroid.lib.core.CorePresets.KEY to R.string.menu_option_preset,
         "dolphin_efb_scale" to R.string.menu_option_resolution,
     )
@@ -494,6 +495,7 @@ private val MENU_OPTION_GROUPS =
         com.swordfish.lemuroid.lib.library.GameSystem.LP_GRAPHICS_KEY to MenuGroup.PERFORMANCE,
         com.swordfish.lemuroid.lib.library.GameSystem.LP_DRIVER_KEY to MenuGroup.PERFORMANCE,
         com.swordfish.lemuroid.lib.library.GameSystem.LP_VULKAN_KEY to MenuGroup.PERFORMANCE,
+        com.swordfish.lemuroid.lib.library.GameSystem.LP_WIDESCREEN_KEY to MenuGroup.PICTURE,
         com.swordfish.lemuroid.lib.core.CorePresets.KEY to MenuGroup.PERFORMANCE,
         "snes9x_overclock_cycles" to MenuGroup.PERFORMANCE,
         "bsnes_cpu_overclock" to MenuGroup.PERFORMANCE,
