@@ -390,7 +390,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     // Play time for the Activity tab: counted only while the game is on screen.
-    private val playTimeTracker by lazy { PlayTimeTracker(applicationContext, game.id, game.systemId) }
+    private val playTimeTracker by lazy { PlayTimeTracker(applicationContext, game.id, game.systemId, game.fileName) }
 
     override fun onResume() {
         super.onResume()

@@ -1231,7 +1231,7 @@ private fun PixelGamePreview(
         LaunchedEffect(game.id, game.lastPlayedAt) {
             total =
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    com.swordfish.lemuroid.app.shared.activity.PlayActivityLog.totalFor(context, game.id)
+                    com.swordfish.lemuroid.app.shared.activity.PlayActivityLog.totalFor(context, game)
                 }
         }
         val played =

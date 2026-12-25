@@ -12,7 +12,12 @@ import java.io.File
  * it's paused, the menu opens or the game is left); the library reads them back. Nothing leaves
  * the device.
  *
- * Line format: sessionId,gameId,systemId,endTimeMillis,durationMillis
+ * Line format: sessionId,gameId,systemId,endTimeMillis,durationMillis,fileName
+ *
+ * The file name was added on 2026-12-25: game ids are only row numbers in the library, and they
+ * are handed out again when the library is rebuilt, so Prince of Persia (PS2) showed a Pokémon
+ * game's 6 hours. Lines from before have no file name: they only count for the game that has
+ * that id now if it's on the same system ([matches]).
  */
 object PlayActivityLog {
     private const val FILE_NAME = "play_activity.csv"
@@ -24,7 +29,12 @@ object PlayActivityLog {
         val systemId: String,
         val endTime: Long,
         val duration: Long,
-    )
+        val fileName: String? = null,
+    ) {
+        /** Whether this line was recorded for [game] (see the note on the line format). */
+        fun matches(game: com.swordfish.lemuroid.lib.library.db.entity.Game): Boolean =
+            systemId == game.systemId && if (fileName != null) fileName == game.fileName else gameId == game.id
+    }
 
     /**
      * Lemuroid/settings/play_activity.csv when the app can write there (kept after uninstalling),
@@ -55,11 +65,12 @@ object PlayActivityLog {
         systemId: String,
         endTime: Long,
         duration: Long,
+        fileName: String,
     ) {
         if (duration < MIN_DURATION_MS) return
         runCatching {
             synchronized(this) {
-                file(context).appendText("$sessionId,$gameId,$systemId,$endTime,$duration\n")
+                file(context).appendText("$sessionId,$gameId,$systemId,$endTime,$duration,${fileName.replace('\n', ' ')}\n")
             }
         }.onFailure { Timber.e(it, "Cannot record play time") }
     }
@@ -67,22 +78,24 @@ object PlayActivityLog {
     /** Total time played for one game, from every session in the log (0 when none). */
     fun totalFor(
         context: Context,
-        gameId: Int,
-    ): Long = runCatching { readAll(context).filter { it.gameId == gameId }.sumOf { it.duration } }.getOrDefault(0L)
+        game: com.swordfish.lemuroid.lib.library.db.entity.Game,
+    ): Long = runCatching { readAll(context).filter { it.matches(game) }.sumOf { it.duration } }.getOrDefault(0L)
 
     fun readAll(context: Context): List<Entry> {
         val file = file(context)
         if (!file.exists()) return emptyList()
         return runCatching {
             file.readLines().mapNotNull { line ->
-                val parts = line.split(',')
-                if (parts.size != 5) return@mapNotNull null
+                // The file name is last and may hold commas itself.
+                val parts = line.split(',', limit = 6)
+                if (parts.size < 5) return@mapNotNull null
                 Entry(
                     sessionId = parts[0].toLongOrNull() ?: return@mapNotNull null,
                     gameId = parts[1].toIntOrNull() ?: return@mapNotNull null,
                     systemId = parts[2],
                     endTime = parts[3].toLongOrNull() ?: return@mapNotNull null,
                     duration = parts[4].toLongOrNull() ?: return@mapNotNull null,
+                    fileName = parts.getOrNull(5)?.takeIf { it.isNotEmpty() },
                 )
             }
         }.getOrElse {
@@ -97,6 +110,7 @@ class PlayTimeTracker(
     private val context: Context,
     private val gameId: Int,
     private val systemId: String,
+    private val fileName: String,
 ) {
     private val sessionId = System.currentTimeMillis()
     private var resumedAt: Long? = null
@@ -109,6 +123,6 @@ class PlayTimeTracker(
         val start = resumedAt ?: return
         resumedAt = null
         val now = System.currentTimeMillis()
-        PlayActivityLog.append(context, sessionId, gameId, systemId, now, now - start)
+        PlayActivityLog.append(context, sessionId, gameId, systemId, now, now - start, fileName)
     }
 }

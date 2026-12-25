@@ -74,7 +74,7 @@ class ActivityViewModel(
     }
 
     private suspend fun computeState(): State {
-        val entries = PlayActivityLog.readAll(appContext)
+        val entries = resolveGames(PlayActivityLog.readAll(appContext))
         val periods = ActivityPeriod.values().associateWith { period(entries, it) }
         return State(
             loaded = true,
@@ -82,6 +82,25 @@ class ActivityViewModel(
             periods = periods,
             trophies = trophies(entries),
         )
+    }
+
+    /**
+     * Each line given the id its game has in the library now (by file name and system), or -1 when
+     * it can't be told: it still counts in the totals and the systems, but for no game.
+     */
+    private suspend fun resolveGames(entries: List<PlayActivityLog.Entry>): List<PlayActivityLog.Entry> {
+        val games = retrogradeDb.gameDao().selectAll()
+        val byFile = games.associateBy { it.systemId to it.fileName }
+        val byId = games.associateBy { it.id }
+        return entries.map { entry ->
+            val id =
+                if (entry.fileName != null) {
+                    byFile[entry.systemId to entry.fileName]?.id
+                } else {
+                    byId[entry.gameId]?.takeIf { it.systemId == entry.systemId }?.id
+                }
+            entry.copy(gameId = id ?: -1)
+        }
     }
 
     private suspend fun period(
@@ -134,7 +153,7 @@ class ActivityViewModel(
             }
         return PeriodData(
             total = inPeriod.sumOf { it.duration },
-            games = inPeriod.map { it.gameId }.distinct().size,
+            games = inPeriod.map { if (it.gameId >= 0) it.gameId.toString() else "${it.systemId}:${it.sessionId}" }.distinct().size,
             bars = bars.toList(),
             labels = labels,
             currentBar = starts.indexOfLast { it <= now },
@@ -144,7 +163,7 @@ class ActivityViewModel(
     }
 
     private fun trophies(entries: List<PlayActivityLog.Entry>): Map<Int, Trophy> =
-        entries.groupBy { it.gameId }
+        entries.filter { it.gameId >= 0 }.groupBy { it.gameId }
             .map { (id, list) -> id to list.sumOf { it.duration } }
             .sortedByDescending { it.second }
             .take(TROPHY_TOP)
@@ -159,7 +178,7 @@ class ActivityViewModel(
         entries: List<PlayActivityLog.Entry>,
         count: Int,
     ): List<GameStat> {
-        val byGame = entries.groupBy { it.gameId }.filterValues { countSessions(it) > 0 }
+        val byGame = entries.filter { it.gameId >= 0 }.groupBy { it.gameId }.filterValues { countSessions(it) > 0 }
         val topIds =
             byGame.entries
                 .sortedByDescending { (_, list) -> list.sumOf { it.duration } }
