@@ -95,6 +95,14 @@ object HiccupLog {
 
     private val events = ArrayDeque<Pair<Long, String>>()
 
+    // Sound silenced (muted or fast forward): Android then reports a steady ~38 "gaps" a second,
+    // which aren't hiccups (ICO, owner's log 2026-12-25), so sound isn't counted meanwhile.
+    @Volatile private var soundOn = true
+
+    // Game on screen: screen refresh changes are only noted then (in the background Android
+    // switches 60/90/120 Hz all the time).
+    @Volatile private var visible = false
+
     fun start(
         context: Context,
         label: String,
@@ -120,6 +128,7 @@ object HiccupLog {
             lastAudio = runCatching { audio?.invoke() }.getOrNull()?.takeIf { it.size >= 3 } ?: IntArray(3)
             audioMinute = IntArray(3)
             lastGc = gcCount()
+            visible = true
             summaryAt = SystemClock.uptimeMillis()
             lastFlush = summaryAt
             line("---- ${stamp()} start: $label")
@@ -172,8 +181,19 @@ object HiccupLog {
         if (!quiet) writer.execute { line("${stamp()} $event") }
     }
 
+    /** Sound on or silenced, noted when it changes. */
+    fun soundPlaying(
+        playing: Boolean,
+        why: String,
+    ) {
+        if (playing == soundOn) return
+        soundOn = playing
+        note(if (playing) "sound on" else "sound off ($why)")
+    }
+
     /** Game paused (menu, Home, screen off): saved to the file now, in case it doesn't come back. */
     fun paused(why: String) {
+        visible = false
         note(why)
         writer.execute { flush() }
     }
@@ -184,6 +204,7 @@ object HiccupLog {
      */
     fun resumed(why: String) {
         skipNextFrame = true
+        visible = true
         note(why)
     }
 
@@ -262,7 +283,7 @@ object HiccupLog {
         line(
             "${stamp()} minute: $count frames in ${"%.0f".format(Locale.US, seconds)} s played (${"%.1f".format(Locale.US, count / seconds)} fps), " +
                 "slow ${s25 - last25} / ${s34 - last34} / ${s50 - last50} (25-34 / 34-50 / 50+ ms), worst gap ${worst}ms" +
-                " | audio gaps ${audioMinute[0]}, cut ${audioMinute[1]}, late ${audioMinute[2]}" +
+                (if (soundOn) " | audio gaps ${audioMinute[0]}, cut ${audioMinute[1]}, late ${audioMinute[2]}" else " | sound off") +
                 (appContext?.let { heatAndBattery(it) } ?: ""),
         )
         lastFrames = f
@@ -280,6 +301,7 @@ object HiccupLog {
         if (stats.size < 3) return
         val delta = IntArray(3) { (stats[it] - lastAudio[it]).coerceAtLeast(0) }
         lastAudio = stats
+        if (!soundOn) return
         for (i in 0 until 3) audioMinute[i] += delta[i]
         if (delta.all { it == 0 }) return
         val recent = recentEvents(now, EVENT_WINDOW_MILLIS * 2)
@@ -353,7 +375,7 @@ object HiccupLog {
                             val hz = displays.getDisplay(displayId)?.mode?.refreshRate ?: return
                             if (displayId != 0 || kotlin.math.abs(hz - lastHz) < 1f) return
                             lastHz = hz
-                            note("screen refresh ${"%.0f".format(Locale.US, hz)} Hz")
+                            if (visible) note("screen refresh ${"%.0f".format(Locale.US, hz)} Hz")
                         }
 
                         override fun onDisplayAdded(displayId: Int) = Unit

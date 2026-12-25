@@ -414,7 +414,9 @@ class BaseGameScreenViewModel(
      */
     private fun applyAudio() {
         val gameView = retroGameView.retroGameView ?: return
-        gameView.audioEnabled = audioEnabledState.value && fastForwardSpeedState.value <= 1
+        val playing = audioEnabledState.value && fastForwardSpeedState.value <= 1
+        HiccupLog.soundPlaying(playing, if (!audioEnabledState.value) "muted" else "fast forward")
+        gameView.audioEnabled = playing
     }
 
     fun toggleMute() {
