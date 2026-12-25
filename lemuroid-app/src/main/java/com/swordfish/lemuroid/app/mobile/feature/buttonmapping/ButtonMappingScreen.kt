@@ -1017,6 +1017,28 @@ object ControllerSpecs {
                 listOf("psp"),
                 psSymbols.map { (label, key, icon) -> ButtonSpec(label, key, Kind.ROUND, icon = icon) } + listOf(pill("L", L1), pill("R", R1)) + startSelect(),
             ),
+            // PS2 and GameCube (owner, 2026-12-25). PS2: the PS1 pad with L3/R3 always there.
+            ControllerSpec(
+                "PlayStation 2",
+                listOf("ps2"),
+                psSymbols.map { (label, key, icon) ->
+                    val color =
+                        when (label) {
+                            "△" -> 0xFF2FB57A
+                            "○" -> RED
+                            "✕" -> 0xFF4C7BE0
+                            else -> 0xFFD66FA8
+                        }
+                    ButtonSpec(label, key, Kind.ROUND, icon = icon, color = color)
+                } + listOf(pill("L1", L1), pill("R1", R1), pill("L2", L2), pill("R2", R2), pill("L3", L3), pill("R3", R3)) + startSelect(),
+            ),
+            // GameCube, as Dolphin's libretro core reads the RetroPad: Z on R, L/R triggers on L2/R2.
+            ControllerSpec(
+                "GameCube",
+                listOf("gc"),
+                listOf(round("A", A, GREEN), round("B", B, RED), round("X", X), round("Y", Y), pill("Z", R1), pill("L", L2), pill("R", R2)) +
+                    startSelect(select = null),
+            ),
             ControllerSpec("DS", listOf("nds"), listOf(round("A", A), round("B", B), round("X", X), round("Y", Y), pill("L", L1), pill("R", R1)) + startSelect()),
             ControllerSpec("3DS", listOf("3ds"), listOf(round("A", A), round("B", B), round("X", X), round("Y", Y), pill("L", L1), pill("R", R1)) + startSelect()),
             ControllerSpec("Master System", listOf("sms"), listOf(round("1", B), round("2", A), pill("Pause", START))),
