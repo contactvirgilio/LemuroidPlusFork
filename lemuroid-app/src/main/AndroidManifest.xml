@@ -192,7 +192,7 @@
             android:process=":game"
             android:autoRemoveFromRecents="true"
             android:taskAffinity="${applicationId}.game"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="fullUser"
             android:theme="@style/LemuroidMaterialTheme.Game" />
 
         <service
@@ -208,7 +208,7 @@
         <activity
             android:name="com.swordfish.lemuroid.app.mobile.feature.gamemenu.GameMenuActivity"
             android:process=":game"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="fullUser"
             android:theme="@style/LemuroidMaterialTheme.Menu" />
 
         <activity
