@@ -248,14 +248,7 @@ fun MenuTileLabel(
         // Pixel: the icon in the tile's colour (the label stays white).
         val pixelIcon = LocalPixelTileAccent.current
         icon(if (MenuColors.pixel && !focused && !active && pixelIcon != null) pixelIcon else tint)
-        Text(
-            text = label,
-            color = tint,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-        )
+        FitText(text = label, color = tint, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         if (sublabel != null) {
             Text(
                 text = sublabel,
@@ -265,6 +258,45 @@ fun MenuTileLabel(
                 maxLines = 1,
             )
         }
+    }
+}
+
+/**
+ * One line that shrinks (down to 10 sp) instead of being cut at the tile's edge: the Pixel font
+ * is wide, and "TAKE SCREENSHOT", "COLOR CORRECTION" or longer Portuguese and Spanish names didn't
+ * fit a phone's two-column tiles (check code, 2026-12-26).
+ */
+@Composable
+private fun FitText(
+    text: String,
+    color: Color,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    fontWeight: FontWeight,
+) {
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val base = androidx.compose.material3.LocalTextStyle.current.copy(fontWeight = fontWeight)
+        val width = constraints.maxWidth
+        val size =
+            androidx.compose.runtime.remember(text, width, base) {
+                var sp = fontSize.value
+                while (sp > 10f &&
+                    measurer.measure(text, base.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > width
+                ) {
+                    sp -= 0.5f
+                }
+                sp.sp
+            }
+        Text(
+            text = text,
+            color = color,
+            fontSize = size,
+            fontWeight = fontWeight,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.Center),
+        )
     }
 }
 
