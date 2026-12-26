@@ -471,4 +471,6 @@
     <string name="settings_title_pixel_tab_icons">Ícones dos separadores</string>
     <string name="settings_title_pixel_labels">Etiquetas</string>
     <string name="menu_option_widescreen">Ecrã panorâmico</string>
+    <string name="settings_title_hiccup_log">Registo de desempenho</string>
+    <string name="settings_description_hiccup_log">Escreve Lemuroid/Logs/hiccups.txt enquanto joga, para encontrar travões e problemas de som. Normalmente deixe desligado.</string>
 </resources>

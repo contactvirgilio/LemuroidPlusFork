@@ -81,9 +81,19 @@ object PlayActivityLog {
         game: com.swordfish.lemuroid.lib.library.db.entity.Game,
     ): Long = runCatching { readAll(context).filter { it.matches(game) }.sumOf { it.duration } }.getOrDefault(0L)
 
+    // The file read once and kept until it changes (owner, 2026-12-26: Pixel read the whole history
+    // each time the cursor moved to another game).
+    @Volatile private var cached: Pair<String, List<Entry>>? = null
+
     fun readAll(context: Context): List<Entry> {
         val file = file(context)
         if (!file.exists()) return emptyList()
+        val stamp = "${file.length()}:${file.lastModified()}"
+        cached?.takeIf { it.first == stamp }?.let { return it.second }
+        return parse(file).also { cached = stamp to it }
+    }
+
+    private fun parse(file: java.io.File): List<Entry> {
         return runCatching {
             file.readLines().mapNotNull { line ->
                 // The file name is last and may hold commas itself.

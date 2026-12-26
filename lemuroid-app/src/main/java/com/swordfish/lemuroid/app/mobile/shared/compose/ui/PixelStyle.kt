@@ -389,7 +389,24 @@ private val PIXEL_GREY: Color get() = if (PixelLightSetting.enabled) Color(0xFF8
  * have no label, so their colour goes on the jewel case's spine. Games without a colour stay grey.
  */
 internal object PixelCarts {
-    private val cache = HashMap<String, Bitmap>()
+    // Kept by size, oldest dropped first (owner, 2026-12-26: they were never freed).
+    private val cache = PixelBitmapCache(8)
+
+    /** Already made, no work: lets the screen show it at once and make the rest in the background. */
+    fun peek(
+        res: Int,
+        label: Int?,
+        disc: Boolean,
+        style: CartridgeStyle?,
+        width: Int,
+        arcade: Int = ArcadeAreas.NONE,
+    ): Bitmap? = cache.get(key(res, label, disc, style, width, arcade))
+
+    fun peekMask(
+        res: Int,
+        label: Int?,
+        disc: Boolean,
+    ): Bitmap? = masks.get("$res/$label/$disc")
 
     /** Sparkly: where the twinkling stars may go (label or disc spine pixels), per picture. */
     val stars = HashMap<String, IntArray>()
@@ -414,8 +431,9 @@ internal object PixelCarts {
     ): Bitmap? {
         val light = PixelLightSetting.enabled
         val key = key(res, label, disc, style, width, arcade)
-        return synchronized(cache) {
-            cache[key] ?: runCatching { pixelize(context, res, label, disc, style, width, light, key, arcade) }.getOrNull()?.also { cache[key] = it }
+        cache.get(key)?.let { return it }
+        return synchronized(this) {
+            cache.get(key) ?: runCatching { pixelize(context, res, label, disc, style, width, light, key, arcade) }.getOrNull()?.also { cache.put(key, it) }
         }
     }
 
@@ -557,7 +575,8 @@ internal object PixelCarts {
         edge.forEach { pixels[it] = soft }
     }
 
-    private val masks = HashMap<String, Bitmap>()
+    // Full-size masks, one per picture: kept by size.
+    private val masks = PixelBitmapCache(16)
 
     /** Regular labels: an alpha mask, the size of the picture, that lets only the label or disc spine through. */
     fun regularMask(
@@ -566,8 +585,8 @@ internal object PixelCarts {
         label: Int?,
         disc: Boolean,
     ): Bitmap? =
-        synchronized(masks) {
-            masks["$res/$label/$disc"] ?: runCatching {
+        masks.get("$res/$label/$disc") ?: synchronized(masks) {
+            masks.get("$res/$label/$disc") ?: runCatching {
                 val source = BitmapFactory.decodeResource(context.resources, res)
                 val w = source.width
                 val h = source.height
@@ -583,7 +602,7 @@ internal object PixelCarts {
                     }
                 }
                 Bitmap.createBitmap(alpha, w, h, Bitmap.Config.ARGB_8888)
-            }.getOrNull()?.also { masks["$res/$label/$disc"] = it }
+            }.getOrNull()?.also { masks.put("$res/$label/$disc", it) }
         }
 
     /** Where the colour goes: the label's own shape, or a disc case's spine (left band). */
@@ -649,7 +668,7 @@ fun PixelGameMedia(
         Box(modifier = modifier) {
             GameMediaImage(modifier = Modifier.matchParentSize(), game = game, style = shown)
             if (light) {
-                val edge = remember(res) { SoftEdges.get(context, res)?.asImageBitmap() }
+                val edge = rememberPainted(res, peek = { SoftEdges.peek(res)?.asImageBitmap() }) { SoftEdges.get(context, res)!!.asImageBitmap() }
                 if (edge != null) {
                     Image(
                         bitmap = edge,
@@ -667,8 +686,14 @@ fun PixelGameMedia(
     if (regularLabels && shown != null && arcade == ArcadeAreas.NONE && (label != null || disc)) {
         // Regular labels (owner, 2026-12-22): the pixel case in grey, with the normal coloured
         // picture shown only through the label (or the disc case's spine).
-        val plain = remember(res, width, light) { PixelCarts.get(context, res, label, disc, null, width)?.asImageBitmap() } ?: return
-        val mask = remember(res, label, disc) { PixelCarts.regularMask(context, res, label, disc)?.asImageBitmap() } ?: return
+        val plain =
+            rememberPainted(res, width, light, peek = { PixelCarts.peek(res, label, disc, null, width)?.asImageBitmap() }) {
+                PixelCarts.get(context, res, label, disc, null, width)!!.asImageBitmap()
+            } ?: return
+        val mask =
+            rememberPainted(res, label, disc, peek = { PixelCarts.peekMask(res, label, disc)?.asImageBitmap() }) {
+                PixelCarts.regularMask(context, res, label, disc)!!.asImageBitmap()
+            } ?: return
         Box(modifier = modifier) {
             Canvas(modifier = Modifier.matchParentSize()) {
                 val scale = minOf(size.width / plain.width, size.height / plain.height)
@@ -704,7 +729,10 @@ fun PixelGameMedia(
         }
         return
     }
-    val bitmap = remember(res, shown, width, light) { PixelCarts.get(context, res, label, disc, shown, width, arcade)?.asImageBitmap() } ?: return
+    val bitmap =
+        rememberPainted(res, shown, width, light, peek = { PixelCarts.peek(res, label, disc, shown, width, arcade)?.asImageBitmap() }) {
+            PixelCarts.get(context, res, label, disc, shown, width, arcade)!!.asImageBitmap()
+        } ?: return
     val stars =
         if (animate && shown?.finish == CartridgeFinish.SPARKLY) {
             remember(bitmap) { PixelCarts.stars[PixelCarts.key(res, label, disc, shown, width, arcade)] }
@@ -765,14 +793,16 @@ fun PixelGameMedia(
  * picture's dark outer rim (about 1% of its width) to a soft grey. The inside is untouched.
  */
 private object SoftEdges {
-    private val cache = HashMap<Int, Bitmap>()
+    private val cache = PixelBitmapCache(16)
+
+    fun peek(res: Int): Bitmap? = cache.get(res.toString())
 
     fun get(
         context: Context,
         res: Int,
     ): Bitmap? =
-        synchronized(cache) {
-            cache[res] ?: runCatching { build(context, res) }.getOrNull()?.also { cache[res] = it }
+        cache.get(res.toString()) ?: synchronized(this) {
+            cache.get(res.toString()) ?: runCatching { build(context, res) }.getOrNull()?.also { cache.put(res.toString(), it) }
         }
 
     private fun build(
@@ -1157,6 +1187,7 @@ fun PixelGameEntries(
         modifier = modifier,
         list = { listModifier ->
             KeepChosenVisible(state, selected)
+            val selectedState = androidx.compose.runtime.rememberUpdatedState(selected)
             androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides rememberPixelCursorHere(listHasFocus)) {
             LazyColumn(
                 modifier =
@@ -1169,6 +1200,8 @@ fun PixelGameEntries(
                 contentPadding = PaddingValues(vertical = 6.dp),
             ) {
                 items(count) { index ->
+                    // Only the rows that gain or lose the cursor redraw when it moves (2026-12-26).
+                    val isSelected by remember(index) { androidx.compose.runtime.derivedStateOf { selectedState.value == index } }
                     when (val entry = entryAt(index)) {
                         null -> Box(modifier = Modifier.height(46.dp))
                         is PixelEntry.Title -> PixelSectionTitle(entry.text)
@@ -1176,13 +1209,13 @@ fun PixelGameEntries(
                             val game = entry.game
                             PixelRow(
                                 text = game.displayName(),
-                                selected = index == selected,
+                                selected = isSelected,
                                 onFocused = {
                                     chosen = index
                                     chosenId = game.id
                                 },
                                 onClick = {
-                                    if (index == selected) {
+                                    if (index == selectedState.value) {
                                         onGameClick(game)
                                     } else {
                                         chosen = index
@@ -1191,7 +1224,7 @@ fun PixelGameEntries(
                                 },
                                 onLongClick = { onGameLongClick(game) },
                                 onFavorite = onGameFavoriteToggle?.let { toggle -> { toggle(game, !game.isFavorite) } },
-                                focusRequester = if (index == selected) requester else null,
+                                focusRequester = if (isSelected) requester else null,
                                 // Soft red hearts, a shade deeper on the white chosen row (owner, 2026-12-22, option B).
                                 trailing = { color ->
                                     if (game.isFavorite) PixelHeart(if (color == PIXEL_BLACK) Color(0xFFD65450) else Color(0xFFEC8078))
@@ -2239,4 +2272,13 @@ fun PixelLoading(
             Box(modifier = Modifier.size(square).background(if (step.toInt() == i) Color(0xFFF5F5F0) else Color(0xFF7A7A76)))
         }
     }
+}
+
+/** Bitmaps kept up to [mb] MB (or an eighth of the app's memory), oldest dropped first. */
+internal class PixelBitmapCache(mb: Int) :
+    android.util.LruCache<String, Bitmap>(minOf(Runtime.getRuntime().maxMemory() / 8, mb * 1024L * 1024L).toInt()) {
+    override fun sizeOf(
+        key: String,
+        value: Bitmap,
+    ): Int = value.byteCount
 }

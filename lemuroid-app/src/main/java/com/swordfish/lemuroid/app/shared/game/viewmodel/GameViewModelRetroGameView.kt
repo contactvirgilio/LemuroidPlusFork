@@ -197,30 +197,33 @@ class GameViewModelRetroGameView(
 
         lifecycle.lifecycle.addObserver(result)
 
-        // Hiccup log (owner, 2026-12-23): Lemuroid/Logs/hiccups.txt.
-        com.swordfish.lemuroid.app.shared.game.HiccupLog.start(
-            appContext,
-            "${currentState.gameData.game.title} [${system.id.dbname}] core ${currentState.gameData.coreLibrary}",
-            result::audioStats,
-        )
-        result.frameTimingListener = com.swordfish.lemuroid.app.shared.game.HiccupLog::onFrame
-        // Screen surface events: a flicker right after the menu or Home usually shows up here.
-        result.holder.addCallback(
-            object : android.view.SurfaceHolder.Callback {
-                override fun surfaceCreated(holder: android.view.SurfaceHolder) =
-                    com.swordfish.lemuroid.app.shared.game.HiccupLog.note("screen surface created")
+        // Hiccup log (owner, 2026-12-23): Lemuroid/Logs/hiccups.txt, only when switched on in
+        // Settings > Advanced (2026-12-26), so normal play does no logging at all.
+        if (com.swordfish.lemuroid.app.shared.game.HiccupLog.enabled(appContext)) {
+            com.swordfish.lemuroid.app.shared.game.HiccupLog.start(
+                appContext,
+                "${currentState.gameData.game.title} [${system.id.dbname}] core ${currentState.gameData.coreLibrary}",
+                result::audioStats,
+            )
+            result.frameTimingListener = com.swordfish.lemuroid.app.shared.game.HiccupLog::onFrame
+            // Screen surface events: a flicker right after the menu or Home usually shows up here.
+            result.holder.addCallback(
+                object : android.view.SurfaceHolder.Callback {
+                    override fun surfaceCreated(holder: android.view.SurfaceHolder) =
+                        com.swordfish.lemuroid.app.shared.game.HiccupLog.note("screen surface created")
 
-                override fun surfaceChanged(
-                    holder: android.view.SurfaceHolder,
-                    format: Int,
-                    width: Int,
-                    height: Int,
-                ) = com.swordfish.lemuroid.app.shared.game.HiccupLog.note("screen surface changed ${width}x$height")
+                    override fun surfaceChanged(
+                        holder: android.view.SurfaceHolder,
+                        format: Int,
+                        width: Int,
+                        height: Int,
+                    ) = com.swordfish.lemuroid.app.shared.game.HiccupLog.note("screen surface changed ${width}x$height")
 
-                override fun surfaceDestroyed(holder: android.view.SurfaceHolder) =
-                    com.swordfish.lemuroid.app.shared.game.HiccupLog.paused("screen surface destroyed")
-            },
-        )
+                    override fun surfaceDestroyed(holder: android.view.SurfaceHolder) =
+                        com.swordfish.lemuroid.app.shared.game.HiccupLog.paused("screen surface destroyed")
+                },
+            )
+        }
 
         if (BuildConfig.DEBUG) {
             runCatching {

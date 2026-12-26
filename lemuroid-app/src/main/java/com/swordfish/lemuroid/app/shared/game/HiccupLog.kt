@@ -39,6 +39,14 @@ import java.util.concurrent.TimeUnit
  * The file keeps the last ~200 KB.
  */
 object HiccupLog {
+    /** Settings > Advanced switch, off by default (owner, 2026-12-26): turned on to catch a problem. */
+    const val KEY = "pref_key_hiccup_log"
+
+    fun enabled(context: Context): Boolean =
+        runCatching {
+            com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper.getSharedPreferences(context.applicationContext).getBoolean(KEY, false)
+        }.getOrDefault(false)
+
     // 25: also catches a single dropped frame (33 ms at 60 Hz).
     private const val SLOW_FRAME_MILLIS = 25L
     private const val SUMMARY_MILLIS = 60_000L

@@ -525,4 +525,6 @@
     <string name="settings_title_pixel_tab_icons">Tab icons</string>
     <string name="settings_title_pixel_labels">Labels</string>
     <string name="menu_option_widescreen">Widescreen</string>
+    <string name="settings_title_hiccup_log">Performance log</string>
+    <string name="settings_description_hiccup_log">Writes Lemuroid/Logs/hiccups.txt while you play, to find stutters and sound problems. Leave off normally.</string>
 </resources>

@@ -203,7 +203,10 @@ fun GameMediaImage(
     // when none is picked, a test), the JAMMA board tinted.
     if (media.arcade != ArcadeAreas.NONE) {
         val context = LocalContext.current
-        val image = remember(media.res, style) { CartridgeRecolor.arcade(context, media.res, media.arcade, style) }
+        val image =
+            rememberPainted(media.res, style, peek = { CartridgeRecolor.peekArcade(media.res, media.arcade, style) }) {
+                CartridgeRecolor.arcade(context, media.res, media.arcade, style)
+            } ?: return PlainMedia(modifier, media.res, game)
         Image(bitmap = image, contentDescription = game.displayName(), modifier = modifier, contentScale = ContentScale.Fit)
         return
     }
@@ -212,7 +215,10 @@ fun GameMediaImage(
         val look = discLookFor(game)
         if (look != DiscLook.SILVER || style != null) {
             val context = LocalContext.current
-            val image = remember(media.res, look, style) { CartridgeRecolor.disc(context, media.res, look, style) }
+            val image =
+                rememberPainted(media.res, look, style, peek = { CartridgeRecolor.peekDisc(media.res, look, style) }) {
+                    CartridgeRecolor.disc(context, media.res, look, style)
+                } ?: return PlainMedia(modifier, media.res, game)
             if (style?.finish == CartridgeFinish.SPARKLY) {
                 // The sparkly sweep crosses the spine card too, like a cart label (owner, 2026-12-22).
                 DiscSpineSweep(modifier, image, media.res, game.displayName())
@@ -237,7 +243,10 @@ fun GameMediaImage(
     // A finish this media can't take (discs: colour only; carts: plain or sparkly) is drawn plain (owner, 2026-12-03).
     val shown = if (style.finish in media.finishes) style else style.copy(finish = media.finishes.first())
     // Owner, 2026-12-22 (final): only the label takes the colour (media without a label: whole shell).
-    val painted = remember(media.res, shown) { CartridgeRecolor.shell(context, media.res, media.label, shown, media.disc) }
+    val painted =
+        rememberPainted(media.res, shown, peek = { CartridgeRecolor.peekShell(media.res, media.label, shown, media.disc) }) {
+            CartridgeRecolor.shell(context, media.res, media.label, shown, media.disc)
+        } ?: return PlainMedia(modifier, media.res, game)
     val finish = shown.finish
     val color = CartridgePalette.colors[shown.color]
     // Moving finishes: one looping phase 0..1, its length set by the finish.
@@ -443,4 +452,39 @@ private fun DiscSpineSweep(
         )
         drawIntoCanvas { it.restore() }
     }
+}
+
+/**
+ * A painted picture, painted off the main thread (owner, 2026-12-26: scrolling stuttered while
+ * each new colour was painted). One already painted shows at once; otherwise null until it's ready.
+ */
+@Composable
+internal fun <T : Any> rememberPainted(
+    vararg keys: Any?,
+    peek: () -> T?,
+    paint: () -> T,
+): T? {
+    val state = remember(*keys) { androidx.compose.runtime.mutableStateOf(peek()) }
+    if (state.value == null) {
+        androidx.compose.runtime.LaunchedEffect(*keys) {
+            state.value =
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { paint() }.getOrNull() }
+        }
+    }
+    return state.value
+}
+
+/** The picture as drawn, while its colour is being painted. */
+@Composable
+private fun PlainMedia(
+    modifier: Modifier,
+    res: Int,
+    game: Game,
+) {
+    Image(
+        painter = painterResource(res),
+        contentDescription = game.displayName(),
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+    )
 }

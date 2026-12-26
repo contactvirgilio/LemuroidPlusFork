@@ -52,6 +52,11 @@ object GpuDriver {
         return readLabel(fileName, zip).also { labels[cacheKey] = it }
     }
 
+    /** Reads every pack's name ahead, off the main thread, so the menu never opens a .zip. */
+    fun warmLabels(context: Context) {
+        packs(context).forEach { label(context, PACK_PREFIX + it.name) }
+    }
+
     // The menu asks for names on every redraw: each pack's meta.json is read once.
     private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
 

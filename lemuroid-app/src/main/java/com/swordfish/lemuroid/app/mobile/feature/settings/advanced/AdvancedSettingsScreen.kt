@@ -102,6 +102,11 @@ private fun GeneralSettings(
             title = { Text(text = stringResource(id = R.string.settings_title_direct_game_load)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_direct_game_load)) },
         )
+        LemuroidSettingsSwitch(
+            state = booleanPreferenceState(com.swordfish.lemuroid.app.shared.game.HiccupLog.KEY, false),
+            title = { Text(text = stringResource(id = R.string.settings_title_hiccup_log)) },
+            subtitle = { Text(text = stringResource(id = R.string.settings_description_hiccup_log)) },
+        )
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_reset_settings)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_reset_settings)) },

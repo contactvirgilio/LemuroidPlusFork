@@ -232,7 +232,51 @@ object ArcadeAreas {
  * Discs ([disc]) paint the ring between the hub and the edge of the disc instead.
  */
 object CartridgeRecolor {
-    private val cache = LruCache<String, PaintedMedia>(24)
+    // Painted pictures, kept by size (owner, 2026-12-26: 24 pictures wasn't a screenful of random
+    // colours, so scrolling kept repainting). About a sixth of the app's memory, at most 64 MB.
+    private val cache =
+        object : LruCache<String, PaintedMedia>(budget(6, 64)) {
+            override fun sizeOf(
+                key: String,
+                value: PaintedMedia,
+            ): Int = bytes(value.image) + if (value.mask === value.image) 0 else bytes(value.mask)
+        }
+
+    // The original pictures, decoded once instead of once per colour.
+    private val sources =
+        object : LruCache<Int, Bitmap>(budget(16, 24)) {
+            override fun sizeOf(
+                key: Int,
+                value: Bitmap,
+            ): Int = value.byteCount
+        }
+
+    private fun budget(
+        part: Int,
+        maxMb: Int,
+    ): Int = minOf(Runtime.getRuntime().maxMemory() / part, maxMb * 1024L * 1024L).toInt()
+
+    private fun bytes(image: ImageBitmap): Int = image.width * image.height * 4
+
+    /** Already painted (no work): lets the screen show it at once and paint the rest in the background. */
+    fun peekArcade(
+        @DrawableRes res: Int,
+        area: Int,
+        style: CartridgeStyle?,
+    ): ImageBitmap? = cache.get("arcade:$res:$area:${style?.encode()}")?.image
+
+    fun peekShell(
+        @DrawableRes res: Int,
+        @DrawableRes labelRes: Int?,
+        style: CartridgeStyle,
+        disc: Boolean = false,
+    ): PaintedMedia? = cache.get("shell:$res:${labelRes ?: 0}:${style.encode()}:$disc")
+
+    fun peekDisc(
+        @DrawableRes res: Int,
+        look: DiscLook,
+        case: CartridgeStyle?,
+    ): ImageBitmap? = cache.get("disc:$res:$look:${case?.encode()}")?.image
 
     /**
      * Arcade pictures (owner, 2026-12-22). CPS: the label stripes are filled with the colour like
@@ -577,12 +621,13 @@ object CartridgeRecolor {
         context: Context,
         res: Int,
     ): Bitmap {
+        sources.get(res)?.let { return it }
         val options =
             BitmapFactory.Options().apply {
                 inScaled = false
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
-        return BitmapFactory.decodeResource(context.resources, res, options)
+        return BitmapFactory.decodeResource(context.resources, res, options).also { sources.put(res, it) }
     }
 
     /** The disc ring in the jewel-case pictures (PS1, Sega CD), as fractions of the picture width. */

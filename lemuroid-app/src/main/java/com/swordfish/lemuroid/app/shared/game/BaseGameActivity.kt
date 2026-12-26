@@ -103,6 +103,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         com.swordfish.lemuroid.app.shared.CrashLog.currentGame = "${game.title} (${game.systemId}, ${game.fileName})"
         // The library can name this game, and ask it to close when another one is started.
         RunningGame.remember(applicationContext, game.displayName())
+        // Driver names for the menu, read now in the background instead of when the menu opens.
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { GpuDriver.warmLabels(applicationContext) } }
         closeReceiver =
             RunningGame.closeReceiver(this) {
                 if (!finishTriggered) baseGameScreenViewModel.requestFinishFromBackground()
