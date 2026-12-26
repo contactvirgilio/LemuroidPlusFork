@@ -251,6 +251,16 @@ fun LibraryLookPicker(
                         it / com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFontSetting.scales[pixelFont]
                     },
             )
+            // Wide screens: list beside the picture or stacked like the phone (owner, 2026-12-26).
+            val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+            if (configuration.screenWidthDp > configuration.screenHeightDp) {
+                PickerRow(
+                    title = stringResource(R.string.settings_title_pixel_layout),
+                    options = listOf(stringResource(R.string.pixel_layout_side), stringResource(R.string.pixel_layout_stacked)),
+                    selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStacked()) 1 else 0,
+                    onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStackedSetting.set(context, it == 1) },
+                )
+            }
             // Dark or light Pixel (owner, 2026-12-22).
             PickerRow(
                 title = stringResource(R.string.settings_title_colours),

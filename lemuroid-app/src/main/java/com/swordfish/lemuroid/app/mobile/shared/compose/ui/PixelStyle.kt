@@ -370,6 +370,47 @@ object PixelLightSetting {
     }
 }
 
+/**
+ * Pixel layout on screens wider than tall (RPC, Vert, RP5, phones sideways): list beside the
+ * picture, or stacked like the phone with a bigger picture on top (owner, 2026-12-26).
+ */
+object PixelStackedSetting {
+    const val KEY = "pref_key_pixel_stacked"
+
+    var enabled by mutableStateOf(false)
+        private set
+
+    private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    fun ensureWatching(context: Context) {
+        if (listener != null) return
+        val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        enabled = preferences.getBoolean(KEY, false)
+        val created =
+            SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == KEY) enabled = preferences.getBoolean(KEY, false)
+            }
+        listener = created
+        preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    fun set(
+        context: Context,
+        value: Boolean,
+    ) {
+        ensureWatching(context)
+        SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
+        enabled = value
+    }
+}
+
+@Composable
+fun rememberPixelStacked(): Boolean {
+    val context = LocalContext.current
+    remember { PixelStackedSetting.ensureWatching(context) }
+    return PixelStackedSetting.enabled
+}
+
 @Composable
 fun rememberPixelLight(): Boolean {
     val context = LocalContext.current
@@ -1069,9 +1110,18 @@ private fun PixelPane(
     list: @Composable (Modifier) -> Unit,
     preview: @Composable (Modifier) -> Unit,
 ) {
+    val stacked = rememberPixelStacked()
     BoxWithConstraints(modifier = modifier.fillMaxSize().background(PIXEL_BLACK)) {
         val tall = maxHeight
-        if (maxWidth > maxHeight) {
+        if (maxWidth > maxHeight && stacked) {
+            // Stacked on a wide screen: like the phone, with a bigger picture (40%, owner 2026-12-26).
+            Column(modifier = Modifier.fillMaxSize()) {
+                preview(Modifier.fillMaxWidth().height(tall * 0.4f).padding(horizontal = 12.dp, vertical = 6.dp))
+                androidx.compose.runtime.CompositionLocalProvider(LocalPixelCompact provides true) {
+                    list(Modifier.fillMaxWidth().weight(1f))
+                }
+            }
+        } else if (maxWidth > maxHeight) {
             Row(modifier = Modifier.fillMaxSize()) {
                 list(Modifier.weight(0.55f).fillMaxHeight())
                 preview(Modifier.weight(0.45f).fillMaxHeight().padding(16.dp))

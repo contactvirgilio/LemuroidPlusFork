@@ -527,4 +527,7 @@
     <string name="menu_option_widescreen">Widescreen</string>
     <string name="settings_title_hiccup_log">Performance log</string>
     <string name="settings_description_hiccup_log">Writes Lemuroid/Logs/hiccups.txt while you play, to find stutters and sound problems. Leave off normally.</string>
+    <string name="settings_title_pixel_layout">Layout</string>
+    <string name="pixel_layout_side">Side by side</string>
+    <string name="pixel_layout_stacked">Stacked</string>
 </resources>

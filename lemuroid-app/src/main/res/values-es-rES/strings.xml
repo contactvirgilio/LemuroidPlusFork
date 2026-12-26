@@ -473,4 +473,7 @@
     <string name="menu_option_widescreen">Pantalla panorámica</string>
     <string name="settings_title_hiccup_log">Registro de rendimiento</string>
     <string name="settings_description_hiccup_log">Escribe Lemuroid/Logs/hiccups.txt mientras juegas, para encontrar tirones y problemas de sonido. Normalmente déjalo desactivado.</string>
+    <string name="settings_title_pixel_layout">Disposición</string>
+    <string name="pixel_layout_side">En paralelo</string>
+    <string name="pixel_layout_stacked">Apilado</string>
 </resources>
