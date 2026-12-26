@@ -16,7 +16,10 @@ import java.util.zip.ZipInputStream
  *
  * - "Turnip": ARMSX2 Turnip, the Adreno 6xx/7xx/8xx Vulkan driver built by the ARMSX2 project
  *   (bmdhacks, github.com/bmdhacks/armsx2-turnip, Mesa, MIT). Ships in the app.
- * - "Custom": the newest driver .zip the player put in Lemuroid/drivers (adrenotools packs).
+ * - Each driver .zip in Lemuroid/drivers (adrenotools packs) is its own choice, "file:<name>.zip",
+ *   shown by the name in its meta.json (owner, 2026-12-26: scroll through the drivers in the menu).
+ *   A game whose driver file is gone uses the device driver.
+ * - "Custom": older choice, the newest .zip in that folder (still read for games set before).
  *
  * Android only loads driver code from the app's own storage, so the chosen pack is unpacked to
  * files/gpu_drivers/<name>/ and LibretroDroid is told where it is through app-side variables.
@@ -26,6 +29,63 @@ object GpuDriver {
     const val TURNIP = "Turnip"
     const val CUSTOM = "Custom"
     val VALUES = listOf(DEVICE, TURNIP, CUSTOM)
+    const val PACK_PREFIX = "file:"
+
+    /** The choices to cycle through in the game menu: device, Turnip, then each driver pack. */
+    fun values(context: Context): List<String> = listOf(DEVICE, TURNIP) + packs(context).map { PACK_PREFIX + it.name }
+
+    /** "Custom" (older builds) means the newest pack: shown as that pack. */
+    fun normalize(
+        context: Context,
+        value: String?,
+    ): String? = if (value == CUSTOM) packs(context).maxByOrNull { it.lastModified() }?.let { PACK_PREFIX + it.name } else value
+
+    /** Menu name of a pack choice: its meta.json name (and version), else the file name. */
+    fun label(
+        context: Context,
+        value: String,
+    ): String {
+        val fileName = value.removePrefix(PACK_PREFIX)
+        val zip = folder(context)?.let { File(it, fileName) }
+        val cacheKey = "$fileName:${zip?.length()}:${zip?.lastModified()}"
+        labels[cacheKey]?.let { return it }
+        return readLabel(fileName, zip).also { labels[cacheKey] = it }
+    }
+
+    // The menu asks for names on every redraw: each pack's meta.json is read once.
+    private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun readLabel(
+        fileName: String,
+        zip: File?,
+    ): String {
+        val meta =
+            zip?.takeIf { it.isFile }?.let { file ->
+                runCatching {
+                    java.util.zip.ZipFile(file).use { z ->
+                        val entry = z.entries().asSequence().firstOrNull { it.name.substringAfterLast('/') == "meta.json" } ?: return@use null
+                        JSONObject(z.getInputStream(entry).bufferedReader().readText())
+                    }
+                }.getOrNull()
+            }
+        val name = meta?.optString("name")?.takeIf { it.isNotBlank() }
+        val version = meta?.optString("driverVersion")?.takeIf { it.isNotBlank() }
+        return when {
+            name == null -> fileName.removeSuffix(".zip").removeSuffix(".ZIP")
+            version == null || name.contains(version) -> name
+            else -> "$name $version"
+        }
+    }
+
+    private fun folder(context: Context): File? =
+        if (DirectoriesManager.hasPublicStorageAccess(context)) {
+            File(DirectoriesManager.getPublicRootDirectory(), "drivers").apply { mkdirs() }
+        } else {
+            null
+        }
+
+    private fun packs(context: Context): List<File> =
+        folder(context)?.listFiles()?.filter { it.isFile && it.extension.equals("zip", true) }?.sortedBy { it.name.lowercase() }.orEmpty()
 
     private const val TURNIP_ASSET = "gpu-drivers/turnip.zip"
 
@@ -63,14 +123,17 @@ object GpuDriver {
                 val updated = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
                 unpack(File(root, "turnip"), "asset:$updated") { context.assets.open(TURNIP_ASSET) }
             }
-            CUSTOM -> {
-                if (!DirectoriesManager.hasPublicStorageAccess(context)) return null
-                val folder = File(DirectoriesManager.getPublicRootDirectory(), "drivers").apply { mkdirs() }
-                val zip = folder.listFiles()?.filter { it.isFile && it.extension.equals("zip", true) }
-                    ?.maxByOrNull { it.lastModified() } ?: return null
-                unpack(File(root, "custom"), "${zip.name}:${zip.length()}:${zip.lastModified()}") { zip.inputStream() }
+            else -> {
+                val zip =
+                    when {
+                        choice == CUSTOM -> packs(context).maxByOrNull { it.lastModified() }
+                        choice.startsWith(PACK_PREFIX) -> folder(context)?.let { File(it, choice.removePrefix(PACK_PREFIX)) }?.takeIf { it.isFile }
+                        else -> null
+                    } ?: return null
+                // One folder per pack, so switching between drivers doesn't unpack them again.
+                val dir = File(root, "pack-" + zip.name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                unpack(dir, "${zip.name}:${zip.length()}:${zip.lastModified()}") { zip.inputStream() }
             }
-            else -> null
         }
     }
 

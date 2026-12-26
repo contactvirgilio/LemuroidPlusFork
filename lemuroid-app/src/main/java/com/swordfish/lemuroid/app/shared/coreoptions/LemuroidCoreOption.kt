@@ -21,7 +21,10 @@ data class LemuroidCoreOption(
             return coreOption.optionValues.map { it.capitalize() }
         }
 
-        return getCorrectExposedSettings().map { context.getString(it.titleId) }
+        return getEntriesValues().map { value ->
+            exposedSetting.values.firstOrNull { it.key == value }?.let { context.getString(it.titleId) }
+                ?: com.swordfish.lemuroid.app.shared.game.GpuDriver.label(context, value)
+        }
     }
 
     fun getEntriesValues(): List<String> {
@@ -29,7 +32,9 @@ data class LemuroidCoreOption(
             return coreOption.optionValues.map { it }
         }
 
-        return getCorrectExposedSettings().map { it.key }
+        // GPU driver packs ("file:…") come from the drivers folder, not from the fixed list.
+        return getCorrectExposedSettings().map { it.key } +
+            coreOption.optionValues.filter { it.startsWith(com.swordfish.lemuroid.app.shared.game.GpuDriver.PACK_PREFIX) }
     }
 
     fun getCurrentValue(): String {

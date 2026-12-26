@@ -821,6 +821,8 @@ private fun ButtonChip(
                         maxLines = 1,
                         style =
                             androidx.compose.ui.text.TextStyle(
+                                // The theme's font: the Pixel font when Pixel is on (owner, 2026-12-26).
+                                fontFamily = androidx.compose.material3.LocalTextStyle.current.fontFamily,
                                 fontSize = fs,
                                 lineHeight = fs,
                                 fontWeight = FontWeight.Medium,
@@ -858,8 +860,10 @@ private fun ButtonChip(
 }
 
 /** Text that sits exactly in the middle of its box: no font padding, line height = font size. */
+@Composable
 private fun centredText(size: androidx.compose.ui.unit.TextUnit) =
     androidx.compose.ui.text.TextStyle(
+        fontFamily = androidx.compose.material3.LocalTextStyle.current.fontFamily,
         fontSize = size,
         lineHeight = size,
         fontWeight = FontWeight.Medium,

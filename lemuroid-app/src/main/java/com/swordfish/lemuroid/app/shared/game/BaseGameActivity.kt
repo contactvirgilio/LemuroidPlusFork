@@ -279,10 +279,14 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         // they are only passed to it once set, so they're added here whenever this system has them.
         val own =
             systemCoreConfig.exposedSettings.mapNotNull { setting ->
-                val (default, values) = LP_OPTIONS[setting.key] ?: return@mapNotNull null
+                val (default, fixedValues) = LP_OPTIONS[setting.key] ?: return@mapNotNull null
+                // GPU driver: Device, Turnip, then every pack in Lemuroid/drivers (owner, 2026-12-26).
+                val values = if (setting.key == GameSystem.LP_DRIVER_KEY) GpuDriver.values(this) else fixedValues
                 // Widescreen only on wide screens (RP5, phones sideways), not 4:3 or square ones.
                 if (setting.key == GameSystem.LP_WIDESCREEN_KEY && !isWideScreen()) return@mapNotNull null
-                val current = variables.firstOrNull { it.key == setting.key }?.value?.takeIf { it in values } ?: default
+                val saved = variables.firstOrNull { it.key == setting.key }?.value
+                val shown = if (setting.key == GameSystem.LP_DRIVER_KEY) GpuDriver.normalize(this, saved) else saved
+                val current = shown?.takeIf { it in values } ?: default
                 CoreOption(CoreVariable(setting.key, current), setting.key, values)
             }
         return fromCore + own
