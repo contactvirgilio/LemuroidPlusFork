@@ -2,7 +2,6 @@ package com.swordfish.lemuroid.app.shared.storage
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -28,20 +27,20 @@ object PublicStorageAccess {
         val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (prefs.getBoolean(PREF_DONT_ASK, false)) return
 
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.public_storage_dialog_title)
-            .setMessage(
-                activity.getString(
-                    R.string.public_storage_dialog_message,
-                    DirectoriesManager.PUBLIC_FOLDER_NAME,
-                ),
-            )
-            .setPositiveButton(R.string.public_storage_dialog_allow) { _, _ -> openPermissionScreen(activity) }
-            .setNegativeButton(R.string.public_storage_dialog_not_now, null)
-            .setNeutralButton(R.string.public_storage_dialog_dont_ask) { _, _ ->
-                prefs.edit().putBoolean(PREF_DONT_ASK, true).apply()
-            }
-            .show()
+        // Our card, not Android's dialog (owner, 2026-12-27).
+        com.swordfish.lemuroid.app.shared.ui.CenterCards.ask(
+            com.swordfish.lemuroid.app.shared.ui.CenterCards.Choice(
+                title = activity.getString(R.string.public_storage_dialog_title),
+                value = "",
+                hint = activity.getString(R.string.public_storage_dialog_message, DirectoriesManager.PUBLIC_FOLDER_NAME),
+                secondary = activity.getString(R.string.public_storage_dialog_not_now),
+                primary = activity.getString(R.string.public_storage_dialog_allow),
+                onSecondary = {},
+                onPrimary = { openPermissionScreen(activity) },
+                tertiary = activity.getString(R.string.public_storage_dialog_dont_ask),
+                onTertiary = { prefs.edit().putBoolean(PREF_DONT_ASK, true).apply() },
+            ),
+        )
     }
 
     private fun openPermissionScreen(activity: Activity) {

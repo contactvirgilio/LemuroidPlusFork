@@ -50,10 +50,16 @@ object CenterCards {
         val title: String,
         val value: String,
         val hint: String,
-        val secondary: String,
+        /** Left button; null for a card with only the main button (error cards). */
+        val secondary: String?,
         val primary: String,
         val onSecondary: () -> Unit,
         val onPrimary: () -> Unit,
+        /** Optional third choice, a small text link under the buttons ("Don't ask again"). */
+        val tertiary: String? = null,
+        val onTertiary: () -> Unit = {},
+        /** Tapping outside or Back: after closing. */
+        val onDismiss: () -> Unit = {},
         val id: Long = System.nanoTime(),
     )
 

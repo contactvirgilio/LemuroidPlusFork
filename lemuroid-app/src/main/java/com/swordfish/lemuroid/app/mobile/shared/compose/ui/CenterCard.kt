@@ -160,7 +160,10 @@ fun CenterCardHost(modifier: Modifier = Modifier) {
 @Composable
 private fun ChoiceCard(choice: CenterCards.Choice) {
     PixelTextScope {
-        androidx.activity.compose.BackHandler { CenterCards.closeChoice() }
+        androidx.activity.compose.BackHandler {
+            CenterCards.closeChoice()
+            choice.onDismiss()
+        }
         Box(
             modifier =
                 Modifier
@@ -169,7 +172,10 @@ private fun ChoiceCard(choice: CenterCards.Choice) {
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                    ) { CenterCards.closeChoice() },
+                    ) {
+                        CenterCards.closeChoice()
+                        choice.onDismiss()
+                    },
             contentAlignment = Alignment.Center,
         ) {
             Column(
@@ -191,14 +197,16 @@ private fun ChoiceCard(choice: CenterCards.Choice) {
                     letterSpacing = 1.2.sp,
                     textAlign = TextAlign.Center,
                 )
-                Text(
-                    modifier = Modifier.padding(top = 4.dp),
-                    text = choice.value,
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
+                if (choice.value.isNotBlank()) {
+                    Text(
+                        modifier = Modifier.padding(top = 4.dp),
+                        text = choice.value,
+                        color = Color.White,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Text(
                     modifier = Modifier.padding(top = 6.dp),
                     text = choice.hint,
@@ -210,6 +218,7 @@ private fun ChoiceCard(choice: CenterCards.Choice) {
                     modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (choice.secondary != null) {
                     Box(
                         modifier =
                             Modifier
@@ -224,6 +233,7 @@ private fun ChoiceCard(choice: CenterCards.Choice) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(choice.secondary, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    }
                     }
                     Box(
                         modifier =
@@ -240,6 +250,22 @@ private fun ChoiceCard(choice: CenterCards.Choice) {
                     ) {
                         Text(choice.primary, color = Color(0xFF131410), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
+                }
+                if (choice.tertiary != null) {
+                    Text(
+                        modifier =
+                            Modifier
+                                .padding(top = 10.dp)
+                                .clip(RoundedCornerShape(50))
+                                .clickable {
+                                    CenterCards.closeChoice()
+                                    choice.onTertiary()
+                                }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        text = choice.tertiary,
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 13.sp,
+                    )
                 }
             }
         }
