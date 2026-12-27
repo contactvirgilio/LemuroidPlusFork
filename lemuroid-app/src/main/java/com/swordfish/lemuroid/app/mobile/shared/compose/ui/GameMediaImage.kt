@@ -456,7 +456,9 @@ private fun DiscSpineSweep(
 
 /**
  * A painted picture, painted off the main thread (owner, 2026-12-26: scrolling stuttered while
- * each new colour was painted). One already painted shows at once; otherwise null until it's ready.
+ * each new colour was painted). One already painted shows at once. Otherwise the previous picture
+ * stays until the new one is ready (owner, 2026-12-27: PS2 discs flashed their plain colour on
+ * every change); null only the very first time.
  */
 @Composable
 internal fun <T : Any> rememberPainted(
@@ -464,17 +466,20 @@ internal fun <T : Any> rememberPainted(
     peek: () -> T?,
     paint: () -> T,
 ): T? {
-    val state = remember(*keys) { androidx.compose.runtime.mutableStateOf(peek()) }
-    if (state.value == null) {
-        androidx.compose.runtime.LaunchedEffect(*keys) {
-            state.value =
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { paint() }.getOrNull() }
+    val last = remember { androidx.compose.runtime.mutableStateOf<T?>(null) }
+    val ready = remember(*keys) { peek() }
+    androidx.compose.runtime.LaunchedEffect(*keys) {
+        if (ready != null) {
+            last.value = ready
+        } else {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { paint() }.getOrNull() }
+                ?.let { last.value = it }
         }
     }
-    return state.value
+    return ready ?: last.value
 }
 
-/** The picture as drawn, while its colour is being painted. */
+/** Keeps the picture's place, invisible, the first time its colour is being painted. */
 @Composable
 private fun PlainMedia(
     modifier: Modifier,
@@ -486,5 +491,6 @@ private fun PlainMedia(
         contentDescription = game.displayName(),
         modifier = modifier,
         contentScale = ContentScale.Fit,
+        alpha = 0f,
     )
 }
