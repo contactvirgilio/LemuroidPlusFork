@@ -128,7 +128,8 @@ private fun mediaFor(game: Game): Media {
         SystemID.GG -> Media(R.drawable.media_gg, R.drawable.media_gg_label, true)
         SystemID.ATARI2600 -> DEFAULT_MEDIA
         SystemID.PSX -> Media(R.drawable.media_psx, recolor = true, disc = true)
-        SystemID.PS2 -> Media(R.drawable.media_psx, recolor = true, disc = true)
+        // Its own picture with the blue disc already in it, not recoloured each time (owner, 2026-12-27).
+        SystemID.PS2 -> Media(R.drawable.media_ps2, recolor = true, disc = true)
         SystemID.GC -> Media(R.drawable.media_gc, recolor = true, disc = true)
         SystemID.PC_ENGINE -> Media(R.drawable.media_pce, R.drawable.media_pce_label, true)
         SystemID.LYNX -> Media(R.drawable.media_lynx, R.drawable.media_lynx_label, true)
@@ -187,7 +188,8 @@ private fun discLookFor(game: Game): DiscLook =
     when (game.systemId) {
         // PS1 back to the original disc (owner, 2026-12-19); PS2 keeps its blue.
         SystemID.PSX.dbname -> DiscLook.SILVER
-        SystemID.PS2.dbname -> DiscLook.PS2_BLUE
+        // PS2: media_ps2 already has the blue disc.
+        SystemID.PS2.dbname -> DiscLook.SILVER
         else -> DiscLook.SILVER
     }
 
