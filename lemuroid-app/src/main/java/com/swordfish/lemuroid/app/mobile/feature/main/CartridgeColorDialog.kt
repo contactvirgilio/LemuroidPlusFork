@@ -81,7 +81,9 @@ fun CartridgeColorDialog(
         },
         text = {
             com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            // The picture stays in view while the colours scroll under it (2026-12-27: with 88
+            // colours it scrolled away and only its bottom edge showed).
+            Column {
                 if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
                     com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameMedia(
                         modifier =
@@ -102,6 +104,7 @@ fun CartridgeColorDialog(
                         style = choice,
                     )
                 }
+                Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 if (CartridgeFinish.SPARKLY in finishes) {
                     // Centered on/off switch (owner, 2026-12-03).
                     Row(
@@ -159,7 +162,12 @@ fun CartridgeColorDialog(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        row.forEach { index ->
+                        // Short rows keep the same swatch size: empty places fill the rest (2026-12-27).
+                        (row + List(9 - row.size) { -1 }).forEach { index ->
+                            if (index < 0) {
+                                androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
+                                return@forEach
+                            }
                             val shape = RoundedCornerShape(8.dp)
                             Box(
                                 modifier =
@@ -186,6 +194,7 @@ fun CartridgeColorDialog(
                             )
                         }
                     }
+                }
                 }
             }
         },
