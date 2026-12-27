@@ -129,18 +129,31 @@ fun CartridgeColorDialog(
                 } else {
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
                 }
-                // Colours, then Specials (fades, patterns, effects), 9 a row (owner, 2026-12-24).
-                val colours = (0 until CartridgePalette.COLOURS).toList()
-                val specials = (CartridgePalette.COLOURS until CartridgePalette.paints.size).toList()
-                (colours.chunked(9) + listOf(emptyList<Int>()) + specials.chunked(9)).forEach { row ->
-                    if (row.isEmpty()) {
+                // Colours, the new groups (2026-12-27), then Specials, 9 a row. A null row is a heading.
+                val sections: List<Pair<Int?, List<Int>>> =
+                    listOf<Pair<Int?, List<Int>>>(null to (0 until CartridgePalette.COLOURS).toList()) +
+                        CartridgePalette.groups.map { (group, range) ->
+                            val title =
+                                when (group) {
+                                    CartridgePalette.Group.SHADES -> R.string.cartridge_color_shades
+                                    CartridgePalette.Group.TWO_TONE -> R.string.cartridge_color_two_tone
+                                    CartridgePalette.Group.THREE_TONE -> R.string.cartridge_color_three_tone
+                                    CartridgePalette.Group.TONES -> R.string.cartridge_color_tones
+                                    CartridgePalette.Group.GRADIENTS -> R.string.cartridge_color_gradients
+                                }
+                            title to range.toList()
+                        } +
+                        listOf(R.string.cartridge_color_specials to (CartridgePalette.COLOURS until 36).toList())
+                sections.flatMap { (title, items) -> listOfNotNull(title?.let { Heading(it) }) + items.chunked(9).map { Swatches(it) } }.forEach { line ->
+                    if (line is Heading) {
                         Text(
                             modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
-                            text = stringResource(id = R.string.cartridge_color_specials),
+                            text = stringResource(id = line.title),
                             style = MaterialTheme.typography.titleSmall,
                         )
                         return@forEach
                     }
+                    val row = (line as Swatches).items
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -228,3 +241,10 @@ private fun swatchBrush(
             Brush.linearGradient(listOf(color, lerp(color, Color(0xFF6BC8FF), 0.35f), lerp(color, Color(0xFFFF6B6B), 0.35f)))
         CartridgeFinish.MATTE -> Brush.linearGradient(listOf(color, color))
     }
+
+/** Picker lines: a group heading or a row of up to 9 swatches. */
+private sealed interface PickerLine
+
+private data class Heading(val title: Int) : PickerLine
+
+private data class Swatches(val items: List<Int>) : PickerLine

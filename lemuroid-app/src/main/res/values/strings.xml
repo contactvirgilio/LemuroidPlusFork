@@ -530,4 +530,9 @@
     <string name="settings_title_pixel_layout">Layout</string>
     <string name="pixel_layout_side">Side by side</string>
     <string name="pixel_layout_stacked">Stacked</string>
+    <string name="cartridge_color_shades">Shades</string>
+    <string name="cartridge_color_two_tone">Two-tone</string>
+    <string name="cartridge_color_three_tone">Three-tone</string>
+    <string name="cartridge_color_tones">One colour, tones</string>
+    <string name="cartridge_color_gradients">Gradients</string>
 </resources>

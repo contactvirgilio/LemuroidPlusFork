@@ -27,6 +27,12 @@ enum class PaintKind {
     CHROME,
     NEON,
     GLITCH,
+
+    /** Two or more colours in flat bands, top to bottom (two-tone, three-tone, tones; 2026-12-27). */
+    BANDS,
+
+    /** A smooth fade through two to four colours, top to bottom (gradients, 2026-12-27). */
+    STOPS,
 }
 
 /**
@@ -34,7 +40,13 @@ enum class PaintKind {
  * label pixel from where it sits on the label (fx, fy 0..1, [aspect] = label width / height) and the
  * label's own light texture (t 0..1, dark to light), so every special keeps the mottled look.
  */
-data class CartridgePaint(val kind: PaintKind, val a: Color, val b: Color = a) {
+data class CartridgePaint(
+    val kind: PaintKind,
+    val a: Color,
+    val b: Color = a,
+    /** [PaintKind.BANDS] and [PaintKind.STOPS]: the colours, top to bottom. */
+    val stops: List<Color> = emptyList(),
+) {
     val special: Boolean get() = kind != PaintKind.SOLID
 
     /** The one colour that stands for it (arcade stripes and board, motion effects). */
@@ -43,6 +55,7 @@ data class CartridgePaint(val kind: PaintKind, val a: Color, val b: Color = a) {
             when (kind) {
                 PaintKind.SOLID, PaintKind.DOTS, PaintKind.NEON, PaintKind.GLITCH -> a
                 PaintKind.LAVA -> b
+                PaintKind.BANDS, PaintKind.STOPS -> stops[stops.size / 2]
                 else -> androidx.compose.ui.graphics.lerp(a, b, 0.5f)
             }
 
@@ -122,6 +135,12 @@ data class CartridgePaint(val kind: PaintKind, val a: Color, val b: Color = a) {
                 val band = floor(fy * 30f).toInt() % 5 == 0
                 scaled(if (band) b else a, 0.6f + 0.4f * tc)
             }
+            PaintKind.BANDS -> ramp(stops[(fy * stops.size).toInt().coerceIn(0, stops.size - 1)], tc, dark, lift)
+            PaintKind.STOPS -> {
+                val p = fy.coerceIn(0f, 1f) * (stops.size - 1)
+                val i = p.toInt().coerceIn(0, stops.size - 2)
+                ramp(mix(stops[i], stops[i + 1], p - i), tc, dark, lift)
+            }
         }
     }
 
@@ -140,6 +159,13 @@ data class CartridgePaint(val kind: PaintKind, val a: Color, val b: Color = a) {
             PaintKind.CAMO -> Brush.linearGradient(listOf(a, Color(0xFF7A8A44), b, a))
             PaintKind.LAVA -> Brush.linearGradient(listOf(a, b, a))
             PaintKind.SPLIT -> Brush.verticalGradient(0f to a, 0.5f to a, 0.5f to b, 1f to b)
+            PaintKind.BANDS ->
+                Brush.verticalGradient(
+                    *stops.flatMapIndexed { i, c ->
+                        listOf(i.toFloat() / stops.size to c, (i + 1).toFloat() / stops.size to c)
+                    }.toTypedArray(),
+                )
+            PaintKind.STOPS -> Brush.verticalGradient(stops)
             PaintKind.CANDY, PaintKind.CHECKER, PaintKind.DOTS, PaintKind.GLITCH ->
                 Brush.linearGradient(listOf(a, b, a, b, a))
             else -> Brush.verticalGradient(listOf(a, b))

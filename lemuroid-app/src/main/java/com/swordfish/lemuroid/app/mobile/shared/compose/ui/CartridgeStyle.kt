@@ -62,10 +62,82 @@ object CartridgePalette {
             CartridgePaint(PaintKind.CHROME, Color(0xFF8C9096), Color(0xFFEDEFF2)),
             CartridgePaint(PaintKind.NEON, Color(0xFF39FF88), Color(0xFFDCFFEB)),
             CartridgePaint(PaintKind.GLITCH, Color(0xFF2AE0FF), Color(0xFFFF2A8A)),
+            // Shades (owner, 2026-12-27; Auxio Plus palettes)
+            CartridgePaint(PaintKind.SOLID, Color(0xFF1E2A5A)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF5A1420)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF6B7A2A)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFC99700)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFFFB088)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFE5989B)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF6F1D5E)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF52606D)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFB8BEC6)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFFF2F2EE)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF08C8C4)),
+            CartridgePaint(PaintKind.SOLID, Color(0xFF3A3AC4)),
+            // Two Tone (owner, 2026-12-27; Auxio Plus palettes)
+            CartridgePaint(PaintKind.BANDS, Color(0xFF4361EE), Color(0xFFF72585), listOf(Color(0xFF4361EE), Color(0xFFF72585))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF1B4332), Color(0xFFE63946), listOf(Color(0xFF1B4332), Color(0xFFE63946))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF14213D), Color(0xFFFCA311), listOf(Color(0xFF14213D), Color(0xFFFCA311))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF2F3E46), Color(0xFFF4ACB7), listOf(Color(0xFF2F3E46), Color(0xFFF4ACB7))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF264653), Color(0xFFE9C46A), listOf(Color(0xFF264653), Color(0xFFE9C46A))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFFC9184A), Color(0xFFFFE5EC), listOf(Color(0xFFC9184A), Color(0xFFFFE5EC))),
+            // Three Tone (owner, 2026-12-27; Auxio Plus palettes)
+            CartridgePaint(PaintKind.BANDS, Color(0xFF006600), Color(0xFFFFCC00), listOf(Color(0xFF006600), Color(0xFFD7141A), Color(0xFFFFCC00))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFFFF71CE), Color(0xFF01CDFE), listOf(Color(0xFFFF71CE), Color(0xFFB967FF), Color(0xFF01CDFE))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF9D0208), Color(0xFFFFF3B0), listOf(Color(0xFF9D0208), Color(0xFFF48C06), Color(0xFFFFF3B0))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF0B1D51), Color(0xFF00A896), listOf(Color(0xFF0B1D51), Color(0xFF0E6BA8), Color(0xFF00A896))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF8A5A34), Color(0xFFF2E6C8), listOf(Color(0xFF8A5A34), Color(0xFFF07AB8), Color(0xFFF2E6C8))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFFD63C3C), Color(0xFF2F4FC8), listOf(Color(0xFFD63C3C), Color(0xFFF2D02E), Color(0xFF2F4FC8))),
+            // Tones (owner, 2026-12-27; Auxio Plus palettes)
+            CartridgePaint(PaintKind.BANDS, Color(0xFF2F4FC8), Color(0xFF8DA9F0), listOf(Color(0xFF2F4FC8), Color(0xFF8DA9F0))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF1F5A32), Color(0xFF6EC88A), listOf(Color(0xFF1F5A32), Color(0xFF6EC88A))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFFC9184A), Color(0xFFFF8FAB), listOf(Color(0xFFC9184A), Color(0xFFFF8FAB))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF7B0828), Color(0xFFFF8A80), listOf(Color(0xFF7B0828), Color(0xFFC1121F), Color(0xFFFF8A80))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF240046), Color(0xFFE0AAFF), listOf(Color(0xFF240046), Color(0xFF7B2CBF), Color(0xFFE0AAFF))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF05445E), Color(0xFFD4F1F4), listOf(Color(0xFF05445E), Color(0xFF189AB4), Color(0xFFD4F1F4))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF1F2933), Color(0xFF9FB3C8), listOf(Color(0xFF1F2933), Color(0xFF52606D), Color(0xFF9FB3C8))),
+            CartridgePaint(PaintKind.BANDS, Color(0xFF5C3D00), Color(0xFFFFE8A3), listOf(Color(0xFF5C3D00), Color(0xFFE3A008), Color(0xFFFFE8A3))),
+            // Gradients (owner, 2026-12-27; Auxio Plus palettes)
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFF5C8A), Color(0xFFFFC2D4), listOf(Color(0xFFFF5C8A), Color(0xFFFFC2D4))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFB4572A), Color(0xFFF2B48A), listOf(Color(0xFFB4572A), Color(0xFFF2B48A))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF3A3AC4), Color(0xFFA8B8FF), listOf(Color(0xFF3A3AC4), Color(0xFFA8B8FF))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF0B6E4F), Color(0xFFB8F2E6), listOf(Color(0xFF0B6E4F), Color(0xFF08D9D6), Color(0xFFB8F2E6))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF03045E), Color(0xFF90E0EF), listOf(Color(0xFF03045E), Color(0xFF0096C7), Color(0xFF90E0EF))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF1A0000), Color(0xFFFFB703), listOf(Color(0xFF1A0000), Color(0xFFC1121F), Color(0xFFFFB703))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF03071E), Color(0xFF4CC9F0), listOf(Color(0xFF03071E), Color(0xFF3A0CA3), Color(0xFF4CC9F0))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF3C1E6E), Color(0xFFE8DAFF), listOf(Color(0xFF3C1E6E), Color(0xFF9D7BD8), Color(0xFFE8DAFF))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF000004), Color(0xFFFCFDBF), listOf(Color(0xFF000004), Color(0xFF8C2981), Color(0xFFFE9F6D), Color(0xFFFCFDBF))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF020024), Color(0xFFF5FFB0), listOf(Color(0xFF020024), Color(0xFF0B3D91), Color(0xFF00A6A6), Color(0xFFF5FFB0))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFF6F61), Color(0xFFFFE5B4), listOf(Color(0xFFFF6F61), Color(0xFFFFB088), Color(0xFFFFE5B4))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF0D1B2A), Color(0xFFE0E1DD), listOf(Color(0xFF0D1B2A), Color(0xFF415A77), Color(0xFFE0E1DD))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF2D0A12), Color(0xFFE5989B), listOf(Color(0xFF2D0A12), Color(0xFF8C1C3A), Color(0xFFE5989B))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF0B2545), Color(0xFFEEF4ED), listOf(Color(0xFF0B2545), Color(0xFF8DA9C4), Color(0xFFEEF4ED))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF240046), Color(0xFFE0AAFF), listOf(Color(0xFF240046), Color(0xFF7B2CBF), Color(0xFFE0AAFF))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF05445E), Color(0xFFD4F1F4), listOf(Color(0xFF05445E), Color(0xFF189AB4), Color(0xFFD4F1F4))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF3B0A45), Color(0xFFF7B2E6), listOf(Color(0xFF3B0A45), Color(0xFFC13C9D), Color(0xFFF7B2E6))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF7F2B00), Color(0xFFFFD166), listOf(Color(0xFF7F2B00), Color(0xFFFF7A00), Color(0xFFFFD166))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF2E0F4F), Color(0xFFD96AA7), listOf(Color(0xFF2E0F4F), Color(0xFF0F6E8C), Color(0xFF3FBF7F), Color(0xFFD96AA7))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF0B0033), Color(0xFFFFE74C), listOf(Color(0xFF0B0033), Color(0xFF35A7FF), Color(0xFFFF5964), Color(0xFFFFE74C))),
         )
 
     /** How many plain colours come first; the rest are specials. */
     const val COLOURS = 18
+
+    /**
+     * Groups of the picker after Colours (0-17) and before Specials (18-35). New entries are added
+     * at the end so saved colours keep their index.
+     */
+    enum class Group { SHADES, TWO_TONE, THREE_TONE, TONES, GRADIENTS }
+
+    val groups: List<Pair<Group, IntRange>> =
+        listOf(
+            Group.SHADES to (36 until 48),
+            Group.TWO_TONE to (48 until 54),
+            Group.THREE_TONE to (54 until 60),
+            Group.TONES to (60 until 68),
+            Group.GRADIENTS to (68 until 88),
+        )
 
     /** Base colour of each entry, for places that need a single colour (arcade, motion effects). */
     val colors: List<Color> = paints.map { it.base }

@@ -476,4 +476,9 @@
     <string name="settings_title_pixel_layout">Disposición</string>
     <string name="pixel_layout_side">En paralelo</string>
     <string name="pixel_layout_stacked">Apilado</string>
+    <string name="cartridge_color_shades">Matices</string>
+    <string name="cartridge_color_two_tone">Dos colores</string>
+    <string name="cartridge_color_three_tone">Tres colores</string>
+    <string name="cartridge_color_tones">Tonos de un color</string>
+    <string name="cartridge_color_gradients">Degradados</string>
 </resources>
