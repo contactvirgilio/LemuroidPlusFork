@@ -1,7 +1,6 @@
 package com.swordfish.lemuroid.app.shared.ui
 
 import android.app.Activity
-import android.widget.Toast
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -32,18 +31,18 @@ object CenterCards {
         state.value = Message(title, value, millis)
     }
 
-    /** Shows the card, or a plain toast on screens that have no card to draw it with. */
+    /**
+     * Shows the card. On a screen with no card (the folder picker) it waits and shows when the
+     * library is back (owner, 2026-12-27: no Android toasts anywhere).
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun showOrToast(
         activity: Activity,
         title: String,
         value: String,
         millis: Long = DEFAULT_MILLIS,
     ) {
-        if (hostAttached) {
-            show(title, value, millis)
-        } else {
-            activity.runOnUiThread { Toast.makeText(activity, value, Toast.LENGTH_SHORT).show() }
-        }
+        show(title, value, millis)
     }
 
     /** A card that waits for a choice between two buttons; tapping outside it cancels. */
