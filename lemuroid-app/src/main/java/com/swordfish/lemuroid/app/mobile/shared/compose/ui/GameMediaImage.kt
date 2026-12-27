@@ -167,7 +167,12 @@ fun isDiscMedia(game: Game): Boolean = mediaFor(game).disc
 
 /** The plain picture of the game's media (the Pixel style pixelizes it). */
 @DrawableRes
-fun mediaResFor(game: Game): Int = mediaFor(game).res
+fun mediaResFor(game: Game): Int =
+    mediaFor(game).res.let {
+        // Pixel's black-and-white 80 px disc stays as it was: from the silver disc, not the blue
+        // one (which would come out darker grey).
+        if (it == R.drawable.media_ps2) R.drawable.media_psx else it
+    }
 
 /** Which arcade part takes the colour (ArcadeAreas), if any. */
 fun mediaArcadeFor(game: Game): Int = mediaFor(game).arcade
@@ -468,7 +473,10 @@ internal fun <T : Any> rememberPainted(
     peek: () -> T?,
     paint: () -> T,
 ): T? {
-    val last = remember { androidx.compose.runtime.mutableStateOf<T?>(null) }
+    // Kept only while the picture itself (the first key, its drawable) stays the same: a colour
+    // change keeps the old colour until the new one is ready, but moving to another game's picture
+    // (the Pixel preview) never shows the previous game's cart (check code, 2026-12-27).
+    val last = remember(keys.firstOrNull()) { androidx.compose.runtime.mutableStateOf<T?>(null) }
     val ready = remember(*keys) { peek() }
     androidx.compose.runtime.LaunchedEffect(*keys) {
         if (ready != null) {
