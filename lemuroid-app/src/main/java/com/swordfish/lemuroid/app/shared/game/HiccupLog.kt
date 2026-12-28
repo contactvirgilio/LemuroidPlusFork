@@ -292,6 +292,12 @@ object HiccupLog {
             "${stamp()} minute: $count frames in ${"%.0f".format(Locale.US, seconds)} s played (${"%.1f".format(Locale.US, count / seconds)} fps), " +
                 "slow ${s25 - last25} / ${s34 - last34} / ${s50 - last50} (25-34 / 34-50 / 50+ ms), worst gap ${worst}ms" +
                 (if (soundOn) " | audio gaps ${audioMinute[0]}, cut ${audioMinute[1]}, late ${audioMinute[2]}" else " | sound off") +
+                // Vulkan games: the emulator goes on while the GPU draws, or stands still for it.
+                when (lastAudio.getOrNull(3)) {
+                    1 -> " | vulkan waits"
+                    2 -> " | vulkan overlapped"
+                    else -> ""
+                } +
                 (appContext?.let { heatAndBattery(it) } ?: ""),
         )
         lastFrames = f
