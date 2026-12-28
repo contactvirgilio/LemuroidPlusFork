@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
@@ -785,15 +786,7 @@ fun PixelGameMedia(
         }
     val phase =
         if (stars != null && stars.isNotEmpty()) {
-            androidx.compose.animation.core.rememberInfiniteTransition(label = "twinkle").animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec =
-                    androidx.compose.animation.core.infiniteRepeatable(
-                        androidx.compose.animation.core.tween(2600, easing = androidx.compose.animation.core.LinearEasing),
-                    ),
-                label = "twinklePhase",
-            )
+            rememberMotionPhase(2600, "twinkle")
         } else {
             null
         }
@@ -1114,27 +1107,38 @@ private fun PrefetchNeighbours(
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             games.forEach { game ->
                 ensureActive()
-                runCatching {
-                    val style = CartridgeStyles.get(game)?.takeIf { isCartridgeColorable(game) }
-                    val res = mediaResFor(game)
-                    val label = mediaLabelResFor(game)
-                    val disc = isDiscMedia(game)
-                    val arcade = mediaArcadeFor(game)
-                    when {
-                        detail == PixelDetailSetting.NORMAL -> {
-                            prefetchMedia(context, game, style)
-                            if (light) SoftEdges.get(context, res)
-                        }
-                        regularLabels && style != null && arcade == ArcadeAreas.NONE && (label != null || disc) -> {
-                            val width = PixelDetailSetting.widths[detail]
-                            PixelCarts.get(context, res, label, disc, null, width)
-                            PixelCarts.regularMask(context, res, label, disc)
-                            prefetchMedia(context, game, style)
-                        }
-                        else -> PixelCarts.get(context, res, label, disc, style, PixelDetailSetting.widths[detail], arcade)
-                    }
-                }
+                paintPixelCart(context, game, detail, regularLabels, light)
             }
+        }
+    }
+}
+
+/** Paints what [PixelGameMedia] will show for [game], so it is there at once. Off the main thread. */
+private fun paintPixelCart(
+    context: Context,
+    game: Game,
+    detail: Int,
+    regularLabels: Boolean,
+    light: Boolean,
+) {
+    runCatching {
+        val style = CartridgeStyles.get(game)?.takeIf { isCartridgeColorable(game) }
+        val res = mediaResFor(game)
+        val label = mediaLabelResFor(game)
+        val disc = isDiscMedia(game)
+        val arcade = mediaArcadeFor(game)
+        when {
+            detail == PixelDetailSetting.NORMAL -> {
+                prefetchMedia(context, game, style)
+                if (light) SoftEdges.get(context, res)
+            }
+            regularLabels && style != null && arcade == ArcadeAreas.NONE && (label != null || disc) -> {
+                val width = PixelDetailSetting.widths[detail]
+                PixelCarts.get(context, res, label, disc, null, width)
+                PixelCarts.regularMask(context, res, label, disc)
+                prefetchMedia(context, game, style)
+            }
+            else -> PixelCarts.get(context, res, label, disc, style, PixelDetailSetting.widths[detail], arcade)
         }
     }
 }
@@ -1263,6 +1267,8 @@ fun PixelGameEntries(
     )
 }
 
+private const val CART_FADE_MILLIS = 100
+
 @Composable
 private fun PixelGamePreview(
     modifier: Modifier,
@@ -1279,9 +1285,37 @@ private fun PixelGamePreview(
         verticalArrangement = Arrangement.Center,
     ) {
         if (game == null) return@Column
-        // A 0.1 s fade when the cart changes, instead of a hard cut (owner, 2026-12-28).
-        androidx.compose.animation.Crossfade(
-            targetState = game.id,
+        // The next cart waits until it's painted; the current one stays meanwhile, never a gap.
+        val painter = LocalContext.current
+        val detail = rememberPixelDetail()
+        val regularLabels = rememberPixelRegularLabels()
+        val light = rememberPixelLight()
+        var shownId by remember { mutableStateOf(game.id) }
+        LaunchedEffect(game.id) {
+            if (shownId == game.id) return@LaunchedEffect
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                paintPixelCart(painter, game, detail, regularLabels, light)
+            }
+            shownId = game.id
+        }
+        // A 0.1 s fade when the cart changes (owner, 2026-12-28). Between carts of the same kind the
+        // old one stays solid underneath, so only what differs (the label) changes: fading both
+        // dimmed the whole cart for a moment, a flicker (owner, 2026-12-28).
+        androidx.compose.animation.AnimatedContent(
+            targetState = shownId,
+            transitionSpec = {
+                val from = seenGames[initialState]
+                val to = seenGames[targetState]
+                val sameKind = from != null && to != null && mediaResFor(from) == mediaResFor(to)
+                val leave =
+                    if (sameKind) {
+                        androidx.compose.animation.core.tween<Float>(0, delayMillis = CART_FADE_MILLIS)
+                    } else {
+                        androidx.compose.animation.core.tween<Float>(CART_FADE_MILLIS)
+                    }
+                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(CART_FADE_MILLIS)) togetherWith androidx.compose.animation.fadeOut(leave))
+                    .using(null)
+            },
             label = "pixelCart",
             // Cut off at the bottom only: a starting game's cart goes down out of sight there.
             modifier =
@@ -1293,14 +1327,16 @@ private fun PixelGamePreview(
                             this@drawWithContent.drawContent()
                         }
                     },
-            animationSpec = androidx.compose.animation.core.tween(100),
         ) { id ->
             val shown = if (id == game.id) game else seenGames[id]
             if (shown != null) {
-                PixelCart(
-                    modifier = Modifier.fillMaxSize().graphicsLayer { translationY = size.height * drop.value },
-                    game = shown,
-                )
+                // The sparkle goes on where it was instead of starting over with every game.
+                androidx.compose.runtime.CompositionLocalProvider(LocalSharedMotion provides true) {
+                    PixelCart(
+                        modifier = Modifier.fillMaxSize().graphicsLayer { translationY = size.height * drop.value },
+                        game = shown,
+                    )
+                }
             }
         }
         // No name here: the chosen row already shows it (owner, 2026-12-21).

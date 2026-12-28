@@ -268,12 +268,7 @@ fun GameMediaImage(
         }
     val phase: State<Float>? =
         if (cycle > 0) {
-            rememberInfiniteTransition(label = "finish").animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(durationMillis = cycle, easing = LinearEasing), RepeatMode.Restart),
-                label = "finishPhase",
-            )
+            rememberMotionPhase(cycle, "finish")
         } else {
             null
         }
@@ -410,6 +405,31 @@ fun GameMediaImage(
     }
 }
 
+/** True where a cart takes the place of another (Pixel's preview): their moving finishes run on one clock. */
+internal val LocalSharedMotion = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** A looping 0..1 for a moving finish: from its own start, or by the clock with [LocalSharedMotion]. */
+@Composable
+internal fun rememberMotionPhase(
+    cycleMillis: Int,
+    label: String,
+): State<Float> {
+    if (LocalSharedMotion.current) {
+        fun at(millis: Long) = (millis % cycleMillis) / cycleMillis.toFloat()
+        return androidx.compose.runtime.produceState(at(android.os.SystemClock.uptimeMillis()), cycleMillis) {
+            while (true) {
+                androidx.compose.animation.core.withInfiniteAnimationFrameMillis { value = at(it) }
+            }
+        }
+    }
+    return rememberInfiniteTransition(label = label).animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = cycleMillis, easing = LinearEasing), RepeatMode.Restart),
+        label = label + "Phase",
+    )
+}
+
 /** A disc case with the Sparkly light band drifting across its spine card (same band and pace as on carts). */
 @Composable
 private fun DiscSpineSweep(
@@ -423,13 +443,7 @@ private fun DiscSpineSweep(
         remember(res) {
             PixelCarts.regularMask(context, res, null, true)?.asImageBitmap()
         }
-    val phase =
-        rememberInfiniteTransition(label = "spine").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(durationMillis = 7000, easing = LinearEasing), RepeatMode.Restart),
-            label = "spinePhase",
-        )
+    val phase = rememberMotionPhase(7000, "spine")
     Canvas(modifier = modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
         val scale = minOf(size.width / image.width, size.height / image.height)
         val dw = (image.width * scale).toInt()
