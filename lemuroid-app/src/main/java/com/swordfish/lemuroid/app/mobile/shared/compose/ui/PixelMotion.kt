@@ -230,6 +230,57 @@ internal fun Modifier.pixelDissolve(
         clipPath(path, op) { this@drawWithContent.drawContent() }
     }
 
+/**
+ * [pixelDissolve] for a whole page: same blocks, but the page is drawn once and the missing blocks
+ * are wiped out of it. Cutting the page to hundreds of blocks on every frame was too slow at this
+ * size (owner, 2026-12-28: choppy).
+ */
+internal fun Modifier.pixelPageBlocks(
+    appearing: Boolean,
+    progress: () -> Float,
+): Modifier =
+    this
+        .graphicsLayer {
+            compositingStrategy =
+                if (progress() < 1f) {
+                    androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                } else {
+                    androidx.compose.ui.graphics.CompositingStrategy.Auto
+                }
+        }
+        .drawWithContent {
+            val t = progress()
+            if (t >= 1f) {
+                if (appearing) drawContent()
+                return@drawWithContent
+            }
+            drawContent()
+            val (block, left, columns, rows) = dissolveGrid(size, Float.MAX_VALUE)
+            fun missing(
+                x: Int,
+                y: Int,
+            ) = (dissolveOrder(x, y) < t) != appearing
+            for (y in 0 until rows) {
+                var x = 0
+                while (x < columns) {
+                    if (!missing(x, y)) {
+                        x++
+                        continue
+                    }
+                    val first = x
+                    while (x < columns && missing(x, y)) x++
+                    drawRect(
+                        color = Color.Black,
+                        topLeft = Offset((left + first * block).toFloat(), (y * block).toFloat()),
+                        size = Size(((x - first) * block).toFloat(), block.toFloat()),
+                        blendMode = BlendMode.Clear,
+                    )
+                }
+            }
+        }
+        // Its own layer, so the page isn't recorded again on each frame.
+        .graphicsLayer { }
+
 /** Carts and discs are at most about this much wider than high. */
 private const val CART_ASPECT = 1.6f
 

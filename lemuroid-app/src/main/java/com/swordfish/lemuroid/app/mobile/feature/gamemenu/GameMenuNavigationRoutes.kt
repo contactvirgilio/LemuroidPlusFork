@@ -13,7 +13,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelDissolve
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelPageBlocks
 
 /** A page of the menu. Pixel: pages switch block by block (owner, 2026-12-28), the old one leaving where the new one lands. */
 @OptIn(ExperimentalAnimationApi::class)
@@ -34,7 +34,7 @@ fun NavGraphBuilder.composable(
             val appearing = scope.transition.targetState == EnterExitState.Visible
             Box(
                 modifier =
-                    Modifier.fillMaxSize().pixelDissolve(appearing, MENU_BLOCKS_ASPECT) {
+                    Modifier.fillMaxSize().pixelPageBlocks(appearing) {
                         if (appearing) shown.value else 1f - shown.value
                     },
             ) {

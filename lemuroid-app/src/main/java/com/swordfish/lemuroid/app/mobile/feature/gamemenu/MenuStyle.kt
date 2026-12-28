@@ -6,6 +6,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
@@ -96,11 +98,12 @@ fun MenuCard(
     showHint: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    val unfold = LocalMenuUnfold.current
     BoxWithConstraints(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.27f))
+                .drawBehind { drawRect(Color.Black, alpha = 0.27f * unfold().coerceIn(0f, 1f)) }
                 .pointerInput(Unit) { detectTapGestures { onClose() } }
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.Center,
@@ -112,6 +115,7 @@ fun MenuCard(
                 Modifier
                     .width(cardWidth)
                     .height(cardHeight)
+                    .menuUnfold(unfold)
                     .background(MenuColors.Card)
                     .then(
                         if (MenuColors.pixel) {
@@ -236,6 +240,58 @@ fun MenuTile(
 
 /** Pixel: the colour of the current tile's icon. */
 private val LocalPixelTileAccent = androidx.compose.runtime.staticCompositionLocalOf<Color?> { null }
+
+/** How far the menu is unfolded, 0 to 1. Read only while drawing. */
+internal val LocalMenuUnfold = androidx.compose.runtime.staticCompositionLocalOf<() -> Float> { { 1f } }
+
+/** The part of a card [height] high that shows at [t], from the middle out, in steps of [step]. */
+private fun unfolded(
+    t: Float,
+    height: Float,
+    step: Float,
+): ClosedFloatingPointRange<Float> {
+    val eased = 1f - (1f - t) * (1f - t)
+    val half = (kotlin.math.round(height / 2f * eased / step) * step).coerceIn(step, maxOf(step, height / 2f))
+    return (height / 2f - half)..(height / 2f + half)
+}
+
+/**
+ * Pixel: the card opens up and down from a line in its middle (owner's pick B, 2026-12-28). Only the
+ * edge of its layer moves, so the menu itself isn't drawn again on each frame.
+ */
+private fun Modifier.menuUnfold(progress: () -> Float): Modifier =
+    this
+        .drawWithContent {
+            drawContent()
+            val t = progress()
+            if (t >= 1f) return@drawWithContent
+            val line = 3.dp.toPx()
+            val part = unfolded(t, size.height, line)
+            drawRect(
+                color = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite,
+                topLeft = androidx.compose.ui.geometry.Offset(line / 2f, part.start + line / 2f),
+                size = androidx.compose.ui.geometry.Size(size.width - line, part.endInclusive - part.start - line),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(line),
+            )
+        }
+        .graphicsLayer {
+            val t = progress()
+            clip = t < 1f
+            shape = if (t < 1f) UnfoldShape(t) else androidx.compose.ui.graphics.RectangleShape
+        }
+
+private data class UnfoldShape(val t: Float) : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density,
+    ): androidx.compose.ui.graphics.Outline {
+        val part = unfolded(t, size.height, 3f * density.density)
+        return androidx.compose.ui.graphics.Outline.Rectangle(
+            androidx.compose.ui.geometry.Rect(0f, part.start, size.width, part.endInclusive),
+        )
+    }
+}
 
 /** Pixel: whether the tile around an icon is the chosen one (its icon then makes its small move). */
 internal val LocalMenuTileChosen = compositionLocalOf { false }

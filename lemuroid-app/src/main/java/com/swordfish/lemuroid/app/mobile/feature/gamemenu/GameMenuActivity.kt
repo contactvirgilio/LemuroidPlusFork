@@ -20,7 +20,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.setValue
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelDissolve
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -113,10 +112,11 @@ class GameMenuActivity : RetrogradeComponentActivity() {
     private var leftByUser = false
 
     /*
-     * Pixel (owner, 2026-12-28): the menu appears over the paused game block by block and leaves the
-     * same way. [leaving] is what to do once it's gone; buttons do nothing while it goes.
+     * Pixel (owner, 2026-12-28): the menu unfolds up and down from a line in the middle and folds
+     * away again; whole-screen blocks came out choppy. [leaving] is what to do once it's gone;
+     * buttons do nothing while it goes.
      */
-    private val reveal = androidx.compose.animation.core.Animatable(0f)
+    private var unfold by androidx.compose.runtime.mutableFloatStateOf(0f)
     private var leaving by androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
 
     private fun leave(finishNow: () -> Unit) {
@@ -215,17 +215,13 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                 androidx.compose.runtime.LaunchedEffect(leaving) {
                     val end = leaving
                     if (end == null) {
-                        // The first frame builds the whole menu: start counting after it.
-                        androidx.compose.runtime.withFrameNanos { }
-                        reveal.animateTo(1f, blocks(MENU_BLOCKS_MILLIS))
+                        playMenuUnfold(unfold, 1f, MENU_UNFOLD_MILLIS) { unfold = it }
                     } else {
-                        reveal.animateTo(0f, blocks(MENU_LEAVE_MILLIS))
+                        playMenuUnfold(unfold, 0f, MENU_FOLD_MILLIS) { unfold = it }
                         end()
                     }
                 }
-                androidx.compose.foundation.layout.Box(
-                    modifier = Modifier.fillMaxSize().pixelDissolve(appearing = true, aspect = MENU_BLOCKS_ASPECT) { reveal.value },
-                ) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalMenuUnfold provides { unfold }) {
                     GameMenuScreen(gameMenuRequest)
                 }
             } else {
@@ -384,14 +380,51 @@ class GameMenuActivity : RetrogradeComponentActivity() {
 
 private const val MENU_FADE_MILLIS = 180
 
-/** Pixel: the menu, or a page of it, appearing in blocks. */
+/** Pixel: a page of the menu appearing in blocks. */
 internal const val MENU_BLOCKS_MILLIS = 200
 
-/** Leaving is quicker: the game waits for it. */
-private const val MENU_LEAVE_MILLIS = 140
+private const val MENU_UNFOLD_MILLIS = 160
 
-/** Blocks over the whole screen, however wide it is. */
-internal const val MENU_BLOCKS_ASPECT = 10f
+/** Leaving is quicker: the game waits for it. */
+private const val MENU_FOLD_MILLIS = 130
+
+/** A late frame moves the menu this much at most, so it's never skipped ahead. */
+private const val MENU_FRAME_NANOS = 24_000_000L
+
+/**
+ * Moves from [from] to [to] frame by frame, not by the clock: building the menu holds up the first
+ * frames, and by the clock most of the movement was over before it was seen.
+ */
+private suspend fun playMenuUnfold(
+    from: Float,
+    to: Float,
+    millis: Int,
+    onValue: (Float) -> Unit,
+) {
+    // Animations turned off in Android.
+    if (kotlin.coroutines.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f) {
+        onValue(to)
+        return
+    }
+    var last = androidx.compose.runtime.withFrameNanos { it }
+    if (to > from) {
+        // Wait for the menu to be built: until a frame comes on time.
+        for (i in 0 until 6) {
+            val now = androidx.compose.runtime.withFrameNanos { it }
+            val onTime = now - last < MENU_FRAME_NANOS
+            last = now
+            if (onTime) break
+        }
+    }
+    var value = from
+    while (value != to) {
+        val now = androidx.compose.runtime.withFrameNanos { it }
+        val step = (now - last).coerceIn(0L, MENU_FRAME_NANOS) / (millis * 1_000_000f)
+        last = now
+        value = if (to > from) minOf(to, value + step) else maxOf(to, value - step)
+        onValue(value)
+    }
+}
 
 internal fun blocks(millis: Int) =
     androidx.compose.animation.core.tween<Float>(millis, easing = androidx.compose.animation.core.LinearEasing)
