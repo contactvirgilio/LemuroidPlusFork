@@ -1361,7 +1361,15 @@ private fun PixelGamePreview(
         verticalArrangement = Arrangement.Center,
     ) {
         if (game == null) return@Column
-        PixelCart(modifier = Modifier.weight(1f).fillMaxWidth(), game = game)
+        // A 0.1 s fade when the cart changes, instead of a hard cut (owner, 2026-12-28).
+        androidx.compose.animation.Crossfade(
+            targetState = game,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            animationSpec = androidx.compose.animation.core.tween(100),
+            label = "pixelCart",
+        ) { shown ->
+            PixelCart(modifier = Modifier.fillMaxSize(), game = shown)
+        }
         // No name here: the chosen row already shows it (owner, 2026-12-21).
         val context = LocalContext.current
         val system =
