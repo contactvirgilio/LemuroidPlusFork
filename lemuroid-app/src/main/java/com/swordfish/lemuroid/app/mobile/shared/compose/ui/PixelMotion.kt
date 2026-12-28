@@ -1,5 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
@@ -166,4 +168,59 @@ object PixelPages {
         val tab = MainNavigationRoutes.values().indexOfFirst { it.route == page.root }
         return (if (tab < 0) MainNavigationRoutes.values().size else tab) * 2 + (if (page.parent != null) 1 else 0)
     }
+}
+
+/**
+ * Pixel dissolve: shows the content in square blocks that switch on in a fixed scattered order as
+ * [progress] goes 0..1 ([appearing]), or the blocks not switched on yet (the picture it replaces).
+ */
+internal fun Modifier.pixelDissolve(
+    appearing: Boolean,
+    progress: () -> Float,
+): Modifier =
+    drawWithContent {
+        val t = progress()
+        if (t >= 1f) {
+            if (appearing) drawContent()
+            return@drawWithContent
+        }
+        // Whole screen pixels, so no seams between blocks. The picture sits in the middle, at most
+        // about 1.6 times as wide as high: no blocks beyond that.
+        val block = (minOf(size.width, size.height) / 22f).toInt().coerceAtLeast(4)
+        val width = minOf(size.width, size.height * 1.6f)
+        val left = ((size.width - width) / 2f).toInt()
+        val columns = (width / block).toInt() + 1
+        val rows = (size.height / block).toInt() + 1
+        val path = androidx.compose.ui.graphics.Path()
+        for (y in 0 until rows) {
+            var x = 0
+            while (x < columns) {
+                if (dissolveOrder(x, y) >= t) {
+                    x++
+                    continue
+                }
+                val first = x
+                while (x < columns && dissolveOrder(x, y) < t) x++
+                path.addRect(
+                    androidx.compose.ui.geometry.Rect(
+                        (left + first * block).toFloat(),
+                        (y * block).toFloat(),
+                        (left + x * block).toFloat(),
+                        ((y + 1) * block).toFloat(),
+                    ),
+                )
+            }
+        }
+        val op = if (appearing) androidx.compose.ui.graphics.ClipOp.Intersect else androidx.compose.ui.graphics.ClipOp.Difference
+        clipPath(path, op) { this@drawWithContent.drawContent() }
+    }
+
+/** When a block switches on, 0..1: scattered, but always the same. */
+private fun dissolveOrder(
+    x: Int,
+    y: Int,
+): Float {
+    var h = x * 374761393 + y * 668265263
+    h = (h xor (h ushr 13)) * 1274126177
+    return ((h xor (h ushr 16)) and 0xFFFF) / 65536f
 }

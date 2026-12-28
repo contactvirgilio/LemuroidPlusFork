@@ -2,7 +2,6 @@ package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
-import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
@@ -1267,7 +1266,7 @@ fun PixelGameEntries(
     )
 }
 
-private const val CART_FADE_MILLIS = 100
+private const val DISSOLVE_MILLIS = 200
 
 @Composable
 private fun PixelGamePreview(
@@ -1290,33 +1289,31 @@ private fun PixelGamePreview(
         val detail = rememberPixelDetail()
         val regularLabels = rememberPixelRegularLabels()
         val light = rememberPixelLight()
-        var shownId by remember { mutableStateOf(game.id) }
+        // Pixel dissolve (owner's pick B, 2026-12-28): the new cart appears block by block over the
+        // old one, so between games of one system only the label changes. The 0.1 s fade before it
+        // dimmed the whole cart for a moment, a flicker.
+        var front by remember { mutableIntStateOf(game.id) }
+        var back by remember { mutableStateOf<Int?>(null) }
+        val reveal = remember { androidx.compose.animation.core.Animatable(1f) }
         LaunchedEffect(game.id) {
-            if (shownId == game.id) return@LaunchedEffect
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                paintPixelCart(painter, game, detail, regularLabels, light)
+            if (front != game.id) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    paintPixelCart(painter, game, detail, regularLabels, light)
+                }
+                reveal.snapTo(0f)
+                back = front
+                front = game.id
             }
-            shownId = game.id
+            reveal.animateTo(
+                1f,
+                androidx.compose.animation.core.tween(DISSOLVE_MILLIS, easing = androidx.compose.animation.core.LinearEasing),
+            )
+            back = null
         }
-        // A 0.1 s fade when the cart changes (owner, 2026-12-28). Between carts of the same kind the
-        // old one stays solid underneath, so only what differs (the label) changes: fading both
-        // dimmed the whole cart for a moment, a flicker (owner, 2026-12-28).
-        androidx.compose.animation.AnimatedContent(
-            targetState = shownId,
-            transitionSpec = {
-                val from = seenGames[initialState]
-                val to = seenGames[targetState]
-                val sameKind = from != null && to != null && mediaResFor(from) == mediaResFor(to)
-                val leave =
-                    if (sameKind) {
-                        androidx.compose.animation.core.tween<Float>(0, delayMillis = CART_FADE_MILLIS)
-                    } else {
-                        androidx.compose.animation.core.tween<Float>(CART_FADE_MILLIS)
-                    }
-                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(CART_FADE_MILLIS)) togetherWith androidx.compose.animation.fadeOut(leave))
-                    .using(null)
-            },
-            label = "pixelCart",
+        val behind = back?.let { seenGames[it] }
+        val ahead = if (front == game.id) game else seenGames[front]
+        val sameKind = behind != null && ahead != null && mediaResFor(behind) == mediaResFor(ahead)
+        Box(
             // Cut off at the bottom only: a starting game's cart goes down out of sight there.
             modifier =
                 Modifier
@@ -1327,15 +1324,24 @@ private fun PixelGamePreview(
                             this@drawWithContent.drawContent()
                         }
                     },
-        ) { id ->
-            val shown = if (id == game.id) game else seenGames[id]
-            if (shown != null) {
-                // The sparkle goes on where it was instead of starting over with every game.
-                androidx.compose.runtime.CompositionLocalProvider(LocalSharedMotion provides true) {
-                    PixelCart(
-                        modifier = Modifier.fillMaxSize().graphicsLayer { translationY = size.height * drop.value },
-                        game = shown,
-                    )
+        ) {
+            listOfNotNull(behind, ahead).distinctBy { it.id }.forEach { shown ->
+                val isFront = shown.id == front
+                // By id, so a cart keeps its painted picture when it moves from front to back.
+                androidx.compose.runtime.key(shown.id) {
+                    // The sparkle goes on where it was instead of starting over with every game.
+                    androidx.compose.runtime.CompositionLocalProvider(LocalSharedMotion provides true) {
+                        PixelCart(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    // Another kind of cart has another outline: the old one goes
+                                    // block by block too. The same kind stays whole underneath.
+                                    .then(if (isFront || !sameKind) Modifier.pixelDissolve(isFront) { reveal.value } else Modifier)
+                                    .graphicsLayer { translationY = size.height * drop.value },
+                            game = shown,
+                        )
+                    }
                 }
             }
         }
