@@ -481,4 +481,7 @@
     <string name="cartridge_color_three_tone">Três cores</string>
     <string name="cartridge_color_tones">Tons de uma cor</string>
     <string name="cartridge_color_gradients">Degradês</string>
+    <string name="settings_title_pixel_system_icons">Ícones dos sistemas</string>
+    <string name="pixel_icons_colour">Cor</string>
+    <string name="pixel_icons_plain">Simples</string>
 </resources>

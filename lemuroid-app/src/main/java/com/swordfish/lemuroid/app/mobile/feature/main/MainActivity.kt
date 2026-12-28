@@ -354,6 +354,14 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     modifier = Modifier.fillMaxSize(),
                     navController = navController,
                     startDestination = MainRoute.HOME.route,
+                    enterTransition = {
+                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelPages.enter(
+                            pixel,
+                            initialState.destination.route,
+                            targetState.destination.route,
+                        )
+                    },
+                    exitTransition = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelPages.exit(pixel) },
                 ) {
                     composable(MainRoute.HOME) {
                         HomeScreen(

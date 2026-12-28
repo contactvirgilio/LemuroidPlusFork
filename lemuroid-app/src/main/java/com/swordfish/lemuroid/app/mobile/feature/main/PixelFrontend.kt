@@ -46,6 +46,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -139,9 +142,38 @@ fun PixelTabBar(
             tabScroll.animateScrollTo(tabScroll.maxValue * selectedIndex / (tabs.size - 1).coerceAtLeast(1))
         }
     }
+    // One pill for the chosen tab, sliding from the last one while the names open and close
+    // (owner's mock, 2026-12-28). To or from the gear, which sits apart, it's simply there.
+    val tabBounds = remember { androidx.compose.runtime.mutableStateMapOf<MainRoute, androidx.compose.ui.geometry.Rect>() }
+    val chosenTab = currentRoute.root
+    var pillFrom by remember { mutableStateOf(chosenTab) }
+    var pillTo by remember { mutableStateOf(chosenTab) }
+    val pillSlide = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(chosenTab) {
+        if (chosenTab == pillTo) return@LaunchedEffect
+        pillSlide.snapTo(0f)
+        pillFrom = pillTo
+        pillTo = chosenTab
+        pillSlide.animateTo(1f, androidx.compose.animation.core.tween(150))
+    }
+    var chosenTabFocused by remember { mutableStateOf(false) }
+    val pillSolid = !gamepadMode || chosenTabFocused
     val tabRow: @Composable (Modifier) -> Unit = { modifier ->
         Row(
-            modifier = modifier.horizontalScroll(tabScroll),
+            modifier =
+                modifier.horizontalScroll(tabScroll).drawBehind {
+                    val to = tabBounds[pillTo]?.takeIf { tabs.any { tab -> tab.route == pillTo } } ?: return@drawBehind
+                    val from = tabBounds[pillFrom]?.takeIf { tabs.any { tab -> tab.route == pillFrom } } ?: to
+                    val box = androidx.compose.ui.geometry.lerp(from, to, pillSlide.value)
+                    val line = 2.dp.toPx()
+                    val radius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+                    if (pillSolid) {
+                        drawRoundRect(PixelWhite, box.topLeft, box.size, radius)
+                    } else {
+                        val inner = box.deflate(line / 2)
+                        drawRoundRect(PixelGrey, inner.topLeft, inner.size, radius, androidx.compose.ui.graphics.drawscope.Stroke(line))
+                    }
+                },
             horizontalArrangement = Arrangement.spacedBy(if (narrow) 2.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -151,14 +183,28 @@ fun PixelTabBar(
                 val interaction = remember { MutableInteractionSource() }
                 val focused by interaction.collectIsFocusedAsState()
                 val solid = if (gamepadMode) focused else selected
-                val color = if (solid) PixelBlack else if (selected) PixelWhite else PixelGrey
+                val color by
+                    androidx.compose.animation.animateColorAsState(
+                        if (solid) PixelBlack else if (selected) PixelWhite else PixelGrey,
+                        androidx.compose.animation.core.tween(120),
+                        label = "tabColour",
+                    )
+                if (selected) androidx.compose.runtime.SideEffect { chosenTabFocused = focused }
                 Row(
                     modifier =
                         Modifier
+                            .onPlaced { place ->
+                                tabBounds[tab.route] =
+                                    androidx.compose.ui.geometry.Rect(
+                                        place.positionInParent(),
+                                        androidx.compose.ui.geometry.Size(place.size.width.toFloat(), place.size.height.toFloat()),
+                                    )
+                            }
                             .then(if (selected) Modifier.focusRequester(selectedTab) else Modifier)
                             .clip(RoundedCornerShape(6.dp))
-                            .background(if (solid) PixelWhite else Color.Transparent)
-                            .border(2.dp, if ((focused || selected) && !solid) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
+                            // The chosen tab's own marking is the sliding pill.
+                            .background(if (solid && !selected) PixelWhite else Color.Transparent)
+                            .border(2.dp, if (focused && !selected && !solid) PixelGrey else Color.Transparent, RoundedCornerShape(6.dp))
                             .clickable(interactionSource = interaction, indication = null) {
                                 if (currentRoute != tab.route) navController.openTab(tab.route)
                             }
@@ -175,7 +221,15 @@ fun PixelTabBar(
                     } else {
                         PixelIcon(pixelIconFor(tab), color, if (narrow) 22.dp else 26.dp)
                     }
-                    if (selected) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = selected,
+                        enter =
+                            androidx.compose.animation.expandHorizontally(androidx.compose.animation.core.tween(150)) +
+                                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(150)),
+                        exit =
+                            androidx.compose.animation.shrinkHorizontally(androidx.compose.animation.core.tween(150)) +
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)),
+                    ) {
                         Text(
                             modifier = Modifier.padding(start = 8.dp, end = 2.dp),
                             text = stringResource(tab.titleId),

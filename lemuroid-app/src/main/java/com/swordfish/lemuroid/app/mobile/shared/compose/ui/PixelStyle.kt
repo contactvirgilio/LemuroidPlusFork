@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import android.content.Context
@@ -904,15 +905,29 @@ private object SoftEdges {
  * empty edges, comes out as big as the others), averaged down to 64 pixels wide, then pure white or
  * nothing.
  */
-private object PixelSystemPics {
-    private val cache = HashMap<Int, Bitmap>()
+/** A system's pixel picture and its coloured buttons (null when it has none). */
+private class PixelSystemPic(val bitmap: Bitmap, val accents: PixelAccents?)
 
+private object PixelSystemPics {
+    private val cache = java.util.concurrent.ConcurrentHashMap<Int, PixelSystemPic>()
+
+    /** Already made, no work. */
+    fun peek(res: Int): PixelSystemPic? = cache[res]
+
+    /** Makes it when needed: slow, so off the main thread (2026-12-28). */
     fun get(
         context: Context,
         res: Int,
-    ): Bitmap? =
-        synchronized(cache) {
-            cache[res] ?: runCatching { pixelize(context, res) }.getOrNull()?.also { cache[res] = it }
+    ): PixelSystemPic? =
+        cache[res] ?: synchronized(this) {
+            cache[res] ?: runCatching {
+                pixelize(context, res)?.let { bitmap ->
+                    val pixels = IntArray(bitmap.width * bitmap.height)
+                    bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                    val solid = BooleanArray(pixels.size) { pixels[it] != 0 }
+                    PixelSystemPic(bitmap, PixelSystemAccents.build(res, solid, bitmap.width, bitmap.height))
+                }
+            }.getOrNull()?.also { cache[res] = it }
         }
 
     private fun pixelize(
@@ -979,19 +994,51 @@ private object PixelSystemPics {
 private fun PixelSystemPicture(
     modifier: Modifier,
     res: Int,
+    // The chosen system: its button colours drift slowly.
+    animate: Boolean = false,
 ) {
     val context = LocalContext.current
-    val bitmap = remember(res) { PixelSystemPics.get(context, res)?.asImageBitmap() } ?: return
-    Image(
-        bitmap = bitmap,
-        contentDescription = null,
-        modifier = modifier,
-        contentScale = ContentScale.Fit,
-        filterQuality = FilterQuality.None,
+    val pic = rememberPainted(res, peek = { PixelSystemPics.peek(res) }) { PixelSystemPics.get(context, res)!! } ?: return
+    val image = remember(pic) { pic.bitmap.asImageBitmap() }
+    val coloured = rememberPixelSystemColor()
+    val accents = if (coloured) pic.accents else null
+    val colours = remember(accents) { accents?.let { it.newBitmap().also { bitmap -> it.paint(bitmap, 0f) } } }
+    val coloursImage = remember(colours) { colours?.asImageBitmap() }
+    var tick by remember(accents) { mutableIntStateOf(0) }
+    if (animate && accents != null && colours != null) {
+        LaunchedEffect(accents) {
+            while (true) {
+                delay(90)
+                // Waits here while the screen is off or a game is in front.
+                androidx.compose.runtime.withFrameNanos { }
+                accents.paint(colours, (tick + 1) % DRIFT_STEPS / DRIFT_STEPS.toFloat())
+                tick = (tick + 1) % DRIFT_STEPS
+            }
+        }
+    }
+    Canvas(modifier = modifier) {
+        val scale = minOf(size.width / image.width, size.height / image.height)
+        val dw = (image.width * scale).toInt()
+        val dh = (image.height * scale).toInt()
+        val at = androidx.compose.ui.unit.IntOffset(((size.width - dw) / 2f).toInt(), ((size.height - dh) / 2f).toInt())
+        val area = androidx.compose.ui.unit.IntSize(dw, dh)
         // Drawn white; black on light Pixel.
-        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(PIXEL_WHITE),
-    )
+        drawImage(
+            image,
+            dstOffset = at,
+            dstSize = area,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(PIXEL_WHITE),
+            filterQuality = FilterQuality.None,
+        )
+        // Reading the tick redraws the colours after each step.
+        if (coloursImage != null && tick >= 0) {
+            drawImage(coloursImage, dstOffset = at, dstSize = area, filterQuality = FilterQuality.None)
+        }
+    }
 }
+
+/** One full drift of the button colours: 40 steps of 90 ms and a frame, about 4 s. */
+private const val DRIFT_STEPS = 40
 
 /** A small pixel heart for favourites. */
 @Composable
@@ -1044,14 +1091,14 @@ private fun PixelRow(
 ) {
     val solid = selected && LocalPixelCursorHere.current
     val color = if (solid) PIXEL_BLACK else PIXEL_WHITE
+    // The white bar is the list's (pixelBar) and glides here; the text turns with it (2026-12-28).
+    val textColor by androidx.compose.animation.animateColorAsState(color, androidx.compose.animation.core.tween(90), label = "rowText")
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 2.dp)
                 .clip(RoundedCornerShape(6.dp))
-                .background(if (solid) PIXEL_WHITE else Color.Transparent)
-
                 // Buttons: A opens, Y favourite, X options (as a long press).
                 .onPreviewKeyEvent { event ->
                     if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
@@ -1084,7 +1131,7 @@ private fun PixelRow(
         Text(
             modifier = Modifier.weight(1f).then(if (selected) Modifier.basicMarquee(initialDelayMillis = 800) else Modifier),
             text = text,
-            color = color,
+            color = textColor,
             fontFamily = PixelFont,
             fontSize = 18.sp,
             maxLines = 1,
@@ -1279,6 +1326,8 @@ fun PixelGameEntries(
         }
     val requester = rememberInitialFocus(autoFocus && count > 0)
     val state = rememberLazyListState()
+    // Games started from this list: each one drops the cart (2026-12-28).
+    var launches by remember { mutableIntStateOf(0) }
     // A row that goes away under the focus (Y on Favorites removes the game) hands the focus to
     // the row now in its place, instead of dropping it (owner review, 2026-12-22).
     var focusLostAt by remember { mutableStateOf(0L) }
@@ -1295,10 +1344,14 @@ fun PixelGameEntries(
             KeepChosenVisible(state, selected)
             PrefetchNeighbours(selected, count, entryAt)
             val selectedState = androidx.compose.runtime.rememberUpdatedState(selected)
-            androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides rememberPixelCursorHere(listHasFocus)) {
+            val cursorHere = rememberPixelCursorHere(listHasFocus)
+            val bar = rememberPixelBar(state, selected)
+            val barVisible = androidx.compose.runtime.rememberUpdatedState(cursorHere && selected >= 0)
+            androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides cursorHere) {
             LazyColumn(
                 modifier =
                     listModifier
+                        .pixelBar(state, bar, barVisible)
                         .onFocusChanged {
                             if (listHasFocus && !it.hasFocus) focusLostAt = System.currentTimeMillis()
                             listHasFocus = it.hasFocus
@@ -1323,6 +1376,7 @@ fun PixelGameEntries(
                                 },
                                 onClick = {
                                     if (index == selectedState.value) {
+                                        launches++
                                         onGameClick(game)
                                     } else {
                                         chosen = index
@@ -1334,7 +1388,7 @@ fun PixelGameEntries(
                                 focusRequester = if (isSelected) requester else null,
                                 // Soft red hearts, a shade deeper on the white chosen row (owner, 2026-12-22, option B).
                                 trailing = { color ->
-                                    if (game.isFavorite) PixelHeart(if (color == PIXEL_BLACK) Color(0xFFD65450) else Color(0xFFEC8078))
+                                    PixelHeartPop(game.id, game.isFavorite, if (color == PIXEL_BLACK) Color(0xFFD65450) else Color(0xFFEC8078))
                                 },
                             )
                         }
@@ -1345,7 +1399,7 @@ fun PixelGameEntries(
         },
         preview = { previewModifier ->
             val game = (if (selected >= 0) entryAt(selected) as? PixelEntry.Item else null)?.game
-            PixelGamePreview(previewModifier, game)
+            PixelGamePreview(previewModifier, game, launches)
         },
     )
 }
@@ -1354,7 +1408,12 @@ fun PixelGameEntries(
 private fun PixelGamePreview(
     modifier: Modifier,
     game: Game?,
+    launches: Int,
 ) {
+    val drop = rememberPixelCartDrop(launches)
+    // Faded by game id: a new favourite or play time isn't another cart, so it doesn't blink.
+    val seenGames = remember { HashMap<Int, Game>() }
+    if (game != null) seenGames[game.id] = game
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1363,12 +1422,27 @@ private fun PixelGamePreview(
         if (game == null) return@Column
         // A 0.1 s fade when the cart changes, instead of a hard cut (owner, 2026-12-28).
         androidx.compose.animation.Crossfade(
-            targetState = game,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            animationSpec = androidx.compose.animation.core.tween(100),
+            targetState = game.id,
             label = "pixelCart",
-        ) { shown ->
-            PixelCart(modifier = Modifier.fillMaxSize(), game = shown)
+            // Cut off at the bottom only: a starting game's cart goes down out of sight there.
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .drawWithContent {
+                        clipRect(top = -size.height, bottom = if (drop.value > 0f) size.height else size.height * 2) {
+                            this@drawWithContent.drawContent()
+                        }
+                    },
+            animationSpec = androidx.compose.animation.core.tween(100),
+        ) { id ->
+            val shown = if (id == game.id) game else seenGames[id]
+            if (shown != null) {
+                PixelCart(
+                    modifier = Modifier.fillMaxSize().graphicsLayer { translationY = size.height * drop.value },
+                    game = shown,
+                )
+            }
         }
         // No name here: the chosen row already shows it (owner, 2026-12-21).
         val context = LocalContext.current
@@ -1477,12 +1551,24 @@ fun PixelSystemsList(
     val requester = rememberInitialFocus(systems.isNotEmpty())
     val state = rememberLazyListState()
     var listHasFocus by remember { mutableStateOf(false) }
+    // Every picture made ahead in the background, so moving down the list never waits for one.
+    LaunchedEffect(systems.map { it.metaSystem }) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            systems.forEach {
+                ensureActive()
+                PixelSystemPics.get(context, it.metaSystem.imageResId)
+            }
+        }
+    }
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
-            androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides rememberPixelCursorHere(listHasFocus)) {
+            val cursorHere = rememberPixelCursorHere(listHasFocus)
+            val bar = rememberPixelBar(state, selected)
+            val barVisible = androidx.compose.runtime.rememberUpdatedState(cursorHere)
+            androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides cursorHere) {
             LazyColumn(
-                modifier = listModifier.onFocusChanged { listHasFocus = it.hasFocus }.pixelListFocus(state, selected, requester),
+                modifier = listModifier.pixelBar(state, bar, barVisible).onFocusChanged { listHasFocus = it.hasFocus }.pixelListFocus(state, selected, requester),
                 state = state,
                 contentPadding = PaddingValues(vertical = 6.dp),
             ) {
@@ -1522,26 +1608,38 @@ fun PixelSystemsList(
             ) {
                 // The picture says which system it is, no name (owner, 2026-12-21). "All systems"
                 // shows three of your systems, picked at random, small and in a row (option C).
-                if (system != null) {
-                    PixelSystemPicture(
-                        modifier = Modifier.weight(1f).fillMaxWidth(0.75f),
-                        res = system.metaSystem.imageResId,
-                    )
-                } else {
-                    val picks = remember(systems.map { it.metaSystem }) { systems.shuffled().take(3) }
-                    Row(
-                        modifier = Modifier.weight(1f).fillMaxWidth(0.95f),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        picks.forEach { pick ->
-                            val bitmap = remember(pick.metaSystem) { PixelSystemPics.get(context, pick.metaSystem.imageResId) }
-                            if (bitmap != null) {
-                                // Same height for all three: each takes width in proportion to its shape.
-                                PixelSystemPicture(
-                                    modifier = Modifier.weight(bitmap.width / bitmap.height.toFloat()).fillMaxHeight(0.55f),
-                                    res = pick.metaSystem.imageResId,
-                                )
+                // Fades like the carts when the system changes (2026-12-28).
+                androidx.compose.animation.Crossfade(
+                    targetState = system?.metaSystem,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    animationSpec = androidx.compose.animation.core.tween(120),
+                    label = "pixelSystem",
+                ) { shown ->
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        if (shown != null) {
+                            PixelSystemPicture(
+                                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.75f),
+                                res = shown.imageResId,
+                                animate = shown == system?.metaSystem,
+                            )
+                        } else {
+                            val picks = remember(systems.map { it.metaSystem }) { systems.shuffled().take(3) }
+                            Row(
+                                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.95f),
+                                horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                picks.forEach { pick ->
+                                    val res = pick.metaSystem.imageResId
+                                    val pic = rememberPainted(res, peek = { PixelSystemPics.peek(res) }) { PixelSystemPics.get(context, res)!! }
+                                    if (pic != null) {
+                                        // Same height for all three: each takes width in proportion to its shape.
+                                        PixelSystemPicture(
+                                            modifier = Modifier.weight(pic.bitmap.width / pic.bitmap.height.toFloat()).fillMaxHeight(0.55f),
+                                            res = res,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
