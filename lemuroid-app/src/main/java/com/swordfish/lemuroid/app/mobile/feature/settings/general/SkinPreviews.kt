@@ -282,15 +282,15 @@ fun LibraryLookPicker(
                 selected = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelSystemIcons(),
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelSystemIconsSetting.set(context, it) },
             )
-            // Cartridges: pixelized (80 px) or normal (owner, 2026-12-22).
+            // Cartridges: pixel art (owner, 2026-12-28), pixelized (80 px) or normal (owner, 2026-12-22).
             PickerRow(
                 title = stringResource(R.string.settings_title_pixel_detail),
-                options = listOf("80 px", stringResource(R.string.pixel_carts_normal)),
+                options = listOf("Pixel art", "80 px", stringResource(R.string.pixel_carts_normal)),
                 selected = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelDetail(),
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelDetailSetting.set(context, it) },
             )
-            // Labels on pixel carts: pixel colour or the regular smooth label (owner, 2026-12-22).
-            val pixelCarts = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelDetail() != com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelDetailSetting.NORMAL
+            // Labels on the 80 px carts: pixel colour or the regular smooth label (owner, 2026-12-22).
+            val pixelCarts = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelDetail() == com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelDetailSetting.PIXELIZED
             PickerRow(
                 title = stringResource(R.string.settings_title_pixel_labels),
                 options = listOf("Pixel", stringResource(R.string.pixel_carts_normal)),

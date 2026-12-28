@@ -34,6 +34,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -168,19 +169,26 @@ object PixelFontSetting {
     }
 }
 
-/** Pixel cartridges (owner, 2026-12-22): pixelized at 80 px (default) or the normal pictures. */
+/** Pixel cartridges: real pixel art (default, owner, 2026-12-28), pixelized at 80 px, or the normal pictures. */
 object PixelDetailSetting {
-    // New key: the old one stored 64 / 80 / Normal, which no longer line up.
-    const val KEY = "pref_key_pixel_carts"
+    // New key with every new list of choices; the one before stored 80 px (0) / Normal (1).
+    const val KEY = "pref_key_pixel_cart_look"
+    private const val OLD_KEY = "pref_key_pixel_carts"
 
-    val widths = listOf(80)
+    /** Drawn as pixel art ([PixelArtCarts]). */
+    const val ART = 0
 
-    /** Second choice: the normal (not pixelized) cartridges. */
-    const val NORMAL = 1
+    /** The normal pictures, pixelized to [WIDTH]. */
+    const val PIXELIZED = 1
 
-    private const val CHOICES = 2
+    /** The normal (not pixelized) cartridges. */
+    const val NORMAL = 2
 
-    var index by mutableIntStateOf(0)
+    const val WIDTH = 80
+
+    private const val CHOICES = 3
+
+    var index by mutableIntStateOf(ART)
         private set
 
     private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
@@ -188,10 +196,15 @@ object PixelDetailSetting {
     fun ensureWatching(context: Context) {
         if (listener != null) return
         val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        index = preferences.getInt(KEY, 0).coerceIn(0, CHOICES - 1)
+        // Someone who had picked Normal keeps it; everyone else gets the pixel art.
+        fun saved(): Int {
+            val before = if (preferences.getInt(OLD_KEY, 0) == 1) NORMAL else ART
+            return preferences.getInt(KEY, before).coerceIn(0, CHOICES - 1)
+        }
+        index = saved()
         val created =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY) index = preferences.getInt(KEY, 0).coerceIn(0, CHOICES - 1)
+                if (key == KEY) index = saved()
             }
         listener = created
         preferences.registerOnSharedPreferenceChangeListener(created)
@@ -689,7 +702,7 @@ private fun PixelCart(
 
 /**
  * The game's cartridge in the Pixel theme, in [style] (the colour dialog previews a choice with it):
- * pixelized (64 / 80 px) or, with Cartridges > Normal, the normal picture. [animate]: Sparkly stars
+ * pixel art, pixelized (80 px) or, with Cartridges > Normal, the normal picture. [animate]: Sparkly stars
  * twinkle (the big picture and the colour dialog only; small pictures stay still).
  */
 @Composable
@@ -707,6 +720,10 @@ fun PixelGameMedia(
     val shown = style?.takeIf { isCartridgeColorable(game) }
     val detail = rememberPixelDetail()
     val light = rememberPixelLight()
+    if (detail == PixelDetailSetting.ART) {
+        PixelArtMedia(modifier = modifier, cell = remember(game.systemId, game.fileName) { PixelArtCarts.cellFor(game) }, style = shown, animate = animate)
+        return
+    }
     if (detail == PixelDetailSetting.NORMAL) {
         // Normal cartridges (owner, 2026-12-22); on Light their dark outer rim is softened.
         Box(modifier = modifier) {
@@ -725,7 +742,7 @@ fun PixelGameMedia(
         }
         return
     }
-    val width = PixelDetailSetting.widths[detail]
+    val width = PixelDetailSetting.WIDTH
     val regularLabels = rememberPixelRegularLabels()
     if (regularLabels && shown != null && arcade == ArcadeAreas.NONE && (label != null || disc)) {
         // Regular labels (owner, 2026-12-22): the pixel case in grey, with the normal coloured
@@ -801,26 +818,43 @@ fun PixelGameMedia(
             dstSize = androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()),
             filterQuality = FilterQuality.None,
         )
-        // Sparkly (owner, 2026-12-22): each star fades in and out at its own pace; at its brightest
-        // it flashes into a small 4-point star.
-        if (stars != null && phase != null) {
-            val p = phase.value
-            stars.forEachIndexed { n, index ->
-                val x = index % bitmap.width
-                val y = index / bitmap.width
-                val v = (kotlin.math.sin(2.0 * Math.PI * (p + n * 0.137)).toFloat() + 1f) / 2f
-                if (v < 0.55f) return@forEachIndexed
-                val alpha = ((v - 0.55f) / 0.45f).coerceIn(0f, 1f)
-                val cx = left + x * scale
-                val cy = top + y * scale
-                drawRect(Color.White.copy(alpha = alpha), Offset(cx, cy), Size(scale, scale))
-                if (v > 0.85f) {
-                    listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).forEach { (ox, oy) ->
-                        drawRect(Color(0xFFFFFFF0).copy(alpha = alpha * 0.8f), Offset(cx + ox * scale, cy + oy * scale), Size(scale, scale))
-                    }
-                }
-            }
+        // Sparkly (owner, 2026-12-22): stars twinkle on the coloured part.
+        if (stars != null && phase != null) drawTwinkles(stars, bitmap, Offset(left, top), scale, phase.value)
+    }
+}
+
+/** The pixel art cartridge or disc: every system at the same whole step, on one 48 x 48 square. */
+@Composable
+private fun PixelArtMedia(
+    modifier: Modifier,
+    cell: Int,
+    style: CartridgeStyle?,
+    animate: Boolean,
+) {
+    val context = LocalContext.current
+    val bitmap =
+        rememberPainted(cell, style?.color, peek = { PixelArtCarts.peek(cell, style)?.asImageBitmap() }) {
+            PixelArtCarts.get(context, cell, style)!!.asImageBitmap()
+        } ?: return
+    val stars =
+        if (animate && style?.finish == CartridgeFinish.SPARKLY) {
+            remember(bitmap) { PixelArtCarts.stars(cell) }
+        } else {
+            null
         }
+    val phase = if (stars != null) rememberMotionPhase(2600, "twinkle") else null
+    Canvas(modifier = modifier) {
+        val step = pixelArtStep(size)
+        val side = (PixelArtCarts.CELL * step).toInt()
+        val left = ((size.width - side) / 2f).toInt()
+        val top = ((size.height - side) / 2f).toInt()
+        drawImage(
+            bitmap,
+            dstOffset = androidx.compose.ui.unit.IntOffset(left, top),
+            dstSize = androidx.compose.ui.unit.IntSize(side, side),
+            filterQuality = FilterQuality.None,
+        )
+        if (stars != null && phase != null) drawTwinkles(stars, bitmap, Offset(left.toFloat(), top.toFloat()), step, phase.value)
     }
 }
 
@@ -1122,6 +1156,10 @@ private fun paintPixelCart(
 ) {
     runCatching {
         val style = CartridgeStyles.get(game)?.takeIf { isCartridgeColorable(game) }
+        if (detail == PixelDetailSetting.ART) {
+            PixelArtCarts.get(context, PixelArtCarts.cellFor(game), style)
+            return
+        }
         val res = mediaResFor(game)
         val label = mediaLabelResFor(game)
         val disc = isDiscMedia(game)
@@ -1134,12 +1172,12 @@ private fun paintPixelCart(
                 if (light) SoftEdges.get(context, res)
             }
             regularLabels && style != null && arcade == ArcadeAreas.NONE && (label != null || disc) -> {
-                val width = PixelDetailSetting.widths[detail]
+                val width = PixelDetailSetting.WIDTH
                 PixelCarts.get(context, res, label, disc, null, width)
                 PixelCarts.regularMask(context, res, label, disc)
                 prefetchMedia(context, game, style)
             }
-            else -> PixelCarts.get(context, res, label, disc, style, PixelDetailSetting.widths[detail], arcade)
+            else -> PixelCarts.get(context, res, label, disc, style, PixelDetailSetting.WIDTH, arcade)
         }
     }
 }
@@ -1314,7 +1352,7 @@ private fun PixelGamePreview(
         }
         val behind = back?.let { seenGames[it] }
         val ahead = if (front == game.id) game else seenGames[front]
-        val sameKind = behind != null && ahead != null && mediaResFor(behind) == mediaResFor(ahead)
+        val sameKind = behind != null && ahead != null && mediaArtResFor(behind) == mediaArtResFor(ahead)
         Box(
             // Cut off at the bottom only: a starting game's cart goes down out of sight there.
             modifier =
@@ -1333,30 +1371,47 @@ private fun PixelGamePreview(
                 androidx.compose.runtime.key(shown.id) {
                     // The sparkle goes on where it was instead of starting over with every game.
                     androidx.compose.runtime.CompositionLocalProvider(LocalSharedMotion provides true) {
-                        PixelCart(
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    // Another kind of cart has another outline: the old one goes
-                                    // block by block too. The same kind stays whole underneath.
-                                    .then(if (isFront || !sameKind) Modifier.pixelDissolve(isFront) { reveal.value } else Modifier)
-                                    .graphicsLayer { translationY = size.height * drop.value },
-                            game = shown,
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxSize().graphicsLayer { translationY = size.height * drop.value },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            PixelCart(
+                                modifier =
+                                    Modifier
+                                        // One square for every system: fitted to the full height, wide, low
+                                        // carts (GBA, N64) came out far bigger than the rest (owner, 2026-12-28).
+                                        .aspectRatio(1f)
+                                        // Another kind of cart has another outline: the old one goes
+                                        // block by block too. The same kind stays whole underneath.
+                                        .then(if (isFront || !sameKind) Modifier.pixelDissolve(isFront) { reveal.value } else Modifier),
+                                game = shown,
+                            )
+                        }
                     }
                 }
             }
             // Same system: each block of the label (or a disc's spine card) lights up as it switches
             // (owner's pick B1, 2026-12-28), so a change shows even between games of one colour.
             if (sameKind && ahead != null) {
+                val art = detail == PixelDetailSetting.ART
                 val lightMask =
-                    remember(ahead.id) {
-                        PixelCarts.peekMask(mediaResFor(ahead), mediaLabelResFor(ahead), isDiscMedia(ahead))?.asImageBitmap()
+                    remember(ahead.id, art) {
+                        if (art) {
+                            PixelArtCarts.peekMask(PixelArtCarts.cellFor(ahead))?.asImageBitmap()
+                        } else {
+                            PixelCarts.peekMask(mediaResFor(ahead), mediaLabelResFor(ahead), isDiscMedia(ahead))?.asImageBitmap()
+                        }
                     }
                 if (lightMask != null) {
                     Canvas(
-                        modifier = Modifier.fillMaxSize().graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen),
-                    ) { drawDissolveLight(lightMask, reveal.value) }
+                        modifier =
+                            Modifier
+                                .align(Alignment.Center)
+                                .aspectRatio(1f)
+                                .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen),
+                    ) {
+                        if (art) drawDissolveLight(lightMask, reveal.value, pixelArtStep(size)) else drawDissolveLight(lightMask, reveal.value)
+                    }
                 }
             }
         }

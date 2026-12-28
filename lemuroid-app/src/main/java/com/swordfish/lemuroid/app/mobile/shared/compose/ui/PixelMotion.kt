@@ -266,9 +266,10 @@ private fun dissolveGrid(
 internal fun DrawScope.drawDissolveLight(
     mask: ImageBitmap,
     progress: Float,
+    // Screen pixels per mask pixel: fitted, or the pixel art's whole step.
+    scale: Float = minOf(size.width / mask.width, size.height / mask.height),
 ) {
     if (progress <= 0f || progress >= DISSOLVE_END) return
-    val scale = minOf(size.width / mask.width, size.height / mask.height)
     val area = IntSize((mask.width * scale).toInt(), (mask.height * scale).toInt())
     val at = IntOffset(((size.width - area.width) / 2f).toInt(), ((size.height - area.height) / 2f).toInt())
     val (block, left, columns, rows) = dissolveGrid(size, CART_ASPECT)
@@ -293,7 +294,13 @@ internal fun DrawScope.drawDissolveLight(
         bottom = (at.y + area.height).toFloat(),
         clipOp = ClipOp.Difference,
     ) { drawRect(Color.Black, blendMode = BlendMode.Clear) }
-    drawImage(mask, dstOffset = at, dstSize = area, blendMode = BlendMode.DstIn)
+    drawImage(
+        mask,
+        dstOffset = at,
+        dstSize = area,
+        blendMode = BlendMode.DstIn,
+        filterQuality = if (scale >= 2f) androidx.compose.ui.graphics.FilterQuality.None else androidx.compose.ui.graphics.FilterQuality.Low,
+    )
 }
 
 /** When a block switches on, 0..1: scattered, but always the same. */

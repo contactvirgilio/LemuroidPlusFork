@@ -174,6 +174,10 @@ fun mediaResFor(game: Game): Int =
         if (it == R.drawable.media_ps2) R.drawable.media_psx else it
     }
 
+/** The game's own media picture, which also names its pixel art one ([PixelArtCarts]). */
+@DrawableRes
+internal fun mediaArtResFor(game: Game): Int = mediaFor(game).res
+
 /** Which arcade part takes the colour (ArcadeAreas), if any. */
 fun mediaArcadeFor(game: Game): Int = mediaFor(game).arcade
 
