@@ -354,8 +354,8 @@ internal fun <T> PixelDissolveBox(
     }
 }
 
-/** How a tab's icon moves when its tab is chosen (owner's pick T2, 2026-12-28). */
-enum class PixelTabMove { HOP, BEAT, WIGGLE, CIRCLE, GROW, TURN }
+/** How a tab's icon moves when its tab is chosen (owner's pick T2, 2026-12-28), or an in-game menu tile's. */
+enum class PixelTabMove { HOP, BEAT, WIGGLE, CIRCLE, GROW, TURN, DROP, RISE, SPIN, LEAVE, FLASH }
 
 private const val TAB_MOVE_MILLIS = 400
 
@@ -364,6 +364,8 @@ private const val TAB_MOVE_MILLIS = 400
 fun Modifier.pixelTabMove(
     move: PixelTabMove,
     chosen: Boolean,
+    // FLASH only: what the camera fills with.
+    color: Color = Color.White,
 ): Modifier {
     val time = remember { Animatable(1f) }
     val before = remember { booleanArrayOf(chosen) }
@@ -375,6 +377,17 @@ fun Modifier.pixelTabMove(
             time.animateTo(1f, tween(TAB_MOVE_MILLIS, easing = LinearEasing))
         } else {
             time.snapTo(1f)
+        }
+    }
+    if (move == PixelTabMove.FLASH) {
+        return this.drawWithContent {
+            drawContent()
+            val t = time.value
+            if ((t > 0.1f && t < 0.3f) || (t > 0.45f && t < 0.55f)) {
+                // The camera's body: rows 2 to 11 of its drawing, one lower as it's centred in the square.
+                val cell = size.width / TAB_CELLS
+                drawRect(color, Offset(cell, cell * 4), Size(cell * 12, cell * 8))
+            }
         }
     }
     if (move == PixelTabMove.GROW) {
@@ -419,7 +432,11 @@ fun Modifier.pixelTabMove(
             }
             // A quarter turn looks the same as none, so it ends where it began.
             PixelTabMove.TURN -> rotationZ = 90f * (1f - (1f - t) * (1f - t))
-            PixelTabMove.GROW -> Unit
+            PixelTabMove.SPIN -> rotationZ = 360f * (1f - (1f - t) * (1f - t))
+            PixelTabMove.DROP -> translationY = cells(2f * sin(pi * minOf(1f, t / 0.6f)))
+            PixelTabMove.RISE -> translationY = cells(-2f * sin(pi * minOf(1f, t / 0.6f)))
+            PixelTabMove.LEAVE -> translationX = cells(2f * sin(pi * minOf(1f, t / 0.6f)))
+            PixelTabMove.GROW, PixelTabMove.FLASH -> Unit
         }
     }
 }

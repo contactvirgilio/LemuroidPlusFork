@@ -42,6 +42,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -176,6 +180,9 @@ fun MenuTile(
     shape: androidx.compose.ui.graphics.Shape = androidx.compose.ui.graphics.RectangleShape,
     // A thin strip down the left edge in the tile's group colour (game menu home).
     accent: Color? = null,
+    // Pixel: the chosen tile's colour is the grid's and glides here, as tile number [index].
+    glide: MenuGlide? = null,
+    index: Int = 0,
     content: @Composable (focused: Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -190,8 +197,9 @@ fun MenuTile(
         Box(
             modifier =
                 modifier
+                    .then(if (glide != null) Modifier.menuGlideTile(glide, index, pixelAccent) else Modifier)
                     .clip(pixelShape)
-                    .background(if (focused) pixelAccent else MenuColors.Tile)
+                    .background(if (glide != null) Color.Transparent else if (focused) pixelAccent else MenuColors.Tile)
                     .border(BorderStroke(2.dp, if (focused) Color.Transparent else MenuColors.TileBorder), pixelShape)
                     .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick),
             contentAlignment = Alignment.Center,
@@ -229,6 +237,110 @@ fun MenuTile(
 /** Pixel: the colour of the current tile's icon. */
 private val LocalPixelTileAccent = androidx.compose.runtime.staticCompositionLocalOf<Color?> { null }
 
+/** Pixel: whether the tile around an icon is the chosen one (its icon then makes its small move). */
+internal val LocalMenuTileChosen = compositionLocalOf { false }
+
+/**
+ * Pixel: the chosen tile's colour, one shape for the whole grid that glides from tile to tile and
+ * blends into the next tile's colour (owner, 2026-12-28). The choice itself changes at once.
+ */
+class MenuGlide(private val scope: kotlinx.coroutines.CoroutineScope) {
+    internal val tiles = HashMap<Int, androidx.compose.ui.layout.LayoutCoordinates>()
+    internal var grid: androidx.compose.ui.layout.LayoutCoordinates? = null
+
+    private var chosen by androidx.compose.runtime.mutableIntStateOf(-1)
+    private var progress by androidx.compose.runtime.mutableFloatStateOf(1f)
+    private var from: androidx.compose.ui.geometry.Rect? = null
+    private var fromColor = Color.Transparent
+    private var toColor = Color.Transparent
+    private var leftAt = 0L
+    private var job: kotlinx.coroutines.Job? = null
+
+    /** Where it is now, or null with no tile chosen. */
+    internal fun place(): androidx.compose.ui.geometry.Rect? {
+        val on = grid?.takeIf { it.isAttached } ?: return null
+        val tile = tiles[chosen]?.takeIf { it.isAttached } ?: return null
+        val to = on.localBoundingBoxOf(tile, clipBounds = false)
+        val start = from ?: return to
+        return androidx.compose.ui.geometry.lerp(start, to, progress)
+    }
+
+    internal fun color(): Color = if (from == null) toColor else androidx.compose.ui.graphics.lerp(fromColor, toColor, progress)
+
+    internal fun choose(
+        index: Int,
+        color: Color,
+    ) {
+        if (index == chosen) {
+            toColor = color
+            return
+        }
+        // One tile lets go just before the next takes over; coming back from elsewhere it just appears.
+        if (chosen >= 0) keepPlace()
+        val glides = from != null && android.os.SystemClock.uptimeMillis() - leftAt < 100
+        if (!glides) from = null
+        toColor = color
+        chosen = index
+        job?.cancel()
+        if (glides) {
+            progress = 0f
+            job =
+                scope.launch {
+                    androidx.compose.animation.core.animate(
+                        0f,
+                        1f,
+                        animationSpec = androidx.compose.animation.core.tween(150, easing = androidx.compose.animation.core.LinearOutSlowInEasing),
+                    ) { value, _ -> progress = value }
+                }
+        } else {
+            progress = 1f
+        }
+    }
+
+    internal fun leave(index: Int) {
+        if (index != chosen) return
+        keepPlace()
+        chosen = -1
+    }
+
+    private fun keepPlace() {
+        val now = place()
+        fromColor = color()
+        from = now
+        leftAt = android.os.SystemClock.uptimeMillis()
+    }
+}
+
+/** On the grid: draws the chosen tile's colour behind the tiles, following them while they scroll. */
+internal fun Modifier.menuGlide(
+    glide: MenuGlide,
+    state: androidx.compose.foundation.lazy.grid.LazyGridState,
+): Modifier =
+    this
+        .onGloballyPositioned { glide.grid = it }
+        .clipToBounds()
+        .drawBehind {
+            // Read so that scrolling draws it again.
+            state.firstVisibleItemIndex
+            state.firstVisibleItemScrollOffset
+            val place = glide.place() ?: return@drawBehind
+            drawRoundRect(
+                color = glide.color(),
+                topLeft = place.topLeft,
+                size = place.size,
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()),
+            )
+        }
+
+private fun Modifier.menuGlideTile(
+    glide: MenuGlide,
+    index: Int,
+    color: Color,
+): Modifier =
+    this
+        .onGloballyPositioned { glide.tiles[index] = it }
+        .onFocusChanged { if (it.hasFocus) glide.choose(index, color) else glide.leave(index) }
+
 /** Icon over a label (and an optional small line), used by the tiles of the menu home. */
 @Composable
 fun MenuTileLabel(
@@ -246,6 +358,10 @@ fun MenuTileLabel(
             focused -> Color.White
             else -> MenuColors.Label
         }
+    // Pixel: the text and icon turn with the gliding colour, like the game list's (2026-12-28).
+    val pixelTurn: androidx.compose.animation.core.AnimationSpec<Color> =
+        if (MenuColors.pixel) androidx.compose.animation.core.tween(90) else androidx.compose.animation.core.snap()
+    val textColor by androidx.compose.animation.animateColorAsState(tint, pixelTurn, label = "tileText")
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -253,8 +369,10 @@ fun MenuTileLabel(
     ) {
         // Pixel: the icon in the tile's colour (the label stays white).
         val pixelIcon = LocalPixelTileAccent.current
-        icon(if (MenuColors.pixel && !focused && !active && pixelIcon != null) pixelIcon else tint)
-        FitText(text = label, color = tint, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        val iconTint = if (MenuColors.pixel && !focused && !active && pixelIcon != null) pixelIcon else tint
+        val iconColor by androidx.compose.animation.animateColorAsState(iconTint, pixelTurn, label = "tileIcon")
+        androidx.compose.runtime.CompositionLocalProvider(LocalMenuTileChosen provides focused) { icon(iconColor) }
+        FitText(text = label, color = textColor, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         if (sublabel != null) {
             Text(
                 text = sublabel,

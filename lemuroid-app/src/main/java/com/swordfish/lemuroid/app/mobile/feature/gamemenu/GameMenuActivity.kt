@@ -17,6 +17,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.runtime.setValue
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelDissolve
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -75,6 +79,7 @@ import javax.inject.Inject
 
 class GameMenuActivity : RetrogradeComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (leaving != null) return true
         val handled = super.dispatchKeyEvent(event)
         NavigationSounds.onKeyEvent(this, event, handled)
         return handled
@@ -107,6 +112,25 @@ class GameMenuActivity : RetrogradeComponentActivity() {
 
     private var leftByUser = false
 
+    /*
+     * Pixel (owner, 2026-12-28): the menu appears over the paused game block by block and leaves the
+     * same way. [leaving] is what to do once it's gone; buttons do nothing while it goes.
+     */
+    private val reveal = androidx.compose.animation.core.Animatable(0f)
+    private var leaving by androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
+
+    private fun leave(finishNow: () -> Unit) {
+        if (!MenuColors.pixel) {
+            finishNow()
+            return
+        }
+        if (leaving != null) return
+        leaving = {
+            finishNow()
+            overridePendingTransition(0, 0)
+        }
+    }
+
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         leftByUser = true
@@ -117,6 +141,8 @@ class GameMenuActivity : RetrogradeComponentActivity() {
         super.onStop()
         // The game closes in the background; do not leave the menu behind it.
         if (leftByUser && !isFinishing) finish()
+        // Gone from the screen while leaving: nothing animates any more, so finish it now.
+        if (!isFinishing) leaving?.invoke()
     }
 
     // Full screen like the game behind it, so opening the menu doesn't bring up the status bar.
@@ -183,8 +209,28 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     extras?.getBoolean(GameMenuContract.EXTRA_IMMERSIVE_MODE, false) ?: false,
             )
 
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.ensureWatching(this)
         setContent {
-            GameMenuScreen(gameMenuRequest)
+            if (MenuColors.pixel) {
+                androidx.compose.runtime.LaunchedEffect(leaving) {
+                    val end = leaving
+                    if (end == null) {
+                        // The first frame builds the whole menu: start counting after it.
+                        androidx.compose.runtime.withFrameNanos { }
+                        reveal.animateTo(1f, blocks(MENU_BLOCKS_MILLIS))
+                    } else {
+                        reveal.animateTo(0f, blocks(MENU_LEAVE_MILLIS))
+                        end()
+                    }
+                }
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.fillMaxSize().pixelDissolve(appearing = true, aspect = MENU_BLOCKS_ASPECT) { reveal.value },
+                ) {
+                    GameMenuScreen(gameMenuRequest)
+                }
+            } else {
+                GameMenuScreen(gameMenuRequest)
+            }
         }
     }
 
@@ -201,6 +247,11 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                 currentDestination?.route
                     ?.let { GameMenuRoute.findByRoute(it) }
                     ?: GameMenuRoute.HOME
+
+            // Back on the first page closes the menu: in blocks too.
+            androidx.activity.compose.BackHandler(enabled = MenuColors.pixel && currentRoute == GameMenuRoute.HOME) {
+                leave { finish() }
+            }
 
             val hasGamepad by
                 remember { inputDeviceManager.getGamePadsObservable().map { it.isNotEmpty() } }
@@ -244,10 +295,11 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     // The page being left stays fully drawn while the new one fades in on top, then
                     // goes at once: both fading together let the game show through (a flicker, most
                     // visible going back with the edge swipe, owner 2026-12-22).
-                    enterTransition = { fadeIn(androidx.compose.animation.core.tween(MENU_FADE_MILLIS)) },
-                    exitTransition = { fadeOut(androidx.compose.animation.core.tween(0, delayMillis = MENU_FADE_MILLIS)) },
-                    popEnterTransition = { fadeIn(androidx.compose.animation.core.tween(MENU_FADE_MILLIS)) },
-                    popExitTransition = { fadeOut(androidx.compose.animation.core.tween(0, delayMillis = MENU_FADE_MILLIS)) },
+                    // Pixel: the pages switch block by block instead (GameMenuNavigationRoutes).
+                    enterTransition = { if (MenuColors.pixel) EnterTransition.None else fadeIn(androidx.compose.animation.core.tween(MENU_FADE_MILLIS)) },
+                    exitTransition = { if (MenuColors.pixel) ExitTransition.None else fadeOut(androidx.compose.animation.core.tween(0, delayMillis = MENU_FADE_MILLIS)) },
+                    popEnterTransition = { if (MenuColors.pixel) EnterTransition.None else fadeIn(androidx.compose.animation.core.tween(MENU_FADE_MILLIS)) },
+                    popExitTransition = { if (MenuColors.pixel) ExitTransition.None else fadeOut(androidx.compose.animation.core.tween(0, delayMillis = MENU_FADE_MILLIS)) },
                 ) {
                     composable(GameMenuRoute.HOME) {
                         GameMenuHomeScreen(navController, gameMenuRequest, ::onResult)
@@ -320,8 +372,10 @@ class GameMenuActivity : RetrogradeComponentActivity() {
     private fun onResult(block: Intent.() -> Unit) {
         val resultIntent = Intent()
         resultIntent.block()
-        setResult(RESULT_OK, resultIntent)
-        finish()
+        leave {
+            setResult(RESULT_OK, resultIntent)
+            finish()
+        }
     }
 
     @dagger.Module
@@ -329,3 +383,15 @@ class GameMenuActivity : RetrogradeComponentActivity() {
 }
 
 private const val MENU_FADE_MILLIS = 180
+
+/** Pixel: the menu, or a page of it, appearing in blocks. */
+internal const val MENU_BLOCKS_MILLIS = 200
+
+/** Leaving is quicker: the game waits for it. */
+private const val MENU_LEAVE_MILLIS = 140
+
+/** Blocks over the whole screen, however wide it is. */
+internal const val MENU_BLOCKS_ASPECT = 10f
+
+internal fun blocks(millis: Int) =
+    androidx.compose.animation.core.tween<Float>(millis, easing = androidx.compose.animation.core.LinearEasing)

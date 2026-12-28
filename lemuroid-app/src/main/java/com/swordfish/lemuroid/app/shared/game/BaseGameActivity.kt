@@ -264,7 +264,13 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             }
         HiccupLog.note("menu opened")
         startActivityForResult(intent, DIALOG_REQUEST)
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        // Pixel: the menu brings its own way in, block by block (owner, 2026-12-28).
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.ensureWatching(this)
+        if (getDialogClass() == com.swordfish.lemuroid.app.mobile.feature.gamemenu.GameMenuActivity::class.java && com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
+            overridePendingTransition(0, 0)
+        } else {
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        }
     }
 
     protected abstract fun getDialogClass(): Class<out Activity>

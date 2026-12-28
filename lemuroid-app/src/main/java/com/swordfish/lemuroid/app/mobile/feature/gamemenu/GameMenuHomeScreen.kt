@@ -27,6 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelTabMove
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelTabMove
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -62,10 +65,28 @@ private fun pixelOr(
 ): @Composable (Color) -> Unit =
     { tint ->
         if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
-            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(rows, tint, 28.dp)
+            // The chosen tile's icon makes a small move of its own (owner, 2026-12-28).
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.pixelTabMove(iconMove(rows), LocalMenuTileChosen.current && MenuColors.pixel, tint),
+            ) {
+                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(rows, tint, 28.dp)
+            }
         } else {
             normal(tint)
         }
+    }
+
+private fun iconMove(rows: List<String>): PixelTabMove =
+    when (rows) {
+        PixelIcons.MENU_SAVE -> PixelTabMove.DROP
+        PixelIcons.MENU_LOAD -> PixelTabMove.RISE
+        PixelIcons.RESTART, PixelIcons.DISC -> PixelTabMove.SPIN
+        PixelIcons.CAMERA -> PixelTabMove.FLASH
+        PixelIcons.QUIT -> PixelTabMove.LEAVE
+        PixelIcons.PALETTE -> PixelTabMove.BEAT
+        PixelIcons.HAND -> PixelTabMove.HOP
+        PixelIcons.SLIDERS -> PixelTabMove.GROW
+        else -> PixelTabMove.WIGGLE
     }
 
 private fun drawableIcon(
@@ -250,9 +271,10 @@ fun GameMenuHomeScreen(
     val sorted = entries.sortedBy { it.group.ordinal }
     val requesters = remember(sorted.size) { List(sorted.size) { FocusRequester() } }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val glide = remember(MenuColors.pixel) { if (MenuColors.pixel) MenuGlide(scope) else null }
     LazyVerticalGrid(
         state = gridState,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(if (glide != null) Modifier.menuGlide(glide, gridState) else Modifier),
         columns = GridCells.Adaptive(minSize = 128.dp),
         contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -271,6 +293,8 @@ fun GameMenuHomeScreen(
                             .menuGridNavigation(index, sorted.size, gridState, requesters, scope),
                     onClick = entry.onClick,
                     accent = entry.group.color,
+                    glide = glide,
+                    index = index,
                 ) { focused ->
                     MenuTileLabel(
                         icon = entry.icon,
