@@ -1,5 +1,12 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.EnterTransition
@@ -184,13 +191,7 @@ internal fun Modifier.pixelDissolve(
             if (appearing) drawContent()
             return@drawWithContent
         }
-        // Whole screen pixels, so no seams between blocks. The picture sits in the middle, at most
-        // about 1.6 times as wide as high: no blocks beyond that.
-        val block = (minOf(size.width, size.height) / 22f).toInt().coerceAtLeast(4)
-        val width = minOf(size.width, size.height * 1.6f)
-        val left = ((size.width - width) / 2f).toInt()
-        val columns = (width / block).toInt() + 1
-        val rows = (size.height / block).toInt() + 1
+        val (block, left, columns, rows) = dissolveGrid(size)
         val path = androidx.compose.ui.graphics.Path()
         for (y in 0 until rows) {
             var x = 0
@@ -211,9 +212,69 @@ internal fun Modifier.pixelDissolve(
                 )
             }
         }
-        val op = if (appearing) androidx.compose.ui.graphics.ClipOp.Intersect else androidx.compose.ui.graphics.ClipOp.Difference
+        val op = if (appearing) ClipOp.Intersect else ClipOp.Difference
         clipPath(path, op) { this@drawWithContent.drawContent() }
     }
+
+/** Time for every block to switch on. */
+internal const val DISSOLVE_MILLIS = 200
+
+/** Where the progress ends: 1 is the last block switched, the rest is its light fading. */
+internal const val DISSOLVE_END = 1.7f
+
+private data class DissolveGrid(val block: Int, val left: Int, val columns: Int, val rows: Int)
+
+/**
+ * Whole screen pixels, so no seams between blocks. The picture sits in the middle, at most about
+ * 1.6 times as wide as high: no blocks beyond that.
+ */
+private fun dissolveGrid(size: Size): DissolveGrid {
+    val block = (minOf(size.width, size.height) / 22f).toInt().coerceAtLeast(4)
+    val width = minOf(size.width, size.height * 1.6f)
+    return DissolveGrid(
+        block = block,
+        left = ((size.width - width) / 2f).toInt(),
+        columns = (width / block).toInt() + 1,
+        rows = (size.height / block).toInt() + 1,
+    )
+}
+
+/**
+ * The light on each block just switched on by [pixelDissolve], fading again, only inside [mask]
+ * (drawn like the picture: fitted and centred). Needs its own offscreen layer.
+ */
+internal fun DrawScope.drawDissolveLight(
+    mask: ImageBitmap,
+    progress: Float,
+) {
+    if (progress <= 0f || progress >= DISSOLVE_END) return
+    val scale = minOf(size.width / mask.width, size.height / mask.height)
+    val area = IntSize((mask.width * scale).toInt(), (mask.height * scale).toInt())
+    val at = IntOffset(((size.width - area.width) / 2f).toInt(), ((size.height - area.height) / 2f).toInt())
+    val (block, left, columns, rows) = dissolveGrid(size)
+    for (y in 0 until rows) {
+        for (x in 0 until columns) {
+            val age = progress - dissolveOrder(x, y)
+            if (age <= 0f) continue
+            val alpha = 0.6f * (1f - age / (DISSOLVE_END - 1f))
+            if (alpha <= 0f) continue
+            drawRect(
+                Color(0xFFFFFFFA).copy(alpha = alpha),
+                Offset((left + x * block).toFloat(), (y * block).toFloat()),
+                Size(block.toFloat(), block.toFloat()),
+            )
+        }
+    }
+    // DstIn clears only where it draws: the blocks outside the picture's own box go first.
+    clipRect(
+        left = at.x.toFloat(),
+        top = at.y.toFloat(),
+        right = (at.x + area.width).toFloat(),
+        bottom = (at.y + area.height).toFloat(),
+        clipOp = ClipOp.Difference,
+    ) { drawRect(Color.Black, blendMode = BlendMode.Clear) }
+    drawImage(mask, dstOffset = at, dstSize = area, blendMode = BlendMode.DstIn)
+}
 
 /** When a block switches on, 0..1: scattered, but always the same. */
 private fun dissolveOrder(

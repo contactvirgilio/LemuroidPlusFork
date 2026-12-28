@@ -1126,6 +1126,8 @@ private fun paintPixelCart(
         val label = mediaLabelResFor(game)
         val disc = isDiscMedia(game)
         val arcade = mediaArcadeFor(game)
+        // For the light on the label when the game changes.
+        if (label != null || disc) PixelCarts.regularMask(context, res, label, disc)
         when {
             detail == PixelDetailSetting.NORMAL -> {
                 prefetchMedia(context, game, style)
@@ -1266,7 +1268,6 @@ fun PixelGameEntries(
     )
 }
 
-private const val DISSOLVE_MILLIS = 200
 
 @Composable
 private fun PixelGamePreview(
@@ -1294,7 +1295,8 @@ private fun PixelGamePreview(
         // dimmed the whole cart for a moment, a flicker.
         var front by remember { mutableIntStateOf(game.id) }
         var back by remember { mutableStateOf<Int?>(null) }
-        val reveal = remember { androidx.compose.animation.core.Animatable(1f) }
+        // 0..1 the dissolve, then on to DISSOLVE_END while the last blocks' light fades.
+        val reveal = remember { androidx.compose.animation.core.Animatable(DISSOLVE_END) }
         LaunchedEffect(game.id) {
             if (front != game.id) {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -1305,8 +1307,8 @@ private fun PixelGamePreview(
                 front = game.id
             }
             reveal.animateTo(
-                1f,
-                androidx.compose.animation.core.tween(DISSOLVE_MILLIS, easing = androidx.compose.animation.core.LinearEasing),
+                DISSOLVE_END,
+                androidx.compose.animation.core.tween((DISSOLVE_MILLIS * DISSOLVE_END).toInt(), easing = androidx.compose.animation.core.LinearEasing),
             )
             back = null
         }
@@ -1342,6 +1344,19 @@ private fun PixelGamePreview(
                             game = shown,
                         )
                     }
+                }
+            }
+            // Same system: each block of the label (or a disc's spine card) lights up as it switches
+            // (owner's pick B1, 2026-12-28), so a change shows even between games of one colour.
+            if (sameKind && ahead != null) {
+                val lightMask =
+                    remember(ahead.id) {
+                        PixelCarts.peekMask(mediaResFor(ahead), mediaLabelResFor(ahead), isDiscMedia(ahead))?.asImageBitmap()
+                    }
+                if (lightMask != null) {
+                    Canvas(
+                        modifier = Modifier.fillMaxSize().graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen),
+                    ) { drawDissolveLight(lightMask, reveal.value) }
                 }
             }
         }
