@@ -64,6 +64,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.swordfish.lemuroid.app.mobile.feature.gamemenu.MenuColors
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
 import com.swordfish.lemuroid.app.shared.input.ButtonMapping
 import kotlinx.coroutines.launch
@@ -251,6 +254,8 @@ fun ButtonMappingEditor(
     val captured = remember { mutableStateListOf<Int>() }
     val shortcutsChanged = shortcuts != savedShortcuts
     val shortcutsOn = remember { ButtonMapping.shortcutsEnabled(context) }
+    // The Pixel look, see PixelMapping.kt (owner, 2026-12-28).
+    val pixel = MenuColors.pixel
 
     fun sends(button: Int) = map[button] ?: button
 
@@ -369,7 +374,8 @@ fun ButtonMappingEditor(
                         }
                     },
         ) {
-            Text(
+            // Pixel: the menu card's title says it already.
+            if (!pixel) Text(
                 text = stringResource(com.swordfish.lemuroid.R.string.bm_title, spec.name),
                 fontSize = 16.sp,
                 color = TEXT,
@@ -392,7 +398,7 @@ fun ButtonMappingEditor(
                     val section = sectionOf(button)
                     if (section != lastSection) {
                         lastSection = section
-                        Text(
+                        if (pixel) PixelMappingHeading(stringResource(SECTION_TITLES[section]), first = index == 0) else Text(
                             text = stringResource(SECTION_TITLES[section]).uppercase(),
                             fontSize = 10.sp,
                             color = MUTED,
@@ -403,7 +409,24 @@ fun ButtonMappingEditor(
                     val sources = sourcesOf(button.key)
                     val isListening = listening == button.key
                     val isDefault = sources == listOf(button.key) || (sources.isEmpty() && ButtonMapping.defaults(systemId)[button.key] == ButtonMapping.UNBOUND)
-                    Row(
+                    if (pixel) {
+                        PixelMappingRow(
+                            button = button,
+                            name =
+                                gameNames[button.key]?.takeIf { button.key != KeyEvent.KEYCODE_BUTTON_SELECT && button.key != KeyEvent.KEYCODE_BUTTON_START }
+                                    ?: button.note,
+                            sources = sources,
+                            listening = isListening,
+                            secondsLeft = secondsLeft,
+                            changed = !isDefault,
+                            onFocus = {
+                                focused = index
+                                focusedShortcut = null
+                            },
+                            onClick = { listening = button.key },
+                            modifier = if (index == 0) Modifier.focusRequester(firstRow) else Modifier,
+                        )
+                    } else Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -462,7 +485,16 @@ fun ButtonMappingEditor(
 
             // Keys bar in the selection colour; the "changed" note stays on the dark background (owner, 2026-11-28).
             val accent = SelectionStyle.color
-            Row(
+            if (pixel) {
+                PixelMappingKeysBar(
+                    listOf(
+                        "A" to stringResource(com.swordfish.lemuroid.R.string.bm_key_change),
+                        "Y" to stringResource(com.swordfish.lemuroid.R.string.bm_key_clear),
+                        "X" to stringResource(com.swordfish.lemuroid.R.string.bm_key_reset_all),
+                        "B" to stringResource(com.swordfish.lemuroid.R.string.bm_key_back),
+                    ),
+                )
+            } else Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -499,11 +531,7 @@ fun ButtonMappingEditor(
             Box(modifier = Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
                 val promptFirst = remember { FocusRequester() }
                 LaunchedEffect(Unit) { runCatching { promptFirst.requestFocus() } }
-                Column(
-                    modifier = Modifier.fillMaxWidth(0.8f).background(Color(0xFF111417)).border(1.dp, TILE_BORDER).padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(text = stringResource(com.swordfish.lemuroid.R.string.bm_save_prompt), fontSize = 15.sp, color = TEXT, modifier = Modifier.padding(bottom = 4.dp))
+                PromptCard {
                     val saveSystemLabel = stringResource(com.swordfish.lemuroid.R.string.bm_save_system, spec.name)
                     val saveGameLabel = stringResource(com.swordfish.lemuroid.R.string.bm_save_game)
                     val discardLabel = stringResource(com.swordfish.lemuroid.R.string.bm_discard)
@@ -516,25 +544,54 @@ fun ButtonMappingEditor(
                             add(discardLabel to { onDone() })
                         }
                     options.forEachIndexed { i, (label, action) ->
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(40.dp)
-                                    .background(TILE)
-                                    .border(1.dp, TILE_BORDER)
-                                    .then(if (i == 0) Modifier.focusRequester(promptFirst) else Modifier)
-                                    .focusHighlight(shape = RectangleShape, zoom = 1f)
-                                    .clickable { action() }
-                                    .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.CenterStart,
-                        ) {
-                            Text(text = label, fontSize = 14.sp, color = Color(0xFFC9C8D2))
-                        }
+                        PromptAnswer(label, if (i == 0) Modifier.focusRequester(promptFirst) else Modifier, action)
                     }
                 }
             }
         }
+    }
+}
+
+/** "Save changes?" over its answers. */
+@Composable
+private fun PromptCard(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    if (MenuColors.pixel) {
+        PixelMappingPrompt(content)
+        return
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth(0.8f).background(Color(0xFF111417)).border(1.dp, TILE_BORDER).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(text = stringResource(com.swordfish.lemuroid.R.string.bm_save_prompt), fontSize = 15.sp, color = TEXT, modifier = Modifier.padding(bottom = 4.dp))
+        content()
+    }
+}
+
+@Composable
+private fun PromptAnswer(
+    label: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    if (MenuColors.pixel) {
+        PixelMappingAnswer(label, onClick, modifier)
+        return
+    }
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .background(TILE)
+                .border(1.dp, TILE_BORDER)
+                .then(modifier)
+                .focusHighlight(shape = RectangleShape, zoom = 1f)
+                .clickable { onClick() }
+                .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(text = label, fontSize = 14.sp, color = Color(0xFFC9C8D2))
     }
 }
 
@@ -548,12 +605,25 @@ private fun ShortcutSection(
     onFocus: (ButtonMapping.Shortcut) -> Unit,
     onPick: (ButtonMapping.Shortcut) -> Unit,
 ) {
-    Text(text = stringResource(com.swordfish.lemuroid.R.string.settings_title_shortcuts).uppercase(), fontSize = 10.sp, letterSpacing = 1.sp, color = MUTED, modifier = Modifier.padding(top = 8.dp, start = 6.dp))
+    val pixel = MenuColors.pixel
+    if (pixel) PixelMappingHeading(stringResource(com.swordfish.lemuroid.R.string.settings_title_shortcuts), first = false) else Text(text = stringResource(com.swordfish.lemuroid.R.string.settings_title_shortcuts).uppercase(), fontSize = 10.sp, letterSpacing = 1.sp, color = MUTED, modifier = Modifier.padding(top = 8.dp, start = 6.dp))
     ButtonMapping.Shortcut.values().forEach { type ->
         val keys = shortcuts[type].orEmpty()
         val isListening = listening == type
         val isDefault = keys == ButtonMapping.DEFAULT_SHORTCUTS[type]
-        Row(
+        if (pixel) {
+            PixelShortcutRow(
+                type = type,
+                name = stringResource(shortcutName(type)),
+                keys = keys,
+                listening = isListening,
+                captured = captured,
+                secondsLeft = secondsLeft,
+                changed = !isDefault,
+                onFocus = { onFocus(type) },
+                onClick = { onPick(type) },
+            )
+        } else Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -720,8 +790,8 @@ fun ShortcutsEditor(
                     }
                     .padding(16.dp),
         ) {
-            Text(text = stringResource(com.swordfish.lemuroid.R.string.sc_title), fontSize = 16.sp, color = TEXT, modifier = Modifier.padding(bottom = 4.dp))
-            Text(text = stringResource(com.swordfish.lemuroid.R.string.sc_hint), fontSize = 11.sp, color = MUTED)
+            Text(text = stringResource(com.swordfish.lemuroid.R.string.sc_title), fontSize = 16.sp, color = if (MenuColors.pixel) PixelWhite else TEXT, modifier = Modifier.padding(bottom = 4.dp))
+            Text(text = stringResource(com.swordfish.lemuroid.R.string.sc_hint), fontSize = 11.sp, color = if (MenuColors.pixel) PixelGrey else MUTED)
             ShortcutSection(
                 shortcuts = shortcuts,
                 listening = listening,
@@ -735,11 +805,7 @@ fun ShortcutsEditor(
             Box(modifier = Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
                 val first = remember { FocusRequester() }
                 LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-                Column(
-                    modifier = Modifier.fillMaxWidth(0.8f).background(Color(0xFF111417)).border(1.dp, TILE_BORDER).padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(text = stringResource(com.swordfish.lemuroid.R.string.bm_save_prompt), fontSize = 15.sp, color = TEXT, modifier = Modifier.padding(bottom = 4.dp))
+                PromptCard {
                     val saveAllLabel = stringResource(com.swordfish.lemuroid.R.string.sc_save_all)
                     val discardLabel = stringResource(com.swordfish.lemuroid.R.string.bm_discard)
                     listOf(
@@ -749,21 +815,7 @@ fun ShortcutsEditor(
                         },
                         discardLabel to { onDone() },
                     ).forEachIndexed { i, (label, action) ->
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(40.dp)
-                                    .background(TILE)
-                                    .border(1.dp, TILE_BORDER)
-                                    .then(if (i == 0) Modifier.focusRequester(first) else Modifier)
-                                    .focusHighlight(shape = RectangleShape, zoom = 1f)
-                                    .clickable { action() }
-                                    .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.CenterStart,
-                        ) {
-                            Text(text = label, fontSize = 14.sp, color = Color(0xFFC9C8D2))
-                        }
+                        PromptAnswer(label, if (i == 0) Modifier.focusRequester(first) else Modifier, action)
                     }
                 }
             }
@@ -862,7 +914,7 @@ private fun ButtonChip(
 
 /** Text that sits exactly in the middle of its box: no font padding, line height = font size. */
 @Composable
-private fun centredText(size: androidx.compose.ui.unit.TextUnit) =
+internal fun centredText(size: androidx.compose.ui.unit.TextUnit) =
     androidx.compose.ui.text.TextStyle(
         fontFamily = androidx.compose.material3.LocalTextStyle.current.fontFamily,
         fontSize = size,

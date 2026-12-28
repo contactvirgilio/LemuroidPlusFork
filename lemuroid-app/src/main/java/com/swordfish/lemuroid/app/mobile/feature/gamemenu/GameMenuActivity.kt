@@ -6,6 +6,7 @@ import com.swordfish.lemuroid.app.shared.input.ButtonMapping
 import kotlinx.coroutines.flow.first
 import com.swordfish.lemuroid.app.shared.input.InputKey
 import com.swordfish.lemuroid.app.mobile.feature.buttonmapping.ControllerSpecs
+import com.swordfish.lemuroid.app.mobile.feature.buttonmapping.PixelMappingLegend
 import com.swordfish.lemuroid.app.mobile.feature.buttonmapping.ButtonMappingEditor
 import android.content.Intent
 import android.graphics.Color
@@ -207,11 +208,26 @@ class GameMenuActivity : RetrogradeComponentActivity() {
 
             CompositionLocalProvider(LocalMenuHasGamepad provides hasGamepad) {
               MenuTheme {
+                // Pixel button mapping: the system in the title, its own legend and key hints (2026-12-28).
+                val mappingSpec =
+                    remember { ControllerSpecs.forSystem(ButtonMapping.mappingId(gameMenuRequest.game.systemId, gameMenuRequest.game.fileName)) }
+                val pixelMapping = MenuColors.pixel && currentRoute == GameMenuRoute.BUTTONS && mappingSpec != null
+                val legend: (@Composable () -> Unit)? = if (pixelMapping) { { PixelMappingLegend() } } else null
                 MenuCard(
-                    title = stringResource(currentRoute.titleId),
+                    title =
+                        if (pixelMapping) {
+                            stringResource(R.string.bm_title, mappingSpec?.name.orEmpty())
+                        } else {
+                            stringResource(currentRoute.titleId)
+                        },
                     canGoBack = currentRoute.canGoBack(),
-                    onBack = { navController.popBackStack() },
+                    // Like the Back button: button mapping asks about unsaved changes first.
+                    onBack = {
+                        if (currentRoute == GameMenuRoute.BUTTONS) onBackPressedDispatcher.onBackPressed() else navController.popBackStack()
+                    },
                     onClose = { onResult { } },
+                    trailing = legend,
+                    showHint = !pixelMapping,
                 ) {
                 if (intent.getBooleanExtra(GameMenuContract.EXTRA_OPEN_LOAD, false)) {
                     androidx.compose.runtime.LaunchedEffect(Unit) {

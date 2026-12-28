@@ -407,6 +407,8 @@
     <string name="sc_hint">Carregue nos botões ao mesmo tempo. Também pode definir atalhos próprios para cada sistema ou jogo, na lista de botões.</string>
     <string name="sc_save_all">Guardar para todos os sistemas</string>
     <string name="sc_hold_two">Mantenha dois botões premidos… %1$d</string>
+    <string name="bm_press_pixel">Carregue num botão</string>
+    <string name="sc_hold_two_pixel">Mantenha dois botões</string>
     <string name="menu_gamepad_hint">A  Escolher        B  Voltar        ◀ ▶ ▲ ▼  Mover</string>
     <string name="game_filter_sunlit">Sunlit</string>
     <string name="game_filter_scan_sunlit_bright">Sunlit + Scanlines</string>

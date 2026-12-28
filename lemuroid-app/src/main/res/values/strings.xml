@@ -461,6 +461,8 @@
     <string name="sc_hint">Press the buttons at the same time. You can also set separate shortcuts for each system or game in its button list.</string>
     <string name="sc_save_all">Save for all systems</string>
     <string name="sc_hold_two">Hold two buttons together… %1$d</string>
+    <string name="bm_press_pixel">Press a button</string>
+    <string name="sc_hold_two_pixel">Hold two buttons</string>
     <string name="menu_gamepad_hint">A  Choose        B  Back        ◀ ▶ ▲ ▼  Move</string>
     <string name="game_filter_sunlit">Sunlit</string>
     <string name="game_filter_scan_sunlit_bright">Sunlit + Scanlines</string>

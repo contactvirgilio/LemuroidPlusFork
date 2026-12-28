@@ -86,6 +86,10 @@ fun MenuCard(
     canGoBack: Boolean,
     onBack: () -> Unit,
     onClose: () -> Unit,
+    // Shown at the right of the title.
+    trailing: (@Composable () -> Unit)? = null,
+    // Off where the page shows its own button hints.
+    showHint: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     BoxWithConstraints(
@@ -145,10 +149,12 @@ fun MenuCard(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 1.3.sp,
+                    modifier = if (trailing != null) Modifier.weight(1f) else Modifier,
                 )
+                trailing?.invoke()
             }
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) { content() }
-            if (LocalMenuHasGamepad.current) {
+            if (showHint && LocalMenuHasGamepad.current) {
                 Text(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 10.dp),
                     text = androidx.compose.ui.res.stringResource(com.swordfish.lemuroid.R.string.menu_gamepad_hint),
