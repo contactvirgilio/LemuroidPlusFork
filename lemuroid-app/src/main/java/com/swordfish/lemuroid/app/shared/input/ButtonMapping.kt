@@ -137,8 +137,18 @@ object ButtonMapping {
         val props = load(context)
         val system = decode(props.getProperty(systemKey(systemId)))
         val game = fileName?.let { decode(props.getProperty(gameKey(systemId, it))) }.orEmpty()
-        return defaults(systemId) + system + game
+        val all = defaults(systemId) + system + game
+        // An older D-pad mapping would be invisible there now: left out.
+        return if (dpadMappable(systemId)) all else all.filter { it.key !in DPAD && it.value !in DPAD }
     }
+
+    val DPAD =
+        setOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT)
+
+    /** The D-pad can only be mapped where the console also has a stick (owner, 2026-12-28). */
+    private val WITH_STICK = setOf("n64", "psx", "psp", "ps2", "gc", "3ds")
+
+    fun dpadMappable(systemId: String): Boolean = systemId in WITH_STICK
 
     /** Short name of a RetroPad button, as printed on the RPC and most pads. */
     fun keyName(keyCode: Int): String =

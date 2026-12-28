@@ -240,9 +240,10 @@ fun ButtonMappingEditor(
                 .filter {
                     gameNames.isEmpty() || it.key in gameNames ||
                         it.key == KeyEvent.KEYCODE_BUTTON_SELECT || it.key == KeyEvent.KEYCODE_BUTTON_START
-                } + DPAD_ROWS
+                } + (if (ButtonMapping.dpadMappable(systemId)) DPAD_ROWS else emptyList())
         }
-    val yours = ButtonMapping.MAPPABLE
+    // Without D-pad rows, pressing the D-pad isn't an answer for another row either.
+    val yours = remember { ButtonMapping.MAPPABLE.filter { ButtonMapping.dpadMappable(systemId) || it !in ButtonMapping.DPAD } }
     val savedShortcuts = remember { ButtonMapping.effectiveShortcuts(context, systemId, fileName) }
     var shortcuts by remember { mutableStateOf(savedShortcuts) }
     var listeningShortcut by remember { mutableStateOf<ButtonMapping.Shortcut?>(null) }
@@ -324,7 +325,7 @@ fun ButtonMappingEditor(
                             if (event.type == KeyEventType.KeyDown) {
                                 scope.launch {
                                     val pressed = translate(native)
-                                    if (pressed in yours && pressed !in captured) captured.add(pressed)
+                                    if (pressed in ButtonMapping.MAPPABLE && pressed !in captured) captured.add(pressed)
                                 }
                             } else if (event.type == KeyEventType.KeyUp && captured.size >= 2) {
                                 shortcuts = shortcuts + (shortcut to captured.toSet())
