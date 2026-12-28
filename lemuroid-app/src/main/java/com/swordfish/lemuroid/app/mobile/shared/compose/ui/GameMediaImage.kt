@@ -504,3 +504,23 @@ private fun PlainMedia(
         alpha = 0f,
     )
 }
+
+/**
+ * Paints [game]'s media in [style] ahead, off the main thread, exactly as [GameMediaImage] would
+ * draw it, so it shows at once when it comes on screen (Pixel, owner 2026-12-28: more fluid).
+ */
+internal fun prefetchMedia(
+    context: android.content.Context,
+    game: Game,
+    style: CartridgeStyle?,
+) {
+    val media = mediaFor(game)
+    when {
+        media.arcade != ArcadeAreas.NONE -> CartridgeRecolor.arcade(context, media.res, media.arcade, style)
+        media.disc && (discLookFor(game) != DiscLook.SILVER || style != null) -> CartridgeRecolor.disc(context, media.res, discLookFor(game), style)
+        style != null && media.recolor -> {
+            val shown = if (style.finish in media.finishes) style else style.copy(finish = media.finishes.first())
+            CartridgeRecolor.shell(context, media.res, media.label, shown, media.disc)
+        }
+    }
+}

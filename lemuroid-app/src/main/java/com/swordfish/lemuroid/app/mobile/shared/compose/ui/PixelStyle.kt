@@ -1,5 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import android.content.Context
@@ -1164,15 +1166,69 @@ private fun KeepChosenVisible(
     LaunchedEffect(selected) {
         if (selected < 0) return@LaunchedEffect
         // Let a D-pad move scroll the list itself first: checking at once caught the row before it
-        // was on screen and jumped it to the top of the list (owner, 2026-12-23).
-        delay(250)
+        // was on screen and jumped it to the top of the list (owner, 2026-12-23). So wait for that
+        // scroll to finish instead of a fixed 250 ms (owner, 2026-12-28: quicker catch-up).
+        delay(32)
+        androidx.compose.runtime.snapshotFlow { state.isScrollInProgress }.first { !it }
         val visible = state.layoutInfo.visibleItemsInfo
         if (visible.isEmpty() || visible.any { it.index == selected }) return@LaunchedEffect
+        // Glides there instead of jumping (2026-12-28).
         if (selected < visible.first().index) {
-            state.scrollToItem(selected)
+            state.animateScrollToItem(selected)
         } else {
             // Below the screen: bring it in at the bottom, not the top.
-            state.scrollToItem((selected - visible.size + 2).coerceAtLeast(0))
+            state.animateScrollToItem((selected - visible.size + 2).coerceAtLeast(0))
+        }
+    }
+}
+
+/**
+ * Paints the carts of the games next to the chosen one in the background (3 above, 3 below), so
+ * moving the cursor shows each picture at once (owner, 2026-12-28: more fluid). Same choices as
+ * [PixelGameMedia]: pixel or Normal cartridges, regular labels, light.
+ */
+@Composable
+private fun PrefetchNeighbours(
+    selected: Int,
+    count: Int,
+    entryAt: (Int) -> PixelEntry?,
+) {
+    val context = LocalContext.current
+    val detail = rememberPixelDetail()
+    val regularLabels = rememberPixelRegularLabels()
+    val light = rememberPixelLight()
+    LaunchedEffect(selected, detail, regularLabels, light) {
+        if (selected < 0) return@LaunchedEffect
+        // After the cursor settles a moment, so fast scrolling isn't slowed by painting.
+        delay(80)
+        val games =
+            listOf(1, -1, 2, -2, 3, -3).mapNotNull { offset ->
+                (entryAt((selected + offset).takeIf { it in 0 until count } ?: return@mapNotNull null) as? PixelEntry.Item)?.game
+            }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            games.forEach { game ->
+                ensureActive()
+                runCatching {
+                    val style = CartridgeStyles.get(game)?.takeIf { isCartridgeColorable(game) }
+                    val res = mediaResFor(game)
+                    val label = mediaLabelResFor(game)
+                    val disc = isDiscMedia(game)
+                    val arcade = mediaArcadeFor(game)
+                    when {
+                        detail == PixelDetailSetting.NORMAL -> {
+                            prefetchMedia(context, game, style)
+                            if (light) SoftEdges.get(context, res)
+                        }
+                        regularLabels && style != null && arcade == ArcadeAreas.NONE && (label != null || disc) -> {
+                            val width = PixelDetailSetting.widths[detail]
+                            PixelCarts.get(context, res, label, disc, null, width)
+                            PixelCarts.regularMask(context, res, label, disc)
+                            prefetchMedia(context, game, style)
+                        }
+                        else -> PixelCarts.get(context, res, label, disc, style, PixelDetailSetting.widths[detail], arcade)
+                    }
+                }
+            }
         }
     }
 }
@@ -1237,6 +1293,7 @@ fun PixelGameEntries(
         modifier = modifier,
         list = { listModifier ->
             KeepChosenVisible(state, selected)
+            PrefetchNeighbours(selected, count, entryAt)
             val selectedState = androidx.compose.runtime.rememberUpdatedState(selected)
             androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides rememberPixelCursorHere(listHasFocus)) {
             LazyColumn(
