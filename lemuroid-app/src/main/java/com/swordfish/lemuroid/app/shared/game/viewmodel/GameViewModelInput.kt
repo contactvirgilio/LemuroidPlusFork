@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.game.DsSingleScreen
+import com.swordfish.lemuroid.app.shared.input.ButtonMapping
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.input.InputKey
 import com.swordfish.lemuroid.app.shared.input.inputclass.getInputClass
@@ -63,7 +64,13 @@ class GameViewModelInput(
     // Lemuroid Plus: button mapping of this game, or of its system.
     private val game: com.swordfish.lemuroid.lib.library.db.entity.Game,
 ) : DefaultLifecycleObserver {
-    private val buttonMapping = com.swordfish.lemuroid.app.shared.input.ButtonMapping.Runtime(appContext, game.systemId, game.fileName)
+    private val buttonMapping = ButtonMapping.Runtime(appContext, game.systemId, game.fileName)
+
+    // Lemuroid Plus shortcuts work on bound keys (what the RetroPad sees), like button mapping.
+    private val heldBound = mutableSetOf<Int>()
+
+    // Per player, the D-pad directions held on a controller and what each one sends to the game.
+    private val heldDpad = mutableMapOf<Int, MutableMap<Int, Int>>()
 
     private data class SingleAxisEvent(val axis: Int, val action: Int, val keyCode: Int, val port: Int)
 
@@ -103,7 +110,7 @@ class GameViewModelInput(
     ) {
         val events =
             listOf(
-                retrieveCoordinates(event, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y),
+                readDpad(event, port),
                 retrieveCoordinates(event, MotionEvent.AXIS_X, MotionEvent.AXIS_Y),
             )
 
@@ -133,32 +140,12 @@ class GameViewModelInput(
         retroGameView.retroGameView?.sendMotionEvent(source, coords.x, coords.y, port)
     }
 
-    private fun sendDPADMotion(
-        event: MotionEvent,
-        source: Int,
-        xAxis: Int,
-        yAxis: Int,
-        port: Int,
-    ) {
-        retroGameView.retroGameView?.sendMotionEvent(
-            source,
-            event.getAxisValue(xAxis),
-            event.getAxisValue(yAxis),
-            port,
-        )
-    }
-
     private fun sendSeparateMotionEvents(
         event: MotionEvent,
         port: Int,
     ) {
-        sendDPADMotion(
-            event,
-            MOTION_SOURCE_DPAD,
-            MotionEvent.AXIS_HAT_X,
-            MotionEvent.AXIS_HAT_Y,
-            port,
-        )
+        val dpad = readDpad(event, port)
+        retroGameView.retroGameView?.sendMotionEvent(MOTION_SOURCE_DPAD, dpad.x, dpad.y, port)
         sendStickMotion(
             event,
             MOTION_SOURCE_ANALOG_LEFT,
@@ -305,8 +292,6 @@ class GameViewModelInput(
 
     private suspend fun initializeGamePadKeysFlow() {
         val pressedKeys = mutableSetOf<Int>()
-        // Lemuroid Plus shortcuts work on bound keys (what the RetroPad sees), like button mapping.
-        val heldBound = mutableSetOf<Int>()
 
         val filteredKeyEvents =
             keyEventsFlow
@@ -356,33 +341,7 @@ class GameViewModelInput(
 
                     // Our shortcuts (Settings > Button mapping): the key completing a combo isn't sent to the game.
                     if (action == KeyEvent.ACTION_DOWN) {
-                        when (buttonMapping.shortcutFor(bindKeyCode, heldBound)) {
-                            com.swordfish.lemuroid.app.shared.input.ButtonMapping.Shortcut.MENU -> {
-                                sideEffects.showMenu(tilt, this)
-                                return@safeCollect
-                            }
-                            com.swordfish.lemuroid.app.shared.input.ButtonMapping.Shortcut.FAST_FORWARD -> {
-                                sideEffects.toggleFastForward()
-                                return@safeCollect
-                            }
-                            com.swordfish.lemuroid.app.shared.input.ButtonMapping.Shortcut.SAVE_STATE -> {
-                                sideEffects.saveToNextSlot()
-                                return@safeCollect
-                            }
-                            com.swordfish.lemuroid.app.shared.input.ButtonMapping.Shortcut.LOAD_MENU -> {
-                                sideEffects.showMenu(tilt, this, openLoad = true)
-                                return@safeCollect
-                            }
-                            com.swordfish.lemuroid.app.shared.input.ButtonMapping.Shortcut.SCREENSHOT -> {
-                                sideEffects.takeScreenshot()
-                                return@safeCollect
-                            }
-                            // Only in DS / 3DS single screen; otherwise the keys reach the game as usual.
-                            com.swordfish.lemuroid.app.shared.input.ButtonMapping.Shortcut.SWAP_SCREENS -> {
-                                if (swapScreens()) return@safeCollect
-                            }
-                            null -> Unit
-                        }
+                        if (runShortcut(bindKeyCode)) return@safeCollect
                     }
 
                     shortcuts[device]?.forEach { shortcut ->
@@ -400,11 +359,65 @@ class GameViewModelInput(
 
                 port?.let {
                     val sent = buttonMapping.apply(bindKeyCode)
-                    if (sent != com.swordfish.lemuroid.app.shared.input.ButtonMapping.UNBOUND) {
+                    if (sent != ButtonMapping.UNBOUND) {
                         retroGameView.retroGameView?.sendKeyEvent(action, sent, it)
                     }
                 }
             }
+    }
+
+    /** Runs the shortcut whose combo [keyCode] just completed. True when the key was used here. */
+    private fun runShortcut(keyCode: Int): Boolean {
+        when (buttonMapping.shortcutFor(keyCode, heldBound)) {
+            ButtonMapping.Shortcut.MENU -> sideEffects.showMenu(tilt, this)
+            ButtonMapping.Shortcut.FAST_FORWARD -> sideEffects.toggleFastForward()
+            ButtonMapping.Shortcut.SAVE_STATE -> sideEffects.saveToNextSlot()
+            ButtonMapping.Shortcut.LOAD_MENU -> sideEffects.showMenu(tilt, this, openLoad = true)
+            ButtonMapping.Shortcut.SCREENSHOT -> sideEffects.takeScreenshot()
+            // Only in DS / 3DS single screen; otherwise the keys reach the game as usual.
+            ButtonMapping.Shortcut.SWAP_SCREENS -> return swapScreens()
+            null -> return false
+        }
+        return true
+    }
+
+    /**
+     * Controllers report their D-pad as an axis, not as buttons. A direction that isn't remapped
+     * stays an axis, exactly as before; a remapped one is taken out and sent as the button it's
+     * mapped to. Shortcuts with a direction (Select + down) also complete here (owner, 2026-12-28).
+     */
+    private fun readDpad(
+        event: MotionEvent,
+        port: Int,
+    ): PointF {
+        val x = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+        val y = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+        val horizontal = if (x <= -0.5f) KeyEvent.KEYCODE_DPAD_LEFT else if (x >= 0.5f) KeyEvent.KEYCODE_DPAD_RIGHT else null
+        val vertical = if (y <= -0.5f) KeyEvent.KEYCODE_DPAD_UP else if (y >= 0.5f) KeyEvent.KEYCODE_DPAD_DOWN else null
+        val pressed = setOfNotNull(horizontal, vertical)
+        val held = heldDpad.getOrPut(port) { mutableMapOf() }
+
+        (held.keys - pressed).forEach { direction ->
+            // What was sent when it went down, even if the mapping changed meanwhile.
+            val sent = held.remove(direction) ?: return@forEach
+            if (port == 0) heldBound.remove(direction)
+            if (sent != ButtonMapping.UNBOUND && sent != direction) {
+                retroGameView.retroGameView?.sendKeyEvent(KeyEvent.ACTION_UP, sent, port)
+            }
+        }
+        (pressed - held.keys).forEach { direction ->
+            if (port == 0) heldBound.add(direction)
+            val sent = if (port == 0 && runShortcut(direction)) ButtonMapping.UNBOUND else buttonMapping.apply(direction)
+            held[direction] = sent
+            if (sent != ButtonMapping.UNBOUND && sent != direction) {
+                retroGameView.retroGameView?.sendKeyEvent(KeyEvent.ACTION_DOWN, sent, port)
+            }
+        }
+
+        return PointF(
+            if (horizontal == null || held[horizontal] == horizontal) x else 0f,
+            if (vertical == null || held[vertical] == vertical) y else 0f,
+        )
     }
 
     private suspend fun initializeVirtualGamePadMotionsFlow() {
@@ -436,7 +449,7 @@ class GameViewModelInput(
                 next.minus(prev).forEach {
                     if (it.port == 0 && handleDsScreenKey(it.action, it.keyCode)) return@forEach
                     val sent = buttonMapping.apply(it.keyCode)
-                    if (sent != com.swordfish.lemuroid.app.shared.input.ButtonMapping.UNBOUND) {
+                    if (sent != ButtonMapping.UNBOUND) {
                         retroGameView.retroGameView?.sendKeyEvent(it.action, sent, it.port)
                     }
                 }
@@ -462,6 +475,9 @@ class GameViewModelInput(
     }
 
     private suspend fun initializeControllersConfigFlow() {
+        // Back from the menu or Home: a direction let go meanwhile was never reported.
+        heldDpad.values.forEach { heldBound.removeAll(it.keys) }
+        heldDpad.clear()
         try {
             retroGameView.waitRetroGameViewInitialized()
             val controllers = controllerConfigsManager.getControllerConfigs(system.id, systemCoreConfig)
