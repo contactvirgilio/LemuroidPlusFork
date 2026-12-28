@@ -59,6 +59,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.apps.rememberAppsTabVisible
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelTabMove
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelTabMove
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBattery
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFont
@@ -216,10 +218,12 @@ fun PixelTabBar(
                             imageVector = tab.selectedIcon,
                             contentDescription = null,
                             tint = color,
-                            modifier = Modifier.size(if (narrow) 24.dp else 28.dp),
+                            modifier = Modifier.pixelTabMove(tabMoveFor(tab), selected).size(if (narrow) 24.dp else 28.dp),
                         )
                     } else {
-                        PixelIcon(pixelIconFor(tab), color, if (narrow) 22.dp else 26.dp)
+                        Box(modifier = Modifier.pixelTabMove(tabMoveFor(tab), selected)) {
+                            PixelIcon(pixelIconFor(tab), color, if (narrow) 22.dp else 26.dp)
+                        }
                     }
                     androidx.compose.animation.AnimatedVisibility(
                         visible = selected,
@@ -302,14 +306,16 @@ fun PixelTabBar(
                     imageVector = androidx.compose.material.icons.Icons.Filled.Settings,
                     contentDescription = null,
                     tint = gearColor,
-                    modifier = Modifier.size(if (narrow) 24.dp else 28.dp),
+                    modifier = Modifier.pixelTabMove(PixelTabMove.TURN, settingsChosen).size(if (narrow) 24.dp else 28.dp),
                 )
             } else {
-                com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
-                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.GEAR,
-                    gearColor,
-                    if (narrow) 22.dp else 26.dp,
-                )
+                Box(modifier = Modifier.pixelTabMove(PixelTabMove.TURN, settingsChosen)) {
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
+                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.GEAR,
+                        gearColor,
+                        if (narrow) 22.dp else 26.dp,
+                    )
+                }
             }
             if (settingsChosen) {
                 Text(
@@ -425,6 +431,16 @@ private fun Hint(
         fontSize = 15.sp,
     )
 }
+
+private fun tabMoveFor(tab: MainNavigationRoutes): PixelTabMove =
+    when (tab) {
+        MainNavigationRoutes.HOME -> PixelTabMove.HOP
+        MainNavigationRoutes.FAVORITES -> PixelTabMove.BEAT
+        MainNavigationRoutes.SYSTEMS -> PixelTabMove.WIGGLE
+        MainNavigationRoutes.SEARCH -> PixelTabMove.CIRCLE
+        MainNavigationRoutes.ACTIVITY -> PixelTabMove.GROW
+        MainNavigationRoutes.APPS -> PixelTabMove.HOP
+    }
 
 private fun pixelIconFor(tab: MainNavigationRoutes): List<String> =
     when (tab) {

@@ -1,5 +1,17 @@
 package com.swordfish.lemuroid.app.mobile.shared.compose.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.ImageBitmap
@@ -183,6 +195,8 @@ object PixelPages {
  */
 internal fun Modifier.pixelDissolve(
     appearing: Boolean,
+    // How much wider than high the picture can be: no blocks beyond that.
+    aspect: Float = CART_ASPECT,
     progress: () -> Float,
 ): Modifier =
     drawWithContent {
@@ -191,7 +205,7 @@ internal fun Modifier.pixelDissolve(
             if (appearing) drawContent()
             return@drawWithContent
         }
-        val (block, left, columns, rows) = dissolveGrid(size)
+        val (block, left, columns, rows) = dissolveGrid(size, aspect)
         val path = androidx.compose.ui.graphics.Path()
         for (y in 0 until rows) {
             var x = 0
@@ -216,6 +230,9 @@ internal fun Modifier.pixelDissolve(
         clipPath(path, op) { this@drawWithContent.drawContent() }
     }
 
+/** Carts and discs are at most about this much wider than high. */
+private const val CART_ASPECT = 1.6f
+
 /** Time for every block to switch on. */
 internal const val DISSOLVE_MILLIS = 200
 
@@ -225,12 +242,15 @@ internal const val DISSOLVE_END = 1.7f
 private data class DissolveGrid(val block: Int, val left: Int, val columns: Int, val rows: Int)
 
 /**
- * Whole screen pixels, so no seams between blocks. The picture sits in the middle, at most about
- * 1.6 times as wide as high: no blocks beyond that.
+ * Whole screen pixels, so no seams between blocks. The picture sits in the middle, at most [aspect]
+ * times as wide as high: no blocks beyond that.
  */
-private fun dissolveGrid(size: Size): DissolveGrid {
+private fun dissolveGrid(
+    size: Size,
+    aspect: Float,
+): DissolveGrid {
     val block = (minOf(size.width, size.height) / 22f).toInt().coerceAtLeast(4)
-    val width = minOf(size.width, size.height * 1.6f)
+    val width = minOf(size.width, size.height * aspect)
     return DissolveGrid(
         block = block,
         left = ((size.width - width) / 2f).toInt(),
@@ -251,7 +271,7 @@ internal fun DrawScope.drawDissolveLight(
     val scale = minOf(size.width / mask.width, size.height / mask.height)
     val area = IntSize((mask.width * scale).toInt(), (mask.height * scale).toInt())
     val at = IntOffset(((size.width - area.width) / 2f).toInt(), ((size.height - area.height) / 2f).toInt())
-    val (block, left, columns, rows) = dissolveGrid(size)
+    val (block, left, columns, rows) = dissolveGrid(size, CART_ASPECT)
     for (y in 0 until rows) {
         for (x in 0 until columns) {
             val age = progress - dissolveOrder(x, y)
@@ -285,3 +305,116 @@ private fun dissolveOrder(
     h = (h xor (h ushr 13)) * 1274126177
     return ((h xor (h ushr 16)) and 0xFFFF) / 65536f
 }
+
+/**
+ * Shows [target], dissolving block by block from the one before it. [prepare] runs first, off the
+ * main thread (painting the picture); the old one stays until it's done. The two may have any
+ * outline, so the old one leaves block by block too.
+ */
+@Composable
+internal fun <T> PixelDissolveBox(
+    target: T,
+    modifier: Modifier,
+    prepare: (T) -> Unit,
+    content: @Composable (shown: T, isFront: Boolean) -> Unit,
+) {
+    var front by remember { mutableStateOf(target) }
+    // A list, as [T] itself may be null ("All systems").
+    var back by remember { mutableStateOf<List<T>>(emptyList()) }
+    val reveal = remember { Animatable(1f) }
+    LaunchedEffect(target) {
+        if (front != target) {
+            withContext(Dispatchers.Default) { runCatching { prepare(target) } }
+            reveal.snapTo(0f)
+            back = listOf(front)
+            front = target
+        }
+        reveal.animateTo(1f, tween(DISSOLVE_MILLIS, easing = LinearEasing))
+        back = emptyList()
+    }
+    Box(modifier = modifier) {
+        (back + listOf(front)).distinct().forEach { shown ->
+            val isFront = shown == front
+            // By what it shows, so its picture stays when it moves from front to back.
+            key(shown) {
+                Box(
+                    modifier =
+                        Modifier.fillMaxSize().pixelDissolve(appearing = isFront, aspect = Float.MAX_VALUE) { reveal.value },
+                    contentAlignment = Alignment.Center,
+                ) { content(shown, isFront) }
+            }
+        }
+    }
+}
+
+/** How a tab's icon moves when its tab is chosen (owner's pick T2, 2026-12-28). */
+enum class PixelTabMove { HOP, BEAT, WIGGLE, CIRCLE, GROW, TURN }
+
+private const val TAB_MOVE_MILLIS = 400
+
+/** Plays [move] once each time [chosen] turns true (not when the bar first shows). */
+@Composable
+fun Modifier.pixelTabMove(
+    move: PixelTabMove,
+    chosen: Boolean,
+): Modifier {
+    val time = remember { Animatable(1f) }
+    val before = remember { booleanArrayOf(chosen) }
+    LaunchedEffect(chosen) {
+        val play = chosen && !before[0]
+        before[0] = chosen
+        if (play) {
+            time.snapTo(0f)
+            time.animateTo(1f, tween(TAB_MOVE_MILLIS, easing = LinearEasing))
+        } else {
+            time.snapTo(1f)
+        }
+    }
+    if (move == PixelTabMove.GROW) {
+        // Columns rise from the bottom, left to right.
+        return this.drawWithContent {
+            val t = time.value
+            if (t >= 1f) {
+                drawContent()
+                return@drawWithContent
+            }
+            val cell = size.width / TAB_CELLS
+            val path = androidx.compose.ui.graphics.Path()
+            for (x in 0 until TAB_CELLS) {
+                val shown = (t * 1.8f - x / TAB_CELLS.toFloat() * 0.6f).coerceIn(0f, 1f)
+                val height = (TAB_CELLS * shown).roundToInt() * cell
+                path.addRect(androidx.compose.ui.geometry.Rect(x * cell, size.height - height, (x + 1) * cell + 0.5f, size.height))
+            }
+            clipPath(path) { this@drawWithContent.drawContent() }
+        }
+    }
+    return this.graphicsLayer {
+        val t = time.value
+        if (t >= 1f) return@graphicsLayer
+        val cell = size.width / TAB_CELLS
+
+        // Whole icon pixels at a time.
+        fun cells(value: Float) = value.roundToInt() * cell
+        val pi = PI.toFloat()
+        when (move) {
+            PixelTabMove.HOP ->
+                translationY =
+                    if (t < 0.5f) cells(-3f * sin(pi * t / 0.5f)) else if (t < 0.75f) cells(-1.2f * sin(pi * (t - 0.5f) / 0.25f)) else 0f
+            PixelTabMove.BEAT -> {
+                val scale = 1f + 0.28f * abs(sin(2f * pi * t)) * (1f - t * 0.4f)
+                scaleX = scale
+                scaleY = scale
+            }
+            PixelTabMove.WIGGLE -> translationX = cells(2f * sin(4f * pi * t) * (1f - t * 0.5f))
+            PixelTabMove.CIRCLE -> {
+                translationX = cells(2f * sin(2f * pi * t))
+                translationY = cells(cos(2f * pi * t) * 2f - 2f)
+            }
+            // A quarter turn looks the same as none, so it ends where it began.
+            PixelTabMove.TURN -> rotationZ = 90f * (1f - (1f - t) * (1f - t))
+            PixelTabMove.GROW -> Unit
+        }
+    }
+}
+
+private const val TAB_CELLS = 14

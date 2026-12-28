@@ -1524,24 +1524,21 @@ fun PixelSystemsList(
             ) {
                 // The picture says which system it is, no name (owner, 2026-12-21). "All systems"
                 // shows three of your systems, picked at random, in proportion (see PixelSystemGroup).
-                // Fades like the carts when the system changes (2026-12-28).
-                androidx.compose.animation.Crossfade(
-                    targetState = system?.metaSystem,
+                // The next one appears block by block, like the carts (owner's pick S1, 2026-12-28).
+                val picks = remember(systems.map { it.metaSystem }) { systems.shuffled().take(3).map { it.metaSystem } }
+                PixelDissolveBox(
+                    target = system?.metaSystem,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    animationSpec = androidx.compose.animation.core.tween(120),
-                    label = "pixelSystem",
-                ) { shown ->
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        if (shown != null) {
-                            PixelSystemPicture(
-                                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.82f),
-                                system = shown,
-                                animate = shown == system?.metaSystem,
-                            )
-                        } else {
-                            val picks = remember(systems.map { it.metaSystem }) { systems.shuffled().take(3).map { it.metaSystem } }
-                            PixelSystemGroup(modifier = Modifier.fillMaxHeight().fillMaxWidth(0.95f), systems = picks)
-                        }
+                    prepare = { next -> (if (next != null) listOf(next) else picks).forEach { PixelSystemPics.get(context, it) } },
+                ) { shown, isFront ->
+                    if (shown != null) {
+                        PixelSystemPicture(
+                            modifier = Modifier.fillMaxHeight().fillMaxWidth(0.82f),
+                            system = shown,
+                            animate = isFront,
+                        )
+                    } else {
+                        PixelSystemGroup(modifier = Modifier.fillMaxHeight().fillMaxWidth(0.95f), systems = picks)
                     }
                 }
                 val count = system?.count ?: systems.sumOf { it.count }
