@@ -278,6 +278,7 @@
     <string name="menu_option_palette">Paleta</string>
     <string name="menu_option_rotate">Girar la pantalla</string>
     <string name="menu_option_frameskip">Saltar fotogramas (más rápido)</string>
+    <string name="menu_option_speed_boost">Aceleración</string>
     <string name="menu_option_auto_frameskip">Saltar fotogramas si va lento</string>
     <string name="menu_option_sun_sensor">Luz del sol</string>
     <string name="menu_option_pak">Tarjeta de memoria</string>

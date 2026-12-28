@@ -331,6 +331,7 @@
     <string name="menu_option_palette">Palette</string>
     <string name="menu_option_rotate">Rotate screen</string>
     <string name="menu_option_frameskip">Skip frames (faster)</string>
+    <string name="menu_option_speed_boost">Speed boost</string>
     <string name="menu_option_auto_frameskip">Skip frames when slow</string>
     <string name="menu_option_sun_sensor">Sunlight</string>
     <string name="menu_option_pak">Memory card</string>

@@ -361,7 +361,8 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
                     when (val raw = prefs.all[key]) {
                         is Boolean -> if (raw) "enabled" else "disabled"
                         is String -> raw
-                        else -> null
+                        // Nothing saved for this game: what the core is using now.
+                        else -> option.getCurrentValue()
                     }
                 } else {
                     option.getCurrentValue()
@@ -458,6 +459,7 @@ private val MENU_CORE_OPTIONS =
         "wswan_rotate_display" to R.string.menu_option_rotate,
         // Frameskip
         "pcsx_rearmed_frameskip" to R.string.menu_option_frameskip,
+        "pcsx_rearmed_drc" to R.string.menu_option_speed_boost,
         "snes9x_overclock_cycles" to R.string.menu_option_reduce_slowdown,
         "bsnes_cpu_overclock" to R.string.menu_option_reduce_slowdown,
         "ppsspp_frameskip" to R.string.menu_option_frameskip,
@@ -489,6 +491,7 @@ private val MENU_CORE_OPTIONS =
 private val MENU_OPTION_GROUPS =
     mapOf(
         "pcsx_rearmed_frameskip" to MenuGroup.PERFORMANCE,
+        "pcsx_rearmed_drc" to MenuGroup.PERFORMANCE,
         "citra_graphics_api" to MenuGroup.PERFORMANCE,
         "armsx2_renderer" to MenuGroup.PERFORMANCE,
         "armsx2_ee_cycle_skip" to MenuGroup.PERFORMANCE,

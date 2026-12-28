@@ -13,6 +13,7 @@ import com.swordfish.lemuroid.app.shared.game.DsSingleScreen
 import com.swordfish.lemuroid.app.shared.game.GameImmersiveMode
 import com.swordfish.lemuroid.app.shared.game.GameShellSkin
 import com.swordfish.lemuroid.app.shared.game.ShaderChooser
+import com.swordfish.lemuroid.app.shared.game.attachSpeedHints
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
 import com.swordfish.lemuroid.common.coroutines.MutableStateProperty
@@ -196,6 +197,7 @@ class GameViewModelRetroGameView(
         }
 
         lifecycle.lifecycle.addObserver(result)
+        attachSpeedHints(appContext, result, lifecycle.lifecycle)
 
         // Hiccup log (owner, 2026-12-23): Lemuroid/Logs/hiccups.txt, only when switched on in
         // Settings > Advanced (2026-12-26), so normal play does no logging at all.

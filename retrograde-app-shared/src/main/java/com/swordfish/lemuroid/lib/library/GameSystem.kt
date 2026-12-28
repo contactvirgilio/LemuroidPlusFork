@@ -913,7 +913,10 @@ data class GameSystem(
                                 ),
                             defaultSettings =
                                 listOf(
-                                    CoreVariable("pcsx_rearmed_drc", "disabled"),
+                                    // Fast CPU mode (recompiler). Off in the original Lemuroid since May 2020, when
+                                    // the core's recompiler of the time crashed; today's core uses another one,
+                                    // on by default (owner, 2026-12-28). Per-game "Speed boost" tile in the menu.
+                                    CoreVariable("pcsx_rearmed_drc", "enabled"),
                                 ),
                             rumbleSupported = true,
                             supportsLibretroVFS = true,

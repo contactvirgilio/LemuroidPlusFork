@@ -278,6 +278,7 @@
     <string name="menu_option_palette">Paleta</string>
     <string name="menu_option_rotate">Rodar o ecrã</string>
     <string name="menu_option_frameskip">Saltar imagens (mais rápido)</string>
+    <string name="menu_option_speed_boost">Aceleração</string>
     <string name="menu_option_auto_frameskip">Saltar imagens quando lento</string>
     <string name="menu_option_sun_sensor">Luz do sol</string>
     <string name="menu_option_pak">Cartão de memória</string>
