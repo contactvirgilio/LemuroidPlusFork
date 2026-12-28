@@ -446,7 +446,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..9068786 100644
+index 60640c4..72259e5 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,6 +19,7 @@
@@ -548,7 +548,7 @@ index 60640c4..9068786 100644
  
 +std::vector<int32_t> LibretroDroid::getAudioStats() {
 +    if (!audio) return {0, 0, 0};
-+    return {audio->starvedCount.load(), audio->droppedCount.load(), audio->xRunCount()};
++    return {audio->starvedCount.load(), audio->droppedCount.load(), audio->xRunCount(), VulkanContext::get().copyMode()};
 +}
 +
  float LibretroDroid::getAspectRatio() {
@@ -1005,10 +1005,10 @@ index dc8e5a9..4f748d1 100644
  }
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
 new file mode 100644
-index 0000000..7a6f31b
+index 0000000..af38d1d
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
-@@ -0,0 +1,506 @@
+@@ -0,0 +1,578 @@
 +/*
 + * Lemuroid Plus: see vulkancontext.h.
 + */
@@ -1199,6 +1199,8 @@ index 0000000..7a6f31b
 +    std::vector<const char*> extensions = { VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME };
 +    hasForeignQueue = has(VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME);
 +    if (hasForeignQueue) extensions.push_back(VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME);
++    hasSemaphoreFd = has(VK_KHR_EXTERNAL_SEMAPHORE_FD_EXTENSION_NAME);
++    if (hasSemaphoreFd) extensions.push_back(VK_KHR_EXTERNAL_SEMAPHORE_FD_EXTENSION_NAME);
 +
 +    if (negotiation != nullptr && negotiation->create_device != nullptr) {
 +        retro_vulkan_context context {};
@@ -1304,7 +1306,43 @@ index 0000000..7a6f31b
 +    if (vkAllocateCommandBuffers(device, &allocInfo, &commandBuffer) != VK_SUCCESS) return false;
 +
 +    VkFenceCreateInfo fenceInfo { VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
-+    return vkCreateFence(device, &fenceInfo, nullptr, &fence) == VK_SUCCESS;
++    if (vkCreateFence(device, &fenceInfo, nullptr, &fence) != VK_SUCCESS) return false;
++    copyInFlight = false;
++    createExportSemaphore();
++    return true;
++}
++
++// Optional: without it every copy is waited for.
++void VulkanContext::createExportSemaphore() {
++    exportSemaphore = VK_NULL_HANDLE;
++    if (!hasSemaphoreFd) return;
++
++    auto getProperties = (PFN_vkGetPhysicalDeviceExternalSemaphoreProperties)
++        vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalSemaphoreProperties");
++    vkCreateSemaphore = (PFN_vkCreateSemaphore) vkGetDeviceProcAddr(device, "vkCreateSemaphore");
++    vkDestroySemaphore = (PFN_vkDestroySemaphore) vkGetDeviceProcAddr(device, "vkDestroySemaphore");
++    vkGetSemaphoreFdKHR = (PFN_vkGetSemaphoreFdKHR) vkGetDeviceProcAddr(device, "vkGetSemaphoreFdKHR");
++    if (!getProperties || !vkCreateSemaphore || !vkDestroySemaphore || !vkGetSemaphoreFdKHR) return;
++
++    VkPhysicalDeviceExternalSemaphoreInfo query { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_INFO };
++    query.handleType = VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT;
++    VkExternalSemaphoreProperties properties { VK_STRUCTURE_TYPE_EXTERNAL_SEMAPHORE_PROPERTIES };
++    getProperties(gpu, &query, &properties);
++    if (!(properties.externalSemaphoreFeatures & VK_EXTERNAL_SEMAPHORE_FEATURE_EXPORTABLE_BIT)) return;
++
++    VkExportSemaphoreCreateInfo exportInfo { VK_STRUCTURE_TYPE_EXPORT_SEMAPHORE_CREATE_INFO };
++    exportInfo.handleTypes = VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT;
++    VkSemaphoreCreateInfo info { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
++    info.pNext = &exportInfo;
++    if (vkCreateSemaphore(device, &info, nullptr, &exportSemaphore) != VK_SUCCESS) {
++        exportSemaphore = VK_NULL_HANDLE;
++    }
++}
++
++void VulkanContext::waitForCopy() {
++    if (!copyInFlight) return;
++    vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX);
++    copyInFlight = false;
 +}
 +
 +void VulkanContext::fillInterface() {
@@ -1329,16 +1367,20 @@ index 0000000..7a6f31b
 +    renderInterface.set_signal_semaphore = &cbSetSignalSemaphore;
 +}
 +
-+bool VulkanContext::copyFrameTo(VkImage dst, uint32_t width, uint32_t height) {
++bool VulkanContext::copyFrameTo(VkImage dst, uint32_t width, uint32_t height, int* fenceFd) {
 +    if (!isCreated() || !hasImage || dst == VK_NULL_HANDLE) return false;
 +
 +    VkImage src = image.create_info.image;
 +    VkImageLayout srcLayout = image.image_layout;
 +    if (src == VK_NULL_HANDLE) return false;
 +
++    // The previous frame's copy, normally long done. Outside the lock: the core's own threads
++    // can go on sending work meanwhile.
++    waitForCopy();
++
 +    VkImageSubresourceRange range { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 };
 +
-+    std::lock_guard<std::mutex> guard(queueLock);
++    std::unique_lock<std::mutex> guard(queueLock);
 +
 +    vkResetFences(device, 1, &fence);
 +    vkResetCommandBuffer(commandBuffer, 0);
@@ -1415,10 +1457,13 @@ index 0000000..7a6f31b
 +    submit.pWaitDstStageMask = waitStages.data();
 +    submit.commandBufferCount = (uint32_t) buffers.size();
 +    submit.pCommandBuffers = buffers.data();
-+    if (signalSemaphore != VK_NULL_HANDLE) {
-+        submit.signalSemaphoreCount = 1;
-+        submit.pSignalSemaphores = &signalSemaphore;
-+    }
++    bool exportFence = fenceFd != nullptr && canExportFence();
++    VkSemaphore signals[2];
++    uint32_t signalCount = 0;
++    if (signalSemaphore != VK_NULL_HANDLE) signals[signalCount++] = signalSemaphore;
++    if (exportFence) signals[signalCount++] = exportSemaphore;
++    submit.signalSemaphoreCount = signalCount;
++    submit.pSignalSemaphores = signals;
 +
 +    VkResult result = vkQueueSubmit(queue, 1, &submit, fence);
 +
@@ -1431,7 +1476,25 @@ index 0000000..7a6f31b
 +        LOGE("Vulkan: frame copy submit failed (%d)", result);
 +        return false;
 +    }
-+    vkWaitForFences(device, 1, &fence, VK_TRUE, UINT64_MAX);
++    guard.unlock();
++    copyInFlight = true;
++    if (fenceFd != nullptr) *fenceFd = -1;
++    if (exportFence) {
++        // Taking the sync file also makes the semaphore ready for the next frame.
++        VkSemaphoreGetFdInfoKHR info { VK_STRUCTURE_TYPE_SEMAPHORE_GET_FD_INFO_KHR };
++        info.semaphore = exportSemaphore;
++        info.handleType = VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_SYNC_FD_BIT;
++        if (vkGetSemaphoreFdKHR(device, &info, fenceFd) != VK_SUCCESS) {
++            LOGE("Vulkan: no sync file for the frame, waiting for the GPU from now on");
++            *fenceFd = -1;
++            waitForCopy();
++            vkDestroySemaphore(device, exportSemaphore, nullptr);
++            exportSemaphore = VK_NULL_HANDLE;
++        }
++    } else {
++        waitForCopy();
++    }
++    lastCopyOverlapped = copyInFlight;
 +    syncIndex = (syncIndex + 1) % SYNC_INDEX_COUNT;
 +    return true;
 +}
@@ -1439,6 +1502,7 @@ index 0000000..7a6f31b
 +void VulkanContext::destroy() {
 +    if (device != VK_NULL_HANDLE) {
 +        if (vkDeviceWaitIdle) vkDeviceWaitIdle(device);
++        if (exportSemaphore != VK_NULL_HANDLE) vkDestroySemaphore(device, exportSemaphore, nullptr);
 +        if (fence != VK_NULL_HANDLE && vkDestroyFence) vkDestroyFence(device, fence, nullptr);
 +        if (commandPool != VK_NULL_HANDLE && vkDestroyCommandPool) vkDestroyCommandPool(device, commandPool, nullptr);
 +        if (coreMadeDevice && negotiation != nullptr && negotiation->destroy_device != nullptr) {
@@ -1455,6 +1519,10 @@ index 0000000..7a6f31b
 +        vkDestroyInstance(instance, nullptr);
 +    }
 +    fence = VK_NULL_HANDLE;
++    copyInFlight = false;
++    lastCopyOverlapped = false;
++    exportSemaphore = VK_NULL_HANDLE;
++    hasSemaphoreFd = false;
 +    commandPool = VK_NULL_HANDLE;
 +    commandBuffer = VK_NULL_HANDLE;
 +    device = VK_NULL_HANDLE;
@@ -1498,8 +1566,12 @@ index 0000000..7a6f31b
 +    self->coreCommandBuffers.assign(cmd, cmd + num);
 +}
 +
-+void VulkanContext::cbWaitSyncIndex(void* /* handle */) {
-+    // Every frame copy is waited for before it returns, so there is never anything left to wait on.
++void VulkanContext::cbWaitSyncIndex(void* handle) {
++    // Two indexes and at most one unfinished copy: what was last sent with the current index is the
++    // copy before that one, waited for already. A core that takes its image back first (ARMSX2
++    // before it frees its textures) wants the GPU to be done with it: that is a real wait.
++    auto self = static_cast<VulkanContext*>(handle);
++    if (!self->hasImage) self->waitForCopy();
 +}
 +
 +void VulkanContext::cbLockQueue(void* handle) {
@@ -1517,10 +1589,10 @@ index 0000000..7a6f31b
 +}
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
 new file mode 100644
-index 0000000..ef1bc3e
+index 0000000..0968c77
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,163 @@
 +/*
 + * Lemuroid Plus: Vulkan support for libretro cores that render with Vulkan (Azahar).
 + *
@@ -1533,6 +1605,7 @@ index 0000000..ef1bc3e
 +#ifndef LIBRETRODROID_VULKANCONTEXT_H
 +#define LIBRETRODROID_VULKANCONTEXT_H
 +
++#include <atomic>
 +#include <mutex>
 +#include <string>
 +#include <vector>
@@ -1561,8 +1634,20 @@ index 0000000..ef1bc3e
 +
 +    const retro_hw_render_interface_vulkan* getInterface() const { return &renderInterface; }
 +
-+    // Copies the core's last image into dst (an image of size width x height). Waits until done.
-+    bool copyFrameTo(VkImage dst, uint32_t width, uint32_t height);
++    // Copies the core's last image into dst (an image of size width x height). With no fenceFd it
++    // waits until the GPU is done. With one it returns at once and *fenceFd is a sync file that
++    // signals when the copy is done, owned by the caller (-1: done already). At most one copy is
++    // ever unfinished: the next call first waits for the previous one.
++    bool copyFrameTo(VkImage dst, uint32_t width, uint32_t height, int* fenceFd = nullptr);
++
++    // Waits for the unfinished copy, if any.
++    void waitForCopy();
++
++    // For the performance log: 0 no Vulkan game, 1 waits for the GPU every frame, 2 overlaps.
++    int copyMode() const { return !isCreated() ? 0 : lastCopyOverlapped ? 2 : 1; }
++
++    // The GPU's progress can be handed to OpenGL, so the emulator needn't stand still for it.
++    bool canExportFence() const { return exportSemaphore != VK_NULL_HANDLE; }
 +
 +    VkDevice getDevice() const { return device; }
 +
@@ -1586,6 +1671,7 @@ index 0000000..ef1bc3e
 +    bool createDeviceOurselves(const std::vector<const char*>& extensions);
 +    bool loadDeviceFunctions();
 +    bool createCopyResources();
++    void createExportSemaphore();
 +    void fillInterface();
 +
 +    // libretro callbacks (handle is this object)
@@ -1614,10 +1700,14 @@ index 0000000..ef1bc3e
 +    VkQueue queue = VK_NULL_HANDLE;
 +    uint32_t queueFamily = 0;
 +    bool hasForeignQueue = false;
++    bool hasSemaphoreFd = false;
 +
 +    VkCommandPool commandPool = VK_NULL_HANDLE;
 +    VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
 +    VkFence fence = VK_NULL_HANDLE;
++    std::atomic<bool> lastCopyOverlapped { false };
++    bool copyInFlight = false; // the fence belongs to a copy nobody waited for yet
++    VkSemaphore exportSemaphore = VK_NULL_HANDLE;
 +
 +    std::mutex queueLock;
 +
@@ -1658,6 +1748,9 @@ index 0000000..ef1bc3e
 +    PFN_vkDestroyFence vkDestroyFence = nullptr;
 +    PFN_vkWaitForFences vkWaitForFences = nullptr;
 +    PFN_vkResetFences vkResetFences = nullptr;
++    PFN_vkCreateSemaphore vkCreateSemaphore = nullptr;
++    PFN_vkDestroySemaphore vkDestroySemaphore = nullptr;
++    PFN_vkGetSemaphoreFdKHR vkGetSemaphoreFdKHR = nullptr;
 +};
 +
 +}
@@ -1665,10 +1758,10 @@ index 0000000..ef1bc3e
 +#endif //LIBRETRODROID_VULKANCONTEXT_H
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp
 new file mode 100644
-index 0000000..c7bd30c
+index 0000000..6ea33d9
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp
-@@ -0,0 +1,258 @@
+@@ -0,0 +1,324 @@
 +/*
 + * Lemuroid Plus: see vulkanrenderer.h.
 + */
@@ -1676,6 +1769,8 @@ index 0000000..c7bd30c
 +#include "vulkanrenderer.h"
 +
 +#include <dlfcn.h>
++#include <unistd.h>
++#include <cstring>
 +
 +#include <android/hardware_buffer.h>
 +#include <GLES3/gl3.h>
@@ -1698,6 +1793,10 @@ index 0000000..c7bd30c
 +    PFNEGLCREATEIMAGEKHRPROC createImage = nullptr;
 +    PFNEGLDESTROYIMAGEKHRPROC destroyImage = nullptr;
 +    PFNGLEGLIMAGETARGETTEXTURE2DOESPROC imageTargetTexture = nullptr;
++    PFNEGLCREATESYNCKHRPROC createSync = nullptr;
++    PFNEGLDESTROYSYNCKHRPROC destroySync = nullptr;
++    PFNEGLWAITSYNCKHRPROC waitSync = nullptr;
++    bool canWaitOnGpu = false;
 +    bool loaded = false;
 +};
 +
@@ -1716,6 +1815,13 @@ index 0000000..c7bd30c
 +        n.destroyImage = (PFNEGLDESTROYIMAGEKHRPROC) eglGetProcAddress("eglDestroyImageKHR");
 +        n.imageTargetTexture =
 +            (PFNGLEGLIMAGETARGETTEXTURE2DOESPROC) eglGetProcAddress("glEGLImageTargetTexture2DOES");
++        n.createSync = (PFNEGLCREATESYNCKHRPROC) eglGetProcAddress("eglCreateSyncKHR");
++        n.destroySync = (PFNEGLDESTROYSYNCKHRPROC) eglGetProcAddress("eglDestroySyncKHR");
++        n.waitSync = (PFNEGLWAITSYNCKHRPROC) eglGetProcAddress("eglWaitSyncKHR");
++        const char* extensions = eglQueryString(eglGetCurrentDisplay(), EGL_EXTENSIONS);
++        n.canWaitOnGpu = n.createSync && n.destroySync && n.waitSync && extensions != nullptr &&
++            strstr(extensions, "EGL_ANDROID_native_fence_sync") != nullptr &&
++            strstr(extensions, "EGL_KHR_wait_sync") != nullptr;
 +    }
 +    return n;
 +}
@@ -1725,15 +1831,37 @@ index 0000000..c7bd30c
 +VulkanRenderer::VulkanRenderer() = default;
 +
 +VulkanRenderer::~VulkanRenderer() {
-+    destroyTarget();
++    destroyTargets();
 +    for (auto& i : *framebuffers) {
 +        ES3Utils::deleteFramebuffer(std::move(i));
 +    }
 +}
 +
-+bool VulkanRenderer::createTarget(unsigned int width, unsigned int height) {
-+    destroyTarget();
++bool VulkanRenderer::createTargets(unsigned int width, unsigned int height) {
++    destroyTargets();
 +
++    bool overlap = native().canWaitOnGpu && VulkanContext::get().canExportFence();
++    targets.resize(overlap ? OVERLAP_TARGETS : 1);
++    for (size_t i = 0; i < targets.size(); i++) {
++        if (createTarget(targets[i], width, height)) continue;
++        if (i == 0) {
++            destroyTargets();
++            return false;
++        }
++        // Not enough memory for all three: keep the first and wait for every frame instead.
++        for (size_t extra = 1; extra <= i; extra++) destroyTarget(targets[extra]);
++        targets.resize(1);
++        break;
++    }
++    current = 0;
++    targetWidth = width;
++    targetHeight = height;
++    rebuildPasses();
++    LOGI("Vulkan renderer: %zu pictures of %ux%u", targets.size(), width, height);
++    return true;
++}
++
++bool VulkanRenderer::createTarget(Target& target, unsigned int width, unsigned int height) {
 +    auto& n = native();
 +    auto& vk = VulkanContext::get();
 +    if (!n.allocate || !n.release || !n.getNativeClientBuffer || !n.createImage || !n.destroyImage ||
@@ -1748,24 +1876,23 @@ index 0000000..c7bd30c
 +    desc.layers = 1;
 +    desc.format = AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM;
 +    desc.usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_GPU_COLOR_OUTPUT;
-+    if (n.allocate(&desc, &buffer) != 0 || buffer == nullptr) {
++    if (n.allocate(&desc, &target.buffer) != 0 || target.buffer == nullptr) {
 +        LOGE("Vulkan renderer: AHardwareBuffer_allocate failed");
-+        buffer = nullptr;
++        target.buffer = nullptr;
 +        return false;
 +    }
 +
 +    // OpenGL side
 +    EGLint attributes[] = { EGL_IMAGE_PRESERVED_KHR, EGL_TRUE, EGL_NONE };
-+    eglImage = n.createImage(eglGetCurrentDisplay(), EGL_NO_CONTEXT, EGL_NATIVE_BUFFER_ANDROID,
-+                             n.getNativeClientBuffer(buffer), attributes);
-+    if (eglImage == EGL_NO_IMAGE_KHR) {
++    target.eglImage = n.createImage(eglGetCurrentDisplay(), EGL_NO_CONTEXT, EGL_NATIVE_BUFFER_ANDROID,
++                             n.getNativeClientBuffer(target.buffer), attributes);
++    if (target.eglImage == EGL_NO_IMAGE_KHR) {
 +        LOGE("Vulkan renderer: eglCreateImageKHR failed");
-+        destroyTarget();
 +        return false;
 +    }
-+    glGenTextures(1, &texture);
-+    glBindTexture(GL_TEXTURE_2D, texture);
-+    n.imageTargetTexture(GL_TEXTURE_2D, (GLeglImageOES) eglImage);
++    glGenTextures(1, &target.texture);
++    glBindTexture(GL_TEXTURE_2D, target.texture);
++    n.imageTargetTexture(GL_TEXTURE_2D, (GLeglImageOES) target.eglImage);
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -1775,9 +1902,8 @@ index 0000000..c7bd30c
 +    // Vulkan side
 +    VkDevice device = vk.getDevice();
 +    VkAndroidHardwareBufferPropertiesANDROID properties { VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID };
-+    if (vk.vkGetAndroidHardwareBufferPropertiesANDROID(device, buffer, &properties) != VK_SUCCESS) {
++    if (vk.vkGetAndroidHardwareBufferPropertiesANDROID(device, target.buffer, &properties) != VK_SUCCESS) {
 +        LOGE("Vulkan renderer: can't read the buffer's properties");
-+        destroyTarget();
 +        return false;
 +    }
 +
@@ -1796,18 +1922,17 @@ index 0000000..c7bd30c
 +    imageInfo.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
 +    imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 +    imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-+    if (vk.vkCreateImage(device, &imageInfo, nullptr, &vkImage) != VK_SUCCESS) {
++    if (vk.vkCreateImage(device, &imageInfo, nullptr, &target.vkImage) != VK_SUCCESS) {
 +        LOGE("Vulkan renderer: vkCreateImage failed");
-+        vkImage = VK_NULL_HANDLE;
-+        destroyTarget();
++        target.vkImage = VK_NULL_HANDLE;
 +        return false;
 +    }
 +
 +    VkImportAndroidHardwareBufferInfoANDROID import { VK_STRUCTURE_TYPE_IMPORT_ANDROID_HARDWARE_BUFFER_INFO_ANDROID };
-+    import.buffer = buffer;
++    import.buffer = target.buffer;
 +    VkMemoryDedicatedAllocateInfo dedicated { VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO };
 +    dedicated.pNext = &import;
-+    dedicated.image = vkImage;
++    dedicated.image = target.vkImage;
 +
 +    uint32_t memoryType = 0;
 +    while (memoryType < 32 && !(properties.memoryTypeBits & (1u << memoryType))) memoryType++;
@@ -1816,49 +1941,62 @@ index 0000000..c7bd30c
 +    allocInfo.pNext = &dedicated;
 +    allocInfo.allocationSize = properties.allocationSize;
 +    allocInfo.memoryTypeIndex = memoryType;
-+    if (memoryType >= 32 || vk.vkAllocateMemory(device, &allocInfo, nullptr, &vkMemory) != VK_SUCCESS) {
++    if (memoryType >= 32 || vk.vkAllocateMemory(device, &allocInfo, nullptr, &target.vkMemory) != VK_SUCCESS) {
 +        LOGE("Vulkan renderer: importing the buffer into Vulkan failed");
-+        vkMemory = VK_NULL_HANDLE;
-+        destroyTarget();
++        target.vkMemory = VK_NULL_HANDLE;
 +        return false;
 +    }
-+    if (vk.vkBindImageMemory(device, vkImage, vkMemory, 0) != VK_SUCCESS) {
++    if (vk.vkBindImageMemory(device, target.vkImage, target.vkMemory, 0) != VK_SUCCESS) {
 +        LOGE("Vulkan renderer: vkBindImageMemory failed");
-+        destroyTarget();
 +        return false;
 +    }
-+
-+    targetWidth = width;
-+    targetHeight = height;
-+    rebuildPasses();
 +    return true;
 +}
 +
-+void VulkanRenderer::destroyTarget() {
++void VulkanRenderer::destroyTarget(Target& target) {
 +    auto& vk = VulkanContext::get();
 +    if (vk.isCreated()) {
-+        if (vkImage != VK_NULL_HANDLE || vkMemory != VK_NULL_HANDLE) vk.vkDeviceWaitIdle(vk.getDevice());
-+        if (vkImage != VK_NULL_HANDLE) vk.vkDestroyImage(vk.getDevice(), vkImage, nullptr);
-+        if (vkMemory != VK_NULL_HANDLE) vk.vkFreeMemory(vk.getDevice(), vkMemory, nullptr);
++        if (target.vkImage != VK_NULL_HANDLE) vk.vkDestroyImage(vk.getDevice(), target.vkImage, nullptr);
++        if (target.vkMemory != VK_NULL_HANDLE) vk.vkFreeMemory(vk.getDevice(), target.vkMemory, nullptr);
 +    }
-+    vkImage = VK_NULL_HANDLE;
-+    vkMemory = VK_NULL_HANDLE;
++    if (target.lastUse != nullptr) glDeleteSync(target.lastUse);
++    if (target.texture != 0) glDeleteTextures(1, &target.texture);
 +
-+    if (texture != 0) {
-+        glDeleteTextures(1, &texture);
-+        texture = 0;
-+    }
 +    auto& n = native();
-+    if (eglImage != EGL_NO_IMAGE_KHR && n.destroyImage) {
-+        n.destroyImage(eglGetCurrentDisplay(), eglImage);
++    if (target.eglImage != EGL_NO_IMAGE_KHR && n.destroyImage) {
++        n.destroyImage(eglGetCurrentDisplay(), target.eglImage);
 +    }
-+    eglImage = EGL_NO_IMAGE_KHR;
-+    if (buffer != nullptr && n.release) {
-+        n.release(buffer);
++    if (target.buffer != nullptr && n.release) n.release(target.buffer);
++    target = Target();
++}
++
++void VulkanRenderer::destroyTargets() {
++    auto& vk = VulkanContext::get();
++    if (!targets.empty() && vk.isCreated()) {
++        vk.waitForCopy();
++        vk.vkDeviceWaitIdle(vk.getDevice());
 +    }
-+    buffer = nullptr;
++    for (auto& target : targets) destroyTarget(target);
++    targets.clear();
++    current = 0;
 +    targetWidth = 0;
 +    targetHeight = 0;
++}
++
++// Makes OpenGL's next drawing wait, on the GPU, for the frame behind this sync file (taken over here).
++bool VulkanRenderer::waitOnGpu(int fenceFd) {
++    if (fenceFd < 0) return true;
++    auto& n = native();
++    EGLDisplay display = eglGetCurrentDisplay();
++    EGLint attributes[] = { EGL_SYNC_NATIVE_FENCE_FD_ANDROID, fenceFd, EGL_NONE };
++    EGLSyncKHR sync = n.createSync(display, EGL_SYNC_NATIVE_FENCE_ANDROID, attributes);
++    if (sync == EGL_NO_SYNC_KHR) {
++        close(fenceFd);
++        return false;
++    }
++    bool waiting = n.waitSync(display, sync, 0) == EGL_TRUE;
++    n.destroySync(display, sync);
++    return waiting;
 +}
 +
 +void VulkanRenderer::rebuildPasses() {
@@ -1870,8 +2008,8 @@ index 0000000..c7bd30c
 +    } else {
 +        framebuffers = std::make_unique<ES3Utils::Framebuffers>();
 +    }
-+    if (texture != 0) {
-+        glBindTexture(GL_TEXTURE_2D, texture);
++    for (auto& target : targets) {
++        glBindTexture(GL_TEXTURE_2D, target.texture);
 +        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
 +        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, shaders.linearTexture ? GL_LINEAR : GL_NEAREST);
 +        glBindTexture(GL_TEXTURE_2D, 0);
@@ -1883,15 +2021,36 @@ index 0000000..c7bd30c
 +    if (data != RETRO_HW_FRAME_BUFFER_VALID || width == 0 || height == 0) return;
 +
 +    if (width != targetWidth || height != targetHeight) {
-+        if (!createTarget(width, height)) return;
++        if (!createTargets(width, height)) return;
 +    }
-+    if (!VulkanContext::get().copyFrameTo(vkImage, width, height)) return;
++
++    auto& vk = VulkanContext::get();
++    if (targets.size() == 1) {
++        if (!vk.copyFrameTo(targets[0].vkImage, width, height)) return;
++    } else {
++        size_t next = (current + 1) % targets.size();
++        auto& shown = targets[current];
++        auto& target = targets[next];
++        // Everything drawn from the shown picture is behind this point.
++        if (shown.lastUse != nullptr) glDeleteSync(shown.lastUse);
++        shown.lastUse = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
++        // Drawn from two frames ago: normally long done.
++        if (target.lastUse != nullptr) {
++            glClientWaitSync(target.lastUse, GL_SYNC_FLUSH_COMMANDS_BIT, 100000000);
++            glDeleteSync(target.lastUse);
++            target.lastUse = nullptr;
++        }
++        int fenceFd = -1;
++        if (!vk.copyFrameTo(target.vkImage, width, height, &fenceFd)) return;
++        if (!waitOnGpu(fenceFd)) vk.waitForCopy();
++        current = next;
++    }
 +
 +    Renderer::onNewFrame(data, width, height, pitch);
 +}
 +
 +uintptr_t VulkanRenderer::getTexture() {
-+    return texture;
++    return targets.empty() ? 0 : targets[current].texture;
 +}
 +
 +uintptr_t VulkanRenderer::getFramebuffer() {
@@ -1929,10 +2088,10 @@ index 0000000..c7bd30c
 +}
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h
 new file mode 100644
-index 0000000..12b2c57
+index 0000000..29fc6bb
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,73 @@
 +/*
 + * Lemuroid Plus: renderer for Vulkan cores. Holds an AHardwareBuffer seen both as a Vulkan image
 + * (the core's frame is copied into it) and as an OpenGL texture (the shader passes read it).
@@ -1942,6 +2101,7 @@ index 0000000..12b2c57
 +#define LIBRETRODROID_VULKANRENDERER_H
 +
 +#include <memory>
++#include <vector>
 +
 +#include "../renderer.h"
 +#include "../es3/es3utils.h"
@@ -1949,6 +2109,7 @@ index 0000000..12b2c57
 +
 +#include <EGL/egl.h>
 +#include <EGL/eglext.h>
++#include <GLES3/gl3.h>
 +
 +struct AHardwareBuffer;
 +
@@ -1969,19 +2130,33 @@ index 0000000..12b2c57
 +    PassData getPassData(unsigned int layer) override;
 +
 +private:
-+    bool createTarget(unsigned int width, unsigned int height);
-+    void destroyTarget();
++    // One shared picture: an AHardwareBuffer as Vulkan image and OpenGL texture.
++    struct Target {
++        unsigned int texture = 0;
++        AHardwareBuffer* buffer = nullptr;
++        EGLImageKHR eglImage = EGL_NO_IMAGE_KHR;
++        VkImage vkImage = VK_NULL_HANDLE;
++        VkDeviceMemory vkMemory = VK_NULL_HANDLE;
++        GLsync lastUse = nullptr; // signals when OpenGL is done drawing from it
++    };
++
++    // The emulator goes on while the GPU finishes the frame; OpenGL waits for it on the GPU.
++    // With three pictures the next frame never lands on one still being drawn from. Without the
++    // needed driver support: one picture, and every frame is waited for.
++    static constexpr int OVERLAP_TARGETS = 3;
++
++    bool createTargets(unsigned int width, unsigned int height);
++    bool createTarget(Target& target, unsigned int width, unsigned int height);
++    void destroyTarget(Target& target);
++    void destroyTargets();
++    bool waitOnGpu(int fenceFd);
 +    void rebuildPasses();
 +
 +private:
-+    unsigned int texture = 0;
++    std::vector<Target> targets;
++    size_t current = 0;
 +    unsigned int targetWidth = 0;
 +    unsigned int targetHeight = 0;
-+
-+    AHardwareBuffer* buffer = nullptr;
-+    EGLImageKHR eglImage = EGL_NO_IMAGE_KHR;
-+    VkImage vkImage = VK_NULL_HANDLE;
-+    VkDeviceMemory vkMemory = VK_NULL_HANDLE;
 +
 +    ShaderManager::Chain shaders;
 +    std::unique_ptr<ES3Utils::Framebuffers> framebuffers = std::make_unique<ES3Utils::Framebuffers>();
