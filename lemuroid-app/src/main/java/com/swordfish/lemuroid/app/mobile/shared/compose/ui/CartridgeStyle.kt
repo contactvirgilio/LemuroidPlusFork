@@ -119,6 +119,23 @@ object CartridgePalette {
             CartridgePaint(PaintKind.STOPS, Color(0xFF7F2B00), Color(0xFFFFD166), listOf(Color(0xFF7F2B00), Color(0xFFFF7A00), Color(0xFFFFD166))),
             CartridgePaint(PaintKind.STOPS, Color(0xFF2E0F4F), Color(0xFFD96AA7), listOf(Color(0xFF2E0F4F), Color(0xFF0F6E8C), Color(0xFF3FBF7F), Color(0xFFD96AA7))),
             CartridgePaint(PaintKind.STOPS, Color(0xFF0B0033), Color(0xFFFFE74C), listOf(Color(0xFF0B0033), Color(0xFF35A7FF), Color(0xFFFF5964), Color(0xFFFFE74C))),
+            // Two-color gradients (owner, 2026-12-28); some take a step in between to stay clean in the middle.
+            CartridgePaint(PaintKind.STOPS, Color(0xFF7A3FF2), Color(0xFFFF6FB5), listOf(Color(0xFF7A3FF2), Color(0xFFFF6FB5))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF2563EB), Color(0xFFA855F7), listOf(Color(0xFF2563EB), Color(0xFFA855F7))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF22D3EE), Color(0xFF1D4ED8), listOf(Color(0xFF22D3EE), Color(0xFF1D4ED8))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFA0FFD6), Color(0xFF0A6B70), listOf(Color(0xFFA0FFD6), Color(0xFF2AD4BC), Color(0xFF0A6B70))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFC6F135), Color(0xFF0D9488), listOf(Color(0xFFC6F135), Color(0xFF0D9488))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFFD93D), Color(0xFFFF5D8F), listOf(Color(0xFFFFD93D), Color(0xFFFF5D8F))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFFA62B), Color(0xFFC81D25), listOf(Color(0xFFFFA62B), Color(0xFFC81D25))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFFA274), Color(0xFF8A35D0), listOf(Color(0xFFFFA274), Color(0xFFF2609C), Color(0xFF8A35D0))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFEF233C), Color(0xFF5A189A), listOf(Color(0xFFEF233C), Color(0xFF5A189A))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFF9ECF), Color(0xFF6EC6FF), listOf(Color(0xFFFF9ECF), Color(0xFF6EC6FF))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFFB400), Color(0xFF08080A), listOf(Color(0xFFFFB400), Color(0xFFFF9800), Color(0xFF08080A))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFFF3B3B), Color(0xFF08080A), listOf(Color(0xFFFF3B3B), Color(0xFFE3122B), Color(0xFF08080A))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF3A86FF), Color(0xFF0B0F1A), listOf(Color(0xFF3A86FF), Color(0xFF0B0F1A))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF38E07B), Color(0xFF0B1A12), listOf(Color(0xFF38E07B), Color(0xFF0B1A12))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFFB070F5), Color(0xFF66F0B8), listOf(Color(0xFFB070F5), Color(0xFF8FB8FA), Color(0xFF66F0B8))),
+            CartridgePaint(PaintKind.STOPS, Color(0xFF1D2671), Color(0xFFF05A9D), listOf(Color(0xFF1D2671), Color(0xFFF05A9D))),
         )
 
     /** How many plain colours come first; the rest are specials. */
@@ -136,7 +153,7 @@ object CartridgePalette {
             Group.TWO_TONE to (48 until 54),
             Group.THREE_TONE to (54 until 60),
             Group.TONES to (60 until 68),
-            Group.GRADIENTS to (68 until 88),
+            Group.GRADIENTS to (68 until 104),
         )
 
     /** Base colour of each entry, for places that need a single colour (arcade, motion effects). */
