@@ -275,12 +275,12 @@ fun LibraryLookPicker(
                 selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelRegularTabIcons()) 1 else 0,
                 onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelTabIconsSetting.set(context, it == 1) },
             )
-            // System pictures: colour on the buttons, or plain (owner, 2026-12-28).
+            // System pictures: white with colour accents, console colours, or white (owner, 2026-12-28).
             PickerRow(
                 title = stringResource(R.string.settings_title_pixel_system_icons),
-                options = listOf(stringResource(R.string.pixel_icons_colour), stringResource(R.string.pixel_icons_plain)),
-                selected = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelSystemColor()) 0 else 1,
-                onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelSystemColorSetting.set(context, it == 0) },
+                options = listOf(stringResource(R.string.pixel_icons_accents), "Pixel art", stringResource(R.string.pixel_icons_white)),
+                selected = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelSystemIcons(),
+                onPick = { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelSystemIconsSetting.set(context, it) },
             )
             // Cartridges: pixelized (80 px) or normal (owner, 2026-12-22).
             PickerRow(

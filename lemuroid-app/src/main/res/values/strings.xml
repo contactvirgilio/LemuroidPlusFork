@@ -539,6 +539,6 @@
     <string name="cartridge_color_tones">One colour, tones</string>
     <string name="cartridge_color_gradients">Gradients</string>
     <string name="settings_title_pixel_system_icons">System icons</string>
-    <string name="pixel_icons_colour">Color</string>
-    <string name="pixel_icons_plain">Plain</string>
+    <string name="pixel_icons_accents">White + color</string>
+    <string name="pixel_icons_white">White</string>
 </resources>

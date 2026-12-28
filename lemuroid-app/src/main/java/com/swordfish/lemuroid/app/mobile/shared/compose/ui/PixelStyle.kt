@@ -899,147 +899,6 @@ private object SoftEdges {
     }
 }
 
-/*
- * A system's picture (controller, Game Boy...) pixelized like the cartridges (owner, 2026-12-21,
- * option B): drawn large, cropped to the picture itself (so the PS2 controller, a picture with wide
- * empty edges, comes out as big as the others), averaged down to 64 pixels wide, then pure white or
- * nothing.
- */
-/** A system's pixel picture and its coloured buttons (null when it has none). */
-private class PixelSystemPic(val bitmap: Bitmap, val accents: PixelAccents?)
-
-private object PixelSystemPics {
-    private val cache = java.util.concurrent.ConcurrentHashMap<Int, PixelSystemPic>()
-
-    /** Already made, no work. */
-    fun peek(res: Int): PixelSystemPic? = cache[res]
-
-    /** Makes it when needed: slow, so off the main thread (2026-12-28). */
-    fun get(
-        context: Context,
-        res: Int,
-    ): PixelSystemPic? =
-        cache[res] ?: synchronized(this) {
-            cache[res] ?: runCatching {
-                pixelize(context, res)?.let { bitmap ->
-                    val pixels = IntArray(bitmap.width * bitmap.height)
-                    bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-                    val solid = BooleanArray(pixels.size) { pixels[it] != 0 }
-                    PixelSystemPic(bitmap, PixelSystemAccents.build(res, solid, bitmap.width, bitmap.height))
-                }
-            }.getOrNull()?.also { cache[res] = it }
-        }
-
-    private fun pixelize(
-        context: Context,
-        res: Int,
-    ): Bitmap? {
-        val drawable = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, res) ?: return null
-        val size = 960
-        val ratio =
-            if (drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0) {
-                drawable.intrinsicHeight / drawable.intrinsicWidth.toFloat()
-            } else {
-                1f
-            }
-        val big = Bitmap.createBitmap(size, (size * ratio).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-        drawable.setBounds(0, 0, big.width, big.height)
-        drawable.draw(android.graphics.Canvas(big))
-        val w = big.width
-        val h = big.height
-        val alpha = IntArray(w * h)
-        big.getPixels(alpha, 0, w, 0, 0, w, h)
-        // Crop to the picture.
-        var left = w
-        var top = h
-        var right = -1
-        var bottom = -1
-        for (y in 0 until h) {
-            for (x in 0 until w) {
-                if ((alpha[y * w + x] ushr 24) > 8) {
-                    if (x < left) left = x
-                    if (x > right) right = x
-                    if (y < top) top = y
-                    if (y > bottom) bottom = y
-                }
-            }
-        }
-        if (right < left || bottom < top) return null
-        val cw = right - left + 1
-        val ch = bottom - top + 1
-        val outW = 96 // was 64: buttons turned to mush (owner, 2026-12-22)
-        val outH = (ch * outW / cw.toFloat()).toInt().coerceAtLeast(1)
-        val out = IntArray(outW * outH)
-        val white = 0xFFF5F5F0.toInt()
-        for (oy in 0 until outH) {
-            val y0 = top + oy * ch / outH
-            val y1 = (top + (oy + 1) * ch / outH).coerceAtLeast(y0 + 1)
-            for (ox in 0 until outW) {
-                val x0 = left + ox * cw / outW
-                val x1 = (left + (ox + 1) * cw / outW).coerceAtLeast(x0 + 1)
-                var sum = 0L
-                for (y in y0 until y1) {
-                    for (x in x0 until x1) sum += alpha[y * w + x] ushr 24
-                }
-                val average = sum / ((y1 - y0) * (x1 - x0))
-                out[oy * outW + ox] = if (average > 200) white else 0
-            }
-        }
-        big.recycle()
-        return Bitmap.createBitmap(out, outW, outH, Bitmap.Config.ARGB_8888)
-    }
-}
-
-@Composable
-private fun PixelSystemPicture(
-    modifier: Modifier,
-    res: Int,
-    // The chosen system: its button colours drift slowly.
-    animate: Boolean = false,
-) {
-    val context = LocalContext.current
-    val pic = rememberPainted(res, peek = { PixelSystemPics.peek(res) }) { PixelSystemPics.get(context, res)!! } ?: return
-    val image = remember(pic) { pic.bitmap.asImageBitmap() }
-    val coloured = rememberPixelSystemColor()
-    val accents = if (coloured) pic.accents else null
-    val colours = remember(accents) { accents?.let { it.newBitmap().also { bitmap -> it.paint(bitmap, 0f) } } }
-    val coloursImage = remember(colours) { colours?.asImageBitmap() }
-    var tick by remember(accents) { mutableIntStateOf(0) }
-    if (animate && accents != null && colours != null) {
-        LaunchedEffect(accents) {
-            while (true) {
-                delay(90)
-                // Waits here while the screen is off or a game is in front.
-                androidx.compose.runtime.withFrameNanos { }
-                accents.paint(colours, (tick + 1) % DRIFT_STEPS / DRIFT_STEPS.toFloat())
-                tick = (tick + 1) % DRIFT_STEPS
-            }
-        }
-    }
-    Canvas(modifier = modifier) {
-        val scale = minOf(size.width / image.width, size.height / image.height)
-        val dw = (image.width * scale).toInt()
-        val dh = (image.height * scale).toInt()
-        val at = androidx.compose.ui.unit.IntOffset(((size.width - dw) / 2f).toInt(), ((size.height - dh) / 2f).toInt())
-        val area = androidx.compose.ui.unit.IntSize(dw, dh)
-        // Drawn white; black on light Pixel.
-        drawImage(
-            image,
-            dstOffset = at,
-            dstSize = area,
-            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(PIXEL_WHITE),
-            filterQuality = FilterQuality.None,
-        )
-        // Reading the tick redraws the colours after each step.
-        if (coloursImage != null && tick >= 0) {
-            drawImage(coloursImage, dstOffset = at, dstSize = area, filterQuality = FilterQuality.None)
-        }
-    }
-}
-
-/** One full drift of the button colours: 40 steps of 90 ms and a frame, about 4 s. */
-private const val DRIFT_STEPS = 40
-
 /** A small pixel heart for favourites. */
 @Composable
 fun PixelHeart(color: Color) {
@@ -1556,7 +1415,7 @@ fun PixelSystemsList(
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             systems.forEach {
                 ensureActive()
-                PixelSystemPics.get(context, it.metaSystem.imageResId)
+                PixelSystemPics.get(context, it.metaSystem)
             }
         }
     }
@@ -1607,7 +1466,7 @@ fun PixelSystemsList(
                 verticalArrangement = Arrangement.Center,
             ) {
                 // The picture says which system it is, no name (owner, 2026-12-21). "All systems"
-                // shows three of your systems, picked at random, small and in a row (option C).
+                // shows three of your systems, picked at random, in proportion (see PixelSystemGroup).
                 // Fades like the carts when the system changes (2026-12-28).
                 androidx.compose.animation.Crossfade(
                     targetState = system?.metaSystem,
@@ -1618,29 +1477,13 @@ fun PixelSystemsList(
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         if (shown != null) {
                             PixelSystemPicture(
-                                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.75f),
-                                res = shown.imageResId,
+                                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.82f),
+                                system = shown,
                                 animate = shown == system?.metaSystem,
                             )
                         } else {
-                            val picks = remember(systems.map { it.metaSystem }) { systems.shuffled().take(3) }
-                            Row(
-                                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.95f),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                picks.forEach { pick ->
-                                    val res = pick.metaSystem.imageResId
-                                    val pic = rememberPainted(res, peek = { PixelSystemPics.peek(res) }) { PixelSystemPics.get(context, res)!! }
-                                    if (pic != null) {
-                                        // Same height for all three: each takes width in proportion to its shape.
-                                        PixelSystemPicture(
-                                            modifier = Modifier.weight(pic.bitmap.width / pic.bitmap.height.toFloat()).fillMaxHeight(0.55f),
-                                            res = res,
-                                        )
-                                    }
-                                }
-                            }
+                            val picks = remember(systems.map { it.metaSystem }) { systems.shuffled().take(3).map { it.metaSystem } }
+                            PixelSystemGroup(modifier = Modifier.fillMaxHeight().fillMaxWidth(0.95f), systems = picks)
                         }
                     }
                 }
