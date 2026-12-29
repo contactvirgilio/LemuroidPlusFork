@@ -953,7 +953,7 @@ sealed class PixelEntry {
 /**
  * With a controller, only the spot the cursor is on is solid white (owner, 2026-12-24: on the RPC
  * the chosen tab and the chosen row looked the same). A list without the cursor shows no mark at all
- * (owner picked "no mark"); the picture above still shows the game. Touch only: always solid.
+ * (owner picked "no mark"); the picture above still shows the game. Touch: always solid.
  */
 private val LocalPixelCursorHere = androidx.compose.runtime.compositionLocalOf { true }
 
@@ -961,6 +961,31 @@ private val LocalPixelCursorHere = androidx.compose.runtime.compositionLocalOf {
 fun rememberPixelCursorHere(hasFocus: Boolean): Boolean {
     val gamepad = com.swordfish.lemuroid.app.mobile.feature.buttonmapping.rememberHasGamepad()
     return !gamepad || hasFocus
+}
+
+/** Whether the last thing used was the touch screen, also on a device with buttons. */
+@Composable
+private fun rememberTouching(): Boolean =
+    androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Touch
+
+/**
+ * After touching the screen, the first press on the D-pad brings the cursor to the row chosen by
+ * touch, instead of starting at the tabs.
+ */
+@Composable
+private fun FocusChosenAfterTouch(
+    enabled: Boolean,
+    listHasFocus: Boolean,
+    requester: FocusRequester,
+) {
+    val touching = rememberTouching()
+    val touched = remember { booleanArrayOf(touching) }
+    val hasFocus by androidx.compose.runtime.rememberUpdatedState(listHasFocus)
+    LaunchedEffect(touching) {
+        val before = touched[0]
+        touched[0] = touching
+        if (enabled && before && !touching && !hasFocus) runCatching { requester.requestFocus() }
+    }
 }
 
 @Composable
@@ -1244,9 +1269,11 @@ fun PixelGameEntries(
         modifier = modifier,
         list = { listModifier ->
             KeepChosenVisible(state, selected)
+            FocusChosenAfterTouch(autoFocus, listHasFocus, requester)
             PrefetchNeighbours(selected, count, entryAt)
             val selectedState = androidx.compose.runtime.rememberUpdatedState(selected)
-            val cursorHere = rememberPixelCursorHere(listHasFocus)
+            // Chosen by touch, the row is white too, buttons or not (owner, 2026-12-29).
+            val cursorHere = rememberPixelCursorHere(listHasFocus) || rememberTouching()
             val bar = rememberPixelBar(state, selected)
             val barVisible = androidx.compose.runtime.rememberUpdatedState(cursorHere && selected >= 0)
             androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides cursorHere) {
@@ -1534,7 +1561,9 @@ fun PixelSystemsList(
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
-            val cursorHere = rememberPixelCursorHere(listHasFocus)
+            FocusChosenAfterTouch(true, listHasFocus, requester)
+            // Chosen by touch, the row is white too, buttons or not (owner, 2026-12-29).
+            val cursorHere = rememberPixelCursorHere(listHasFocus) || rememberTouching()
             val bar = rememberPixelBar(state, selected)
             val barVisible = androidx.compose.runtime.rememberUpdatedState(cursorHere)
             androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides cursorHere) {
