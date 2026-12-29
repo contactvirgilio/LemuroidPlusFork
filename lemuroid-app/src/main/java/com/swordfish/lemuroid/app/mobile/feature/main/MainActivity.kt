@@ -311,7 +311,6 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                 currentRoute = currentRoute,
                                 navController = navController,
                                 operationInProgress = mainUIState.operationInProgress == true,
-                                onHelpPressed = onHelpPressed,
                             )
                             if (currentRoute.root == MainRoute.SETTINGS) PixelPageHeader(currentRoute)
                         }
