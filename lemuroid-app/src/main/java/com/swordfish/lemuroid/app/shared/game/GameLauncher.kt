@@ -155,6 +155,8 @@ class GameLauncher(
                 coresSelection.getCoreConfigForSystem(system)
             }
         gameLaunchTaskHandler.handleGameStart(activity.applicationContext, game)
+        // Pixel: let the cartridge finish dropping, or the disc spin up, first.
+        delay(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameStart.remaining())
         // As home screen, games run in their own task so Home goes back to the library.
         val ownTask = !leanback && HomeLauncher.isDefaultHome(activity)
         if (ownTask) pendingBackgroundWork = true

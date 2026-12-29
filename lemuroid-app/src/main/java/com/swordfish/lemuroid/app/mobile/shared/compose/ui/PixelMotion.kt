@@ -140,6 +140,26 @@ internal fun PixelHeartPop(
 }
 
 /**
+ * Small games open so fast that they covered the cartridge halfway through its drop. The start waits
+ * for what's left of the animation (owner, 2026-12-29); getting the game ready counts towards it.
+ * Hiding the game behind the library while it loaded didn't hold on the phone.
+ */
+internal object PixelGameStart {
+    /** The drop and a disc's spin-up take 500 ms; the game's own fade in covers the last of it. */
+    private const val PLAY_MILLIS = 450L
+
+    @Volatile
+    private var at = 0L
+
+    fun played() {
+        at = android.os.SystemClock.uptimeMillis()
+    }
+
+    /** What's left of the animation, 0 when none was just started. */
+    fun remaining(): Long = (at + PLAY_MILLIS - android.os.SystemClock.uptimeMillis()).coerceIn(0L, PLAY_MILLIS)
+}
+
+/**
  * The cart going in when a game starts: a small lift, then down out of its place (a share of its
  * height, 1 = gone). It's back in place when you return, or at once when the game can't start
  * and a card says why. [launches] counts the starts.
