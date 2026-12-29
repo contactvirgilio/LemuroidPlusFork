@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.shared.game
 
 import android.app.Activity
+import android.app.ActivityOptions
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
@@ -652,11 +653,14 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 }
             if (ownTask) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                activity.startActivity(intent)
+                // Another task: Android slid the whole library away with a grey bar behind it (owner's
+                // recording on the RPC, 2026-12-29). Only options given here change that.
+                val fade = ActivityOptions.makeCustomAnimation(activity, android.R.anim.fade_in, android.R.anim.fade_out)
+                activity.startActivity(intent, fade.toBundle())
             } else {
                 activity.startActivityForResult(intent, REQUEST_PLAY_GAME)
+                activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
             }
-            activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }
     }
 }

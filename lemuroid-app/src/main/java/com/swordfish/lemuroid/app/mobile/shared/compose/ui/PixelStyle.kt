@@ -1107,9 +1107,11 @@ private fun PixelRow(
     val solid = selected && LocalPixelCursorHere.current
     val color = if (solid) PIXEL_BLACK else PIXEL_WHITE
     // The white bar is the list's (pixelBar) and glides here; the text turns with it (2026-12-28).
-    // Another game in this row starts in its own colour.
+    // Another game in this row starts in its own colour, and so does it when the cursor comes to or
+    // leaves the list: the bar is there or gone at once, so a fading text was unreadable for a moment
+    // (black on black, recording from the RPC, 2026-12-29).
     val textColor =
-        androidx.compose.runtime.key(text) {
+        androidx.compose.runtime.key(text, LocalPixelCursorHere.current) {
             androidx.compose.animation.animateColorAsState(color, androidx.compose.animation.core.tween(90), label = "rowText").value
         }
     // OK on a TV remote (or Enter): pressed on this row, and its long press already used.
@@ -1168,7 +1170,8 @@ private fun PixelRow(
     ) {
         // The chosen row's name scrolls when it's too long (owner, 2026-12-21).
         Text(
-            modifier = Modifier.weight(1f).then(if (selected) Modifier.basicMarquee(initialDelayMillis = 800) else Modifier),
+            // Long names stop short of the heart or number.
+            modifier = Modifier.weight(1f).padding(end = 8.dp).then(if (selected) Modifier.basicMarquee(initialDelayMillis = 800) else Modifier),
             text = text,
             color = textColor,
             fontFamily = PixelFont,
