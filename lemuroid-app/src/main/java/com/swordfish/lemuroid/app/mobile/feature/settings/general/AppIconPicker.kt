@@ -23,6 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -54,17 +57,26 @@ object AppIcon {
         choice: Choice,
     ) = ComponentName(context.packageName, "com.swordfish.lemuroid.app.mobile.feature.main.${choice.alias}")
 
+    /** The one found or set last, so the picker shows it at once. */
+    @Volatile
+    var known: Choice? = null
+        private set
+
+    /** Asks Android about each icon, one by one: not on the screen's thread. */
     fun current(context: Context): Choice {
         val pm = context.packageManager
-        return Choice.values().firstOrNull {
+        val found = Choice.values().firstOrNull {
             pm.getComponentEnabledSetting(component(context, it)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         } ?: Choice.ORANGE
+        known = found
+        return found
     }
 
     fun set(
         context: Context,
         choice: Choice,
     ) {
+        known = choice
         val pm = context.packageManager
         // Turn the new one on first, so there is never a moment with no icon at all.
         pm.setComponentEnabledSetting(component(context, choice), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
@@ -77,7 +89,11 @@ object AppIcon {
 @Composable
 fun AppIconPicker() {
     val context = LocalContext.current
-    var current by remember { mutableStateOf(AppIcon.current(context)) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var current by remember { mutableStateOf(AppIcon.known) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (current == null) current = withContext(Dispatchers.IO) { AppIcon.current(context) }
+    }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(text = stringResource(R.string.settings_title_app_icon), style = MaterialTheme.typography.titleMedium)
         Text(
@@ -101,8 +117,8 @@ fun AppIconPicker() {
                                                                 .focusHighlight(shape = shape, zoom = 1f)
                                 .clickable {
                                     if (choice != current) {
-                                        AppIcon.set(context, choice)
                                         current = choice
+                                        scope.launch(Dispatchers.IO) { AppIcon.set(context, choice) }
                                     }
                                 },
                     ) {

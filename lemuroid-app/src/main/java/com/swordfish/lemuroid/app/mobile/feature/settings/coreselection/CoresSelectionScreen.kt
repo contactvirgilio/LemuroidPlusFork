@@ -25,7 +25,7 @@ fun CoresSelectionScreen(
 ) {
     val applicationContext = LocalContext.current.applicationContext
 
-    val cores = viewModel.getSelectedCores().collectAsState(emptyList()).value
+    val cores = viewModel.selectedCores.collectAsState(emptyList()).value
 
     val indexingInProgress = viewModel.indexingInProgress.collectAsState(false).value
 

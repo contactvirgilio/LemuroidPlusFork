@@ -13,7 +13,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.height
-import androidx.compose.ui.res.painterResource
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
@@ -173,7 +174,7 @@ fun LibraryLookPicker(
     lemuroidExtras: @Composable () -> Unit = {},
     pixelExtras: @Composable () -> Unit = {},
 ) {
-    val colors = SystemTileColors.previewColors(pastel, PREVIEW_SYSTEMS).map { Color(it) }
+    val colors = androidx.compose.runtime.remember(pastel) { SystemTileColors.previewColors(pastel, PREVIEW_SYSTEMS).map { Color(it) } }
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         val shownLayout = if (style == 2) GamesViewMode.GRID_LARGE else layout
@@ -395,6 +396,19 @@ private fun LibraryPreview(
     colors: List<Color>,
     layout: GamesViewMode,
 ) {
+    // Six cartridges, half size, read once in the background; each spot on the grid read its own
+    // full-size one while the page was being drawn.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val pictures by
+        androidx.compose.runtime.produceState<List<androidx.compose.ui.graphics.ImageBitmap?>?>(null, style == 1) {
+            if (style != 1 || value != null) return@produceState
+            value =
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val half = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+                    PREVIEW_MEDIA.map { runCatching { android.graphics.BitmapFactory.decodeResource(context.resources, it, half).asImageBitmap() }.getOrNull() }
+                }
+        }
+
     @Composable
     fun Item(
         index: Int,
@@ -424,13 +438,17 @@ private fun LibraryPreview(
         } else if (style == 2) {
             Box(modifier = Modifier.size(width = size, height = size * 0.75f).alpha(alpha).background(colors[index % colors.size]))
         } else if (style == 1) {
-            val res = listOf(R.drawable.media_snes, R.drawable.media_gba, R.drawable.media_genesis, R.drawable.media_psx, R.drawable.media_gb, R.drawable.media_n64)
-            Image(
-                painter = painterResource(res[index % res.size]),
-                contentDescription = null,
-                modifier = Modifier.size(size).alpha(alpha),
-                contentScale = ContentScale.Fit,
-            )
+            val picture = pictures?.get(index % PREVIEW_MEDIA.size)
+            if (picture == null) {
+                Box(modifier = Modifier.size(size))
+            } else {
+                Image(
+                    bitmap = picture,
+                    contentDescription = null,
+                    modifier = Modifier.size(size).alpha(alpha),
+                    contentScale = ContentScale.Fit,
+                )
+            }
         } else {
             Box(modifier = Modifier.size(size).alpha(alpha).background(colors[index % colors.size], RoundedCornerShape(4.dp)))
         }
@@ -609,6 +627,9 @@ private fun MiniShortcut(icon: androidx.compose.ui.graphics.vector.ImageVector) 
         )
     }
 }
+
+private val PREVIEW_MEDIA =
+    listOf(R.drawable.media_snes, R.drawable.media_gba, R.drawable.media_genesis, R.drawable.media_psx, R.drawable.media_gb, R.drawable.media_n64)
 
 private val PREVIEW_SYSTEMS = listOf(SystemID.SNES, SystemID.GBA, SystemID.GENESIS, SystemID.PSX, SystemID.GB, SystemID.N64)
 

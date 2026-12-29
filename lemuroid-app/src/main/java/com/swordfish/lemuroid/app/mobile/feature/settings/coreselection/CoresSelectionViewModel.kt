@@ -26,7 +26,8 @@ class CoresSelectionViewModel(
 
     val indexingInProgress = PendingOperationsMonitor(context).anyLibraryOperationInProgress()
 
-    fun getSelectedCores() = coresSelection.getSelectedCores()
+    // One flow, not a new one (and every system read again) each time the screen redraws.
+    val selectedCores = coresSelection.getSelectedCores()
 
     fun changeCore(
         system: GameSystem,

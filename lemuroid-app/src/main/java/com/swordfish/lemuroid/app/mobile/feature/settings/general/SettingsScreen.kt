@@ -20,7 +20,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -89,10 +96,24 @@ fun SettingsScreen(
             scanInProgress = scanInProgress,
         )
         InGameLookSettings()
-        LibraryLookSettings()
-        InputSettings(navController = navController)
-        HomeScreenSettings(navController = navController)
-        BackupSettings(
+        // What's below the first screen follows once the page is in, one card per frame: building all
+        // of it at once held up opening the tab. Coming back to the page everything is there at once,
+        // so it opens where you left it.
+        var complete by rememberSaveable { mutableStateOf(false) }
+        var cards by remember { mutableIntStateOf(if (complete) ALL_CARDS else 2) }
+        LaunchedEffect(Unit) {
+            if (complete) return@LaunchedEffect
+            delay(220)
+            while (cards < ALL_CARDS) {
+                withFrameNanos { }
+                cards++
+            }
+            complete = true
+        }
+        if (cards > 2) LibraryLookSettings()
+        if (cards > 3) InputSettings(navController = navController)
+        if (cards > 4) HomeScreenSettings(navController = navController)
+        if (cards > 5) BackupSettings(
             retrogradeDb,
             title = { GroupTitle(R.string.settings_group_system) },
             accent = SettingsGroupColors.SYSTEM,
@@ -107,6 +128,8 @@ fun SettingsScreen(
         }
     }
 }
+
+private const val ALL_CARDS = 6
 
 /** Lemuroid Plus: use the app as the device's home screen (launcher). */
 @Composable
@@ -251,7 +274,12 @@ private fun InputSettings(navController: NavController) {
             if (shortcutsOn.value) {
                 LemuroidSettingsMenuLink(
                     title = { Text(text = stringResource(id = R.string.settings_title_set_shortcuts)) },
-                    subtitle = { Text(text = shortcutsSummary(LocalContext.current)) },
+                    subtitle = {
+                        // Read from a file, so not while drawing the page.
+                        val context = LocalContext.current
+                        val summary by produceState(" ") { value = withContext(Dispatchers.IO) { shortcutsSummary(context) } }
+                        Text(text = summary)
+                    },
                     onClick = { navController.navigateToRoute(MainRoute.SETTINGS_SHORTCUTS) },
                 )
             }
@@ -293,8 +321,8 @@ private fun InGameLookSettings() {
         PadSkinPicker(outline = padOutline.value, onPick = { padOutline.value = it })
         // Pixel only: in-game icons as pixel drawings or the regular ones (moved here from Library
         // look, owner, 2026-12-22).
-        val pixelStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.KEY, false)
-        val pixelOn = com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || pixelStyle.value
+        // The shared state, so it follows the Theme choice further down at once.
+        val pixelOn = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
         if (pixelOn) PixelGameIconsPicker()
         // The vertical bar moved to Library look > Lemuroid theme (owner, 2026-12-21).
     }
@@ -404,6 +432,32 @@ private fun GroupTitle(id: Int) {
     Text(text = stringResource(id = id).uppercase())
 }
 
+/** Folder names already looked up, shown at once the next time. */
+private val folderNames = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+/** A chosen folder's name. Asking Android for it can take a while, so it's done off the screen's thread. */
+@Composable
+private fun folderName(
+    directory: String,
+    empty: String,
+    unavailable: String,
+): String {
+    if (directory.isBlank()) return empty
+    val context = LocalContext.current
+    val name by
+        produceState(folderNames[directory] ?: " ", directory) {
+            value = folderNames[directory] ?: " "
+            val found =
+                withContext(Dispatchers.IO) {
+                    runCatching { DocumentFile.fromTreeUri(context, Uri.parse(directory))?.name }.getOrNull()
+                }
+            // Only a name that was found is kept: a folder can come back (an SD card put in again).
+            if (found != null) folderNames[directory] = found else folderNames.remove(directory)
+            value = found ?: unavailable
+        }
+    return name
+}
+
 @Composable
 private fun RomsSettings(
     state: SettingsViewModel.State,
@@ -419,27 +473,9 @@ private fun RomsSettings(
     val emptyDirectory = stringResource(R.string.none)
 
     val unavailable = stringResource(R.string.second_directory_unavailable)
-    val currentDirectoryName =
-        remember(state.currentDirectory) {
-            if (currentDirectory.isBlank()) {
-                emptyDirectory
-            } else {
-                runCatching {
-                    DocumentFile.fromTreeUri(context, Uri.parse(currentDirectory))?.name
-                }.getOrNull() ?: unavailable
-            }
-        }
+    val currentDirectoryName = folderName(currentDirectory, emptyDirectory, unavailable)
 
-    val secondDirectoryName =
-        remember(state.secondDirectory) {
-            if (state.secondDirectory.isBlank()) {
-                emptyDirectory
-            } else {
-                runCatching {
-                    DocumentFile.fromTreeUri(context, Uri.parse(state.secondDirectory))?.name
-                }.getOrNull() ?: unavailable
-            }
-        }
+    val secondDirectoryName = folderName(state.secondDirectory, emptyDirectory, unavailable)
 
     LemuroidCardSettingsGroup(
         title = { GroupTitle(R.string.settings_group_games) },

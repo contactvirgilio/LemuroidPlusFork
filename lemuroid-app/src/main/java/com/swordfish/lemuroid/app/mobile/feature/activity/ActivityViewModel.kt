@@ -74,8 +74,11 @@ class ActivityViewModel(
     }
 
     private suspend fun computeState(): State {
-        val entries = resolveGames(PlayActivityLog.readAll(appContext))
-        val periods = ActivityPeriod.values().associateWith { period(entries, it) }
+        // The library is read once and serves every period (each one asked the database again).
+        val games = retrogradeDb.gameDao().selectAll()
+        val entries = resolveGames(PlayActivityLog.readAll(appContext), games)
+        val byId = games.associateBy { it.id }
+        val periods = ActivityPeriod.values().associateWith { period(entries, it, byId) }
         return State(
             loaded = true,
             allTimeTotal = entries.sumOf { it.duration },
@@ -88,8 +91,10 @@ class ActivityViewModel(
      * Each line given the id its game has in the library now (by file name and system), or -1 when
      * it can't be told: it still counts in the totals and the systems, but for no game.
      */
-    private suspend fun resolveGames(entries: List<PlayActivityLog.Entry>): List<PlayActivityLog.Entry> {
-        val games = retrogradeDb.gameDao().selectAll()
+    private fun resolveGames(
+        entries: List<PlayActivityLog.Entry>,
+        games: List<Game>,
+    ): List<PlayActivityLog.Entry> {
         val byFile = games.associateBy { it.systemId to it.fileName }
         val byId = games.associateBy { it.id }
         return entries.map { entry ->
@@ -103,9 +108,10 @@ class ActivityViewModel(
         }
     }
 
-    private suspend fun period(
+    private fun period(
         entries: List<PlayActivityLog.Entry>,
         period: ActivityPeriod,
+        games: Map<Int, Game>,
     ): PeriodData {
         val now = System.currentTimeMillis()
         val start = midnight(Calendar.getInstance())
@@ -157,7 +163,7 @@ class ActivityViewModel(
             bars = bars.toList(),
             labels = labels,
             currentBar = starts.indexOfLast { it <= now },
-            topGames = topGames(inPeriod, MAX_TOP_GAMES),
+            topGames = topGames(inPeriod, MAX_TOP_GAMES, games),
             systems = systems(inPeriod),
         )
     }
@@ -174,22 +180,19 @@ class ActivityViewModel(
             }
             .toMap()
     /** Most played games; games without a full session (5 minutes) aren't listed. */
-    private suspend fun topGames(
+    private fun topGames(
         entries: List<PlayActivityLog.Entry>,
         count: Int,
+        games: Map<Int, Game>,
     ): List<GameStat> {
-        val byGame = entries.filter { it.gameId >= 0 }.groupBy { it.gameId }.filterValues { countSessions(it) > 0 }
-        val topIds =
-            byGame.entries
-                .sortedByDescending { (_, list) -> list.sumOf { it.duration } }
-                .take(count * 2)
-                .map { it.key }
-        val games = retrogradeDb.gameDao().selectByIds(topIds).associateBy { it.id }
-        return topIds.mapNotNull { id ->
-            val game = games[id] ?: return@mapNotNull null
-            val list = byGame.getValue(id)
-            GameStat(game, list.sumOf { it.duration }, countSessions(list))
-        }.take(count)
+        // Each game added up once, before sorting.
+        return entries.filter { it.gameId >= 0 }.groupBy { it.gameId }
+            .mapNotNull { (id, list) ->
+                val game = games[id] ?: return@mapNotNull null
+                val sessions = countSessions(list)
+                if (sessions > 0) GameStat(game, list.sumOf { it.duration }, sessions) else null
+            }.sortedByDescending { it.duration }
+            .take(count)
     }
 
     /** A session (one time the game was opened) only counts once it reached 5 minutes of play. */

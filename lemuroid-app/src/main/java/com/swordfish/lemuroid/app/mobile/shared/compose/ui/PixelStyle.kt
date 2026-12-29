@@ -35,7 +35,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -1194,20 +1196,28 @@ fun Modifier.pixelFlow(
 ): Modifier =
     this
         .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
-        .drawWithContent {
-            drawContent()
+        .drawWithCache {
+            // One gradient, moved along; not a new one on every step.
             val round = Offset(224.dp.toPx(), 28.dp.toPx())
-            val start = round * (tick.value / FLOW_STEPS.toFloat())
-            drawRect(
-                brush =
-                    androidx.compose.ui.graphics.Brush.linearGradient(
-                        colors,
-                        start = start,
-                        end = start + round,
-                        tileMode = androidx.compose.ui.graphics.TileMode.Repeated,
-                    ),
-                blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn,
-            )
+            val brush =
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    colors,
+                    start = Offset.Zero,
+                    end = round,
+                    tileMode = androidx.compose.ui.graphics.TileMode.Repeated,
+                )
+            onDrawWithContent {
+                drawContent()
+                val start = round * (tick.value / FLOW_STEPS.toFloat())
+                translate(start.x, start.y) {
+                    drawRect(
+                        brush = brush,
+                        topLeft = Offset(-start.x, -start.y),
+                        size = this@onDrawWithContent.size,
+                        blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn,
+                    )
+                }
+            }
         }
 
 /** List on one side, the chosen item's picture on the other (on top when the screen is tall). */

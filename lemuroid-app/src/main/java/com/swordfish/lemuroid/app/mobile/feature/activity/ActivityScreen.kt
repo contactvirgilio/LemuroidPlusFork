@@ -79,7 +79,7 @@ fun ActivityScreen(
     var period by remember { mutableStateOf(ActivityRange.period(context)) }
     var topCount by remember { mutableIntStateOf(ActivityRange.topCount(context)) }
     val data = state.periods[period] ?: ActivityViewModel.PeriodData()
-    val topGames = data.topGames.take(topCount)
+    val topGames = remember(data, topCount) { data.topGames.take(topCount) }
     val periodLabel =
         stringResource(
             when (period) {
@@ -178,13 +178,13 @@ fun ActivityScreen(
                 )
             }
         }
-        itemsIndexed(topGames, key = { _, it -> "game-${it.game.id}" }) { index, stat ->
+        itemsIndexed(topGames, key = { _, it -> "game-${it.game.id}" }, contentType = { _, _ -> "game" }) { index, stat ->
             GameRow(index + 1, stat, state.trophies[stat.game.id], flow)
         }
         if (data.systems.isNotEmpty()) {
             item { SectionTitle(stringResource(R.string.activity_by_system)) }
             val longest = data.systems.first().duration.coerceAtLeast(1)
-            items(data.systems, key = { "system-${it.systemId}" }) { stat -> SystemRow(stat, longest, flow) }
+            items(data.systems, key = { "system-${it.systemId}" }, contentType = { "system" }) { stat -> SystemRow(stat, longest, flow) }
         }
     }
 }
@@ -276,48 +276,52 @@ private fun BarChart(
 ) {
     val longest = bars.maxOrNull()?.coerceAtLeast(1) ?: 1
     val gap = if (bars.size > 12) 2.dp else 6.dp
-    Row(
+    val pixel = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled
+    // Pixel: this month white, the others grey.
+    val current = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite else TODAY_COLOR
+    val others = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey else FocusHighlightColor.copy(alpha = 0.85f)
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        bars.forEachIndexed { index, duration ->
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(modifier = Modifier.height(80.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .fillMaxHeight((duration.toFloat() / longest).coerceAtLeast(0.03f))
-                                .clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp))
-                                .background(
-                                    if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) {
-                                        // Pixel: this month white, the others grey.
-                                        if (index == currentBar) {
-                                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
-                                        } else {
-                                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey
-                                        }
-                                    } else if (index == currentBar) {
-                                        TODAY_COLOR
-                                    } else {
-                                        FocusHighlightColor.copy(alpha = 0.85f)
-                                    },
-                                ),
-                    )
-                }
-                Text(
-                    modifier = Modifier.padding(top = 4.dp),
-                    text = labels.getOrElse(index) { "" },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false,
+        // All bars in one drawing: a month was 31 columns of boxes, each with its own clip.
+        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxWidth().height(80.dp)) {
+            val space = gap.toPx()
+            val width = (size.width - space * (bars.size - 1)) / bars.size.coerceAtLeast(1)
+            val radius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
+            val path = androidx.compose.ui.graphics.Path()
+            bars.forEachIndexed { index, duration ->
+                val height = size.height * (duration.toFloat() / longest).coerceAtLeast(0.03f)
+                val left = index * (width + space)
+                path.reset()
+                path.addRoundRect(
+                    androidx.compose.ui.geometry.RoundRect(
+                        androidx.compose.ui.geometry.Rect(left, size.height - height, left + width, size.height),
+                        topLeft = radius,
+                        topRight = radius,
+                    ),
                 )
+                drawPath(path, if (index == currentBar) current else others)
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            bars.indices.forEach { index ->
+                val label = labels.getOrElse(index) { "" }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                    if (label.isNotEmpty()) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
             }
         }
     }

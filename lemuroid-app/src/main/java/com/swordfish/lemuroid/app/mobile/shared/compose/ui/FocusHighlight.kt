@@ -131,10 +131,17 @@ fun Modifier.focusHighlight(
         val scope = rememberCoroutineScope()
         var itemSize by remember { mutableStateOf(IntSize.Zero) }
         val marginPx = with(LocalDensity.current) { (width + 10.dp).toPx() }
-        val scale by animateFloatAsState(
-            targetValue = if (focused) zoom else 1f,
-            label = "focusZoom",
-        )
+        // Rows that don't zoom need no animation and no layer of their own (every settings row had one).
+        val scaling =
+            if (zoom == 1f) {
+                Modifier
+            } else {
+                val scale = animateFloatAsState(targetValue = if (focused) zoom else 1f, label = "focusZoom")
+                Modifier.graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }
+            }
         this
             .bringIntoViewRequester(requester)
             .onSizeChanged { itemSize = it }
@@ -148,10 +155,7 @@ fun Modifier.focusHighlight(
                     }
                 }
             }
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .then(scaling)
             .then(if (focused) Modifier.pulsingSelection(shape) else Modifier)
     }
 
