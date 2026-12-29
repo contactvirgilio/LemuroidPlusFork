@@ -10,7 +10,7 @@ enum class ActivityPeriod { WEEK, MONTH, YEAR, ALL }
 object ActivityRange {
     private const val KEY_PERIOD = "pref_key_activity_period"
     private const val KEY_TOP = "pref_key_activity_top_count"
-    val TOP_COUNTS = listOf(5, 10, 25)
+    val TOP_COUNTS = listOf(5, 10)
 
     fun period(context: Context): ActivityPeriod {
         val name = SharedPreferencesHelper.getSharedPreferences(context).getString(KEY_PERIOD, null)
@@ -25,7 +25,8 @@ object ActivityRange {
     }
 
     fun topCount(context: Context): Int =
-        SharedPreferencesHelper.getSharedPreferences(context).getInt(KEY_TOP, 5).takeIf { it in TOP_COUNTS } ?: 5
+        // Top 25 is gone (owner, 2026-12-29): whoever had it gets the longest list.
+        SharedPreferencesHelper.getSharedPreferences(context).getInt(KEY_TOP, 5).coerceIn(TOP_COUNTS.first(), TOP_COUNTS.last())
 
     fun setTopCount(
         context: Context,

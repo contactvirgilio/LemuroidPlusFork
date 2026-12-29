@@ -241,7 +241,7 @@ class ActivityViewModel(
     companion object {
         private const val FBNEO_ID = "fbneo"
         private const val MAME_ID = "mame2003plus"
-        private const val MAX_TOP_GAMES = 25
+        private const val MAX_TOP_GAMES = 10
         private const val TROPHY_TOP = 50
         private const val MIN_SESSION_MS = 5 * 60 * 1000L
     }
