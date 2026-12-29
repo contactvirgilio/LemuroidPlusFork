@@ -1172,22 +1172,20 @@ fun pixelFlowColors(index: Int): List<Color> {
     return (colors + colors.first()).map { Color(it) }
 }
 
-/** A system's flowing colours, around its own tile colour; [spare] picks them for the grey ones. */
-fun pixelFlowColorsFor(
-    systemColor: Int,
-    spare: Int,
-): List<Color> {
-    val hsv = FloatArray(3)
-    android.graphics.Color.colorToHSV(systemColor, hsv)
-    if (hsv[1] < 0.15f) return pixelFlowColors(spare)
-    val hues = listOf(0f, 40f, 160f, 220f, 275f)
-    return pixelFlowColors(
-        hues.indices.minBy { i ->
-            val d = kotlin.math.abs(hsv[0] - hues[i])
-            minOf(d, 360f - d)
-        },
+/**
+ * Each system's flowing colours, picked by hand after its console (owner, 2026-12-29), so no
+ * setting changes them. By the system's database name.
+ */
+private val systemFlows =
+    listOf(
+        setOf("nes", "sms", "fbneo", "mame2003plus", "3ds"), // red
+        setOf("n64", "atari2600", "atari7800", "lynx", "pce"), // amber
+        setOf("gb", "gbc", "gg", "nds", "dos"), // mint
+        setOf("psx", "ps2", "psp", "md", "scd", "ws", "ngp"), // blue
+        setOf("snes", "gc", "gba", "wsc", "ngc"), // violet
     )
-}
+
+fun pixelFlowColorsFor(systemId: String): List<Color> = pixelFlowColors(systemFlows.indexOfFirst { systemId in it }.coerceAtLeast(0))
 
 /** Fills what's drawn (text, icons) with [colors], slowly moving through it. */
 fun Modifier.pixelFlow(

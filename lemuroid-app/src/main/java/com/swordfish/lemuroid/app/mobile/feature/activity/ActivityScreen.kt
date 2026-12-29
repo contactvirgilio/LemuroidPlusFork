@@ -453,11 +453,7 @@ private fun Modifier.systemFlow(
 ): Modifier {
     if (flow == null) return this
     val light = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelLight()
-    val colors =
-        remember(systemId, light) {
-            val spare = GameSystem.all().indexOfFirst { it.id.dbname == systemId }
-            com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelFlowColorsFor(SystemTileColors.forSystemId(systemId).base, spare)
-        }
+    val colors = remember(systemId, light) { com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelFlowColorsFor(systemId) }
     return pixelFlow(colors, flow)
 }
 
