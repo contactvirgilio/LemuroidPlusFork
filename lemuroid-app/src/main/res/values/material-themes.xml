@@ -55,7 +55,6 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.75</item>
-        <item name="android:fitsSystemWindows">true</item>
         <item name="android:windowIsTranslucent">true</item>
         <!-- Up to the top edge like the game: the strip by the camera wasn't dimmed with the rest. -->
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>

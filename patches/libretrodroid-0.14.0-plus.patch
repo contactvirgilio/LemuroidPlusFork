@@ -446,7 +446,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..72259e5 100644
+index 60640c4..9f442b3 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,6 +19,7 @@
@@ -522,7 +522,7 @@ index 60640c4..72259e5 100644
      unsigned frames = 1;
      if (fpsSync) {
          unsigned requestedFrames = fpsSync->advanceFrames();
-@@ -463,6 +483,10 @@ void LibretroDroid::step() {
+@@ -463,6 +483,14 @@ void LibretroDroid::step() {
          video->renderFrame();
      }
  
@@ -530,10 +530,14 @@ index 60640c4..72259e5 100644
 +    stepWorkNanos = frames == 0 ? 0 : std::chrono::duration_cast<std::chrono::nanoseconds>(
 +        std::chrono::steady_clock::now() - workStart).count();
 +
++    if (video) {
++        video->finishStep();
++    }
++
      if (fpsSync) {
          fpsSync->wait();
      }
-@@ -479,6 +503,8 @@ void LibretroDroid::step() {
+@@ -479,6 +507,8 @@ void LibretroDroid::step() {
              Environment::getInstance().getGameGeometryWidth(),
              Environment::getInstance().getGameGeometryHeight()
          );
@@ -542,7 +546,7 @@ index 60640c4..72259e5 100644
  
          dirtyVideo = true;
      }
-@@ -490,6 +516,11 @@ void LibretroDroid::step() {
+@@ -490,6 +520,11 @@ void LibretroDroid::step() {
      }
  }
  
@@ -554,7 +558,7 @@ index 60640c4..72259e5 100644
  float LibretroDroid::getAspectRatio() {
      float gameAspectRatio = Environment::getInstance().retrieveGameSpecificAspectRatio();
      return gameAspectRatio > 0 ? gameAspectRatio : defaultAspectRatio;
-@@ -530,6 +561,14 @@ void LibretroDroid::handleVideoRefresh(
+@@ -530,6 +565,14 @@ void LibretroDroid::handleVideoRefresh(
      size_t pitch
  ) {
      if (video) {
@@ -569,7 +573,7 @@ index 60640c4..72259e5 100644
          video->onNewFrame(data, width, height, pitch);
  
          if (video->rendersInVideoCallback()) {
-@@ -606,6 +645,7 @@ void LibretroDroid::afterGameLoad() {
+@@ -606,6 +649,7 @@ void LibretroDroid::afterGameLoad() {
      core->retro_get_system_av_info(&system_av_info);
  
      fpsSync = std::make_unique<FPSSync>(system_av_info.timing.fps, screenRefreshRate);
@@ -577,7 +581,7 @@ index 60640c4..72259e5 100644
  
      double inputSampleRate = system_av_info.timing.sample_rate * fpsSync->getTimeStretchFactor();
  
-@@ -618,6 +658,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -618,6 +662,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -592,7 +596,7 @@ index 60640c4..72259e5 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +691,89 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +695,89 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
@@ -2512,7 +2516,7 @@ index 4407e8b..7783e67 100644
      static const std::string cutUpscaleVertex;
      static const std::string cutUpscaleFragment;
 diff --git a/libretrodroid/src/main/cpp/video.cpp b/libretrodroid/src/main/cpp/video.cpp
-index a75dbaf..77b105b 100644
+index a75dbaf..25a544f 100644
 --- a/libretrodroid/src/main/cpp/video.cpp
 +++ b/libretrodroid/src/main/cpp/video.cpp
 @@ -29,6 +29,7 @@
@@ -2532,7 +2536,34 @@ index a75dbaf..77b105b 100644
          shadersChain.push_back(shader);
      });
  
-@@ -197,6 +200,11 @@ void Video::renderFrame() {
+@@ -139,7 +142,26 @@ void Video::updateProgram() {
+ 
+ void Video::renderFrame() {
+     if (skipDuplicateFrames && !isDirty) return;
++    drawFrame();
++}
++
++// Lemuroid Plus: Android shows a buffer after every step, drawn or not. One that wasn't drawn holds
++// an old picture, or nothing at all after a pause (new buffers): the picture went black one to three
++// times each time the game menu closed (owner's recording, 2026-12-29). So a step without a new
++// picture draws the last one again, until every buffer has it.
++void Video::finishStep() {
++    if (drawnInStep) {
++        repeatedFrames = 0;
++    } else if (hasFrame && repeatedFrames < MAX_REPEATED_FRAMES) {
++        repeatedFrames++;
++        drawFrame();
++    }
++    drawnInStep = false;
++}
++
++void Video::drawFrame() {
+     isDirty = false;
++    drawnInStep = true;
+ 
+     glDisable(GL_DEPTH_TEST);
+ 
+@@ -197,6 +219,11 @@ void Video::renderFrame() {
  
          glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
  
@@ -2544,7 +2575,7 @@ index a75dbaf..77b105b 100644
          glDrawArrays(GL_TRIANGLES, 0, 6);
  
          glDisableVertexAttribArray(shader.gvPositionHandle);
-@@ -217,6 +225,63 @@ float Video::getScreenDensity() {
+@@ -217,6 +244,63 @@ float Video::getScreenDensity() {
      return std::min(videoLayout.getScreenWidth() / getTextureWidth(), videoLayout.getScreenHeight() / getTextureHeight());
  }
  
@@ -2608,7 +2639,22 @@ index a75dbaf..77b105b 100644
  float Video::getTextureWidth() {
      return renderer->lastFrameSize.first;
  }
-@@ -270,6 +335,8 @@ Video::Video(
+@@ -229,11 +313,14 @@ void Video::onNewFrame(const void *data, unsigned width, unsigned height, size_t
+     if (data != nullptr) {
+         renderer->onNewFrame(data, width, height, pitch);
+         isDirty = true;
++        hasFrame = true;
+     }
+ }
+ 
+ void Video::updateScreenSize(unsigned width, unsigned height) {
+     videoLayout.updateScreenSize(width, height);
++    // Also called after a pause, with new, empty buffers.
++    repeatedFrames = 0;
+ }
+ 
+ void Video::updateViewportSize(Rect viewportRect) {
+@@ -270,6 +357,8 @@ Video::Video(
      immersiveMode(immersiveModeConfig),
      videoLayout(bottomLeftOrigin, rotation, viewportRect, viewportAlignment) {
  
@@ -2617,7 +2663,7 @@ index a75dbaf..77b105b 100644
      printGLString("Version", GL_VERSION);
      printGLString("Vendor", GL_VENDOR);
      printGLString("Renderer", GL_RENDERER);
-@@ -292,7 +359,9 @@ void Video::updateShaderType(ShaderManager::Config shaderConfig) {
+@@ -292,7 +381,9 @@ void Video::updateShaderType(ShaderManager::Config shaderConfig) {
  void Video::initializeRenderer(RenderingOptions renderingOptions) {
      auto shaders = ShaderManager::getShader(requestedShaderConfig);
  
@@ -2628,7 +2674,7 @@ index a75dbaf..77b105b 100644
          renderer = new FramebufferRenderer(
              renderingOptions.width,
              renderingOptions.height,
-@@ -316,4 +385,19 @@ void Video::updateAspectRatio(float aspectRatio) {
+@@ -316,4 +407,19 @@ void Video::updateAspectRatio(float aspectRatio) {
      videoLayout.updateAspectRatio(aspectRatio);
  }
  
@@ -2649,7 +2695,7 @@ index a75dbaf..77b105b 100644
 +
  } //namespace libretrodroid
 diff --git a/libretrodroid/src/main/cpp/video.h b/libretrodroid/src/main/cpp/video.h
-index 05bd6b6..4fa9e0e 100644
+index 05bd6b6..eb43862 100644
 --- a/libretrodroid/src/main/cpp/video.h
 +++ b/libretrodroid/src/main/cpp/video.h
 @@ -18,6 +18,7 @@
@@ -2691,8 +2737,20 @@ index 05bd6b6..4fa9e0e 100644
      void updateScreenSize(unsigned screenWidth, unsigned screenHeight);
      void updateViewportSize(Rect viewportRect);
      void updateViewportAlignment(unsigned int viewportAlignment);
-@@ -91,12 +102,14 @@ private:
+@@ -76,6 +87,8 @@ public:
+     void updateShaderType(ShaderManager::Config shaderConfig);
+ 
+     void renderFrame();
++    // Lemuroid Plus: at the end of every step, so no buffer is shown undrawn.
++    void finishStep();
+ 
+     void onNewFrame(const void *data, unsigned width, unsigned height, size_t pitch);
+ 
+@@ -89,14 +102,17 @@ public:
+ 
+ private:
      void updateProgram();
++    void drawFrame();
  
      float getScreenDensity();
 +    std::pair<float, float> getScreenDensityXY();
@@ -2706,6 +2764,19 @@ index 05bd6b6..4fa9e0e 100644
      ShaderManager::Config requestedShaderConfig = ShaderManager::Config {
          ShaderManager::Type::SHADER_DEFAULT
      };
+@@ -105,6 +121,12 @@ private:
+     bool isDirty = false;
+     bool skipDuplicateFrames = false;
+ 
++    // Lemuroid Plus: see finishStep. Android uses three or four buffers; a little to spare.
++    static constexpr int MAX_REPEATED_FRAMES = 5;
++    bool hasFrame = false;
++    bool drawnInStep = false;
++    int repeatedFrames = 0;
++
+     std::vector<ShaderChainEntry> shadersChain;
+ 
+     bool immersiveModeEnabled = false;
 diff --git a/libretrodroid/src/main/cpp/videolayout.cpp b/libretrodroid/src/main/cpp/videolayout.cpp
 index 8b89326..167223d 100644
 --- a/libretrodroid/src/main/cpp/videolayout.cpp
@@ -2764,7 +2835,7 @@ index e567388..8b715d2 100644
  
      void updateForegroundVertices();
 diff --git a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
-index 7eb8602..3e975c4 100644
+index 7eb8602..ebfd6fc 100644
 --- a/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 +++ b/libretrodroid/src/main/java/com/swordfish/libretrodroid/GLRetroView.kt
 @@ -71,10 +71,44 @@ class GLRetroView(
@@ -2910,7 +2981,15 @@ index 7eb8602..3e975c4 100644
      override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
          val mappedKey = GamepadsManager.getGamepadKeyEvent(keyCode)
          val port = (event?.device?.controllerNumber ?: 0) - 1
-@@ -309,16 +427,50 @@ class GLRetroView(
+@@ -303,22 +421,57 @@ class GLRetroView(
+         @OnLifecycleEvent(Lifecycle.Event.ON_RESUME)
+         private fun resume() = catchExceptions {
+             LibretroDroid.resume()
+-            onResume()
++            // Lemuroid Plus: before the GL thread runs again, or its first frame is shown empty.
+             isEmulationReady = true
++            onResume()
+         }
  
          @OnLifecycleEvent(Lifecycle.Event.ON_PAUSE)
          private fun pause() = catchExceptions {
@@ -2961,7 +3040,7 @@ index 7eb8602..3e975c4 100644
                  lifecycle?.coroutineScope?.launch {
                      retroGLEventsSubject.emit(GLRetroEvents.FrameRendered)
                  }
-@@ -413,6 +565,35 @@ class GLRetroView(
+@@ -413,6 +566,35 @@ class GLRetroView(
              is ShaderConfig.CRT -> GLRetroShader(LibretroDroid.SHADER_CRT)
              is ShaderConfig.LCD -> GLRetroShader(LibretroDroid.SHADER_LCD)
              is ShaderConfig.Sharp -> GLRetroShader(LibretroDroid.SHADER_SHARP)
