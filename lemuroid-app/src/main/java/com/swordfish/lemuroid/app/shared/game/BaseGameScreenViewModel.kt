@@ -189,6 +189,14 @@ class BaseGameScreenViewModel(
         return touchControls.getTouchHapticFeedbackMode()
     }
 
+    private val pictureCoveredState = MutableStateFlow(false)
+
+    /**
+     * Black over the picture until the game is back where it was left: the first frames are the
+     * console starting, a white flash in another size on GBA (owner's recording, 2026-12-29).
+     */
+    fun isPictureCovered(): StateFlow<Boolean> = pictureCoveredState
+
     fun createRetroView(
         context: Context,
         lifecycle: LifecycleOwner,
@@ -199,8 +207,18 @@ class BaseGameScreenViewModel(
         val (gameData, result) = retroGameView.createRetroView(context, lifecycle, if (rebuild) stash?.sram else null)
         viewModelScope.launch {
             // A rebuilt screen carries on from where the game was a moment ago, not from the start.
-            val state = if (rebuild) stash?.autoSave else gameData.quickSaveData
-            state?.let { saves.restoreAutoSaveAsync(it) }
+            val state = (if (rebuild) stash?.autoSave else gameData.quickSaveData) ?: return@launch
+            pictureCoveredState.value = true
+            // Never for longer than this, whatever the core does.
+            val limit = launch { delay(COVER_LIMIT_MILLIS).also { pictureCoveredState.value = false } }
+            try {
+                saves.restoreAutoSaveAsync(state)
+                // The next frames show the restored game.
+                delay(COVER_AFTER_MILLIS)
+            } finally {
+                pictureCoveredState.value = false
+                limit.cancel()
+            }
         }
         viewModelScope.launch { saves.captureButtonNames { keys -> touchControls.useArcadeButtons(keys) } }
         return result
@@ -949,6 +967,8 @@ class BaseGameScreenViewModel(
     }
 
     companion object {
+        private const val COVER_LIMIT_MILLIS = 8_000L
+        private const val COVER_AFTER_MILLIS = 50L
         private const val MUTE_NUDGE_REPEAT_MILLIS = 1_000L
         private val FAST_FORWARD_SPEEDS = listOf(1, 2)
         private const val AUTO_SAVE_TICK_MILLIS = 1_000L

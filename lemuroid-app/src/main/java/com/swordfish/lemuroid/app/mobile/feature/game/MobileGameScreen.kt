@@ -217,6 +217,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 },
     ) {
         val isLandscape = constraints.maxWidth > constraints.maxHeight
+        val pictureCovered = viewModel.isPictureCovered().collectAsState().value
 
         LaunchedEffect(isLandscape) {
             val orientation =
@@ -285,6 +286,9 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             val viewPos = viewportPosition.value
             val scaling = viewModel.getScaling().collectAsState().value
             ShellSkinOverlay(look = viewModel.getLook().collectAsState().value, picture = pictureRect.value)
+
+            // Over the picture, under the touch controls.
+            if (pictureCovered) Box(modifier = Modifier.fillMaxSize().background(Color.Black))
 
             val runtimeProfile = viewModel.getRuntimeProfile().collectAsState().value
             LaunchedEffect(fullPos, viewPos, scaling, runtimeProfile) {
@@ -425,7 +429,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             ScreenshotFlash(viewModel)
         }
 
-        if (isLoading) {
+        if (isLoading || pictureCovered) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,

@@ -1033,7 +1033,11 @@ private fun PixelRow(
     val solid = selected && LocalPixelCursorHere.current
     val color = if (solid) PIXEL_BLACK else PIXEL_WHITE
     // The white bar is the list's (pixelBar) and glides here; the text turns with it (2026-12-28).
-    val textColor by androidx.compose.animation.animateColorAsState(color, androidx.compose.animation.core.tween(90), label = "rowText")
+    // Another game in this row starts in its own colour.
+    val textColor =
+        androidx.compose.runtime.key(text) {
+            androidx.compose.animation.animateColorAsState(color, androidx.compose.animation.core.tween(90), label = "rowText").value
+        }
     Row(
         modifier =
             Modifier
@@ -1455,7 +1459,7 @@ fun PixelGameEntries(
             val selectedState = androidx.compose.runtime.rememberUpdatedState(selected)
             // Chosen by touch, the row is white too, buttons or not (owner, 2026-12-29).
             val cursorHere = rememberPixelCursorHere(listHasFocus) || rememberTouching()
-            val bar = rememberPixelBar(state, selected)
+            val bar = rememberPixelBar(state, selected, on = (if (selected >= 0) entryAt(selected) as? PixelEntry.Item else null)?.game?.id)
             val barVisible = androidx.compose.runtime.rememberUpdatedState(cursorHere && selected >= 0)
             androidx.compose.runtime.CompositionLocalProvider(LocalPixelCursorHere provides cursorHere) {
             LazyColumn(

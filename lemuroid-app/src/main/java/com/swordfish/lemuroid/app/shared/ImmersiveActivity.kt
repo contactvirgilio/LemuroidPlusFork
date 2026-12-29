@@ -9,7 +9,8 @@ abstract class ImmersiveActivity : RetrogradeActivity() {
         if (hasFocus) hideSystemUI()
     }
 
-    private fun hideSystemUI() {
+    /** Also right when the screen is made: by the time it has the focus the status bar was seen. */
+    protected fun hideSystemUI() {
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 or View.SYSTEM_UI_FLAG_LAYOUT_STABLE

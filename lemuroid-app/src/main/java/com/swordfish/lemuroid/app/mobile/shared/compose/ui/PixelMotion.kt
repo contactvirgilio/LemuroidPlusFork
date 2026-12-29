@@ -63,6 +63,9 @@ import kotlinx.coroutines.delay
 internal class PixelBar {
     var index by mutableIntStateOf(-1)
 
+    /** What the bar is on, when the list knows. */
+    var on: Any? = null
+
     /** How far (px) the bar still is from its row. */
     val glide = Animatable(0f)
 }
@@ -71,9 +74,21 @@ internal class PixelBar {
 internal fun rememberPixelBar(
     state: LazyListState,
     selected: Int,
+    // The chosen game: when the list is put in another order, the bar goes along with it at once.
+    // It glided there from the old row, over other games' names (owner's recording, 2026-12-29).
+    on: Any? = null,
 ): PixelBar {
     val bar = remember { PixelBar() }
+    val moved = on != null && on == bar.on && bar.index != selected
+    androidx.compose.runtime.SideEffect {
+        if (moved) bar.index = selected
+        bar.on = on
+    }
     LaunchedEffect(selected) {
+        if (bar.index == selected) {
+            bar.glide.snapTo(0f)
+            return@LaunchedEffect
+        }
         val rows = state.layoutInfo.visibleItemsInfo
         val from = rows.firstOrNull { it.index == bar.index }
         val to = rows.firstOrNull { it.index == selected }

@@ -63,7 +63,8 @@ class ActivityViewModel(
         val trophies: Map<Int, Trophy> = emptyMap(),
     )
 
-    private val state = MutableStateFlow(State())
+    // The last one shown, at once, while the new one is worked out.
+    private val state = MutableStateFlow(last ?: State())
 
     fun getState(): StateFlow<State> = state
 
@@ -84,7 +85,7 @@ class ActivityViewModel(
             allTimeTotal = entries.sumOf { it.duration },
             periods = periods,
             trophies = trophies(entries),
-        )
+        ).also { last = it }
     }
 
     /**
@@ -239,6 +240,20 @@ class ActivityViewModel(
     }
 
     companion object {
+        @Volatile
+        private var last: State? = null
+
+        /**
+         * Works it out ahead, a moment after the app opens: the page stayed empty for over a second
+         * the first time (owner's recording, 2026-12-29). Off the main thread.
+         */
+        suspend fun prepare(
+            context: Context,
+            retrogradeDb: RetrogradeDatabase,
+        ) {
+            if (last == null) runCatching { ActivityViewModel(context.applicationContext, retrogradeDb).computeState() }
+        }
+
         private const val FBNEO_ID = "fbneo"
         private const val MAME_ID = "mame2003plus"
         private const val MAX_TOP_GAMES = 10

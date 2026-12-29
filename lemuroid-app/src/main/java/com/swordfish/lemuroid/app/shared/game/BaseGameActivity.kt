@@ -95,6 +95,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        hideSystemUI()
         preferSixtyHertz()
         setUpExceptionsHandler()
         GameService.startService(applicationContext, intent)

@@ -45,6 +45,8 @@ import androidx.navigation.compose.rememberNavController
 import com.fredporciuncula.flow.preferences.FlowSharedPreferences
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.activity.ActivityScreen
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.swordfish.lemuroid.app.mobile.feature.activity.ActivityViewModel
 import com.swordfish.lemuroid.app.mobile.feature.apps.AppsScreen
 import com.swordfish.lemuroid.app.mobile.feature.apps.HiddenAppsScreen
@@ -203,6 +205,10 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
         if (savedInstanceState == null) {
             PublicStorageAccess.requestIfNeeded(this)
+        }
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            kotlinx.coroutines.delay(1_500)
+            ActivityViewModel.prepare(applicationContext, retrogradeDb)
         }
     }
 
