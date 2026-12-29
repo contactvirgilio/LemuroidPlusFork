@@ -1055,16 +1055,116 @@ private fun PixelRow(
     }
 }
 
+/** The two section titles' icons on Home, 11 x 11: a clock and a sparkle. */
+private val recentIcon =
+    listOf(
+        "...#####...",
+        "..#.....#..",
+        ".#...#...#.",
+        "#....#....#",
+        "#....#....#",
+        "#....###..#",
+        "#.........#",
+        "#.........#",
+        ".#.......#.",
+        "..#.....#..",
+        "...#####...",
+    )
+private val discoverIcon =
+    listOf(
+        ".....#.....",
+        ".....#.....",
+        "....###....",
+        "....###....",
+        "..#######..",
+        "###########",
+        "..#######..",
+        "....###....",
+        "....###....",
+        ".....#.....",
+        ".....#.....",
+    )
+
+/**
+ * Home's titles (owner's pick G1, 2026-12-29; they were small and dark grey, hard to see): an icon
+ * and the name in the section's own colours, which flow slowly through it. Recent games is blue to
+ * mint, Discover amber to pink.
+ */
 @Composable
 private fun PixelSectionTitle(text: String) {
-    Text(
-        modifier = Modifier.padding(start = 26.dp, top = if (LocalPixelCompact.current) 8.dp else 14.dp, bottom = 4.dp),
-        text = text.uppercase(),
-        color = PIXEL_GREY,
-        fontFamily = PixelFont,
-        fontSize = 13.sp,
-    )
+    val icon =
+        when (text) {
+            stringResource(R.string.recent) -> recentIcon
+            stringResource(R.string.discover) -> discoverIcon
+            else -> null
+        }
+    val light = rememberPixelLight()
+    val colors =
+        remember(icon, light) {
+            val list =
+                when {
+                    icon === discoverIcon && light -> listOf(0xFFB07A1E, 0xFFB8602A, 0xFFC8504A, 0xFFC0702A, 0xFF9A7E1C)
+                    icon === discoverIcon -> listOf(0xFFF0BE5A, 0xFFF09A5A, 0xFFF08C9A, 0xFFF0A05A, 0xFFF0D878)
+                    light -> listOf(0xFF3F6CC8, 0xFF2A86B8, 0xFF2E9A78, 0xFF3F6CC8, 0xFF6A56C0)
+                    else -> listOf(0xFF78A0F0, 0xFF78C8F0, 0xFF6EC8AA, 0xFF78A0F0, 0xFFA08CF0)
+                }
+            // Ends where it starts, so it goes round without a seam.
+            (list + list.first()).map { Color(it) }
+        }
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        if (coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
+        while (true) {
+            delay(100)
+            // Waits here while the screen is off or a game is in front.
+            androidx.compose.runtime.withFrameNanos { }
+            tick = (tick + 1) % TITLE_FLOW_STEPS
+        }
+    }
+    Row(
+        modifier =
+            Modifier
+                .padding(start = 26.dp, top = if (LocalPixelCompact.current) 8.dp else 14.dp, bottom = 4.dp)
+                .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+                .drawWithContent {
+                    drawContent()
+                    val round = Offset(224.dp.toPx(), 28.dp.toPx())
+                    val start = round * (tick / TITLE_FLOW_STEPS.toFloat())
+                    drawRect(
+                        brush =
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                colors,
+                                start = start,
+                                end = start + round,
+                                tileMode = androidx.compose.ui.graphics.TileMode.Repeated,
+                            ),
+                        blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn,
+                    )
+                },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Canvas(modifier = Modifier.padding(end = 8.dp).size(13.2.dp)) {
+                val cell = size.width / icon.size
+                icon.forEachIndexed { y, row ->
+                    row.forEachIndexed { x, c ->
+                        if (c == '#') drawRect(Color.White, Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
+                    }
+                }
+            }
+        }
+        Text(
+            text = text.uppercase(),
+            color = Color.White,
+            fontFamily = PixelFont,
+            fontSize = 16.sp,
+            maxLines = 1,
+        )
+    }
 }
+
+/** The titles' colours go round once in 6 seconds. */
+private const val TITLE_FLOW_STEPS = 60
 
 /** List on one side, the chosen item's picture on the other (on top when the screen is tall). */
 @Composable
