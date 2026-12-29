@@ -1498,6 +1498,15 @@ private fun rememberInitialFocus(hasRows: Boolean): FocusRequester {
     val requester = remember { FocusRequester() }
     LaunchedEffect(hasRows) {
         if (!hasRows) return@LaunchedEffect
+        // As soon as the row is there, while the page before is still fading out: once that one goes,
+        // a cursor nobody took jumps to the tabs for a moment (owner's recording, 2026-12-29).
+        // Asking fails until the row is on screen.
+        var frames = 0
+        do {
+            androidx.compose.runtime.withFrameNanos { }
+            frames++
+        } while (runCatching { requester.requestFocus() }.isFailure && frames < 30)
+        // Once more after the page change, in case the cursor went elsewhere during it.
         delay(120)
         runCatching { requester.requestFocus() }
     }
