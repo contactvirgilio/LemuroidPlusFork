@@ -37,11 +37,13 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onEach
 import timber.log.Timber
 
 class LemuroidLibrary(
@@ -93,6 +95,8 @@ class LemuroidLibrary(
     ): Flow<Unit> {
         return provider.listBaseStorageFiles()
             .flatMapConcat { StorageFilesMerger.mergeDataFiles(provider, it).asFlow() }
+            // Pictures, music and videos next to the games: never a game or a BIOS, so not even read.
+            .filterNot { it.dataFiles.isEmpty() && it.primaryFile.extension.lowercase() in IGNORED_EXTENSIONS }
             .batchWithSizeAndTime(MAX_BUFFER_SIZE, MAX_TIME)
             .flatMapMerge { processBatch(it, provider, startedAtMs, gameMetadata) }
     }
@@ -195,7 +199,7 @@ class LemuroidLibrary(
         val unknownFiles =
             entries
                 .filterIsInstance<ScanEntry.File>()
-                .flatMap { it.file.allFiles() }
+                .flatMap { it.parsedFiles }
 
         handleNewGames(gameFiles, startedAtMs)
         handleUnknownFiles(provider, unknownFiles, startedAtMs)
@@ -234,15 +238,13 @@ class LemuroidLibrary(
 
     private fun handleUnknownFiles(
         provider: StorageProvider,
-        files: List<BaseStorageFile>,
+        files: List<StorageFile>,
         startedAtMs: Long,
     ) {
-        files.forEach { baseStorageFile ->
-            val storageFile = safeStorageFile(provider, baseStorageFile)
-            val inputStream = storageFile?.uri?.let { provider.getInputStream(it) }
-
-            if (storageFile != null && inputStream != null) {
-                inputStream.use { biosManager.tryAddBiosAfter(storageFile, it, startedAtMs) }
+        files.forEach { storageFile ->
+            // A file that vanished meanwhile must not stop the scan.
+            runCatching { provider.getInputStream(storageFile.uri) }.getOrNull()?.use {
+                biosManager.tryAddBiosAfter(storageFile, it, startedAtMs)
             }
         }
     }
@@ -253,16 +255,19 @@ class LemuroidLibrary(
         metadataProvider: GameMetadataProvider,
         startedAtMs: Long,
     ): ScanEntry {
+        // Kept for the BIOS check: reading a file to identify it is the slow part.
+        val parsedFiles = mutableListOf<StorageFile>()
         val game =
             sortedFilesForScanning(groupedStorageFile).asFlow()
                 .mapNotNull { safeStorageFile(provider, it) }
+                .onEach { parsedFiles += it }
                 .mapNotNull { storageFile ->
                     val metadata = metadataProvider.retrieveMetadata(storageFile)
                     convertGameMetadataToGame(groupedStorageFile, storageFile, metadata, startedAtMs)
                 }
                 .firstOrNull()
 
-        return buildScanEntry(groupedStorageFile, game)
+        return if (game != null) ScanEntry.GameFile(groupedStorageFile, game) else ScanEntry.File(groupedStorageFile, parsedFiles)
     }
 
     private fun safeStorageFile(
@@ -392,12 +397,21 @@ class LemuroidLibrary(
     private sealed class ScanEntry {
         data class GameFile(val file: GroupedStorageFiles, val game: Game) : ScanEntry()
 
-        data class File(val file: GroupedStorageFiles) : ScanEntry()
+        /** Not a known game. [parsedFiles] are its files once read (none when it comes from the database). */
+        data class File(val file: GroupedStorageFiles, val parsedFiles: List<StorageFile> = emptyList()) : ScanEntry()
     }
 
     companion object {
         // We batch database updates to avoid unnecessary UI updates.
         const val MAX_BUFFER_SIZE = 200
         const val MAX_TIME = 5000
+
+        private val IGNORED_EXTENSIONS =
+            setOf(
+                "jpg", "jpeg", "png", "gif", "webp", "bmp",
+                "mp3", "ogg", "flac", "wav", "m4a", "opus",
+                "mp4", "mkv", "avi", "mov", "webm",
+                "pdf", "txt", "xml", "html", "nfo", "json",
+            )
     }
 }

@@ -44,8 +44,8 @@ object ArcadeFolders {
     }
 
     /**
-     * Real file path for a storage-framework document on the main storage or an SD card, so arcade
-     * cores can find parent sets and BIOS zips next to the game. Null if it cannot be read directly
+     * Real file path for a storage-framework document on the main storage or an SD card: games run
+     * from it without a copy, and arcade cores find parent sets and BIOS zips next to it. Null if it cannot be read directly
      * (for example without "All files access").
      */
     fun directFileFor(documentUri: Uri): File? {

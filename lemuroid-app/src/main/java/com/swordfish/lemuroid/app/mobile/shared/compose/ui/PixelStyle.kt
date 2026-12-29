@@ -2364,12 +2364,6 @@ fun PixelIcon(
     }
 }
 
-/** The settings gear. */
-@Composable
-fun PixelGear(color: Color = PIXEL_WHITE) {
-    PixelIcon(PixelIcons.GEAR, color, 24.dp)
-}
-
 /*
  * Pixel accents (owner, 2026-12-22, option A): one soft retro palette, flat colours only. Any group
  * colour maps to its nearest: soft red, amber, mint, blue or violet (deeper on Light).

@@ -297,16 +297,6 @@ class GameViewModelSaves(
         return frame
     }
 
-    /** Called every few seconds while the game is on screen. */
-    suspend fun refreshRawFrame() {
-        com.swordfish.lemuroid.app.shared.game.HiccupLog.note("picture capture")
-        runCatching { captureRawFrame() }
-    }
-
-    /** No auto-save picture (see takeAutoSavePreview). */
-    @Suppress("RedundantSuspendModifier")
-    suspend fun writeAutoSavePreviewFromLastFrame() = Unit
-
     // DS with one screen shown: the game's own picture has both screens, so use the screen capture.
     private fun rawFrameFits(): Boolean = !(system.id == com.swordfish.lemuroid.lib.library.SystemID.NDS && com.swordfish.lemuroid.app.shared.game.DsSingleScreen.active)
 

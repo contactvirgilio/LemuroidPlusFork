@@ -26,7 +26,6 @@ object AppsTabSettings {
     const val MODE_AUTO = "auto"
     const val MODE_ON = "on"
     const val MODE_OFF = "off"
-    val MODES = listOf(MODE_AUTO, MODE_ON, MODE_OFF)
 
     private const val HIDDEN_KEY = "pref_key_apps_tab_hidden"
 

@@ -320,22 +320,6 @@ fun PixelGameIconsPicker() {
     }
 }
 
-/** Apps tab icons: the apps' own icons or letter tiles; no other styles (owner, 2026-12-08). */
-@Composable
-fun AppIconsPicker(
-    letters: Boolean,
-    onLetters: (Boolean) -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-        PickerRow(
-            title = stringResource(R.string.settings_title_app_icons),
-            options = listOf(stringResource(R.string.settings_icons_original), stringResource(R.string.settings_icons_letters)),
-            selected = if (letters) 1 else 0,
-            onPick = { onLetters(it == 1) },
-        )
-    }
-}
-
 @Composable
 private fun PickerRow(
     title: String,

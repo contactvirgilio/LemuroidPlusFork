@@ -67,11 +67,3 @@ fun rememberGameScreenshot(game: Game): Bitmap? {
     }
     return artwork
 }
-
-/** Turns the Screenshots style on or off (it excludes the Cartridges style). */
-fun setScreenshotStyle(
-    context: Context,
-    on: Boolean,
-) {
-    ScreenshotManager.preferences(context.applicationContext).edit().putBoolean(ScreenshotManager.STYLE_KEY, on).apply()
-}

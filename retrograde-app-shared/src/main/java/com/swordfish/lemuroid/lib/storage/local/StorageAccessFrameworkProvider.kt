@@ -181,9 +181,31 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
         dataFiles: List<DataFile>,
         originalDocument: DocumentFile,
     ): RomFiles {
+        getDirectFiles(dataFiles, originalDocument)?.let { files ->
+            // No copy needed (any more): free the space an older one takes.
+            GameCacheUtils.getCacheFileForGame(SAF_CACHE_SUBFOLDER, context, game).delete()
+            dataFiles.forEach { GameCacheUtils.getDataFileForGame(SAF_CACHE_SUBFOLDER, context, game, it).delete() }
+            return RomFiles.Standard(files)
+        }
         val gameEntry = getGameRomStandard(game, originalDocument)
         val dataEntries = dataFiles.map { getDataFileStandard(game, it) }
         return RomFiles.Standard(listOf(gameEntry) + dataEntries)
+    }
+
+    /**
+     * The game's own files, when the app can read them where they are ("All files access"). Emulators
+     * that only open real files got a full copy of the disc before every first start, and PS2 or
+     * GameCube discs are often bigger than the cache keeps, so they were copied again each time
+     * (owner, 2026-12-29). Null when any of them can't be read directly, or they aren't side by side
+     * (a .cue or .m3u names its files as neighbours).
+     */
+    private fun getDirectFiles(
+        dataFiles: List<DataFile>,
+        originalDocument: DocumentFile,
+    ): List<File>? {
+        val game = ArcadeFolders.directFileFor(originalDocument.uri) ?: return null
+        val data = dataFiles.map { ArcadeFolders.directFileFor(Uri.parse(it.fileUri)) ?: return null }
+        return (listOf(game) + data).takeIf { files -> files.all { it.parentFile == game.parentFile } }
     }
 
     private fun getGameRomFilesZipped(

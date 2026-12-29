@@ -23,10 +23,13 @@ import android.util.AtomicFile
 import androidx.documentfile.provider.DocumentFile
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.PushbackInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.security.MessageDigest
 import java.util.zip.CRC32
 import java.util.zip.CheckedInputStream
@@ -36,7 +39,10 @@ import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipInputStream
 
 private const val CRC32_BYTE_ARRAY_SIZE = 16 * 1024
-private const val GZIP_INPUT_STREAM_BUFFER_SIZE = 8 * 1024
+private const val GZIP_INPUT_STREAM_BUFFER_SIZE = 64 * 1024
+private const val GZIP_MIN_SIZE = 18
+private const val GZIP_MAX_RATIO = 1040L
+private const val MAX_EXPECTED_SIZE = 256L * 1024 * 1024
 private const val FAST_GZIP_BUFFER_SIZE = 256 * 1024
 private const val COPY_BUFFER_SIZE = 256 * 1024
 
@@ -109,18 +115,43 @@ private fun InputStream.uncompressedInputStream(): InputStream {
 }
 
 /** Read bytes from input stream. If the stream is compressed with GZIP the uncompressed data is returned.*/
-private fun readBytesUncompressedStream(inputStream: InputStream): ByteArray =
+private fun readBytesUncompressedStream(
+    inputStream: InputStream,
+    expectedSize: Int,
+): ByteArray =
     inputStream.use { input ->
-        val b = ByteArray(GZIP_INPUT_STREAM_BUFFER_SIZE)
-        val os = ByteArrayOutputStream()
-        os.use { usedOutputStream ->
-            var c: Int
-            while (input.read(b).also { c = it } != -1) {
-                usedOutputStream.write(b, 0, c)
-            }
+        // One buffer of the right size: growing one doubles it and copies it again at the end, about
+        // three times a 68 MB PS2 state.
+        val bytes = ByteArray(expectedSize)
+        var filled = 0
+        while (filled < bytes.size) {
+            val count = input.read(bytes, filled, bytes.size - filled)
+            if (count < 0) return bytes.copyOf(filled)
+            filled += count
         }
+        // Also reaches the end of the file, where GZIP checks that the data is intact.
+        val next = input.read()
+        if (next < 0) return bytes
+        // Longer than expected: carry on the usual way.
+        val os = ByteArrayOutputStream()
+        os.write(bytes)
+        os.write(next)
+        input.copyTo(os)
         return os.toByteArray()
     }
+
+/** Size of the data once uncompressed: the last 4 bytes of a GZIP file, the file's own size otherwise. */
+private fun FileInputStream.uncompressedSize(): Int {
+    val length = channel.size()
+    val head = ByteBuffer.allocate(2)
+    val tail = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
+    // Reading at a position leaves the stream at its start.
+    val isGzip = length >= GZIP_MIN_SIZE && channel.read(head, 0) == 2 && head[0] == 0x1f.toByte() && head[1] == 0x8b.toByte()
+    val size = if (isGzip && channel.read(tail, length - 4) == 4) tail.getInt(0).toLong() and 0xffffffffL else length
+    // A damaged file can claim anything; GZIP never shrinks data more than about 1032 times.
+    val possible = minOf(length * GZIP_MAX_RATIO, MAX_EXPECTED_SIZE)
+    return if (size in 0..possible) size.toInt() else 0
+}
 
 /** Write bytes to file using AtomicFile to prevent corruption. */
 fun File.writeBytesAtomic(data: ByteArray) {
@@ -181,6 +212,7 @@ fun File.writeBytesCompressedAtomic(array: ByteArray) {
 fun File.readBytesUncompressedAtomic(): ByteArray {
     val atomicFile = AtomicFile(this)
     return atomicFile.openRead().use { input ->
-        readBytesUncompressedStream(input.uncompressedInputStream())
+        val size = input.uncompressedSize()
+        readBytesUncompressedStream(input.uncompressedInputStream(), size)
     }
 }

@@ -228,11 +228,6 @@ object ButtonMapping {
     private fun encodeShortcuts(map: Map<Shortcut, Set<Int>>): String =
         map.entries.joinToString(";") { "${it.key.name}=${it.value.joinToString("+")}" }
 
-    fun getShortcuts(
-        context: Context,
-        key: String,
-    ): Map<Shortcut, Set<Int>>? = decodeShortcuts(load(context).getProperty(key))
-
     fun setShortcuts(
         context: Context,
         key: String,

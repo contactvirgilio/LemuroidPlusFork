@@ -227,13 +227,6 @@
     <string name="haptic_feedback_mode_names_press">Press</string>
     <string name="haptic_feedback_mode_names_press_release">Press &amp; release</string>
 
-    <string name="tilt_configuration_disabled">Off</string>
-    <string name="tilt_configuration_cross">D-pad</string>
-    <string name="tilt_configuration_analog_left">Left stick</string>
-    <string name="tilt_configuration_analog_right">Right stick</string>
-    <string name="tilt_configuration_buttons_l_r">L - R</string>
-    <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
-    <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
 
     <string name="title_apps">Apps</string>
     <string name="settings_category_home_screen">Home screen</string>
@@ -385,21 +378,13 @@
     <string name="settings_title_vertical_bar">Vertical bar</string>
     <string name="settings_description_vertical_bar">One bar down the left side instead of bars at the top and bottom.</string>
     <string name="game_context_menu_cartridge_color">Cartridge color</string>
-    <string name="cartridge_color_matte">Matte</string>
     <string name="cartridge_color_sparkly">Sparkly</string>
-    <string name="cartridge_color_original">Original colors</string>
     <string name="cartridge_color_save">Save</string>
     <string name="cartridge_color_cancel">Cancel</string>
     <string name="cartridge_color_reset">Reset</string>
     <string name="game_context_menu_disc_color">Disc color</string>
-    <string name="cartridge_color_finish">Finish</string>
     <string name="cartridge_color_colour">Color</string>
     <string name="cartridge_color_specials">Specials</string>
-    <string name="cartridge_color_clear">Clear</string>
-    <string name="cartridge_color_metallic">Metallic</string>
-    <string name="cartridge_color_pearl">Pearl</string>
-    <string name="cartridge_color_glow">Glow</string>
-    <string name="cartridge_color_rainbow">Rainbow</string>
     <string name="game_button_shortcuts">Shortcuts</string>
     <string name="settings_title_nested_shortcuts">Game shortcuts</string>
     <string name="settings_shortcuts_row">Always shown</string>
@@ -424,12 +409,9 @@
     <string name="settings_colours_original">Original</string>
     <string name="settings_colours_pastel">Pastel</string>
     <string name="settings_title_system_icons">Icons</string>
-    <string name="settings_title_app_icons">App icons</string>
     <string name="settings_icons_pictures">Pictures</string>
     <string name="settings_icons_letters">Letters</string>
-    <string name="settings_icons_original">Original</string>
     <string name="settings_title_button_mapping">Button mapping</string>
-    <string name="settings_description_button_mapping">Choose which button does what, for each system. In a game, the menu can also do it just for that game.</string>
     <string name="game_menu_map_buttons">Map buttons</string>
     <string name="settings_title_app_icon">App icon</string>
     <string name="settings_description_app_icon">The colour of the icon on your home screen. Some launchers take a moment to update it.</string>
@@ -441,8 +423,6 @@
     <string name="bm_shortcuts_line_text">Buttons pressed together for the game menu, fast forward, save and load</string>
     <string name="bm_edited">changed</string>
     <string name="bm_title">Map buttons · %1$s</string>
-    <string name="bm_system_button">%1$s button</string>
-    <string name="bm_your_button">Your controller</string>
     <string name="bm_press">Press the button you want… %1$d</string>
     <string name="bm_key_change">Change</string>
     <string name="bm_key_clear">Clear</string>
@@ -491,8 +471,6 @@
     <string name="game_switch_switch">Switch</string>
     <string name="game_switch_closing">Closing %1$s…</string>
     <string name="game_switch_unknown">The other game</string>
-    <string name="kids_greeting">Hi there!</string>
-    <string name="kids_play">Play</string>
     <string name="kids_empty">No games yet</string>
     <string name="kids_grownups">Grown-ups only</string>
     <string name="kids_question">What is %1$d × %2$d?</string>
@@ -517,7 +495,6 @@
     <string name="settings_description_tap_to_pause">Tap the game picture to pause; tap again to resume. On DS and 3DS, the top screen.</string>
     <string name="tap_pause_title">Paused</string>
     <string name="tap_pause_hint">Tap to resume</string>
-    <string name="pixel_just_now">Just now</string>
     <string name="settings_title_theme">Theme</string>
     <string name="settings_title_pixel_font">Font</string>
     <string name="settings_title_pixel_detail">Cartridges</string>
