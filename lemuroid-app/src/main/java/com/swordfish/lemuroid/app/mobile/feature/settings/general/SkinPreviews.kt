@@ -178,7 +178,7 @@ fun LibraryLookPicker(
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
         val shownLayout = if (style == 2) GamesViewMode.GRID_LARGE else layout
-        LibraryPreview(if (pixel) 4 else style, colors, shownLayout)
+        if (pixel) PixelLookPreview() else LibraryPreview(style, colors, shownLayout)
 
         if (!pixelOnly) {
             PickerRow(
@@ -309,7 +309,8 @@ fun LibraryLookPicker(
 fun PixelGameIconsPicker() {
     val context = androidx.compose.ui.platform.LocalContext.current
     com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIconsSetting.ensureWatching(context)
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+    // The card's last row: room under it, or its outline touches the card's.
+    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 14.dp)) {
         PickerRow(
             title = stringResource(R.string.settings_title_pixel_game_icons),
             options = listOf("Pixel", stringResource(R.string.pixel_carts_normal)),
@@ -415,21 +416,7 @@ private fun LibraryPreview(
         size: androidx.compose.ui.unit.Dp,
         alpha: Float = 1f,
     ) {
-        if (style == 4) {
-            // Pixel style: white text lines on black, the first one as the white bar.
-            Box(
-                modifier =
-                    Modifier
-                        .width(size * 1.6f)
-                        .alpha(alpha)
-                        .height(size * 0.22f)
-                        .background(if (index == 0) Color(0xFFF5F5F0) else Color.Black, RoundedCornerShape(2.dp))
-                        .padding(horizontal = 4.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Box(modifier = Modifier.fillMaxWidth(0.7f).height(size * 0.08f).background(if (index == 0) Color.Black else Color(0xFFCCCCC4)))
-            }
-        } else if (style == 3) {
+        if (style == 3) {
             // Text style: a thin line of "text" with a colour tag.
             Row(modifier = Modifier.width(size * 1.6f).alpha(alpha), verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f).height(size * 0.14f).background(Color(0xFFCCCCC4), RoundedCornerShape(2.dp)))
