@@ -1559,6 +1559,18 @@ fun PixelGameEntries(
             runCatching { requester.requestFocus() }
         }
     }
+    // The chosen game moved to another row (back from a game, it's first in Recent): the real cursor
+    // follows it too. It stayed on the old row, so A and the D-pad acted on another game than the
+    // white one (owner's recording, 2026-12-29).
+    LaunchedEffect(followed) {
+        if (followed == null) return@LaunchedEffect
+        var frames = 0
+        do {
+            androidx.compose.runtime.withFrameNanos { }
+            if (!listHasFocus) return@LaunchedEffect
+            frames++
+        } while (runCatching { requester.requestFocus() }.isFailure && frames < 30)
+    }
     PixelPane(
         modifier = modifier,
         list = { listModifier ->
