@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Pixel: the library stays as it is until the game has faded in over it (pixel_game_in). -->
-<alpha xmlns:android="http://schemas.android.com/apk/res/android"
-    android:duration="550"
-    android:fillAfter="true"
-    android:fromAlpha="1.0"
-    android:toAlpha="1.0" />

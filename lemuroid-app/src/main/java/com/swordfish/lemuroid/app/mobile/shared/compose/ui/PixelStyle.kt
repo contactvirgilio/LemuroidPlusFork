@@ -1462,7 +1462,6 @@ fun PixelGameEntries(
                                 onClick = {
                                     if (index == selectedState.value) {
                                         launches++
-                                        PixelGameStart.played()
                                         onGameClick(game)
                                     } else {
                                         chosen = index
