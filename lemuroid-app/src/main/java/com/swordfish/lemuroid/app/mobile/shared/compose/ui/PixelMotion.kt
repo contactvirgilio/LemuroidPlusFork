@@ -139,6 +139,19 @@ internal fun PixelHeartPop(
     ) { PixelHeart(color) }
 }
 
+/** When a Pixel list last started a game with its animation (cartridge drop or disc spin). */
+internal object PixelGameStart {
+    @Volatile
+    private var at = 0L
+
+    fun played() {
+        at = android.os.SystemClock.uptimeMillis()
+    }
+
+    /** Only right after the tap: a start that had to wait first is long past its animation. */
+    fun justPlayed(): Boolean = android.os.SystemClock.uptimeMillis() - at < 250
+}
+
 /**
  * The cart going in when a game starts: a small lift, then down out of its place (a share of its
  * height, 1 = gone). It's back in place when you return, or at once when the game can't start

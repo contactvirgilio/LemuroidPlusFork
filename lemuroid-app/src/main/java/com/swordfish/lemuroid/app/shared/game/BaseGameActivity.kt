@@ -674,7 +674,13 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             } else {
                 activity.startActivityForResult(intent, REQUEST_PLAY_GAME)
             }
-            activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            if (!useLeanback && com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameStart.justPlayed()) {
+                // The game loads meanwhile, but shows only once the start animation has played
+                // (owner, 2026-12-29).
+                activity.overridePendingTransition(R.anim.pixel_game_in, R.anim.pixel_library_stay)
+            } else {
+                activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            }
         }
     }
 }
