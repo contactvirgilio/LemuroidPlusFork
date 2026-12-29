@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="LemuroidMaterialTheme" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:windowAnimationStyle">@style/LemuroidTaskFade</item>
         <item name="colorPrimary">@color/md_theme_dark_primary</item>
         <item name="colorOnPrimary">@color/md_theme_dark_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_dark_primaryContainer</item>
@@ -59,17 +58,6 @@
         <item name="android:windowIsTranslucent">true</item>
         <!-- Up to the top edge like the game: the strip by the camera wasn't dimmed with the rest. -->
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
-    </style>
-
-    <!-- As the home screen, games are a task of their own: fade between them and the library too,
-         instead of Android's slide with a grey bar. -->
-    <style name="LemuroidTaskFade" parent="@android:style/Animation.Activity">
-        <item name="android:taskOpenEnterAnimation">@android:anim/fade_in</item>
-        <item name="android:taskOpenExitAnimation">@android:anim/fade_out</item>
-        <item name="android:taskCloseEnterAnimation">@android:anim/fade_in</item>
-        <item name="android:taskCloseExitAnimation">@android:anim/fade_out</item>
-        <item name="android:taskToFrontEnterAnimation">@android:anim/fade_in</item>
-        <item name="android:taskToFrontExitAnimation">@android:anim/fade_out</item>
     </style>
 
     <style name="LemuroidMaterialTheme.Game" parent="LemuroidMaterialTheme">

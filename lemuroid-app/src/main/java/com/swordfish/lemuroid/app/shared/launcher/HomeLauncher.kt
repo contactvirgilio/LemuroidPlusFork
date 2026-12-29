@@ -1,12 +1,14 @@
 package com.swordfish.lemuroid.app.shared.launcher
 
 import android.app.Activity
+import android.app.ActivityOptions
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import timber.log.Timber
 
@@ -24,6 +26,29 @@ object HomeLauncher {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val resolved = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
         return resolved?.activityInfo?.packageName == context.packageName
+    }
+
+    /**
+     * As the home screen, games are a task of their own, and Android slides whole tasks past each
+     * other with a grey bar between them (owner's recording on the RPC, 2026-12-29). Android 13 ignores
+     * an app's own animation between tasks, but not "scale up", which home screens use for icons:
+     * starting at full size nothing moves, so it's just a fade.
+     */
+    fun fadeBetweenTasks(activity: Activity): Bundle? {
+        val view = activity.window.decorView
+        return ActivityOptions.makeScaleUpAnimation(view, 0, 0, view.width, view.height).toBundle()
+    }
+
+    /** From a game: brings the library back like the Home button does, but fading. */
+    fun showLibrary(activity: Activity) {
+        val home =
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                // Exactly the Home button's intent, or Android would open a second library.
+                .setComponent(ComponentName(activity.packageName, HOME_ALIAS))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { activity.startActivity(home, fadeBetweenTasks(activity)) }
+            .onFailure { Timber.e(it, "Cannot bring the library back") }
     }
 
     /** True when the activity was opened by the Home button (not by tapping the app icon). */

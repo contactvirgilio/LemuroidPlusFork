@@ -1,7 +1,6 @@
 package com.swordfish.lemuroid.app.shared.game
 
 import android.app.Activity
-import android.app.ActivityOptions
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
@@ -27,6 +26,7 @@ import com.swordfish.lemuroid.app.shared.gamemenu.ColorCorrection
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelSideEffects
 import com.swordfish.lemuroid.app.shared.gamecrash.GameCrashActivity
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
+import com.swordfish.lemuroid.app.shared.launcher.HomeLauncher
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.tv.game.TVGameActivity
@@ -385,7 +385,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             }
 
         setResult(RESULT_OK, resultIntent)
-        finishAndExitProcess()
+        finishAndExitProcess(toLibrary = true)
     }
 
     private val runsInOwnTask: Boolean
@@ -458,7 +458,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         finishAndExitProcess()
     }
 
-    private fun finishAndExitProcess() {
+    private fun finishAndExitProcess(toLibrary: Boolean = false) {
         onFinishTriggered()
         // The save is already written. If anything below gets stuck, the game still goes away.
         GameService.forceQuitAfter(FORCE_QUIT_LIMIT_MILLIS)
@@ -466,8 +466,15 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             delay(animationDuration().toLong())
             GameService.requestTermination()
         }
-        finish()
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        if (runsInOwnTask) {
+            // Quit from the game itself: the library fades in over it. Not when it closes in the
+            // background, or the library would come up over whatever is on screen.
+            if (toLibrary && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) HomeLauncher.showLibrary(this)
+            finish()
+        } else {
+            finish()
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        }
     }
 
     open fun onFinishTriggered() {
@@ -653,10 +660,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 }
             if (ownTask) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                // Another task: Android slid the whole library away with a grey bar behind it (owner's
-                // recording on the RPC, 2026-12-29). Only options given here change that.
-                val fade = ActivityOptions.makeCustomAnimation(activity, android.R.anim.fade_in, android.R.anim.fade_out)
-                activity.startActivity(intent, fade.toBundle())
+                activity.startActivity(intent, HomeLauncher.fadeBetweenTasks(activity))
             } else {
                 activity.startActivityForResult(intent, REQUEST_PLAY_GAME)
                 activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
