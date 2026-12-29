@@ -145,8 +145,13 @@ internal fun PixelHeartPop(
  * and a card says why. [launches] counts the starts.
  */
 @Composable
-internal fun rememberPixelCartDrop(launches: Int): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+internal fun rememberPixelCartDrop(
+    launches: Int,
+    // Discs spin instead (rememberPixelDiscSpin).
+    enabled: Boolean,
+): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
     val drop = remember { Animatable(0f) }
+    val drops by androidx.compose.runtime.rememberUpdatedState(enabled)
     // Starts already played when this screen opens don't replay.
     val seen = remember { intArrayOf(launches) }
     LaunchedEffect(launches) {
@@ -155,6 +160,7 @@ internal fun rememberPixelCartDrop(launches: Int): Animatable<Float, androidx.co
             return@LaunchedEffect
         }
         seen[0] = launches
+        if (!drops) return@LaunchedEffect
         drop.animateTo(-0.05f, tween(70, easing = LinearOutSlowInEasing))
         drop.animateTo(1.05f, tween(230, easing = FastOutLinearInEasing))
         var waited = 0
@@ -165,6 +171,62 @@ internal fun rememberPixelCartDrop(launches: Int): Animatable<Float, androidx.co
         drop.animateTo(0f, tween(180, easing = LinearOutSlowInEasing))
     }
     return drop
+}
+
+/** Degrees per millisecond at full speed: two turns a second. */
+private const val SPIN_SPEED = 0.72f
+private const val SPIN_UP_MILLIS = 400f
+
+/**
+ * A disc spinning up in its case when its game starts (owner's pick A, 2026-12-29), until the game
+ * covers it. If the game can't start, a card says why and the disc runs out to its place.
+ */
+@Composable
+internal fun rememberPixelDiscSpin(
+    launches: Int,
+    enabled: Boolean,
+    game: Int?,
+): State<Float> {
+    val degrees = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val spins by androidx.compose.runtime.rememberUpdatedState(enabled)
+    val shown by androidx.compose.runtime.rememberUpdatedState(game)
+    val seen = remember { intArrayOf(launches) }
+    val covered = remember { booleanArrayOf(false) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val observer =
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) covered[0] = true
+            }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(launches) {
+        degrees.floatValue = 0f
+        if (launches == seen[0]) return@LaunchedEffect
+        seen[0] = launches
+        if (!spins || coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
+        covered[0] = false
+        val started = shown
+        var last = androidx.compose.runtime.withFrameNanos { it }
+        var time = 0f
+        // The limit is only for a start that neither opens nor says why.
+        while (!covered[0] && shown == started && time < 15_000f) {
+            if (CenterCards.messages.value != null || CenterCards.choices.value != null) break
+            val now = androidx.compose.runtime.withFrameNanos { it }
+            val passed = ((now - last) / 1_000_000f).coerceIn(0f, 50f)
+            last = now
+            time += passed
+            degrees.floatValue = (degrees.floatValue + SPIN_SPEED * minOf(1f, time / SPIN_UP_MILLIS) * passed) % 360f
+        }
+        if (!covered[0] && shown == started) {
+            androidx.compose.animation.core.animate(degrees.floatValue, 360f, animationSpec = tween(400, easing = LinearOutSlowInEasing)) { value, _ ->
+                degrees.floatValue = value
+            }
+        }
+        degrees.floatValue = 0f
+    }
+    return degrees
 }
 
 /** Screen changes: Pixel slides the new page a little from the side its tab is on; Lemuroid as before. */

@@ -56,6 +56,21 @@ internal object PixelArtCarts {
 
     fun peekMask(cell: Int): Bitmap? = masks[cell]
 
+    /** The turning part of a disc in its square: centre, and the ring between its hub and its rim. */
+    class Disc(val x: Float, val y: Float, val inner: Float, val outer: Float)
+
+    private val cdCase = Disc(26.5f, 23.5f, 6.3f, 16.9f)
+    private val discs =
+        mapOf(
+            R.drawable.media_psx to cdCase,
+            R.drawable.media_ps2 to cdCase,
+            R.drawable.media_segacd to cdCase,
+            R.drawable.media_gc to Disc(26.5f, 23.5f, 4.3f, 11f),
+            R.drawable.media_psp to Disc(23.5f, 23.5f, 11.2f, 20.2f),
+        )
+
+    fun discFor(cell: Int): Disc? = discs[order[cell]]
+
     /** Sparkly: where the twinkling stars may go. */
     fun stars(cell: Int): IntArray? = starSpots[cell]
 
@@ -145,6 +160,55 @@ internal object PixelArtCarts {
             }
         }
         return Bitmap.createBitmap(pixels, CELL, CELL, Bitmap.Config.ARGB_8888)
+    }
+}
+
+/** Degrees a starting game's disc has turned; null where nothing spins. */
+internal val LocalDiscSpin = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.State<Float>?> { null }
+
+/**
+ * A disc turning in whole drawn pixels (owner's pick A, 2026-12-29): only the light on it goes
+ * round; rim, hub, case and spine card stay where they are.
+ */
+internal class PixelDiscTurner(
+    disc: PixelArtCarts.Disc,
+    picture: Bitmap,
+) {
+    private val size = PixelArtCarts.CELL
+    private val source = IntArray(size * size).also { picture.getPixels(it, 0, size, 0, 0, size, size) }
+    private val out = source.copyOf()
+    private val centerX = disc.x
+    private val centerY = disc.y
+
+    // The turning pixels, each with its distance and direction from the centre.
+    private val spots: IntArray
+    private val radius: FloatArray
+    private val direction: FloatArray
+
+    // A few in turn: the one on screen may still be in use while the next is painted.
+    private val frames = List(3) { Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888) }
+    private var next = 0
+
+    init {
+        fun distance(i: Int) = kotlin.math.hypot(i % size - disc.x, i / size - disc.y)
+        spots = source.indices.filter { distance(it) > disc.inner && distance(it) <= disc.outer }.toIntArray()
+        // Kept just inside the ring, so no rim or hub pixel is dragged along.
+        radius = FloatArray(spots.size) { distance(spots[it]).coerceIn(disc.inner + 0.6f, disc.outer - 0.7f) }
+        direction = FloatArray(spots.size) { kotlin.math.atan2(spots[it] / size - disc.y, spots[it] % size - disc.x) }
+    }
+
+    fun at(degrees: Float): Bitmap {
+        val turned = Math.toRadians(degrees.toDouble()).toFloat()
+        for (n in spots.indices) {
+            val angle = direction[n] - turned
+            val x = Math.round(centerX + radius[n] * kotlin.math.cos(angle)).coerceIn(0, size - 1)
+            val y = Math.round(centerY + radius[n] * sin(angle)).coerceIn(0, size - 1)
+            out[spots[n]] = source[y * size + x]
+        }
+        val frame = frames[next]
+        next = (next + 1) % frames.size
+        frame.setPixels(out, 0, size, 0, 0, size, size)
+        return frame
     }
 }
 

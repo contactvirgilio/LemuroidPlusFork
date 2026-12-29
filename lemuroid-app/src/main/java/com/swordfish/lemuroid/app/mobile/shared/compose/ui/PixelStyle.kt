@@ -64,6 +64,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -843,13 +844,16 @@ private fun PixelArtMedia(
             null
         }
     val phase = if (stars != null) rememberMotionPhase(2600, "twinkle") else null
+    val spin = LocalDiscSpin.current
+    val turner = remember(bitmap) { if (spin == null) null else PixelArtCarts.discFor(cell)?.let { PixelDiscTurner(it, bitmap.asAndroidBitmap()) } }
     Canvas(modifier = modifier) {
+        val turned = spin?.value ?: 0f
         val step = pixelArtStep(size)
         val side = (PixelArtCarts.CELL * step).toInt()
         val left = ((size.width - side) / 2f).toInt()
         val top = ((size.height - side) / 2f).toInt()
         drawImage(
-            bitmap,
+            if (turner != null && turned != 0f) turner.at(turned).asImageBitmap() else bitmap,
             dstOffset = androidx.compose.ui.unit.IntOffset(left, top),
             dstSize = androidx.compose.ui.unit.IntSize(side, side),
             filterQuality = FilterQuality.None,
@@ -1340,7 +1344,11 @@ private fun PixelGamePreview(
     game: Game?,
     launches: Int,
 ) {
-    val drop = rememberPixelCartDrop(launches)
+    val spins =
+        rememberPixelDetail() == PixelDetailSetting.ART &&
+            remember(game?.id) { game != null && PixelArtCarts.discFor(PixelArtCarts.cellFor(game)) != null }
+    val drop = rememberPixelCartDrop(launches, enabled = !spins)
+    val spin = rememberPixelDiscSpin(launches, enabled = spins, game = game?.id)
     // Faded by game id: a new favourite or play time isn't another cart, so it doesn't blink.
     val seenGames = remember { HashMap<Int, Game>() }
     if (game != null) seenGames[game.id] = game
@@ -1397,7 +1405,7 @@ private fun PixelGamePreview(
                 // By id, so a cart keeps its painted picture when it moves from front to back.
                 androidx.compose.runtime.key(shown.id) {
                     // The sparkle goes on where it was instead of starting over with every game.
-                    androidx.compose.runtime.CompositionLocalProvider(LocalSharedMotion provides true) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalSharedMotion provides true, LocalDiscSpin provides spin) {
                         Box(
                             modifier = Modifier.fillMaxSize().graphicsLayer { translationY = size.height * drop.value },
                             contentAlignment = Alignment.Center,
