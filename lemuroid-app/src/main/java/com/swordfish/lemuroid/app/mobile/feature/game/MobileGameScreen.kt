@@ -1,14 +1,11 @@
 package com.swordfish.lemuroid.app.mobile.feature.game
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.Animatable
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.expandHorizontally
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideInHorizontally
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.height
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -546,13 +543,14 @@ private fun GameOverlayButtons(
         return
     }
 
-    // Nested: the grid button never moves. Tapped, it turns yellow and the shortcuts slide out to
-    // its left; tapping it again while open does nothing (no double-tap surprises). They slide
-    // back in after the idle time.
-    // Smooth open/close: the shortcuts fade while drifting a short way from the grid button.
-    // No clipping or growing box (that made them look cut off at an edge).
+    // Nested: the grid button never moves. Tapped, it turns yellow and the shortcuts appear to its
+    // left one after another, the nearest first; tapping it again while open does nothing (no
+    // double-tap surprises). They go back the same way after the idle time (owner's pick B,
+    // 2026-12-29). The buttons are always built, only not placed while folded: building them on the
+    // tap held up the first frames and the row then jumped (seen in his recording).
+    val ripple = remember(count) { ShortcutRipple(count) }
+    LaunchedEffect(ripple, open) { ripple.play(open) }
     val glideFade = tween<Float>(durationMillis = NEST_GLIDE_MILLIS, easing = FastOutSlowInEasing)
-    val glide = tween<IntOffset>(durationMillis = NEST_GLIDE_MILLIS, easing = FastOutSlowInEasing)
     // Single buttons that pop out by the grid (save, fast forward, speaker): they fade while the
     // space for them opens or closes smoothly, so the others glide aside instead of jumping.
     val room = tween<IntSize>(durationMillis = NEST_GLIDE_MILLIS, easing = FastOutSlowInEasing)
@@ -562,25 +560,24 @@ private fun GameOverlayButtons(
     val openRowSize = openWithHub.coerceAtLeast(24.dp)
     // Fixed height: the shortcuts can be taller than the grid button, and a row that grows when
     // they appear would re-centre the grid button and nudge it up and down.
+    val barHeight = maxOf(OVERLAY_BUTTON_SIZE_HUB, openRowSize, openSize)
+    Box(modifier = modifier.height(barHeight), contentAlignment = Alignment.CenterEnd) {
+    CompositionLocalProvider(
+        LocalOverlayButtonSize provides openRowSize,
+        // No pulse for buttons that aren't on screen.
+        LocalSaveFlash provides if (ripple.shown) saveFlash else null,
+    ) {
+        RipplingShortcuts(
+            modifier = Modifier.padding(end = OVERLAY_BUTTON_SIZE_HUB + gap),
+            ripple = ripple,
+            gap = gap,
+        ) { ShortcutButtons(viewModel) }
+    }
     Row(
-        modifier = modifier.height(maxOf(OVERLAY_BUTTON_SIZE_HUB, openRowSize, openSize)),
+        modifier = Modifier.height(barHeight),
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AnimatedVisibility(
-            visible = open,
-            enter = fadeIn(glideFade) + slideInHorizontally(glide) { it / 6 },
-            exit = fadeOut(glideFade) + slideOutHorizontally(glide) { it / 6 },
-        ) {
-            CompositionLocalProvider(LocalOverlayButtonSize provides openRowSize, LocalSaveFlash provides saveFlash) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(gap),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ShortcutButtons(viewModel)
-                }
-            }
-        }
         AnimatedVisibility(
             visible = saveFlash != null && !open && viewModel.areStatesSupported(),
             enter = popIn,
@@ -616,16 +613,13 @@ private fun GameOverlayButtons(
         val label = stringResource(com.swordfish.lemuroid.R.string.game_button_shortcuts)
         CompositionLocalProvider(LocalOverlayButtonSize provides OVERLAY_BUTTON_SIZE_HUB) {
             val hubAlpha by animateFloatAsState(
-                if (peekMute || open) 1f else alpha,
+                if (peekMute) 1f else alpha,
                 tween(NEST_GLIDE_MILLIS, easing = FastOutSlowInEasing),
                 label = "hubAlpha",
             )
-            val gridTint by animateColorAsState(
-                if (open) GRID_OPEN_COLOR else Color.White,
-                tween(NEST_GLIDE_MILLIS, easing = FastOutSlowInEasing),
-                label = "gridTint",
-            )
-            Box(modifier = Modifier.alpha(hubAlpha)) {
+            // Lights up together with the shortcuts.
+            val gridTint = androidx.compose.ui.graphics.lerp(Color.White, GRID_OPEN_COLOR, ripple.grid)
+            Box(modifier = Modifier.graphicsLayer { this.alpha = hubAlpha + (1f - hubAlpha) * ripple.grid }) {
                 OverlayButton(active = open, label = label, onClick = { if (!open) open = true }) {
                     ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.APPS, gridTint) {
                         Icon(
@@ -639,7 +633,102 @@ private fun GameOverlayButtons(
             }
         }
     }
+    }
 }
+
+/**
+ * The nested shortcuts coming out one after another from the grid button and going back. It moves by
+ * the time that really passed: Android's animation speed setting (0.5x on the owner's phone) made it
+ * twice as fast as it was meant to be. Turned off there, it's off here too.
+ */
+private class ShortcutRipple(private val count: Int) {
+    /** Folded, the buttons aren't placed: nothing drawn, nothing to tap. */
+    var shown by mutableStateOf(false)
+        private set
+
+    /** How lit the grid button is, 0 to 1. */
+    var grid by androidx.compose.runtime.mutableFloatStateOf(0f)
+        private set
+
+    // How far each button is out, 0 to 1; the first is the one next to the grid button.
+    private val out = FloatArray(count)
+    private var frame by mutableIntStateOf(0)
+
+    /** Read only while drawing. */
+    fun out(fromGrid: Int): Float = if (frame >= 0) out[fromGrid.coerceIn(0, count - 1)] else 0f
+
+    suspend fun play(open: Boolean) {
+        val end = if (open) 1f else 0f
+        if (open) shown = true
+        if (kotlin.coroutines.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor != 0f) {
+            var last = androidx.compose.runtime.withFrameNanos { it }
+            var time = 0f
+            while (grid != end || out.any { it != end }) {
+                val now = androidx.compose.runtime.withFrameNanos { it }
+                // A late frame moves it a frame and a half at most, so it never jumps.
+                val passed = ((now - last) / 1_000_000f).coerceIn(0f, 24f)
+                last = now
+                time += passed
+                for (i in out.indices) {
+                    // Out: nearest first. Back: farthest first.
+                    if (open && time >= i * RIPPLE_OUT_STEP) {
+                        out[i] = minOf(1f, out[i] + passed / RIPPLE_OUT_MILLIS)
+                    } else if (!open && time >= (out.lastIndex - i) * RIPPLE_BACK_STEP) {
+                        out[i] = maxOf(0f, out[i] - passed / RIPPLE_BACK_MILLIS)
+                    }
+                }
+                grid = if (open) minOf(1f, grid + passed / RIPPLE_GRID_MILLIS) else maxOf(0f, grid - passed / RIPPLE_GRID_MILLIS)
+                frame++
+            }
+        }
+        out.fill(end)
+        grid = end
+        frame++
+        if (!open) shown = false
+    }
+
+    private companion object {
+        const val RIPPLE_OUT_STEP = 18f
+        const val RIPPLE_OUT_MILLIS = 150f
+        const val RIPPLE_BACK_STEP = 12f
+        const val RIPPLE_BACK_MILLIS = 120f
+        const val RIPPLE_GRID_MILLIS = 200f
+    }
+}
+
+/** The shortcuts in a row; only their layers move, they aren't laid out or built again. */
+@Composable
+private fun RipplingShortcuts(
+    modifier: Modifier,
+    ripple: ShortcutRipple,
+    gap: androidx.compose.ui.unit.Dp,
+    buttons: @Composable () -> Unit,
+) {
+    androidx.compose.ui.layout.Layout(content = buttons, modifier = modifier) { measurables, _ ->
+        val items = measurables.map { it.measure(androidx.compose.ui.unit.Constraints()) }
+        val space = gap.roundToPx()
+        val height = items.maxOfOrNull { it.height } ?: 0
+        layout(items.sumOf { it.width } + space * (items.size - 1).coerceAtLeast(0), height) {
+            if (!ripple.shown) return@layout
+            var x = 0
+            items.forEachIndexed { index, item ->
+                item.placeWithLayer(x, (height - item.height) / 2) {
+                    val t = ripple.out(items.lastIndex - index)
+                    val left = (1f - t) * (1f - t) * (1f - t)
+                    alpha = smooth(t)
+                    translationX = RIPPLE_DRIFT.toPx() * left
+                    scaleX = 1f - 0.2f * left
+                    scaleY = scaleX
+                }
+                x += item.width + space
+            }
+        }
+    }
+}
+
+private val RIPPLE_DRIFT = 13.dp
+
+private fun smooth(t: Float): Float = t * t * (3f - 2f * t)
 
 @Composable
 private fun ShortcutButtons(viewModel: BaseGameScreenViewModel) {
@@ -1002,8 +1091,10 @@ private fun StatesButtonBody(
     label: String,
     flash: Color?,
 ) {
-    // Tapped: the icon turns yellow and fades back to white, so the save is confirmed.
-    val pressTint = remember { Animatable(Color.White) }
+    // Tapped: the icon breathes four times between white and the highlight colour over 4 s, so the
+    // save is confirmed (owner, 2026-12-03; even waves by the real time, 2026-12-29).
+    val glow = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val tint = flash ?: androidx.compose.ui.graphics.lerp(Color.White, FAST_FORWARD_ACTIVE_COLOR, glow.floatValue)
     val scope = rememberCoroutineScope()
     var pulseJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     OverlayButton(
@@ -1015,30 +1106,49 @@ private fun StatesButtonBody(
             viewModel.quickSaveToNextSlot()
             if (!busy) {
                 pulseJob?.cancel()
-                pulseJob =
-                    scope.launch {
-                        // 4 smooth pulses colour <-> white over the 4 s the button is lit, ending white (owner, 2026-12-03).
-                        pressTint.snapTo(FAST_FORWARD_ACTIVE_COLOR)
-                        repeat(SAVE_PULSES) { k ->
-                            pressTint.animateTo(Color.White, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
-                            if (k < SAVE_PULSES - 1) {
-                                pressTint.animateTo(FAST_FORWARD_ACTIVE_COLOR, tween(SAVE_PULSE_HALF_MILLIS, easing = FastOutSlowInEasing))
-                            }
-                        }
-                    }
+                pulseJob = scope.launch { breathe(glow) }
             }
         },
     ) {
-        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SAVE, flash ?: pressTint.value) {
+        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SAVE, tint) {
             Icon(
                 modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
                 imageVector = Icons.Outlined.Save,
                 contentDescription = label,
-                tint = flash ?: pressTint.value,
+                tint = tint,
             )
         }
     }
 }
+
+/** [SAVE_BREATHS] even waves over [SAVE_BREATHS_MILLIS], easing in and ending at 0. */
+private suspend fun breathe(glow: androidx.compose.runtime.MutableFloatState) {
+    // Animations turned off in Android: just lit for a moment.
+    if (kotlin.coroutines.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f) {
+        glow.floatValue = 1f
+        delay(700)
+        glow.floatValue = 0f
+        return
+    }
+    val from = glow.floatValue
+    val start = androidx.compose.runtime.withFrameNanos { it }
+    while (true) {
+        val time = (androidx.compose.runtime.withFrameNanos { it } - start) / 1_000_000f
+        if (time >= SAVE_BREATHS_MILLIS) break
+        glow.floatValue =
+            if (time < SAVE_BREATH_IN_MILLIS) {
+                from + (1f - from) * smooth(time / SAVE_BREATH_IN_MILLIS)
+            } else {
+                val waves = (time - SAVE_BREATH_IN_MILLIS) / (SAVE_BREATHS_MILLIS - SAVE_BREATH_IN_MILLIS) * (SAVE_BREATHS - 0.5f)
+                0.5f + 0.5f * kotlin.math.cos(2f * Math.PI.toFloat() * waves)
+            }
+    }
+    glow.floatValue = 0f
+}
+
+private const val SAVE_BREATHS = 4
+private const val SAVE_BREATHS_MILLIS = 4_000f
+private const val SAVE_BREATH_IN_MILLIS = 180f
 
 /** Mutes and unmutes the game; shown highlighted while muted. */
 @Composable
@@ -1129,8 +1239,6 @@ private object ShortcutPress {
 private const val TOUCH_WAKE_TOP_FRACTION = 0.30f
 private const val NEST_GLIDE_MILLIS = 320
 // 4 pulses = 7 half-steps that end exactly when the button starts to fade at 4 s (owner, 2026-12-03).
-private const val SAVE_PULSE_HALF_MILLIS = (OVERLAY_BUTTONS_IDLE_MILLIS / 7).toInt()
-private const val SAVE_PULSES = 4
 private const val NEST_FADE_MILLIS = 220
 
 // Padding around the shortcut row (8 dp each side) plus a little room.
