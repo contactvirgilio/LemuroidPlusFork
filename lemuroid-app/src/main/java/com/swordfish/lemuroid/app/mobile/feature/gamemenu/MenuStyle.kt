@@ -103,7 +103,7 @@ fun MenuCard(
         modifier =
             Modifier
                 .fillMaxSize()
-                .drawBehind { drawRect(Color.Black, alpha = 0.27f * unfold().coerceIn(0f, 1f)) }
+                .drawBehind { drawRect(Color.Black, alpha = (if (MenuColors.pixel) PIXEL_MENU_DIM else 0.27f) * unfold().coerceIn(0f, 1f)) }
                 .pointerInput(Unit) { detectTapGestures { onClose() } }
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.Center,
@@ -240,6 +240,9 @@ fun MenuTile(
 
 /** Pixel: the colour of the current tile's icon. */
 private val LocalPixelTileAccent = androidx.compose.runtime.staticCompositionLocalOf<Color?> { null }
+
+/** Pixel: as dark as Android's 75% and the menu's own 27% were together. */
+private const val PIXEL_MENU_DIM = 0.82f
 
 /** How far the menu is unfolded, 0 to 1. Read only while drawing. */
 internal val LocalMenuUnfold = androidx.compose.runtime.staticCompositionLocalOf<() -> Float> { { 1f } }

@@ -12,6 +12,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
+import com.swordfish.lemuroid.app.shared.game.preferSixtyHertz
 import android.view.KeyEvent
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -167,6 +168,12 @@ class GameMenuActivity : RetrogradeComponentActivity() {
             SystemBarStyle.dark(Color.TRANSPARENT),
         )
         hideSystemBars()
+        // The same 60 Hz as the game behind it.
+        preferSixtyHertz()
+        // Pixel: no dimming from Android, which goes off in one jump when the menu closes: the whole
+        // screen flickered (owner, 2026-12-29). The menu dims the game itself, in step with unfolding.
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.ensureWatching(this)
+        if (MenuColors.pixel) window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
 
         val extras = intent.extras
 
@@ -209,7 +216,6 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     extras?.getBoolean(GameMenuContract.EXTRA_IMMERSIVE_MODE, false) ?: false,
             )
 
-        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.ensureWatching(this)
         setContent {
             if (MenuColors.pixel) {
                 androidx.compose.runtime.LaunchedEffect(leaving) {
@@ -218,6 +224,8 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                         playMenuUnfold(unfold, 1f, MENU_UNFOLD_MILLIS) { unfold = it }
                     } else {
                         playMenuUnfold(unfold, 0f, MENU_FOLD_MILLIS) { unfold = it }
+                        // The undimmed game has to be on the screen before the window goes.
+                        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
                         end()
                     }
                 }
