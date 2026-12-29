@@ -163,7 +163,7 @@ class CoreUpdaterImpl(
                         entry = zip.nextEntry
                     }
                     if (entry == null) throw Exception("No core library found in $uri")
-                    destFile.outputStream().use { zip.copyTo(it) }
+                    zip.writeToFile(destFile)
                 }
             }
             return destFile

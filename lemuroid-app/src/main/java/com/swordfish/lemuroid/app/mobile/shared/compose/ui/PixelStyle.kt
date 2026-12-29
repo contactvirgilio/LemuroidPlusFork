@@ -2352,7 +2352,7 @@ fun PixelIcon(
     size: androidx.compose.ui.unit.Dp = 22.dp,
 ) {
     Canvas(modifier = Modifier.size(size)) {
-        // 14 cells wide, or more for finer icons (the palette is 22).
+        // 14 cells wide, or more for finer icons.
         val cols = maxOf(14, rows.maxOf { it.length })
         val cell = this.size.width / cols
         val top = (cols - rows.size) / 2f * cell

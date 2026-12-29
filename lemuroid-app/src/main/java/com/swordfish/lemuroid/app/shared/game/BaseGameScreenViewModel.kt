@@ -754,6 +754,7 @@ class BaseGameScreenViewModel(
             )
     }
 
+    @Volatile
     private var quickSaveInProgress = false
 
     /**
@@ -851,6 +852,12 @@ class BaseGameScreenViewModel(
             // A save or load in progress finishes first.
             if (loadingState.value) step("Wait for a save or load", QUIT_BUSY_LIMIT_MILLIS) { loadingState.first { !it } }
             loadingState.value = true
+            // A quick save or timed auto-save runs without the loading dots: closing now would lose it.
+            if (quickSaveInProgress || autoSaving) {
+                step("Wait for a save in the background", QUIT_BUSY_LIMIT_MILLIS) {
+                    while (quickSaveInProgress || autoSaving) delay(50)
+                }
+            }
 
             val snapshot = step("Take the save", QUIT_CAPTURE_LIMIT_MILLIS) { snapshotToKeep(useEmulationThread) }
             if (snapshot != null) {

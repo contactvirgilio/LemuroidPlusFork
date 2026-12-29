@@ -535,7 +535,7 @@ fun Modifier.pixelTabMove(
             val t = time.value
             if ((t > 0.1f && t < 0.3f) || (t > 0.45f && t < 0.55f)) {
                 // The camera's body, inside its outline: rows 7 to 19 of its 24-cell drawing.
-                val cell = (size.width / PixelGameIcons.MENU_CELLS).roundToInt().coerceAtLeast(1)
+                val cell = pixelIconCell(size.width, PixelGameIcons.MENU_CELLS)
                 val left = ((size.width - cell * PixelGameIcons.MENU_CELLS) / 2f).roundToInt()
                 drawRect(color, Offset((left + cell * 2).toFloat(), (left + cell * 7).toFloat()), Size(cell * 20f, cell * 13f))
             }

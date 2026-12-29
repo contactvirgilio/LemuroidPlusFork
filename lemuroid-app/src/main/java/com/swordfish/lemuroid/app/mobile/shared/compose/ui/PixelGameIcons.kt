@@ -626,6 +626,15 @@ object PixelGameIcons {
 }
 
 /**
+ * Screen pixels per cell when [cells] of them should fill [width]. Rounded up only when almost there:
+ * a shortcut that ends up much larger than its space would poke out of the round button.
+ */
+internal fun pixelIconCell(
+    width: Float,
+    cells: Int,
+): Int = (width / cells + 0.3f).toInt().coerceAtLeast(1)
+
+/**
  * Draws an icon from [PixelGameIcons] centred in [size]. A cell is always a whole number of screen
  * pixels, so all of them come out the same: [cells] of them fill [size] as closely as that allows.
  */
@@ -638,7 +647,7 @@ fun PixelGameIcon(
 ) {
     Spacer(
         Modifier.size(size).drawWithCache {
-            val cell = (this.size.width / cells).roundToInt().coerceAtLeast(1)
+            val cell = pixelIconCell(this.size.width, cells)
             val left = ((this.size.width - rows[0].length * cell) / 2f).roundToInt()
             val top = ((this.size.height - rows.size * cell) / 2f).roundToInt()
             // One shape, so half see-through colours stay even.

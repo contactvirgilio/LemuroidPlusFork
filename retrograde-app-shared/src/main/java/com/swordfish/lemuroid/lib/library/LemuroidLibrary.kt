@@ -242,7 +242,7 @@ class LemuroidLibrary(
             val inputStream = storageFile?.uri?.let { provider.getInputStream(it) }
 
             if (storageFile != null && inputStream != null) {
-                biosManager.tryAddBiosAfter(storageFile, inputStream, startedAtMs)
+                inputStream.use { biosManager.tryAddBiosAfter(storageFile, it, startedAtMs) }
             }
         }
     }

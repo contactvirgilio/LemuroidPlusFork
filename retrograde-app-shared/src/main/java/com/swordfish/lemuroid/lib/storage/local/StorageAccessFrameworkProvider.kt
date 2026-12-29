@@ -231,7 +231,7 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
                 dataFile,
             )
 
-        if (cacheFile.exists()) {
+        if (isCompleteCopy(cacheFile, DocumentFile.fromSingleUri(context, Uri.parse(dataFile.fileUri)))) {
             return cacheFile
         }
 
@@ -260,13 +260,23 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
 
         val cacheFile = GameCacheUtils.getCacheFileForGame(SAF_CACHE_SUBFOLDER, context, game)
 
-        if (cacheFile.exists()) {
+        if (isCompleteCopy(cacheFile, originalDocument)) {
             return cacheFile
         }
 
         val stream = context.contentResolver.openInputStream(originalDocument.uri)!!
         stream.writeToFile(cacheFile)
         return cacheFile
+    }
+
+    /** A copy from an older version may have been cut short: it has to be as long as the original. */
+    private fun isCompleteCopy(
+        cacheFile: File,
+        original: DocumentFile?,
+    ): Boolean {
+        if (!cacheFile.exists()) return false
+        val expected = original?.length() ?: 0L
+        return expected <= 0L || cacheFile.length() == expected
     }
 
     override fun getInputStream(uri: Uri): InputStream? {

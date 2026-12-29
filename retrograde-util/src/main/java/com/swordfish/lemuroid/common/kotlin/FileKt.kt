@@ -23,6 +23,7 @@ import android.util.AtomicFile
 import androidx.documentfile.provider.DocumentFile
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.io.PushbackInputStream
@@ -37,6 +38,7 @@ import java.util.zip.ZipInputStream
 private const val CRC32_BYTE_ARRAY_SIZE = 16 * 1024
 private const val GZIP_INPUT_STREAM_BUFFER_SIZE = 8 * 1024
 private const val FAST_GZIP_BUFFER_SIZE = 256 * 1024
+private const val COPY_BUFFER_SIZE = 256 * 1024
 
 fun InputStream.calculateCrc32(): String =
     this.use { fileStream ->
@@ -57,11 +59,22 @@ fun File.calculateMd5(): String {
     return bytes.toHexString()
 }
 
+/**
+ * Copies the stream to [file]. The copy gets its name only once it is complete: a copy cut short (the
+ * game was closed while its disc was still being copied) would otherwise be taken for the whole file.
+ */
 fun InputStream.writeToFile(file: File) {
-    this.use { inputStream ->
-        file.outputStream().use { outputStream ->
-            inputStream.copyTo(outputStream)
+    val partial = File(file.parentFile, "${file.name}.part")
+    try {
+        this.use { inputStream ->
+            partial.outputStream().use { outputStream ->
+                inputStream.copyTo(outputStream, COPY_BUFFER_SIZE)
+            }
         }
+        if (!partial.renameTo(file)) throw IOException("Cannot rename ${partial.name}")
+    } catch (e: Throwable) {
+        partial.delete()
+        throw e
     }
 }
 
