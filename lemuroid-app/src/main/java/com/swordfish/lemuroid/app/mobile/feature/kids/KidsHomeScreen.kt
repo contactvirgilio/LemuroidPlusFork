@@ -66,6 +66,24 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelKidsCart
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameStart
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelKidsStart
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelKidsStep
+import com.swordfish.lemuroid.app.shared.ui.CenterCards
 import com.swordfish.lemuroid.app.shared.KidsMode
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -73,7 +91,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val KIDS_ACCENT = Color(0xFFC5E63A)
+// White like the rest of Pixel; on dark cards and rings on Light too (owner, 2026-12-29).
+private val KIDS_ACCENT = Color(0xFFF5F5F0)
 private const val UNLOCK_HOLD_MILLIS = 3_000
 
 /**
@@ -106,7 +125,29 @@ fun KidsHomeScreen(
     // Back does nothing here: the kids stay with their games.
     BackHandler {}
 
-    Box(modifier = Modifier.fillMaxSize().background(PixelBlack).unlockCorner(hold) { asking = true }) {
+    // A game was tapped: it comes forward and goes in while it loads.
+    var starting by remember { mutableStateOf<KidsStart?>(null) }
+    var place by remember { mutableStateOf(Offset.Zero) }
+    val scope = rememberCoroutineScope()
+    val play: (Game, Offset, Size) -> Unit = { game, at, size ->
+        if (starting == null) {
+            // Not with animations turned off in Android.
+            if (scope.coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor != 0f) {
+                starting = KidsStart(game, at - place, size)
+                PixelGameStart.played(KIDS_START_MILLIS)
+            }
+            onPlay(game)
+        }
+    }
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(PixelBlack)
+                .onGloballyPositioned { place = it.positionInRoot() }
+                .unlockCorner(hold) { asking = true },
+    ) {
         // Tabs: Home, Favorites, and Apps when Lemuroid Plus is the home screen and a grown-up
         // allowed some apps.
         val showApps =
@@ -130,7 +171,7 @@ fun KidsHomeScreen(
                                     fontFamily = PixelFont,
                                     fontSize = 18.sp,
                                 )
-                            else -> androidx.compose.runtime.key(tab) { KidsTiles(list, colors, onPlay) }
+                            else -> androidx.compose.runtime.key(tab) { KidsTiles(list, colors, play) }
                         }
                     }
                 }
@@ -143,6 +184,10 @@ fun KidsHomeScreen(
                 KidsTab(PixelIcons.FAVORITES, R.string.favorites, tab == 1) { tab = 1 }
                 if (showApps) KidsTab(PixelIcons.APPS, R.string.title_apps, tab == 2) { tab = 2 }
             }
+        }
+
+        starting?.let { start ->
+            KidsStarting(start, colors[KidsColors.key(start.game)], onDone = { starting = null })
         }
 
         UnlockRing(modifier = Modifier.align(Alignment.TopEnd), progress = hold)
@@ -164,8 +209,9 @@ fun KidsHomeScreen(
 private fun KidsTiles(
     games: List<Game>,
     colors: Map<String, Int>,
-    onPlay: (Game) -> Unit,
+    onPlay: (Game, Offset, Size) -> Unit,
 ) {
+    val gamepad = com.swordfish.lemuroid.app.mobile.feature.buttonmapping.rememberHasGamepad()
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         delay(120)
@@ -189,7 +235,9 @@ private fun KidsTiles(
                     modifier = Modifier.height(height).then(if (index == 0) Modifier.focusRequester(first) else Modifier),
                     game = game,
                     color = colors[KidsColors.key(game)],
-                    onPlay = { onPlay(game) },
+                    // By touch nothing is chosen, so every long name scrolls.
+                    scrollAlways = !gamepad,
+                    onPlay = { at, size -> onPlay(game, at, size) },
                 )
             }
         }
@@ -202,9 +250,16 @@ private fun KidsTile(
     modifier: Modifier,
     game: Game,
     color: Int?,
-    onPlay: () -> Unit,
+    scrollAlways: Boolean,
+    // With where the picture is on the screen.
+    onPlay: (Offset, Size) -> Unit,
 ) {
     var chosen by remember { mutableStateOf(false) }
+    val picture = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val play = {
+        val at = picture[0]?.takeIf { it.isAttached }
+        if (at != null) onPlay(at.positionInRoot(), Size(at.size.width.toFloat(), at.size.height.toFloat()))
+    }
     Column(
         modifier =
             modifier
@@ -214,27 +269,159 @@ private fun KidsTile(
                 .onFocusChanged { chosen = it.isFocused }
                 .onPreviewKeyEvent { event ->
                     val key = event.nativeKeyEvent
-                    val play = key.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_A
-                    if (play && key.action == android.view.KeyEvent.ACTION_DOWN && key.repeatCount == 0) onPlay()
-                    play
+                    val starts = key.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_A
+                    if (starts && key.action == android.view.KeyEvent.ACTION_DOWN && key.repeatCount == 0) play()
+                    starts
                 }
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onPlay)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = play)
                 .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PixelKidsCart(modifier = Modifier.weight(1f).fillMaxWidth(), game = game, color = color, animate = chosen)
-        Box(modifier = Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.Center) {
+        PixelKidsCart(modifier = Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { picture[0] = it }, game = game, color = color, animate = chosen)
+        KidsName(
+            name = game.displayName(),
+            color = if (chosen) PixelBlack else PixelWhite,
+            edge = if (chosen) PixelWhite else PixelWhite.copy(alpha = 0.09f).compositeOver(PixelBlack),
+            scrolls = scrollAlways || chosen,
+        )
+    }
+}
+
+/**
+ * On two lines when it fits; a longer name goes in one line that waits, scrolls and starts over
+ * (owner, 2026-12-29).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun KidsName(
+    name: String,
+    color: Color,
+    // The tile's colour, for the soft edges while scrolling.
+    edge: Color,
+    scrolls: Boolean,
+) {
+    var tooLong by remember(name) { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxWidth().height(42.dp), contentAlignment = Alignment.Center) {
+        if (tooLong && scrolls) {
             Text(
-                text = game.displayName(),
-                color = if (chosen) PixelBlack else PixelWhite,
+                modifier =
+                    Modifier
+                        .drawWithContent {
+                            drawContent()
+                            val width = 10.dp.toPx()
+                            val clear = edge.copy(alpha = 0f)
+                            drawRect(Brush.horizontalGradient(listOf(edge, clear), 0f, width), size = Size(width, size.height))
+                            drawRect(
+                                Brush.horizontalGradient(listOf(clear, edge), size.width - width, size.width),
+                                topLeft = Offset(size.width - width, 0f),
+                                size = Size(width, size.height),
+                            )
+                        }.basicMarquee(iterations = Int.MAX_VALUE, delayMillis = 1_500, initialDelayMillis = 1_500, velocity = 30.dp)
+                        // The first letter starts beside the soft edge.
+                        .padding(horizontal = 10.dp),
+                text = name,
+                color = color,
+                fontFamily = PixelFont,
+                fontSize = 15.sp,
+                maxLines = 1,
+                softWrap = false,
+            )
+        } else {
+            Text(
+                text = name,
+                color = color,
                 fontFamily = PixelFont,
                 fontSize = 15.sp,
                 lineHeight = 19.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
+                onTextLayout = { if (it.hasVisualOverflow) tooLong = true },
             )
         }
+    }
+}
+
+/** A game being started, and where its picture is in its tile. */
+private class KidsStart(val game: Game, val at: Offset, val size: Size)
+
+/** How long a start has to be seen; the game's own fade in covers the last of it. */
+private const val KIDS_START_MILLIS = 780L
+
+/**
+ * Everything goes dark but the chosen game: it comes to the middle, with its name, and its cartridge
+ * goes in or its disc spins until the game covers it. By the real time, whatever Android's animation
+ * speed. If the game can't start, a card says why and the games come back.
+ */
+@Composable
+private fun KidsStarting(
+    start: KidsStart,
+    color: Int?,
+    onDone: () -> Unit,
+) {
+    val time = remember(start) { mutableFloatStateOf(0f) }
+    val covered = remember(start) { booleanArrayOf(false) }
+    val done by rememberUpdatedState(onDone)
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, start) {
+        val observer =
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                    covered[0] = true
+                    done()
+                }
+            }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(start) {
+        var last = withFrameNanos { it }
+        // The limit is only for a start that neither opens nor says why.
+        while (!covered[0] && time.floatValue < 15_000f) {
+            if (CenterCards.messages.value != null || CenterCards.choices.value != null) break
+            val now = withFrameNanos { it }
+            time.floatValue += ((now - last) / 1_000_000f).coerceIn(0f, 50f)
+            last = now
+        }
+        done()
+    }
+    BoxWithConstraints(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .drawBehind { drawRect(PixelBlack, alpha = FastOutSlowInEasing.transform((time.floatValue / 180f).coerceIn(0f, 1f))) }
+                // Nothing else can be tapped meanwhile.
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+    ) {
+        val middle = 0.43f
+        PixelKidsStart(
+            modifier = Modifier.fillMaxSize(),
+            game = start.game,
+            color = color,
+            from = start.at,
+            fromSize = start.size,
+            middle = middle,
+            time = time,
+        )
+        val half =
+            with(androidx.compose.ui.platform.LocalDensity.current) {
+                (pixelKidsStep(Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())) * 24f).toDp()
+            }
+        Text(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = maxHeight * middle + half + 20.dp, start = 24.dp, end = 24.dp)
+                    .graphicsLayer { alpha = ((time.floatValue - 120f) / 140f).coerceIn(0f, 1f) },
+            text = start.game.displayName(),
+            color = PixelWhite,
+            fontFamily = PixelFont,
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

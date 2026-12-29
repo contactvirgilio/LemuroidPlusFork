@@ -851,6 +851,73 @@ internal fun PixelKidsCart(
     PixelArtMedia(modifier, remember(game.id) { PixelArtCarts.cellFor(game) }, style, animate)
 }
 
+/**
+ * Kids mode, a game starting: its cartridge or disc comes from its tile to the middle, growing in
+ * whole steps, then goes in or spins up (owner's pick B, 2026-12-29). [time] is in ms since the tap.
+ */
+@Composable
+internal fun PixelKidsStart(
+    modifier: Modifier,
+    game: Game,
+    color: Int?,
+    // Where the picture is in its tile, and the space it has there.
+    from: Offset,
+    fromSize: Size,
+    // Its middle once it came forward, as a share of the height.
+    middle: Float,
+    time: androidx.compose.runtime.State<Float>,
+) {
+    val style = rememberCartridgeStyle(game) ?: color?.let { CartridgeStyle(it, CartridgeFinish.SPARKLY) }
+    val cell = remember(game.id) { PixelArtCarts.cellFor(game) }
+    val context = LocalContext.current
+    val bitmap =
+        rememberPainted(cell, style?.color, peek = { PixelArtCarts.peek(cell, style)?.asImageBitmap() }) {
+            PixelArtCarts.get(context, cell, style)!!.asImageBitmap()
+        } ?: return
+    val turner = remember(bitmap) { PixelArtCarts.discFor(cell)?.let { PixelDiscTurner(it, bitmap.asAndroidBitmap()) } }
+    Canvas(modifier = modifier) {
+        val t = time.value
+        val small = pixelArtStep(fromSize)
+        val big = maxOf(small, pixelKidsStep(size))
+        val p = androidx.compose.animation.core.LinearOutSlowInEasing.transform((t / 280f).coerceIn(0f, 1f))
+        val step = kotlin.math.round(small + (big - small) * p)
+        val side = PixelArtCarts.CELL * step
+        val center =
+            androidx.compose.ui.geometry.lerp(
+                from + Offset(fromSize.width / 2f, fromSize.height / 2f),
+                Offset(size.width / 2f, size.height * middle),
+                p,
+            )
+        // A share of its height, like the library's drop: a small lift, then down.
+        val since = t - PIXEL_KIDS_FORWARD
+        val drop =
+            when {
+                turner != null || since <= 0f -> 0f
+                since < 115f -> -0.05f * androidx.compose.animation.core.LinearOutSlowInEasing.transform(since / 115f)
+                since < 500f -> -0.05f + 1.1f * androidx.compose.animation.core.FastOutLinearInEasing.transform((since - 115f) / 385f)
+                else -> 1.05f
+            }
+        val spun = (t - 150f).coerceAtLeast(0f)
+        // Up to two turns a second over half a second.
+        val degrees = if (spun < 500f) 0.72f * spun * spun / 1000f else 0.72f * (spun - 250f)
+        val top = center.y - side / 2f + kotlin.math.round(drop * PixelArtCarts.CELL) * step
+        clipRect(bottom = if (drop > 0f) center.y + side / 2f else size.height) {
+            drawImage(
+                if (turner != null && degrees > 0f) turner.at(degrees % 360f).asImageBitmap() else bitmap,
+                dstOffset = androidx.compose.ui.unit.IntOffset((center.x - side / 2f).toInt(), top.toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize(side.toInt(), side.toInt()),
+                filterQuality = FilterQuality.None,
+            )
+        }
+    }
+}
+
+/** Screen pixels per drawn pixel of the picture that came forward, for a screen of [size]. */
+internal fun pixelKidsStep(size: Size): Float = pixelArtStep(Size(size.width * 0.72f, size.height * 0.5f))
+
+/** When it's in the middle and starts to go in. */
+private const val PIXEL_KIDS_FORWARD = 300f
+
 /** The pixel art cartridge or disc: every system at the same whole step, on one 48 x 48 square. */
 @Composable
 private fun PixelArtMedia(

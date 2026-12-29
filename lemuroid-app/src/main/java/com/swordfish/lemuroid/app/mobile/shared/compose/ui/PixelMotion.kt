@@ -164,14 +164,15 @@ internal object PixelGameStart {
     private const val PLAY_MILLIS = 450L
 
     @Volatile
-    private var at = 0L
+    private var until = 0L
 
-    fun played() {
-        at = android.os.SystemClock.uptimeMillis()
+    /** An animation of [millis] just started. */
+    fun played(millis: Long = PLAY_MILLIS) {
+        until = android.os.SystemClock.uptimeMillis() + millis
     }
 
     /** What's left of the animation, 0 when none was just started. */
-    fun remaining(): Long = (at + PLAY_MILLIS - android.os.SystemClock.uptimeMillis()).coerceIn(0L, PLAY_MILLIS)
+    fun remaining(): Long = (until - android.os.SystemClock.uptimeMillis()).coerceIn(0L, 2_000L)
 }
 
 /**
