@@ -96,7 +96,7 @@ class ExternalGameLauncherActivity : ImmersiveActivity() {
                 this,
                 game,
                 true,
-                TVHelper.isTV(applicationContext),
+                TVHelper.usesTVScreens(applicationContext),
             )
 
         if (!gameLaunchSuccessful) {

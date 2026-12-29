@@ -341,7 +341,7 @@ private fun LibraryLookSettings() {
         val cartridges = booleanPreferenceState(MediaViewSetting.KEY, false)
         val screenshots = booleanPreferenceState(ScreenshotManager.STYLE_KEY, false)
         val textStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.TextStyleSetting.KEY, false)
-        val pixelStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.KEY, false)
+        val pixelStyle = booleanPreferenceState(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.KEY, com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.defaultFor(context))
         val pixelFont = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFont()
         val layout by GamesViewModeStore.get(context).collectAsState()
         val letterSystems = booleanPreferenceState(SystemTileColors.LETTER_SYSTEMS_KEY, false)

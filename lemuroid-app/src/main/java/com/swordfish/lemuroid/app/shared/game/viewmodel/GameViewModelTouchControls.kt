@@ -43,6 +43,7 @@ class GameViewModelTouchControls(
     private val tilt: GameViewModelTilt,
     private val sideEffects: GameViewModelSideEffects,
     private val scope: CoroutineScope,
+    private val hasTouchScreen: Boolean,
 ) : DefaultLifecycleObserver {
     private val touchControlId = MutableStateFlow(TouchControllerID.GB)
     private val screenOrientation = MutableStateFlow(TouchControllerSettingsManager.Orientation.PORTRAIT)
@@ -125,7 +126,7 @@ class GameViewModelTouchControls(
 
     fun isTouchControllerVisible(): Flow<Boolean> {
         return inputs.getEnabledInputDevices()
-            .map { it.isEmpty() }
+            .map { it.isEmpty() && hasTouchScreen }
     }
 
     fun getTouchControllerConfig(): Flow<ControllerConfig> {

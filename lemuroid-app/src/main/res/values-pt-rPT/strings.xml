@@ -432,6 +432,9 @@
     <string name="pixel_hint_options">Opções</string>
     <string name="pixel_hint_open">Abrir</string>
     <string name="pixel_hint_back">Voltar</string>
+    <string name="pixel_hint_hold_options">Manter premido: opções</string>
+    <string name="tv_settings_title_pixel">Ecrãs Pixel</string>
+    <string name="tv_settings_description_pixel">O novo aspeto, também feito para a TV.</string>
     <string name="pixel_hint_tabs">Separadores</string>
     <plurals name="pixel_style_games">
         <item quantity="one">%d jogo</item>

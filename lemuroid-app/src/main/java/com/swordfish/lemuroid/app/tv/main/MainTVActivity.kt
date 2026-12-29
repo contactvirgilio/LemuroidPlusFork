@@ -50,6 +50,13 @@ class MainTVActivity : BaseTVActivity(), BusyActivity {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Pixel, the default on a TV (owner, 2026-12-29), has its own screens.
+        if (!TVHelper.usesTVScreens(this)) {
+            startActivity(Intent(this, com.swordfish.lemuroid.app.mobile.feature.main.MainActivity::class.java))
+            finish()
+            overridePendingTransition(0, 0)
+            return
+        }
         setContentView(R.layout.activity_tv_main)
 
         val factory = MainTVViewModel.Factory(applicationContext)

@@ -139,6 +139,7 @@ class BaseGameScreenViewModel(
             tilt,
             sideEffects,
             viewModelScope,
+            hasTouchScreen = !com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(appContext),
         )
     private val saves =
         GameViewModelSaves(

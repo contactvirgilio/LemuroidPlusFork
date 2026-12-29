@@ -82,9 +82,17 @@ private val CHIP_GREY = Color(0xFF5F5E5A)
 private val TEXT = Color(0xFFE8E8E8)
 private val AMBER = Color(0xFFEF9F27)
 
-/** Whether a gamepad (or the device's own buttons, like the RPC's) is connected; follows plugging in and out. */
+/** Whether the app is used with buttons: a gamepad, the device's own buttons (RPC) or a TV remote. */
 @Composable
 fun rememberHasGamepad(): Boolean {
+    val context = LocalContext.current
+    val tv = remember { com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(context) }
+    return rememberGamepadConnected() || tv
+}
+
+/** Whether a gamepad (or the device's own buttons, like the RPC's) is connected; follows plugging in and out. */
+@Composable
+fun rememberGamepadConnected(): Boolean {
     val context = LocalContext.current
     val manager = remember { context.getSystemService(android.content.Context.INPUT_SERVICE) as android.hardware.input.InputManager }
     fun check(): Boolean =

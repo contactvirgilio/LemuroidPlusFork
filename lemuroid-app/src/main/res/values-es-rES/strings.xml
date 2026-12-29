@@ -432,6 +432,9 @@
     <string name="pixel_hint_options">Opciones</string>
     <string name="pixel_hint_open">Abrir</string>
     <string name="pixel_hint_back">Atrás</string>
+    <string name="pixel_hint_hold_options">Mantener: opciones</string>
+    <string name="tv_settings_title_pixel">Pantallas Pixel</string>
+    <string name="tv_settings_description_pixel">El nuevo aspecto, también hecho para la TV.</string>
     <string name="pixel_hint_tabs">Pestañas</string>
     <plurals name="pixel_style_games">
         <item quantity="one">%d juego</item>

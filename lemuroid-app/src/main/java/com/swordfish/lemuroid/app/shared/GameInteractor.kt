@@ -71,7 +71,8 @@ class GameInteractor(
     }
 
     private fun ensureNotificationsPermissionAvailable(): Boolean {
-        if (useLeanback || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        // TVs show no notifications, so there is nothing to allow.
+        if (useLeanback || com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(activity.activity()) || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return true
         }
 

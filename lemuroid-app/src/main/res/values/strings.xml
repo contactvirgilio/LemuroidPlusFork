@@ -486,6 +486,9 @@
     <string name="pixel_hint_options">Options</string>
     <string name="pixel_hint_open">Open</string>
     <string name="pixel_hint_back">Back</string>
+    <string name="pixel_hint_hold_options">Hold: options</string>
+    <string name="tv_settings_title_pixel">Pixel screens</string>
+    <string name="tv_settings_description_pixel">The new look, also made for a TV.</string>
     <string name="pixel_hint_tabs">Tabs</string>
     <plurals name="pixel_style_games">
         <item quantity="one">%d game</item>

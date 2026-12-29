@@ -99,6 +99,7 @@ object PixelStyleSetting {
     fun ensureWatching(context: Context) {
         if (listener != null) return
         val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
+        default = defaultFor(context)
         enabled = read(preferences)
         val created =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -108,10 +109,15 @@ object PixelStyleSetting {
         preferences.registerOnSharedPreferenceChangeListener(created)
     }
 
+    /** Pixel from the start on a TV (owner, 2026-12-29), with Pixel's usual choices. */
+    fun defaultFor(context: Context): Boolean = com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(context)
+
+    private var default = false
+
     /** Kids mode is always Pixel, in the library and in games; the chosen theme is kept for afterwards (owner, 2026-12-29). */
     private fun read(preferences: SharedPreferences): Boolean =
         com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY ||
-            preferences.getBoolean(KEY, false) ||
+            preferences.getBoolean(KEY, default) ||
             preferences.getBoolean(com.swordfish.lemuroid.app.shared.KidsMode.KEY, false)
 
     /** After Kids mode was turned on or off. */
@@ -1106,6 +1112,8 @@ private fun PixelRow(
         androidx.compose.runtime.key(text) {
             androidx.compose.animation.animateColorAsState(color, androidx.compose.animation.core.tween(90), label = "rowText").value
         }
+    // OK on a TV remote (or Enter): pressed on this row, and its long press already used.
+    val okPress = remember { booleanArrayOf(false, false) }
     Row(
         modifier =
             Modifier
@@ -1114,6 +1122,24 @@ private fun PixelRow(
                 .clip(RoundedCornerShape(6.dp))
                 // Buttons: A opens, Y favourite, X options (as a long press).
                 .onPreviewKeyEvent { event ->
+                    val native = event.nativeKeyEvent
+                    // A remote has no X: holding OK opens the options, a short press opens the game.
+                    if (native.keyCode in OK_KEYS) {
+                        if (native.action == KeyEvent.ACTION_DOWN) {
+                            if (native.repeatCount == 0) {
+                                okPress[0] = true
+                                okPress[1] = false
+                            } else if (okPress[0] && !okPress[1] && native.eventTime - native.downTime >= OK_HOLD_MILLIS) {
+                                okPress[1] = true
+                                onLongClick()
+                            }
+                        } else if (native.action == KeyEvent.ACTION_UP) {
+                            val opens = okPress[0] && !okPress[1] && !native.isCanceled
+                            okPress[0] = false
+                            if (opens) onClick()
+                        }
+                        return@onPreviewKeyEvent true
+                    }
                     if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
                     when (event.nativeKeyEvent.keyCode) {
                         KeyEvent.KEYCODE_BUTTON_A -> {
@@ -1124,7 +1150,7 @@ private fun PixelRow(
                             onFavorite?.invoke()
                             onFavorite != null
                         }
-                        KeyEvent.KEYCODE_BUTTON_X -> {
+                        KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_MENU -> {
                             onLongClick()
                             true
                         }
@@ -1153,6 +1179,9 @@ private fun PixelRow(
         trailing(color)
     }
 }
+
+private val OK_KEYS = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
+private const val OK_HOLD_MILLIS = 500L
 
 /** The two section titles' icons on Home, 11 x 11: a clock and a sparkle. */
 private val recentIcon =

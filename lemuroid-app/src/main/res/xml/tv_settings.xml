@@ -8,6 +8,13 @@
         app:iconSpaceReserved="false">
 
         <SwitchPreference
+            android:key="pref_key_pixel_style"
+            android:title="@string/tv_settings_title_pixel"
+            android:summary="@string/tv_settings_description_pixel"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false"/>
+
+        <SwitchPreference
             android:key="@string/pref_key_autosave"
             android:title="@string/settings_title_enable_autosave"
             android:summary="@string/settings_description_enable_autosave"

@@ -11,7 +11,11 @@ class SettingsInteractor(
     private val directoriesManager: DirectoriesManager,
 ) {
     fun changeLocalStorageFolder() {
-        StorageFrameworkPickerLauncher.pickFolder(context)
+        if (com.swordfish.lemuroid.app.tv.shared.TVHelper.usesTVFolderPicker(context)) {
+            com.swordfish.lemuroid.app.tv.folderpicker.TVFolderPickerLauncher.pickFolder(context)
+        } else {
+            StorageFrameworkPickerLauncher.pickFolder(context)
+        }
     }
 
     fun changeSecondStorageFolder() {

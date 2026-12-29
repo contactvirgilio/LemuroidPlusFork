@@ -380,6 +380,7 @@ fun PixelTabBar(
 @Composable
 private fun PixelStatus() {
     val context = LocalContext.current
+    val tv = remember { com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(context) }
     var time by remember { mutableStateOf("") }
     var level by remember { mutableIntStateOf(100) }
     var charging by remember { mutableStateOf(false) }
@@ -396,7 +397,7 @@ private fun PixelStatus() {
     }
     Text(text = time, color = PixelWhite, fontFamily = PixelFont, fontSize = 18.sp)
     Spacer(modifier = Modifier.width(12.dp))
-    PixelBattery(level, charging)
+    if (!tv) PixelBattery(level, charging)
 }
 
 /** Button hints along the bottom; not on phones held upright (touch only). */
@@ -406,20 +407,29 @@ fun PixelHints(currentRoute: MainRoute) {
     val games =
         currentRoute == MainRoute.HOME || currentRoute == MainRoute.FAVORITES ||
             currentRoute == MainRoute.SEARCH || currentRoute == MainRoute.SYSTEM_GAMES
+    // Only a TV remote: OK opens, holding it brings the options (favourite included); no L and R.
+    val context = LocalContext.current
+    val remote =
+        remember { com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(context) } &&
+            !com.swordfish.lemuroid.app.mobile.feature.buttonmapping.rememberGamepadConnected()
     Row(
         modifier = Modifier.fillMaxWidth().background(PixelBlack).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (games) {
+        if (remote) {
+            Hint("OK", stringResource(if (games) R.string.pixel_hint_play else R.string.pixel_hint_open))
+            if (games) Hint("OK", stringResource(R.string.pixel_hint_hold_options))
+        } else if (games) {
             Hint("A", stringResource(R.string.pixel_hint_play))
             Hint("Y", stringResource(R.string.pixel_hint_favourite))
             Hint("X", stringResource(R.string.pixel_hint_options))
         } else {
             Hint("A", stringResource(R.string.pixel_hint_open))
         }
-        if (currentRoute.parent != null) Hint("B", stringResource(R.string.pixel_hint_back))
+        // The remote has its own Back button.
+        if (!remote && currentRoute.parent != null) Hint("B", stringResource(R.string.pixel_hint_back))
         // Inner settings pages keep L1 / R1 for themselves (Button mapping), so no tabs hint there.
-        if (!(currentRoute.root == MainRoute.SETTINGS && currentRoute.parent != null)) {
+        if (!remote && !(currentRoute.root == MainRoute.SETTINGS && currentRoute.parent != null)) {
             HintButton("L")
             Spacer(modifier = Modifier.width(4.dp))
             Hint("R", stringResource(R.string.pixel_hint_tabs))

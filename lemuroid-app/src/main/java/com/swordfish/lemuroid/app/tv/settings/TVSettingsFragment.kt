@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.tv.settings
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.InputDevice
 import android.view.View
@@ -10,6 +11,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.feature.main.MainActivity
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import com.swordfish.lemuroid.app.shared.settings.SaveSyncPreferences
@@ -98,6 +101,15 @@ class TVSettingsFragment : LeanbackPreferenceFragmentCompat() {
         preferenceManager.preferenceDataStore =
             SharedPreferencesHelper.getSharedPreferencesDataStore(requireContext())
         setPreferencesFromResource(R.xml.tv_settings, rootKey)
+
+        findPreference<Preference>(PixelStyleSetting.KEY)?.setOnPreferenceChangeListener { _, _ ->
+            PixelStyleSetting.set(requireContext(), true)
+            startActivity(
+                Intent(requireContext(), MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+            )
+            true
+        }
 
         getCoresSelectionScreen()?.let {
             coresSelectionPreferences.addCoresSelectionPreferences(it)

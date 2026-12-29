@@ -19,6 +19,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.swordfish.lemuroid.app.shared.tiles.SystemTileColors
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -187,7 +189,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             val navController = rememberNavController()
             // Kids mode (owner, 2026-12-20): only the kids' carousel until a grown-up unlocks.
             val kids = com.swordfish.lemuroid.app.shared.KidsMode.state.collectAsState().value
-            Box(modifier = Modifier.fillMaxSize()) {
+            OnTV {
                 if (kids) {
                     // Always Pixel (owner, 2026-12-29): see PixelStyleSetting.
                     com.swordfish.lemuroid.app.mobile.shared.compose.ui.LibraryTheme {
@@ -209,6 +211,34 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             kotlinx.coroutines.delay(1_500)
             ActivityViewModel.prepare(applicationContext, retrogradeDb)
+        }
+    }
+
+    private val tv by lazy { com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(this) }
+
+    /**
+     * On a TV everything is a quarter larger, to read from the sofa, and stays clear of the edges, which
+     * some TVs cut off (owner's mock, 2026-12-29). Elsewhere nothing changes.
+     */
+    @Composable
+    private fun OnTV(content: @Composable () -> Unit) {
+        if (!tv) {
+            Box(modifier = Modifier.fillMaxSize()) { content() }
+            return
+        }
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack)
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides
+                    androidx.compose.ui.unit.Density(density.density * TV_SCALE, density.fontScale),
+                content = content,
+            )
         }
     }
 
@@ -304,6 +334,13 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             // Pixel frontend (owner, 2026-12-21): pixel tabs on top and button hints below, on every
             // screen shape, so no vertical bar and no Material bars.
             val pixel = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
+            // Another theme on a TV: Lemuroid's own TV screens, made for a remote.
+            LaunchedEffect(pixel) {
+                if (tv && !pixel) {
+                    startActivity(Intent(this@MainActivity, com.swordfish.lemuroid.app.tv.main.MainTVActivity::class.java))
+                    finish()
+                }
+            }
             val railVisible = !pixel && rememberVerticalBar() && currentRoute.showBottomNavigation
             // 4:3 screens (RPC): no top bar on the main pages either way; Settings sits in the bar.
             val fourThree = remember { GameShortcutsSetting.defaultNested(applicationContext) }
@@ -614,9 +651,15 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                         resultCode,
                         data,
                     )
+                    // The recent games on the TV's own home screen.
+                    if (tv) com.swordfish.lemuroid.app.tv.channel.ChannelUpdateWork.enqueue(applicationContext)
                 }
             }
         }
+    }
+
+    companion object {
+        private const val TV_SCALE = 1.25f
     }
 
     @dagger.Module
