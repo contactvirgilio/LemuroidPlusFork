@@ -161,8 +161,9 @@ internal fun rememberPixelCartDrop(
         }
         seen[0] = launches
         if (!drops) return@LaunchedEffect
-        drop.animateTo(-0.05f, tween(70, easing = LinearOutSlowInEasing))
-        drop.animateTo(1.05f, tween(230, easing = FastOutLinearInEasing))
+        // 0.5 s in all, as long as a disc takes to spin up (owner, 2026-12-29).
+        drop.animateTo(-0.05f, tween(115, easing = LinearOutSlowInEasing))
+        drop.animateTo(1.05f, tween(385, easing = FastOutLinearInEasing))
         var waited = 0
         while (waited < 1000 && CenterCards.messages.value == null && CenterCards.choices.value == null) {
             delay(50)
@@ -175,7 +176,7 @@ internal fun rememberPixelCartDrop(
 
 /** Degrees per millisecond at full speed: two turns a second. */
 private const val SPIN_SPEED = 0.72f
-private const val SPIN_UP_MILLIS = 400f
+private const val SPIN_UP_MILLIS = 500f
 
 /**
  * A disc spinning up in its case when its game starts (owner's pick A, 2026-12-29), until the game
