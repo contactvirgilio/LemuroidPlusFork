@@ -1099,48 +1099,13 @@ private fun PixelSectionTitle(text: String) {
             else -> null
         }
     val light = rememberPixelLight()
-    val colors =
-        remember(icon, light) {
-            val list =
-                when {
-                    icon === discoverIcon && light -> listOf(0xFFB07A1E, 0xFFB8602A, 0xFFC8504A, 0xFFC0702A, 0xFF9A7E1C)
-                    icon === discoverIcon -> listOf(0xFFF0BE5A, 0xFFF09A5A, 0xFFF08C9A, 0xFFF0A05A, 0xFFF0D878)
-                    light -> listOf(0xFF3F6CC8, 0xFF2A86B8, 0xFF2E9A78, 0xFF3F6CC8, 0xFF6A56C0)
-                    else -> listOf(0xFF78A0F0, 0xFF78C8F0, 0xFF6EC8AA, 0xFF78A0F0, 0xFFA08CF0)
-                }
-            // Ends where it starts, so it goes round without a seam.
-            (list + list.first()).map { Color(it) }
-        }
-    var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        if (coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
-        while (true) {
-            delay(100)
-            // Waits here while the screen is off or a game is in front.
-            androidx.compose.runtime.withFrameNanos { }
-            tick = (tick + 1) % TITLE_FLOW_STEPS
-        }
-    }
+    val colors = remember(icon, light) { pixelFlowColors(if (icon === discoverIcon) 1 else 3) }
+    val tick = rememberPixelFlow()
     Row(
         modifier =
             Modifier
                 .padding(start = 26.dp, top = if (LocalPixelCompact.current) 8.dp else 14.dp, bottom = 4.dp)
-                .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
-                .drawWithContent {
-                    drawContent()
-                    val round = Offset(224.dp.toPx(), 28.dp.toPx())
-                    val start = round * (tick / TITLE_FLOW_STEPS.toFloat())
-                    drawRect(
-                        brush =
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                colors,
-                                start = start,
-                                end = start + round,
-                                tileMode = androidx.compose.ui.graphics.TileMode.Repeated,
-                            ),
-                        blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn,
-                    )
-                },
+                .pixelFlow(colors, tick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -1163,8 +1128,87 @@ private fun PixelSectionTitle(text: String) {
     }
 }
 
-/** The titles' colours go round once in 6 seconds. */
-private const val TITLE_FLOW_STEPS = 60
+/** The flowing colours go round once in 6 seconds. */
+private const val FLOW_STEPS = 60
+
+/** Where the flowing colours are now. Read only while drawing. */
+@Composable
+fun rememberPixelFlow(): androidx.compose.runtime.State<Int> {
+    val tick = remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        if (coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
+        while (true) {
+            delay(100)
+            // Waits here while the screen is off or a game is in front.
+            androidx.compose.runtime.withFrameNanos { }
+            tick.intValue = (tick.intValue + 1) % FLOW_STEPS
+        }
+    }
+    return tick
+}
+
+/** Colours to flow through text, around one of [pixelPalette]'s: 0 red, 1 amber, 2 mint, 3 blue, 4 violet. */
+fun pixelFlowColors(index: Int): List<Color> {
+    val dark =
+        listOf(
+            listOf(0xFFEC8078, 0xFFF09A78, 0xFFF08CB4, 0xFFEC8078, 0xFFF0A8A0),
+            listOf(0xFFF0BE5A, 0xFFF09A5A, 0xFFF08C9A, 0xFFF0A05A, 0xFFF0D878),
+            listOf(0xFF6EC8AA, 0xFF96D88C, 0xFF6EC8AA, 0xFF6EC0D8, 0xFF8CE0C0),
+            listOf(0xFF78A0F0, 0xFF78C8F0, 0xFF6EC8AA, 0xFF78A0F0, 0xFFA08CF0),
+            listOf(0xFFB48CE6, 0xFFE08CD8, 0xFFB48CE6, 0xFF8C9CF0, 0xFFC8A8F0),
+        )
+    val light =
+        listOf(
+            listOf(0xFFC8504A, 0xFFB8602A, 0xFFB84878, 0xFFC8504A, 0xFFA84040),
+            listOf(0xFFB07A1E, 0xFFB8602A, 0xFFC8504A, 0xFFC0702A, 0xFF9A7E1C),
+            listOf(0xFF2E9A78, 0xFF4A8A3A, 0xFF2E9A78, 0xFF2A7E98, 0xFF2A8A60),
+            listOf(0xFF3F6CC8, 0xFF2A86B8, 0xFF2E9A78, 0xFF3F6CC8, 0xFF6A56C0),
+            listOf(0xFF7E56B8, 0xFFA84898, 0xFF7E56B8, 0xFF4F60C0, 0xFF8A4AA8),
+        )
+    val colors = (if (PixelLightSetting.enabled) light else dark)[index.mod(5)]
+    // Ends where it starts, so it goes round without a seam.
+    return (colors + colors.first()).map { Color(it) }
+}
+
+/** A system's flowing colours, around its own tile colour; [spare] picks them for the grey ones. */
+fun pixelFlowColorsFor(
+    systemColor: Int,
+    spare: Int,
+): List<Color> {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(systemColor, hsv)
+    if (hsv[1] < 0.15f) return pixelFlowColors(spare)
+    val hues = listOf(0f, 40f, 160f, 220f, 275f)
+    return pixelFlowColors(
+        hues.indices.minBy { i ->
+            val d = kotlin.math.abs(hsv[0] - hues[i])
+            minOf(d, 360f - d)
+        },
+    )
+}
+
+/** Fills what's drawn (text, icons) with [colors], slowly moving through it. */
+fun Modifier.pixelFlow(
+    colors: List<Color>,
+    tick: androidx.compose.runtime.State<Int>,
+): Modifier =
+    this
+        .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            val round = Offset(224.dp.toPx(), 28.dp.toPx())
+            val start = round * (tick.value / FLOW_STEPS.toFloat())
+            drawRect(
+                brush =
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        colors,
+                        start = start,
+                        end = start + round,
+                        tileMode = androidx.compose.ui.graphics.TileMode.Repeated,
+                    ),
+                blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn,
+            )
+        }
 
 /** List on one side, the chosen item's picture on the other (on top when the screen is tall). */
 @Composable

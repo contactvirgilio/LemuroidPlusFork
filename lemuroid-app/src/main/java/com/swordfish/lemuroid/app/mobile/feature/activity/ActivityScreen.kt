@@ -29,7 +29,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,6 +102,8 @@ fun ActivityScreen(
         return
     }
 
+    // Pixel: the system names flow, all in step (owner, 2026-12-29).
+    val flow = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFlow() else null
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -175,12 +179,12 @@ fun ActivityScreen(
             }
         }
         itemsIndexed(topGames, key = { _, it -> "game-${it.game.id}" }) { index, stat ->
-            GameRow(index + 1, stat, state.trophies[stat.game.id])
+            GameRow(index + 1, stat, state.trophies[stat.game.id], flow)
         }
         if (data.systems.isNotEmpty()) {
             item { SectionTitle(stringResource(R.string.activity_by_system)) }
             val longest = data.systems.first().duration.coerceAtLeast(1)
-            items(data.systems, key = { "system-${it.systemId}" }) { stat -> SystemRow(stat, longest) }
+            items(data.systems, key = { "system-${it.systemId}" }) { stat -> SystemRow(stat, longest, flow) }
         }
     }
 }
@@ -324,6 +328,7 @@ private fun GameRow(
     rank: Int,
     stat: ActivityViewModel.GameStat,
     trophy: ActivityViewModel.Trophy?,
+    flow: State<Int>?,
 ) {
     val systemTitleId =
         remember(stat.game.systemId) {
@@ -370,6 +375,7 @@ private fun GameRow(
                 }
             }
             Text(
+                modifier = Modifier.systemFlow(stat.game.systemId, flow),
                 text =
                     if (trophy == null) {
                         systemName
@@ -389,6 +395,7 @@ private fun GameRow(
 private fun SystemRow(
     stat: ActivityViewModel.SystemStat,
     longest: Long,
+    flow: State<Int>?,
 ) {
     val shortTitleId =
         remember(stat.systemId) {
@@ -407,7 +414,7 @@ private fun SystemRow(
             Color(SystemTileColors.forSystemId(stat.systemId).base)
         }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(modifier = Modifier.width(64.dp), text = name, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        Text(modifier = Modifier.width(64.dp).systemFlow(stat.systemId, flow), text = name, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         Box(
             modifier =
                 Modifier
@@ -432,6 +439,22 @@ private fun SystemRow(
             textAlign = TextAlign.End,
         )
     }
+}
+
+/** Pixel: a system's name in its own flowing colours, the same wherever it shows here. */
+@Composable
+private fun Modifier.systemFlow(
+    systemId: String,
+    flow: State<Int>?,
+): Modifier {
+    if (flow == null) return this
+    val light = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelLight()
+    val colors =
+        remember(systemId, light) {
+            val spare = GameSystem.all().indexOfFirst { it.id.dbname == systemId }
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelFlowColorsFor(SystemTileColors.forSystemId(systemId).base, spare)
+        }
+    return pixelFlow(colors, flow)
 }
 
 private fun formatDuration(millis: Long): String {
