@@ -137,11 +137,12 @@ fun MenuCard(
                     onClick = if (canGoBack) onBack else onClose,
                 ) {
                     if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
-                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
-                            if (canGoBack) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.BACK
-                            else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.CLOSE,
+                        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcon(
+                            if (canGoBack) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.BACK
+                            else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.CLOSE,
                             MenuColors.Title,
                             20.dp,
+                            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.HEADER_CELLS,
                         )
                     } else {
                         Icon(

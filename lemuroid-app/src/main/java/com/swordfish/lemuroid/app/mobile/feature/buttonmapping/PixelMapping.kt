@@ -57,8 +57,8 @@ import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.MenuColors
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGrey
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcon
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelWhite
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelAccent
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelPalette
@@ -360,14 +360,14 @@ internal fun PixelShortcutRow(
     PixelTile(listening = listening, onFocus = onFocus, onClick = onClick) { chosen ->
         val icon =
             when (type) {
-                ButtonMapping.Shortcut.MENU -> PixelIcons.GEAR
-                ButtonMapping.Shortcut.FAST_FORWARD -> PixelIcons.FAST_FORWARD
-                ButtonMapping.Shortcut.SAVE_STATE -> PixelIcons.SAVE
-                ButtonMapping.Shortcut.LOAD_MENU -> PixelIcons.MENU_LOAD
-                ButtonMapping.Shortcut.SCREENSHOT -> PixelIcons.CAMERA
-                ButtonMapping.Shortcut.SWAP_SCREENS -> PixelIcons.SPLIT
+                ButtonMapping.Shortcut.MENU -> PixelGameIcons.GEAR
+                ButtonMapping.Shortcut.FAST_FORWARD -> PixelGameIcons.FAST_FORWARD
+                ButtonMapping.Shortcut.SAVE_STATE -> PixelGameIcons.SAVE
+                ButtonMapping.Shortcut.LOAD_MENU -> PixelGameIcons.MENU_LOAD
+                ButtonMapping.Shortcut.SCREENSHOT -> PixelGameIcons.CAMERA
+                ButtonMapping.Shortcut.SWAP_SCREENS -> PixelGameIcons.SPLIT
             }
-        PixelIcon(icon, if (chosen) PixelBlack else pixelPalette(1), 26.dp)
+        PixelGameIcon(icon, if (chosen) PixelBlack else pixelPalette(1), 26.dp, PixelGameIcons.MENU_CELLS)
         Text(
             text = if (listening) "" else name,
             fontSize = 14.sp,

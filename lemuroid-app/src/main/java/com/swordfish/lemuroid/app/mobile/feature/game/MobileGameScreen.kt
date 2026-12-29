@@ -625,7 +625,7 @@ private fun GameOverlayButtons(
             val gridTint = androidx.compose.ui.graphics.lerp(Color.White, GRID_OPEN_COLOR, ripple.grid)
             Box(modifier = Modifier.graphicsLayer { this.alpha = hubAlpha + (1f - hubAlpha) * ripple.grid }) {
                 OverlayButton(active = open, label = label, onClick = { if (!open) open = true }) {
-                    ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.APPS, gridTint) {
+                    ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.GRID, gridTint, sizeFactor = 0.42f) {
                         Icon(
                             modifier = Modifier.size(OVERLAY_ICON_SIZE + 3.dp),
                             imageVector = Icons.Filled.Apps,
@@ -768,7 +768,7 @@ private fun ImmersiveButton(viewModel: BaseGameScreenViewModel) {
     OverlayButton(active = look != GameShellSkin.OFF, label = label, onClick = { viewModel.toggleImmersive() }) {
         if (shell == null) {
             val tint = if (GameShellSkin.isGlow(look)) FAST_FORWARD_ACTIVE_COLOR else Color.White
-            ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.DOTS, tint) {
+            ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.GLOW, tint) {
                 Icon(
                     modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
                     imageVector = Icons.Outlined.BlurOn,
@@ -817,7 +817,7 @@ private fun ScreenshotFlash(viewModel: BaseGameScreenViewModel) {
 private fun MenuButton(viewModel: BaseGameScreenViewModel) {
     val label = stringResource(com.swordfish.lemuroid.R.string.game_button_menu)
     OverlayButton(active = false, label = label, onClick = { viewModel.openMenu() }) {
-        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.GEAR, Color.White) {
+        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.GEAR, Color.White) {
             Icon(
                 modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
                 imageVector = Icons.Filled.Settings,
@@ -888,20 +888,11 @@ private fun MiniScreenIcon(
     stand: Boolean,
     color: Color = MINI_SCREEN_COLOR,
 ) {
-    // Pixel theme: a pixel screen (filter) or framed screen (scaling), the number in the pixel font.
+    // Pixel theme: the number is part of the drawing, on the same cells (owner's pick, 2026-12-29).
     if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
-        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(
-            if (stand) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SCREEN else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SCALE_FRAME,
-            color,
-            LocalOverlayButtonSize.current * 0.6f,
-        )
-        Text(
-            text = text,
-            color = Color.White,
-            fontFamily = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFont,
-            fontSize = if (text.length > 1) 8.sp else 10.sp,
-            modifier = Modifier.offset(y = if (stand) (-2).dp else 0.dp),
-        )
+        val icons = com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons
+        val rows = remember(text, stand) { if (stand) icons.filter(text) else icons.scaling(text) }
+        ShortcutIcon(rows, color.copy(alpha = 1f)) {}
         return
     }
     Canvas(modifier = Modifier.size(LocalOverlayButtonSize.current * 0.6f)) {
@@ -1114,7 +1105,7 @@ private fun StatesButtonBody(
             }
         },
     ) {
-        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.SAVE, tint) {
+        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.SAVE, tint) {
             Icon(
                 modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
                 imageVector = Icons.Outlined.Save,
@@ -1162,7 +1153,7 @@ private fun MuteButton(viewModel: BaseGameScreenViewModel) {
     val label = stringResource(com.swordfish.lemuroid.R.string.game_menu_mute_audio)
     OverlayButton(active = !audioEnabled, label = label, onClick = { viewModel.toggleMute() }, wake = muteNudges) {
         val tint = if (audioEnabled) Color.White.copy(alpha = 0.8f) else FAST_FORWARD_ACTIVE_COLOR
-        ShortcutIcon(if (audioEnabled) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.VOLUME else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.MUTE, tint) {
+        ShortcutIcon(if (audioEnabled) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.VOLUME else com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.MUTE, tint) {
             Icon(
                 modifier = Modifier.size(LocalOverlayButtonSize.current * 0.5f),
                 imageVector =
@@ -1195,7 +1186,7 @@ private fun FastForwardButtonBody(
     label: String,
 ) {
     OverlayButton(active = enabled, label = label, onClick = { viewModel.toggleFastForward() }) {
-        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcons.FAST_FORWARD, if (enabled) FAST_FORWARD_ACTIVE_COLOR else Color.White) {
+        ShortcutIcon(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.FAST_FORWARD, if (enabled) FAST_FORWARD_ACTIVE_COLOR else Color.White) {
             Icon(
                 modifier =
                     Modifier
@@ -1494,7 +1485,12 @@ private fun ShortcutIcon(
     normal: @Composable () -> Unit,
 ) {
     if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelGameIcons()) {
-        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelIcon(pixelRows, tint, LocalOverlayButtonSize.current * sizeFactor)
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcon(
+            pixelRows,
+            tint,
+            LocalOverlayButtonSize.current * sizeFactor,
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameIcons.SHORTCUT_CELLS,
+        )
     } else {
         normal()
     }
