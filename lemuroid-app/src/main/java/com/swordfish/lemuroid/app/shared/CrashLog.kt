@@ -116,6 +116,20 @@ object CrashLog {
     fun writeBlackScreen(
         context: Context,
         details: List<String>,
+    ) = writeReport(context, "black screen log", "the picture stayed black after loading a save state", "blackscreen", details)
+
+    /** Leaving a game took long or a step failed (owner, 2026-12-29): slowquit-<time>.txt with each step's time. */
+    fun writeSlowQuit(
+        context: Context,
+        details: List<String>,
+    ) = writeReport(context, "slow quit log", "leaving a game", "slowquit", details)
+
+    private fun writeReport(
+        context: Context,
+        title: String,
+        where: String,
+        filePrefix: String,
+        details: List<String>,
     ) {
         runCatching {
             val now = Date()
@@ -123,11 +137,11 @@ object CrashLog {
                 runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
             val text =
                 buildString {
-                    appendLine("Lemuroid Plus black screen log")
+                    appendLine("Lemuroid Plus $title")
                     appendLine("Time: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(now)}")
                     appendLine("App: $version")
                     appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-                    appendLine("Where: the picture stayed black after loading a save state")
+                    appendLine("Where: $where")
                     currentGame?.let { appendLine("Game: $it") }
                     details.forEach { appendLine(it) }
                     val lines = runCatching { readLogcat().takeLast(500) }.getOrDefault(emptyList())
@@ -137,7 +151,7 @@ object CrashLog {
                         lines.forEach { appendLine(it) }
                     }
                 }
-            val name = "blackscreen-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(now) + ".txt"
+            val name = "$filePrefix-" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(now) + ".txt"
             save(context, name, text)
         }
     }

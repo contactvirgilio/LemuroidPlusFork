@@ -21,20 +21,22 @@ package com.swordfish.lemuroid.common.kotlin
 
 import android.util.AtomicFile
 import androidx.documentfile.provider.DocumentFile
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
+import java.io.OutputStream
 import java.io.PushbackInputStream
 import java.security.MessageDigest
 import java.util.zip.CRC32
 import java.util.zip.CheckedInputStream
+import java.util.zip.Deflater
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipInputStream
 
 private const val CRC32_BYTE_ARRAY_SIZE = 16 * 1024
 private const val GZIP_INPUT_STREAM_BUFFER_SIZE = 8 * 1024
+private const val FAST_GZIP_BUFFER_SIZE = 256 * 1024
 
 fun InputStream.calculateCrc32(): String =
     this.use { fileStream ->
@@ -139,16 +141,22 @@ fun File.writeTextAtomic(text: String) {
     }
 }
 
+/**
+ * GZIP at its fastest level with a big buffer. A PS2 state is 68 MB: the defaults (level 6, 512
+ * bytes at a time, so ~60,000 writes) kept the player waiting when leaving a game (owner, 2026-12-29).
+ */
+private class FastGzipOutputStream(out: OutputStream) : GZIPOutputStream(out, FAST_GZIP_BUFFER_SIZE) {
+    init {
+        def.setLevel(Deflater.BEST_SPEED)
+    }
+}
+
 /** Write bytes to file using GZIP compression via AtomicFile. */
 fun File.writeBytesCompressedAtomic(array: ByteArray) {
     val atomicFile = AtomicFile(this)
     val outputStream = atomicFile.startWrite()
     try {
-        ByteArrayInputStream(array).use { input ->
-            GZIPOutputStream(outputStream).use { usedOutput ->
-                input.copyTo(usedOutput)
-            }
-        }
+        FastGzipOutputStream(outputStream).use { it.write(array) }
         atomicFile.finishWrite(outputStream)
     } catch (e: Throwable) {
         atomicFile.failWrite(outputStream)

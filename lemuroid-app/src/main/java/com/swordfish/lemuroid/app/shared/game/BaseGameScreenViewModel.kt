@@ -40,14 +40,19 @@ import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
 import gg.padkit.inputstate.InputState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 class BaseGameScreenViewModel(
@@ -153,9 +158,13 @@ class BaseGameScreenViewModel(
 
     private inline fun withLoading(block: () -> Unit) {
         loadingState.value = true
-        block()
-        autoSaveTimerRestart = true
-        loadingState.value = false
+        try {
+            block()
+        } finally {
+            // Also when it fails, or every later quit, save and load would be ignored.
+            autoSaveTimerRestart = true
+            loadingState.value = false
+        }
     }
 
     /** Set after a load, save or restart, so the timed auto-save starts its 5 minutes again. */
@@ -208,11 +217,15 @@ class BaseGameScreenViewModel(
         viewModelScope.launch {
             // A rebuilt screen carries on from where the game was a moment ago, not from the start.
             val state = (if (rebuild) stash?.autoSave else gameData.quickSaveData) ?: return@launch
+            restoringStash = if (rebuild) stash else null
+            restorePending = true
             pictureCoveredState.value = true
             // Never for longer than this, whatever the core does.
             val limit = launch { delay(COVER_LIMIT_MILLIS).also { pictureCoveredState.value = false } }
             try {
                 saves.restoreAutoSaveAsync(state)
+                restorePending = false
+                restoringStash = null
                 // The next frames show the restored game.
                 delay(COVER_AFTER_MILLIS)
             } finally {
@@ -223,6 +236,14 @@ class BaseGameScreenViewModel(
         viewModelScope.launch { saves.captureButtonNames { keys -> touchControls.useArcadeButtons(keys) } }
         return result
     }
+
+    /** The last save isn't back in the game yet (see snapshotToKeep). */
+    @Volatile
+    private var restorePending = false
+
+    /** While restoring after Android rebuilt the screen: the only copy of the game as it was. */
+    @Volatile
+    private var restoringStash: GameViewModelSaves.SaveSnapshot? = null
 
     // Lemuroid Plus: the game as it was when Android tore the screen down to rebuild it.
     private var rebuildSnapshot: GameViewModelSaves.SaveSnapshot? = null
@@ -784,38 +805,85 @@ class BaseGameScreenViewModel(
             }
         }
 
-    fun requestFinish() {
-        if (loadingState.value) return
-        viewModelScope.launch {
-            withLoading {
-                val snapshot = saves.captureSaveSnapshot(true) ?: return@launch
-                // Leaving: the Resume save, no picture (owner, 2026-12-24).
-                saves.writeSaveSnapshot(snapshot, resume = true)
-                sideEffects.requestSuccessfulFinish()
-            }
-        }
-    }
+    /** Quit (menu, Back): saves where you are, then closes. */
+    fun requestFinish() = leaveGame(useEmulationThread = true)
 
     /**
      * Closes the game after it was left with Home (home screen mode). The game view is already
      * paused, so the save is captured without the emulation thread, like a background save.
      */
-    fun requestFinishFromBackground() {
-        if (loadingState.value) return
+    fun requestFinishFromBackground() = leaveGame(useEmulationThread = false)
+
+    // Main thread only.
+    private var leaving = false
+
+    /**
+     * Save, then close, and always close (owner, 2026-12-29: a PS2 game never quit). Every step has a
+     * time limit; past it the game closes anyway and the last good save stays, because a save file is
+     * only replaced once the new one is complete. Before, a quit was ignored for good when an earlier
+     * one came while the game was still loading, and the game kept running while it was saved.
+     */
+    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+    private fun leaveGame(useEmulationThread: Boolean) {
+        if (leaving) return
+        leaving = true
         viewModelScope.launch {
-            runCatching {
-                val snapshot = saves.captureSaveSnapshot(false)
-                saves.writeSaveSnapshot(snapshot, resume = true)
-            }.onFailure { Timber.e(it, "Save before closing the game failed") }
+            val steps = mutableListOf<String>()
+            val startedAt = android.os.SystemClock.uptimeMillis()
+            var failed = false
+
+            suspend fun <T> step(
+                name: String,
+                limitMillis: Long,
+                work: suspend () -> T,
+            ): T? {
+                val stepStart = android.os.SystemClock.uptimeMillis()
+                // Not a child of this coroutine: a stuck emulator call can't be cancelled, only left behind.
+                val job = GlobalScope.async(Dispatchers.IO) { runCatching { work() } }
+                val result = withTimeoutOrNull(limitMillis) { job.await() }
+                val error = result?.exceptionOrNull()
+                if (result == null || error != null) failed = true
+                val outcome = if (result == null) "gave up" else error?.toString() ?: "ok"
+                steps += "$name: ${android.os.SystemClock.uptimeMillis() - stepStart} ms, $outcome"
+                return result?.getOrNull()
+            }
+
+            // A save or load in progress finishes first.
+            if (loadingState.value) step("Wait for a save or load", QUIT_BUSY_LIMIT_MILLIS) { loadingState.first { !it } }
+            loadingState.value = true
+
+            val snapshot = step("Take the save", QUIT_CAPTURE_LIMIT_MILLIS) { snapshotToKeep(useEmulationThread) }
+            if (snapshot != null) {
+                // Nothing played from here on would be kept: stop the game, which also frees the CPU.
+                // Between two frames (on the emulator's thread), never in the middle of one.
+                if (useEmulationThread) retroGameView.retroGameView?.let { view -> view.queueEvent { view.setUserPaused(true) } }
+                // Leaving: the Resume save, no picture (owner, 2026-12-24).
+                step("Write the save (${(snapshot.autoSave?.state?.size ?: 0) / 1024} KB)", QUIT_WRITE_LIMIT_MILLIS) {
+                    saves.writeSaveSnapshot(snapshot, resume = true)
+                }
+            }
+
+            val total = android.os.SystemClock.uptimeMillis() - startedAt
+            Timber.i("Leaving the game: %d ms, %s", total, steps)
+            if (failed || total > QUIT_SLOW_MILLIS) {
+                val details = listOf("Core: ${systemCoreConfig.coreID.coreDisplayName}", "Total: $total ms") + steps
+                step("Log", QUIT_LOG_LIMIT_MILLIS) { com.swordfish.lemuroid.app.shared.CrashLog.writeSlowQuit(appContext, details) }
+            }
             sideEffects.requestSuccessfulFinish()
         }
     }
 
+    /**
+     * What to save when leaving. Until the last save is back in the game, the game is only at its
+     * start screen: saving that would replace the player's progress, so nothing new is saved.
+     */
+    private suspend fun snapshotToKeep(useEmulationThread: Boolean): GameViewModelSaves.SaveSnapshot? =
+        if (restorePending) restoringStash else saves.captureSaveSnapshot(useEmulationThread)
+
     fun requestBackgroundSave() {
         if (loadingState.value) return
         GameService.schedule {
-            val snapshot = saves.captureSaveSnapshot(false)
-            saves.writeSaveSnapshot(snapshot, resume = true)
+            saves.writeSaveSnapshot(snapshotToKeep(false), resume = true)
         }
     }
 
@@ -967,6 +1035,11 @@ class BaseGameScreenViewModel(
     }
 
     companion object {
+        private const val QUIT_BUSY_LIMIT_MILLIS = 8_000L
+        private const val QUIT_CAPTURE_LIMIT_MILLIS = 6_000L
+        private const val QUIT_WRITE_LIMIT_MILLIS = 15_000L
+        private const val QUIT_LOG_LIMIT_MILLIS = 1_500L
+        private const val QUIT_SLOW_MILLIS = 5_000L
         private const val COVER_LIMIT_MILLIS = 8_000L
         private const val COVER_AFTER_MILLIS = 50L
         private const val MUTE_NUDGE_REPEAT_MILLIS = 1_000L

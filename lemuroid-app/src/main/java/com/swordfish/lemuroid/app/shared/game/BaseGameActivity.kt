@@ -459,6 +459,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     private fun finishAndExitProcess() {
         onFinishTriggered()
+        // The save is already written. If anything below gets stuck, the game still goes away.
+        GameService.forceQuitAfter(FORCE_QUIT_LIMIT_MILLIS)
         GlobalScope.launch {
             delay(animationDuration().toLong())
             GameService.requestTermination()
@@ -587,6 +589,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     companion object {
+        private const val FORCE_QUIT_LIMIT_MILLIS = 15_000L
+
         /** Lemuroid Plus's own options: default value and choices. */
         private val LP_OPTIONS =
             mapOf(

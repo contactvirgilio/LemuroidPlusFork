@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.app.mobile.feature.game
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Process
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import com.swordfish.lemuroid.app.mobile.shared.NotificationsManager
@@ -15,6 +16,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
 class GameService : DaggerService() {
@@ -26,6 +28,8 @@ class GameService : DaggerService() {
         super.onCreate()
         serviceScope.launch {
             awaitTermination()
+            // Everything is saved by now. Closing can still hang (a core that never stops): not for long.
+            forceQuitAfter(FORCE_QUIT_MILLIS)
             withContext(Dispatchers.Main) {
                 ServiceCompat.stopForeground(this@GameService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -69,6 +73,8 @@ class GameService : DaggerService() {
     companion object {
         private const val EXTRA_GAME_ACTIVITY_INTENT = "EXTRA_GAME_ACTIVITY_INTENT"
 
+        private const val FORCE_QUIT_MILLIS = 3_000L
+
         private data class GameProcessTask(
             val task: suspend () -> Unit = {},
             val terminate: Boolean = false,
@@ -90,6 +96,15 @@ class GameService : DaggerService() {
         fun schedule(task: suspend () -> Unit) {
             val result = tasks.trySend(GameProcessTask(task = task))
             Timber.i("GameService.schedule sent=%s", result.isSuccess)
+        }
+
+        /** Ends the game's process after [millis], whatever it is doing (owner, 2026-12-29). */
+        fun forceQuitAfter(millis: Long) {
+            thread(isDaemon = true, name = "ForceQuit") {
+                Thread.sleep(millis)
+                Timber.w("The game did not close by itself: ending its process")
+                Process.killProcess(Process.myPid())
+            }
         }
 
         fun requestTermination() {
