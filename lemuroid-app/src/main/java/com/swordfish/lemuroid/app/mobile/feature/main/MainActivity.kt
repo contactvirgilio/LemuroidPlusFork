@@ -187,7 +187,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             val kids = com.swordfish.lemuroid.app.shared.KidsMode.state.collectAsState().value
             Box(modifier = Modifier.fillMaxSize()) {
                 if (kids) {
-                    AppTheme {
+                    // Always Pixel (owner, 2026-12-29): see PixelStyleSetting.
+                    com.swordfish.lemuroid.app.mobile.shared.compose.ui.LibraryTheme {
                         com.swordfish.lemuroid.app.mobile.feature.kids.KidsHomeScreen(
                             retrogradeDb = retrogradeDb,
                             onPlay = { gameInteractor.onGamePlay(it) },

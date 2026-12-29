@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Kids mode (owner, 2026-12-20, for his son's Retroid Pocket 5): the library becomes one carousel
+ * Kids mode (owner, 2026-12-20, for his son's Retroid Pocket 5): the library becomes big tiles
  * of games from a few systems, games get a cut-down shortcut row and menu, and a grown-up unlocks
  * the full app from the home screen (hold the top-right corner, then answer a question).
  * Stored in the shared (multi-process) settings so the game process sees it too.
@@ -44,6 +44,7 @@ object KidsMode {
         on: Boolean,
     ) {
         SharedPreferencesHelper.getSharedPreferences(context).edit().putBoolean(KEY, on).apply()
+        com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.refresh(context)
         stateFlow.value = on
     }
 }

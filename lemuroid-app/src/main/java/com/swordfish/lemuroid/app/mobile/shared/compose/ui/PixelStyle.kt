@@ -99,13 +99,25 @@ object PixelStyleSetting {
     fun ensureWatching(context: Context) {
         if (listener != null) return
         val preferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        enabled = (com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || preferences.getBoolean(KEY, false))
+        enabled = read(preferences)
         val created =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == KEY) enabled = (com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || preferences.getBoolean(KEY, false))
+                if (key == KEY || key == com.swordfish.lemuroid.app.shared.KidsMode.KEY) enabled = read(preferences)
             }
         listener = created
         preferences.registerOnSharedPreferenceChangeListener(created)
+    }
+
+    /** Kids mode is always Pixel, in the library and in games; the chosen theme is kept for afterwards (owner, 2026-12-29). */
+    private fun read(preferences: SharedPreferences): Boolean =
+        com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY ||
+            preferences.getBoolean(KEY, false) ||
+            preferences.getBoolean(com.swordfish.lemuroid.app.shared.KidsMode.KEY, false)
+
+    /** After Kids mode was turned on or off. */
+    fun refresh(context: Context) {
+        ensureWatching(context)
+        enabled = read(SharedPreferencesHelper.getSharedPreferences(context.applicationContext))
     }
 
     fun set(
@@ -114,7 +126,7 @@ object PixelStyleSetting {
     ) {
         ensureWatching(context)
         SharedPreferencesHelper.getSharedPreferences(context.applicationContext).edit().putBoolean(KEY, value).apply()
-        enabled = com.swordfish.lemuroid.BuildConfig.PIXEL_ONLY || value
+        refresh(context)
     }
 }
 
@@ -824,6 +836,19 @@ fun PixelGameMedia(
         // Sparkly (owner, 2026-12-22): stars twinkle on the coloured part.
         if (stars != null && phase != null) drawTwinkles(stars, bitmap, Offset(left, top), scale, phase.value)
     }
+}
+
+/** Kids mode: the game's pixel art picture in [color], whatever the Cartridges setting says. */
+@Composable
+internal fun PixelKidsCart(
+    modifier: Modifier,
+    game: Game,
+    color: Int?,
+    animate: Boolean,
+) {
+    // A colour picked for the game by hand comes first.
+    val style = rememberCartridgeStyle(game) ?: color?.let { CartridgeStyle(it, CartridgeFinish.SPARKLY) }
+    PixelArtMedia(modifier, remember(game.id) { PixelArtCarts.cellFor(game) }, style, animate)
 }
 
 /** The pixel art cartridge or disc: every system at the same whole step, on one 48 x 48 square. */
