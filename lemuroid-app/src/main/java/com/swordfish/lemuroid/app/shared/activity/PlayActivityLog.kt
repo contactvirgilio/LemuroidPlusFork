@@ -1,9 +1,13 @@
 package com.swordfish.lemuroid.app.shared.activity
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import timber.log.Timber
 import java.io.File
+import kotlin.concurrent.thread
 
 /**
  * Play time records for the Activity tab, kept in a small text file in the app's private folder.
@@ -33,7 +37,13 @@ object PlayActivityLog {
     ) {
         /** Whether this line was recorded for [game] (see the note on the line format). */
         fun matches(game: com.swordfish.lemuroid.lib.library.db.entity.Game): Boolean =
-            systemId == game.systemId && if (fileName != null) fileName == game.fileName else gameId == game.id
+            systemId == game.systemId &&
+                if (fileName != null) {
+                    fileName == game.fileName
+                } else {
+                    // An old line's id may be another game's by now; never for a game that wasn't played.
+                    gameId == game.id && game.lastPlayedAt != null
+                }
     }
 
     /**
@@ -115,7 +125,11 @@ object PlayActivityLog {
     }
 }
 
-/** Counts how long a game is actually on screen and writes it to [PlayActivityLog]. */
+/**
+ * Counts how long a game is actually on screen and writes it to [PlayActivityLog]: when it leaves
+ * the screen, and every few minutes so a crash loses little (it lost everything since the last
+ * pause). Main thread only.
+ */
 class PlayTimeTracker(
     private val context: Context,
     private val gameId: Int,
@@ -123,16 +137,42 @@ class PlayTimeTracker(
     private val fileName: String,
 ) {
     private val sessionId = System.currentTimeMillis()
+
+    // Time since the device started: the clock being set during a game doesn't change the total.
     private var resumedAt: Long? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val checkpoint =
+        object : Runnable {
+            override fun run() {
+                val start = resumedAt ?: return
+                val now = SystemClock.elapsedRealtime()
+                resumedAt = now
+                val end = System.currentTimeMillis()
+                // Not on the main thread: the game is running.
+                thread(name = "play-time") { write(end, now - start) }
+                handler.postDelayed(this, CHECKPOINT_MS)
+            }
+        }
 
     fun onGameVisible() {
-        if (resumedAt == null) resumedAt = System.currentTimeMillis()
+        if (resumedAt != null) return
+        resumedAt = SystemClock.elapsedRealtime()
+        handler.postDelayed(checkpoint, CHECKPOINT_MS)
     }
 
     fun onGameHidden() {
+        handler.removeCallbacks(checkpoint)
         val start = resumedAt ?: return
         resumedAt = null
-        val now = System.currentTimeMillis()
-        PlayActivityLog.append(context, sessionId, gameId, systemId, now, now - start, fileName)
+        write(System.currentTimeMillis(), SystemClock.elapsedRealtime() - start)
+    }
+
+    private fun write(
+        end: Long,
+        duration: Long,
+    ) = PlayActivityLog.append(context, sessionId, gameId, systemId, end, duration, fileName)
+
+    private companion object {
+        const val CHECKPOINT_MS = 5 * 60 * 1000L
     }
 }

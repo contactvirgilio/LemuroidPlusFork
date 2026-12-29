@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.activity
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -216,6 +218,8 @@ private fun RangePill(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // Pixel: plain black on white (or white on black), no green in it.
+    val selectedText = if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting.enabled) com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack else Color(0xFF062A25)
     Box(
         modifier =
             Modifier
@@ -229,7 +233,7 @@ private fun RangePill(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) Color(0xFF062A25) else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (selected) selectedText else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -314,6 +318,8 @@ private fun BarChart(
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                     if (label.isNotEmpty()) {
                         Text(
+                            // Wider than its bar if it has to: "15" was cut off (owner, 2026-12-29).
+                            modifier = Modifier.wrapContentWidth(unbounded = true),
                             text = label,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -343,8 +349,12 @@ private fun GameRow(
             }
         }
     val systemName = systemTitleId?.let { stringResource(it) } ?: ""
+    // Pixel: room for the pixel art at twice its size, corners whole (owner, 2026-12-29, option A).
+    val pixel = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
+    val picture = if (pixel) Modifier.size(40.dp) else Modifier.size(36.dp).clip(RoundedCornerShape(7.dp))
     Row(
-        modifier = Modifier.fillMaxWidth().focusHighlight(zoom = 1f),
+        // The cursor can stop here, so a controller can scroll down the lists.
+        modifier = Modifier.fillMaxWidth().focusHighlight(zoom = 1f).focusable(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -357,7 +367,7 @@ private fun GameRow(
             color = if (rank <= 3) FocusHighlightColor else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         LemuroidSmallGameImage(
-            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(7.dp)),
+            modifier = picture,
             game = stat.game,
         )
         Column(modifier = Modifier.weight(1f)) {
@@ -417,7 +427,11 @@ private fun SystemRow(
         } else {
             Color(SystemTileColors.forSystemId(stat.systemId).base)
         }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        modifier = Modifier.focusHighlight(shape = RoundedCornerShape(5.dp), zoom = 1f).focusable(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(modifier = Modifier.width(64.dp).systemFlow(stat.systemId, flow), text = name, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         Box(
             modifier =
@@ -464,6 +478,7 @@ private fun formatDuration(millis: Long): String {
     return when {
         hours >= 100 -> "${hours}h"
         hours > 0 -> "${hours}h ${minutes}m"
+        minutes == 0L && millis > 0 -> "<1m"
         else -> "${minutes}m"
     }
 }

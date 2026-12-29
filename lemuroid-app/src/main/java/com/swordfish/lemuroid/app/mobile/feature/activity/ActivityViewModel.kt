@@ -88,8 +88,9 @@ class ActivityViewModel(
     }
 
     /**
-     * Each line given the id its game has in the library now (by file name and system), or -1 when
-     * it can't be told: it still counts in the totals and the systems, but for no game.
+     * Each line given the id its game has in the library now (by file name and system), or a
+     * negative one when it can't be told: it still counts in the totals, the systems and the number
+     * of games, but isn't listed.
      */
     private fun resolveGames(
         entries: List<PlayActivityLog.Entry>,
@@ -102,11 +103,15 @@ class ActivityViewModel(
                 if (entry.fileName != null) {
                     byFile[entry.systemId to entry.fileName]?.id
                 } else {
-                    byId[entry.gameId]?.takeIf { it.systemId == entry.systemId }?.id
+                    byId[entry.gameId]?.takeIf { entry.matches(it) }?.id
                 }
-            entry.copy(gameId = id ?: -1)
+            entry.copy(gameId = id ?: (-1 - entry.gameId))
         }
     }
+
+    /** One per game, also for lines whose game can't be told: by file name, or by the old id. */
+    private fun gameKey(entry: PlayActivityLog.Entry): String =
+        if (entry.gameId >= 0) entry.gameId.toString() else "${entry.systemId}:${entry.fileName ?: entry.gameId}"
 
     private fun period(
         entries: List<PlayActivityLog.Entry>,
@@ -141,11 +146,27 @@ class ActivityViewModel(
             }
         val bars = LongArray(count)
         entries.forEach { entry ->
-            if (entry.endTime < starts[0]) return@forEach
-            val index = starts.indexOfLast { it <= entry.endTime }
-            if (index >= 0) bars[index] += entry.duration
+            // Playing past midnight is split over both days.
+            var end = entry.endTime
+            val from = end - entry.duration
+            var index = starts.indexOfLast { it < end }
+            while (index >= 0 && end > from) {
+                val since = maxOf(from, starts[index])
+                bars[index] += end - since
+                end = since
+                index--
+            }
         }
-        val inPeriod = if (period == ActivityPeriod.ALL) entries else entries.filter { it.endTime >= starts[0] }
+        val inPeriod =
+            if (period == ActivityPeriod.ALL) {
+                entries
+            } else {
+                // Only the part since the period began.
+                entries.mapNotNull { entry ->
+                    val inside = minOf(entry.duration, entry.endTime - starts[0])
+                    if (inside > 0) entry.copy(duration = inside) else null
+                }
+            }
         val dayNames = appContext.getString(R.string.activity_week_days).split(',')
         val monthNames = DateFormatSymbols.getInstance().shortMonths
         val labels =
@@ -159,7 +180,7 @@ class ActivityViewModel(
             }
         return PeriodData(
             total = inPeriod.sumOf { it.duration },
-            games = inPeriod.map { if (it.gameId >= 0) it.gameId.toString() else "${it.systemId}:${it.sessionId}" }.distinct().size,
+            games = inPeriod.distinctBy { gameKey(it) }.size,
             bars = bars.toList(),
             labels = labels,
             currentBar = starts.indexOfLast { it <= now },
@@ -179,6 +200,7 @@ class ActivityViewModel(
                 id to Trophy(tier, i + 1)
             }
             .toMap()
+
     /** Most played games; games without a full session (5 minutes) aren't listed. */
     private fun topGames(
         entries: List<PlayActivityLog.Entry>,
