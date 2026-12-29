@@ -316,7 +316,7 @@ private fun KidsName(
                                 topLeft = Offset(size.width - width, 0f),
                                 size = Size(width, size.height),
                             )
-                        }.basicMarquee(iterations = Int.MAX_VALUE, delayMillis = 1_500, initialDelayMillis = 1_500, velocity = 30.dp)
+                        }.basicMarquee(iterations = Int.MAX_VALUE, repeatDelayMillis = 1_500, initialDelayMillis = 1_500, velocity = 30.dp)
                         // The first letter starts beside the soft edge.
                         .padding(horizontal = 10.dp),
                 text = name,
