@@ -47,6 +47,8 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
 
         setForegroundAsync(foregroundInfo)
 
+        // Until it is through: a failed one is tried again the next time the app opens.
+        markUpToDate(applicationContext, 0L)
         try {
             val cores =
                 retrogradeDatabase.gameDao().selectSystems()
@@ -76,8 +78,11 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
         fun isUpToDate(context: Context): Boolean =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(DONE_KEY, 0L) == appUpdated(context)
 
-        private fun markUpToDate(context: Context) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(DONE_KEY, appUpdated(context)).apply()
+        private fun markUpToDate(
+            context: Context,
+            updated: Long = appUpdated(context),
+        ) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(DONE_KEY, updated).apply()
         }
 
         private fun appUpdated(context: Context): Long =

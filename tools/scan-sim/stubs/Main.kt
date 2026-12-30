@@ -3,7 +3,7 @@ fun main()=runBlocking{ val root=File("/tmp/cmp/fs");root.deleteRecursively();Io
  fun crc(b:ByteArray)=CRC32().apply{update(b)}.value.let{"%08X".format(it)}
  fun f(path:String,seed:String,size:Int=3000):ByteArray{val b=ByteArray(size){(seed.hashCode()*31+it*7+it/251).toByte()};File(root,path).apply{parentFile.mkdirs();writeBytes(b)};return b}
  fun t(path:String,s:String){File(root,path).apply{parentFile.mkdirs();writeText(s)}}
- val lib=LemuroidLibrary(stash,db,{StorageProviderRegistry(p)},{LibretroDBMetadataProvider(man)},bios)
+ val lib=LemuroidLibrary(stash,db,{StorageProviderRegistry(p)},{LibretroDBMetadataProvider(man)},bios/*UNKNOWN*/)
  man.dbInstance.rows+=LibretroRom("Super Mario World","Super Mario World (USA).sfc","snes",crc32=crc(f("ROMs/any/renamed.sfc","smw")))
  man.dbInstance.rows+=LibretroRom("Sonic","Sonic.md","md",crc32=crc(f("ROMs/x/unk.bin","sonic",524288)))
  man.dbInstance.rows+=LibretroRom("Pitfall","Pitfall.bin","atari2600",crc32=crc(f("ROMs/x/pit.bin","pit",4096)));f("ROMs/x/empty.bin","e",0)
@@ -24,5 +24,5 @@ fun main()=runBlocking{ val root=File("/tmp/cmp/fs");root.deleteRecursively();Io
  t("ROMs/psx/LoD.m3u","LoD1.chd\n");scan("shorter m3u")
  p.out=setOf("SD");scan("sd out");p.out=setOf();scan("sd back")
  p.incomplete=true;File(root,"ROMs/gb/g3.gb").delete();scan("incomplete listing");p.incomplete=false;scan("complete again")
- f("SD/copy/g9.gb","g9",500);scan("same game twice");File(root,"SD/ps2/sd2.iso").delete();File(root,"ROMs/psx/MGS2.bin").delete();scan("bin missing");scan("last")
+ f("SD/copy/g9.gb","g9",500);scan("same game twice");File(root,"SD/ps2/sd2.iso").delete();File(root,"ROMs/psx/MGS2.bin").delete();scan("bin missing");f("ROMs/x/readme.dat","now one the database knows",3001);man.dbInstance.rows+=LibretroRom("Late","Late.bin","md",crc32=crc(File(root,"ROMs/x/readme.dat").readBytes()));scan("a file that was no game becomes one");f("ROMs/any/stray.sav","sv",70000);scan("another stray");scan("last")
 }
