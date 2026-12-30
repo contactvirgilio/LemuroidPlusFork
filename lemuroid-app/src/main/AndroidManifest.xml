@@ -156,6 +156,104 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- System icons (owner, 2026-12-30), written by mocks/app_icons_export.py -->
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconNes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_nes"
+            android:roundIcon="@mipmap/app_icon_nes"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconSnes"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_snes"
+            android:roundIcon="@mipmap/app_icon_snes"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconGenesis"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_genesis"
+            android:roundIcon="@mipmap/app_icon_genesis"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconGb"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_gb"
+            android:roundIcon="@mipmap/app_icon_gb"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconGbc"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_gbc"
+            android:roundIcon="@mipmap/app_icon_gbc"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconGba"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_gba"
+            android:roundIcon="@mipmap/app_icon_gba"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconN64"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_n64"
+            android:roundIcon="@mipmap/app_icon_n64"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.swordfish.lemuroid.app.mobile.feature.main.AppIconPs1"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/app_icon_ps1"
+            android:roundIcon="@mipmap/app_icon_ps1"
+            android:targetActivity="com.swordfish.lemuroid.app.mobile.feature.main.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- /System icons -->
 
         <!-- Lemuroid Plus: home screen (launcher) entry. Disabled until the user chooses
              "Use as home screen" in Settings, so installing never prompts for a home app. -->

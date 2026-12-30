@@ -368,7 +368,7 @@
     <string name="settings_title_button_mapping">Configurar botões</string>
     <string name="game_menu_map_buttons">Configurar botões</string>
     <string name="settings_title_app_icon">Ícone da app</string>
-    <string name="settings_description_app_icon">A cor do ícone no ecrã principal. Alguns ecrãs principais demoram um pouco a atualizá-lo.</string>
+    <string name="settings_description_app_icon">O ícone no ecrã principal. Alguns ecrãs principais demoram um pouco a atualizá-lo.</string>
     <string name="settings_title_shortcuts">Atalhos</string>
     <string name="settings_description_shortcuts">Combinações de botões para o menu do jogo, avanço rápido, guardar e carregar.</string>
     <string name="settings_title_set_shortcuts">Definir atalhos</string>

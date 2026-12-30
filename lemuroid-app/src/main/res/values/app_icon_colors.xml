@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_icon_orange">#F5B27C</color>
+    <color name="app_icon_green">#98DC9A</color>
+    <color name="app_icon_red">#F29C94</color>
+    <color name="app_icon_yellow">#F3D47C</color>
+    <color name="app_icon_blue">#97B8EE</color>
+    <color name="app_icon_purple">#BFA3EA</color>
+    <color name="app_icon_pink">#F0A4C9</color>
+    <color name="app_icon_grey">#BCBFC5</color>
+</resources>

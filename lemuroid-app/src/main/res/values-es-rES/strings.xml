@@ -368,7 +368,7 @@
     <string name="settings_title_button_mapping">Configurar botones</string>
     <string name="game_menu_map_buttons">Configurar botones</string>
     <string name="settings_title_app_icon">Icono de la app</string>
-    <string name="settings_description_app_icon">El color del icono en tu pantalla de inicio. Algunos launchers tardan un poco en actualizarlo.</string>
+    <string name="settings_description_app_icon">El icono en tu pantalla de inicio. Algunos launchers tardan un poco en actualizarlo.</string>
     <string name="settings_title_shortcuts">Atajos</string>
     <string name="settings_description_shortcuts">Combinaciones de botones para el menú del juego, avance rápido, guardar y cargar.</string>
     <string name="settings_title_set_shortcuts">Configurar atajos</string>
