@@ -46,7 +46,6 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
@@ -287,11 +286,16 @@ class LemuroidLibrary(
         val parsedFiles = mutableListOf<StorageFile>()
         val game =
             sortedFilesForScanning(groupedStorageFile).asFlow()
-                .mapNotNull { safeStorageFile(provider, it) }
-                .onEach { parsedFiles += it }
-                .mapNotNull { storageFile ->
-                    val metadata = metadataProvider.retrieveMetadata(storageFile)
-                    convertGameMetadataToGame(groupedStorageFile, storageFile, metadata, startedAtMs)
+                .mapNotNull { baseFile ->
+                    val unread = StorageFile(baseFile.name, baseFile.size, uri = baseFile.uri, path = baseFile.uri.path)
+                    val byFolder = metadataProvider.retrieveByFolder(unread)
+                    if (byFolder != null) {
+                        convertGameMetadataToGame(groupedStorageFile, unread, byFolder, startedAtMs)
+                    } else {
+                        val storageFile = safeStorageFile(provider, baseFile) ?: return@mapNotNull null
+                        parsedFiles += storageFile
+                        convertGameMetadataToGame(groupedStorageFile, storageFile, metadataProvider.retrieveMetadata(storageFile), startedAtMs)
+                    }
                 }
                 .firstOrNull()
 

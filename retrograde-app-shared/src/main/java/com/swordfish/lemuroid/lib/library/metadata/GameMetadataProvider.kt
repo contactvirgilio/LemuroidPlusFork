@@ -22,5 +22,11 @@ package com.swordfish.lemuroid.lib.library.metadata
 import com.swordfish.lemuroid.lib.storage.StorageFile
 
 interface GameMetadataProvider {
+    /**
+     * What a file is from its name and folder alone, when that settles it: such a file isn't read at
+     * all. [storageFile] has no checksum or serial yet.
+     */
+    fun retrieveByFolder(storageFile: StorageFile): GameMetadata? = null
+
     suspend fun retrieveMetadata(storageFile: StorageFile): GameMetadata?
 }

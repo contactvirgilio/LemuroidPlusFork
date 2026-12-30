@@ -22,6 +22,9 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             .sortedByDescending { it.length }
     }
 
+    override fun retrieveByFolder(storageFile: StorageFile): GameMetadata? =
+        findPs2ByFolder(storageFile) ?: findByFolderOnly(storageFile, SystemID.GC)
+
     override suspend fun retrieveMetadata(storageFile: StorageFile): GameMetadata? {
         val db = ovgdbManager.dbInstance
 

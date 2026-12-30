@@ -16,6 +16,10 @@ object DocumentFileParser {
     private const val SINGLE_ARCHIVE_THRESHOLD = 0.9
     private const val MAX_SIZE_CRC32 = 1_000_000_000
 
+    // No known game or BIOS has one of these for its checksum (the database holds those of the discs
+    // themselves), so reading such a file whole told nothing.
+    private val COMPRESSED_DISCS = setOf("chd", "cso", "zso", "ciso", "rvz", "gcz", "wia")
+
     fun parseDocumentFile(
         context: Context,
         baseStorageFile: BaseStorageFile,
@@ -87,7 +91,11 @@ object DocumentFileParser {
                 ?.let { inputStream -> SerialScanner.extractInfo(baseStorageFile.name, inputStream) }
 
         val crc32 =
-            if (baseStorageFile.size < MAX_SIZE_CRC32 && diskInfo?.serial == null) {
+            if (
+                baseStorageFile.size < MAX_SIZE_CRC32 &&
+                diskInfo?.serial == null &&
+                baseStorageFile.extension.lowercase() !in COMPRESSED_DISCS
+            ) {
                 context.contentResolver.openInputStream(baseStorageFile.uri)?.calculateCrc32()
             } else {
                 null
