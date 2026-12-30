@@ -12,12 +12,13 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
     suspend fun getOptionsForCore(
         systemID: SystemID,
         systemCoreConfig: SystemCoreConfig,
-        gameId: Int? = null,
+        // Game.settingsKey, for the options remembered per game.
+        gameKey: String? = null,
     ): List<CoreVariable> {
         val defaultMap = convertCoreVariablesToMap(systemCoreConfig.defaultSettings)
         val coreVariables = retrieveCustomCoreVariables(systemID, systemCoreConfig)
         val customMap = convertCoreVariablesToMap(coreVariables)
-        val perGame = perGameVariables(systemID, gameId)
+        val perGame = perGameVariables(systemID, gameKey)
         // Lemuroid Plus presets (owner, 2026-12-19): the preset wins over older hand-set values of
         // the same options, so a preset always does what it says.
         val hasPreset = systemCoreConfig.exposedSettings.any { it.key == CorePresets.KEY }
@@ -74,13 +75,13 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
     // Options saved for one game only (see PER_GAME_KEYS).
     private suspend fun perGameVariables(
         systemID: SystemID,
-        gameId: Int?,
+        gameKey: String?,
     ): Map<String, String> =
         withContext(Dispatchers.IO) {
-            if (gameId == null) return@withContext emptyMap()
+            if (gameKey == null) return@withContext emptyMap()
             val prefs = sharedPreferences.get()
             PER_GAME_KEYS.mapNotNull { key ->
-                when (val raw = prefs.all[computeGameKey(key, systemID.dbname, gameId)]) {
+                when (val raw = prefs.all[computeGameKey(key, systemID.dbname, gameKey)]) {
                     is Boolean -> key to (if (raw) "enabled" else "disabled")
                     is String -> key to raw
                     else -> null
@@ -129,9 +130,9 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
         fun computeGameKey(
             retroVariableName: String,
             systemID: String,
-            gameId: Int,
+            gameKey: String,
         ): String {
-            return "${computeSharedPreferenceKey(retroVariableName, systemID)}_game_$gameId"
+            return "${computeSharedPreferenceKey(retroVariableName, systemID)}_game_$gameKey"
         }
 
         fun computeSharedPreferenceKey(

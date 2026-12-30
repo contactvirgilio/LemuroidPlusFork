@@ -9,7 +9,7 @@ import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
  * for each game from the game menu tile. On unless switched off for that game.
  */
 object GameImmersiveMode {
-    private fun key(game: Game) = "pref_key_game_immersive_${game.id}"
+    private fun key(game: Game) = "pref_key_game_immersive_${game.settingsKey()}"
 
     fun isEnabled(
         context: Context,

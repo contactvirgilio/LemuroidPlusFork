@@ -88,7 +88,7 @@ class GameViewModelRetroGameView(
     }
 
     // For options remembered per game (CoreVariablesManager.PER_GAME_KEYS).
-    private var gameId: Int? = null
+    private var gameKey: String? = null
 
     suspend fun initialize(
         applicationContext: Context,
@@ -97,7 +97,7 @@ class GameViewModelRetroGameView(
         gameLoader: GameLoader,
         requestLoadSave: Boolean,
     ) {
-        gameId = game.id
+        gameKey = game.settingsKey()
         val currentState = gameState.value
         if (currentState != GameState.Uninitialized) return
 
@@ -365,7 +365,7 @@ class GameViewModelRetroGameView(
     private suspend fun initializeCoreVariablesFlow() {
         try {
             waitRetroGameViewInitialized()
-            val options = coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig, gameId)
+            val options = coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig, gameKey)
             updateCoreVariables(options)
         } catch (e: Exception) {
             Timber.e(e)

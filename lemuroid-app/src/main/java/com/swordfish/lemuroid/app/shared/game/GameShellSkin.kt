@@ -45,7 +45,7 @@ object GameShellSkin {
             else -> shells[look - FIRST_SHELL].nameRes
         }
 
-    private fun key(game: Game) = "pref_key_game_shell_skin_${game.id}"
+    private fun key(game: Game) = "pref_key_game_shell_skin_${game.settingsKey()}"
 
     /** Settings switch: off (default) the immersive shortcut only toggles OLED and Glow+. */
     const val SETTING_KEY = "pref_key_shell_skins"

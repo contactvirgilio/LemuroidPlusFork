@@ -371,7 +371,7 @@ private fun coreOptionEntries(gameMenuRequest: GameMenuActivity.GameMenuRequest)
         val perGame = option.getKey() in com.swordfish.lemuroid.lib.core.CoreVariablesManager.PER_GAME_KEYS
         val key =
             if (perGame) {
-                com.swordfish.lemuroid.lib.core.CoreVariablesManager.computeGameKey(option.getKey(), systemId, gameMenuRequest.game.id)
+                com.swordfish.lemuroid.lib.core.CoreVariablesManager.computeGameKey(option.getKey(), systemId, gameMenuRequest.game.settingsKey())
             } else {
                 com.swordfish.lemuroid.lib.core.CoreVariablesManager.computeSharedPreferenceKey(option.getKey(), systemId)
             }

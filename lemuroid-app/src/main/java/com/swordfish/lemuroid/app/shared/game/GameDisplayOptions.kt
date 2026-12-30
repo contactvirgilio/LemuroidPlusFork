@@ -22,7 +22,8 @@ import kotlin.math.min
 class GameDisplayOptions(
     private val sharedPreferences: SharedPreferences,
     private val systemId: SystemID,
-    private val gameId: Int? = null,
+    // Game.settingsKey
+    private val gameKey: String? = null,
 ) {
     enum class Filter(
         @StringRes val labelRes: Int,
@@ -155,7 +156,7 @@ class GameDisplayOptions(
 
     private fun key(base: String) = "${base}_${systemId.dbname}"
 
-    private fun gameKey(base: String) = gameId?.let { "${base}_game_$it" }
+    private fun gameKey(base: String) = gameKey?.let { "${base}_game_$it" }
 
     // This game's choice, else the system's.
     private fun saved(base: String): String? =

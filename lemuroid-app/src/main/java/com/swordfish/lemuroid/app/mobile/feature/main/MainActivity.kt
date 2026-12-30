@@ -212,6 +212,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             PublicStorageAccess.requestIfNeeded(this)
         }
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.swordfish.lemuroid.app.shared.game.GameSettings.moveOldOnes(applicationContext, retrogradeDb) }
             kotlinx.coroutines.delay(1_500)
             ActivityViewModel.prepare(applicationContext, retrogradeDb)
         }

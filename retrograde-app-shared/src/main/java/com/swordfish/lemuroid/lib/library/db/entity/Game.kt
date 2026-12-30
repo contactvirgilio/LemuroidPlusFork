@@ -61,6 +61,9 @@ data class Game(
      */
     fun displayName(): String = customName ?: cleanTitle(title)
 
+    /** What this game's own settings are kept under: stays the same after a rescan or a reinstall. */
+    fun settingsKey(): String = "$systemId/$fileName"
+
     companion object {
         private val BRACKET_TAGS = Regex("""\s*(\([^)]*\)|\[[^\]]*\])""")
         private val EXTRA_SPACES = Regex("\\s{2,}")

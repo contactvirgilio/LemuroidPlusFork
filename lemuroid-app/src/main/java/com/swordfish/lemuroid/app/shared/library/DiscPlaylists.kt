@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import com.swordfish.lemuroid.app.mobile.feature.kids.KidsColors
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyles
+import com.swordfish.lemuroid.app.shared.game.GameSettings
 import com.swordfish.lemuroid.app.shared.input.ButtonMapping
 import com.swordfish.lemuroid.app.shared.screenshots.ScreenshotManager
 import com.swordfish.lemuroid.lib.library.ArcadeFolders
@@ -256,7 +257,7 @@ object DiscPlaylists {
         }
     }
 
-    /** What the app keeps by file name: colours, buttons and the picture. */
+    /** What the app keeps by file name: the game's settings, colours, buttons and the picture. */
     private suspend fun copyLooks(
         context: Context,
         disc: Game,
@@ -266,6 +267,7 @@ object DiscPlaylists {
             CartridgeStyles.ensureLoaded(context)
             CartridgeStyles.get(disc)?.let { CartridgeStyles.set(context, whole, it) }
         }
+        runCatching { GameSettings.copy(context, disc, whole) }
         runCatching { KidsColors.copy(context, disc, whole) }
         runCatching { ButtonMapping.copyGame(context, disc.systemId, disc.fileName, whole.fileName) }
         runCatching { ScreenshotManager.copyScreenshot(context, disc, whole) }

@@ -415,7 +415,7 @@ class BaseGameScreenViewModel(
     }
 
     // The mute choice is remembered per game, so a game muted once starts muted next time.
-    private fun muteKey() = "pref_key_game_muted_${game.id}"
+    private fun muteKey() = "pref_key_game_muted_${game.settingsKey()}"
 
     private val audioEnabledState = MutableStateFlow(!sharedPreferences.getBoolean(muteKey(), false))
 
@@ -542,7 +542,7 @@ class BaseGameScreenViewModel(
 
     fun getOverlayCards(): Flow<OverlayCard?> = overlayCardState
 
-    private val displayOptions = GameDisplayOptions(sharedPreferences, system.id, game.id)
+    private val displayOptions = GameDisplayOptions(sharedPreferences, system.id, game.settingsKey())
 
     // Null until the game view exists, or when an HD mode shader (not in the list) is active.
     private val filterState = MutableStateFlow<GameDisplayOptions.Filter?>(null)

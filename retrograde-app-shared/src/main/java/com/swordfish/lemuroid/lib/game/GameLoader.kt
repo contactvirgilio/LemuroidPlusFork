@@ -136,7 +136,7 @@ class GameLoader(
                     }.getOrElse { throw GameLoaderException(GameLoaderError.Saves) }
 
                 val coreVariables =
-                    coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig, game.id)
+                    coreVariablesManager.getOptionsForCore(system.id, systemCoreConfig, game.settingsKey())
                         .toTypedArray()
 
                 val systemDirectory = directoriesManager.getSystemDirectory()
