@@ -8,6 +8,13 @@
     <string name="favorites">Favorites</string>
     <string name="discover">Discover</string>
     <string name="rescan">Scan for games</string>
+    <string name="settings_title_auto_scan">Auto scan</string>
+    <string name="settings_description_auto_scan">Looks for new games when you open the app.</string>
+    <string name="auto_scan_card_title">Library</string>
+    <plurals name="auto_scan_new_games">
+        <item quantity="one">%d new game</item>
+        <item quantity="other">%d new games</item>
+    </plurals>
     <string name="stop">Stop</string>
     <string name="none">None</string>
     <string name="directory">Game folder</string>

@@ -49,6 +49,7 @@ import com.fredporciuncula.flow.preferences.FlowSharedPreferences
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.activity.ActivityScreen
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import com.swordfish.lemuroid.app.mobile.feature.activity.ActivityViewModel
 import com.swordfish.lemuroid.app.mobile.feature.apps.AppsScreen
@@ -146,6 +147,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     lateinit var biosManager: BiosManager
 
     @Inject
+    lateinit var lemuroidLibrary: com.swordfish.lemuroid.lib.library.LemuroidLibrary
+
+    @Inject
     lateinit var coresSelection: CoresSelection
 
     @Inject
@@ -215,6 +219,12 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             kotlinx.coroutines.delay(1_500)
             ActivityViewModel.prepare(applicationContext, retrogradeDb)
+        }
+        // Only while the library is on screen: a game starting stops it.
+        lifecycleScope.launch {
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                com.swordfish.lemuroid.app.shared.library.AutoScan.run(applicationContext, lemuroidLibrary, retrogradeDb)
+            }
         }
     }
 

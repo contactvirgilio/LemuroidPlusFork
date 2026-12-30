@@ -38,7 +38,13 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
 
     override val enabledByDefault = true
 
+    @Volatile
+    private var listingIncomplete = false
+
+    override fun isListingIncomplete(): Boolean = listingIncomplete
+
     override fun listBaseStorageFiles(): Flow<List<BaseStorageFile>> {
+        listingIncomplete = false
         val reachableFolders = getExternalFolders().map { Uri.parse(it) }.filter { isReachable(it) }
         if (reachableFolders.isEmpty()) return emptyFlow()
         return flow {
@@ -99,6 +105,7 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
                     }
                 if (result.isFailure) {
                     Timber.e(result.exceptionOrNull(), "Error while listing files")
+                    listingIncomplete = true
                 }
 
                 val (files, directories) =
@@ -129,7 +136,10 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
                 DocumentsContract.Document.COLUMN_SIZE,
                 DocumentsContract.Document.COLUMN_MIME_TYPE,
             )
-        context.contentResolver.query(childrenUri, projection, null, null, null)?.use {
+        val cursor =
+            context.contentResolver.query(childrenUri, projection, null, null, null)
+                ?: throw java.io.IOException("Folder not listed: $childrenUri")
+        cursor.use {
             while (it.moveToNext()) {
                 val documentId = it.getString(0)
                 val documentName = it.getString(1)

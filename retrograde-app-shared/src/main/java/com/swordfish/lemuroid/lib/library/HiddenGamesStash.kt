@@ -19,6 +19,9 @@ class HiddenGamesStash(context: Context) {
         editor.apply()
     }
 
+    /** The games kept here, by their file. */
+    fun uris(): Set<String> = prefs.all.keys.toSet()
+
     /** Gives back the stashed details for a game found again, and forgets them. */
     fun restore(
         game: Game,

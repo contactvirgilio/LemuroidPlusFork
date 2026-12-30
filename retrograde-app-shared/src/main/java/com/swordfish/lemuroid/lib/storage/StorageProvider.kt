@@ -47,6 +47,9 @@ interface StorageProvider {
      */
     fun unavailableUriPrefixes(): List<String> = emptyList()
 
+    /** True when the last [listBaseStorageFiles] could not read every folder: files not seen may still be there. */
+    fun isListingIncomplete(): Boolean = false
+
     fun getStorageFile(baseStorageFile: BaseStorageFile): StorageFile?
 
     fun getGameRomFiles(

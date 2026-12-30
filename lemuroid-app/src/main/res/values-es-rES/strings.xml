@@ -9,6 +9,14 @@
     <string name="favorites">Favoritos</string>
     <string name="discover">Descubrir</string>
     <string name="rescan">Escanear juegos</string>
+    <string name="settings_title_auto_scan">Escaneo automático</string>
+    <string name="settings_description_auto_scan">Busca juegos nuevos al abrir la app.</string>
+    <string name="auto_scan_card_title">Biblioteca</string>
+    <plurals name="auto_scan_new_games">
+        <item quantity="one">%d juego nuevo</item>
+        <item quantity="many">%d juegos nuevos</item>
+        <item quantity="other">%d juegos nuevos</item>
+    </plurals>
     <string name="stop">Detener</string>
     <string name="none">Ninguno</string>
     <string name="directory">Carpeta de juegos</string>

@@ -33,7 +33,10 @@ import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.StorageProvider
 import com.swordfish.lemuroid.lib.storage.StorageProviderRegistry
 import dagger.Lazy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.collect
@@ -44,6 +47,8 @@ import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 
 class LemuroidLibrary(
@@ -53,29 +58,44 @@ class LemuroidLibrary(
     private val gameMetadataProvider: Lazy<GameMetadataProvider>,
     private val biosManager: BiosManager,
 ) {
-    suspend fun indexLibrary() {
+    // One scan at a time: a second one would take the first one's games for deleted.
+    private val scanning = Mutex()
+
+    /**
+     * Returns whether everything was seen. If not (stopped halfway, a folder that couldn't be read),
+     * nothing is removed: a game that wasn't reached is not a game that is gone.
+     */
+    suspend fun indexLibrary(): Boolean = scanning.withLock { index() }
+
+    private suspend fun index(): Boolean {
         val startedAtMs = System.currentTimeMillis()
         // Games in a folder we cannot reach right now (SD card out) are hidden until it is back.
         val unavailablePrefixes = collectUnavailablePrefixes()
 
         try {
             indexProviders(startedAtMs)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Throwable) {
             Timber.e(e, "Library indexing stopped due to exception")
+            return false
         }
+        currentCoroutineContext().ensureActive()
+        val complete = storageProviderRegistry.get().enabledProviders.none { it.isListingIncomplete() }
 
         try {
             biosManager.importFromBiosFolder(startedAtMs)
         } catch (e: Throwable) {
             Timber.e(e, "BIOS folder import failed")
-        } finally {
-            kotlin.runCatching { removeDuplicateGames(startedAtMs) }
-                .onFailure { Timber.e(it, "Removing duplicate games failed") }
-            cleanUp(startedAtMs, unavailablePrefixes)
         }
+        kotlin.runCatching { removeDuplicateGames(startedAtMs) }
+            .onFailure { Timber.e(it, "Removing duplicate games failed") }
+        currentCoroutineContext().ensureActive()
+        if (complete) cleanUp(startedAtMs, unavailablePrefixes)
 
         val executionTime = System.currentTimeMillis() - startedAtMs
         Timber.i("Library indexing completed in: $executionTime ms")
+        return complete
     }
 
     @OptIn(FlowPreview::class)
@@ -406,7 +426,7 @@ class LemuroidLibrary(
         const val MAX_BUFFER_SIZE = 200
         const val MAX_TIME = 5000
 
-        private val IGNORED_EXTENSIONS =
+        val IGNORED_EXTENSIONS =
             setOf(
                 "jpg", "jpeg", "png", "gif", "webp", "bmp",
                 "mp3", "ogg", "flac", "wav", "m4a", "opus",

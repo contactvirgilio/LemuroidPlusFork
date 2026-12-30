@@ -514,6 +514,11 @@ private fun RomsSettings(
             )
         }
         LemuroidSettingsSwitch(
+            state = booleanPreferenceState(R.string.pref_key_auto_scan, true),
+            title = { Text(text = stringResource(id = R.string.settings_title_auto_scan)) },
+            subtitle = { Text(text = stringResource(id = R.string.settings_description_auto_scan)) },
+        )
+        LemuroidSettingsSwitch(
             state = booleanPreferenceState(R.string.pref_key_autosave, true),
             title = { Text(text = stringResource(id = R.string.settings_title_enable_autosave)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_enable_autosave)) },
