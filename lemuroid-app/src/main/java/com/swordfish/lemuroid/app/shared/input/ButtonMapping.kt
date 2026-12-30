@@ -65,6 +65,19 @@ object ButtonMapping {
         temp.renameTo(f)
     }
 
+    /** The file with every mapping, for the backup (empty when nothing was mapped). */
+    fun export(context: Context): ByteArray = file(context).takeIf { it.isFile }?.readBytes() ?: ByteArray(0)
+
+    /** Puts the mappings of a backup in place of the ones here. */
+    fun import(
+        context: Context,
+        data: ByteArray,
+    ) {
+        val props = Properties()
+        data.inputStream().use { props.load(it) }
+        save(context, props)
+    }
+
     /** A game's own buttons and shortcuts for its new file name (its discs became one game). */
     fun copyGame(
         context: Context,

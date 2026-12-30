@@ -1,0 +1,2 @@
+package com.swordfish.lemuroid
+object R { object string { const val backup_part_saves = 1; const val backup_part_saves_description = 1; const val backup_part_library = 1; const val backup_part_library_description = 1; const val backup_part_play_time = 1; const val backup_part_play_time_description = 1; const val backup_part_settings = 1; const val backup_part_settings_description = 1; const val backup_part_screenshots = 1; const val backup_part_screenshots_description = 1 } }

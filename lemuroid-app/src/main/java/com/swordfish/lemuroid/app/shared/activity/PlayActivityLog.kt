@@ -88,6 +88,56 @@ object PlayActivityLog {
         }.onFailure { Timber.e(it, "Cannot record play time") }
     }
 
+    /**
+     * The whole log, for the backup. Lines from before file names were kept get their game's name now:
+     * its number means nothing on another device.
+     */
+    fun export(
+        context: Context,
+        games: List<com.swordfish.lemuroid.lib.library.db.entity.Game>,
+    ): ByteArray {
+        val file = file(context)
+        if (!file.isFile) return ByteArray(0)
+        val byId = games.associateBy { it.id }
+        return file.readLines().mapNotNull { line ->
+            val entry = parseLine(line) ?: return@mapNotNull null
+            if (entry.fileName != null) return@mapNotNull line
+            val game = byId[entry.gameId]?.takeIf { entry.matches(it) }
+            // A line of five parts may end in a comma.
+            if (game == null) line else line.split(',').take(5).joinToString(",") + "," + game.fileName.replace('\n', ' ')
+        }.joinToString("") { "$it\n" }.toByteArray()
+    }
+
+    /** Adds the times of a backup that aren't there yet, so nothing counts twice. */
+    fun import(
+        context: Context,
+        data: ByteArray,
+    ): Int {
+        val file = file(context)
+        return synchronized(this) {
+            val old = if (file.isFile) file.readLines().filter { it.isNotBlank() } else emptyList()
+            val known = old.mapNotNull { parseLine(it)?.moment() }.toHashSet()
+            val added =
+                String(data).lines().filter { line ->
+                    // Without a file name nobody knows whose time it is here.
+                    val entry = parseLine(line)
+                    entry?.fileName != null && known.add(entry.moment())
+                }
+            if (added.isNotEmpty()) {
+                val temp = File(file.path + ".tmp")
+                temp.writeText((old + added).sortedBy { parseLine(it)?.endTime ?: 0L }.joinToString("") { "$it\n" })
+                if (!temp.renameTo(file)) throw java.io.IOException("Cannot write play history")
+            }
+            added.size
+        }
+    }
+
+    /** What makes a line the same as another: nobody plays two games at once. */
+    private fun Entry.moment() = Triple(sessionId, systemId, endTime)
+
+    /** Hours in a log, in milliseconds. */
+    fun totalOf(data: ByteArray): Long = String(data).lineSequence().sumOf { parseLine(it)?.duration ?: 0L }
+
     /** Total time played for one game, from every session in the log (0 when none). */
     fun totalFor(
         context: Context,
@@ -106,21 +156,23 @@ object PlayActivityLog {
         return parse(file).also { cached = stamp to it }
     }
 
+    private fun parseLine(line: String): Entry? {
+        // The file name is last and may hold commas itself.
+        val parts = line.split(',', limit = 6)
+        if (parts.size < 5) return null
+        return Entry(
+            sessionId = parts[0].toLongOrNull() ?: return null,
+            gameId = parts[1].toIntOrNull() ?: return null,
+            systemId = parts[2],
+            endTime = parts[3].toLongOrNull() ?: return null,
+            duration = parts[4].toLongOrNull() ?: return null,
+            fileName = parts.getOrNull(5)?.takeIf { it.isNotEmpty() },
+        )
+    }
+
     private fun parse(file: java.io.File): List<Entry> {
         return runCatching {
-            file.readLines().mapNotNull { line ->
-                // The file name is last and may hold commas itself.
-                val parts = line.split(',', limit = 6)
-                if (parts.size < 5) return@mapNotNull null
-                Entry(
-                    sessionId = parts[0].toLongOrNull() ?: return@mapNotNull null,
-                    gameId = parts[1].toIntOrNull() ?: return@mapNotNull null,
-                    systemId = parts[2],
-                    endTime = parts[3].toLongOrNull() ?: return@mapNotNull null,
-                    duration = parts[4].toLongOrNull() ?: return@mapNotNull null,
-                    fileName = parts.getOrNull(5)?.takeIf { it.isNotEmpty() },
-                )
-            }
+            file.readLines().mapNotNull { parseLine(it) }
         }.getOrElse {
             Timber.e(it, "Cannot read play time")
             emptyList()

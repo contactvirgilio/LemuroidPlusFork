@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.ui.CenterCards
+import com.swordfish.lemuroid.app.shared.backup.BackupAmount
+import com.swordfish.lemuroid.app.shared.backup.BackupPart
 import com.swordfish.lemuroid.app.shared.backup.SaveFileImporter
 import com.swordfish.lemuroid.app.shared.backup.SavesBackupManager
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
@@ -44,8 +47,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * "Backup" section of the settings: export all saves and states to a zip file, and one "Import saves"
- * entry that accepts backup zips as well as single in-game save files (.sav/.srm) from other emulators.
+ * "Backup" section of the settings: Export puts the chosen parts in a zip file, and Import accepts such
+ * zips (asking which parts) as well as single in-game save files (.sav/.srm) from other emulators.
  */
 @Composable
 fun BackupSettings(
@@ -66,8 +69,14 @@ fun BackupSettings(
     // Export progress as (files done, total files), or null when no export is running.
     var exportProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
-    // Backup zips waiting for confirmation, and the save files picked together with them.
+    // Choosing what to export; the choice outlives Android's own screen for naming the file.
+    var choosingExport by remember { mutableStateOf(false) }
+    var exportAmounts by remember { mutableStateOf<Map<BackupPart, BackupAmount>>(emptyMap()) }
+    var exportChoice by rememberSaveable { mutableStateOf("") }
+
+    // Backup zips waiting for the choice, and the save files picked together with them.
     var pendingZips by remember { mutableStateOf<List<SaveFileImporter.PickedFile>>(emptyList()) }
+    var pendingContents by remember { mutableStateOf<SavesBackupManager.Contents?>(null) }
     var pendingSaveFiles by remember { mutableStateOf<List<SaveFileImporter.PickedFile>>(emptyList()) }
 
     // Save files that could not be matched to a game by name, waiting for the user to pick one.
@@ -83,12 +92,20 @@ fun BackupSettings(
         value: String,
     ) = CenterCards.show(title, value.take(120), 2200L)
 
+    // What came back from the zips. New settings are read when the app starts, so then it restarts.
+    var importedParts by remember { mutableStateOf<Set<BackupPart>>(emptySet()) }
+
     fun finishImport() {
         when {
             skippedFiles > 0 ->
                 toast(
                     context.getString(R.string.backup_card_import_title),
                     context.getString(R.string.backup_card_import_skipped, importedFiles, skippedFiles),
+                )
+            importedParts.isNotEmpty() ->
+                toast(
+                    context.getString(R.string.backup_card_import_title),
+                    importedParts.sorted().joinToString(" · ") { context.getString(it.title) },
                 )
             importedFiles > 0 ->
                 toast(
@@ -98,27 +115,33 @@ fun BackupSettings(
         }
         importedFiles = 0
         skippedFiles = 0
-        busy = false
+        if (BackupPart.SETTINGS in importedParts) {
+            // Also when you leave this screen. Stays busy until then.
+            val app = context.applicationContext
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ restartApp(app) }, 1800)
+        } else {
+            busy = false
+        }
+        importedParts = emptySet()
     }
 
     /** Restores the confirmed zips, then imports the save files (asking for unmatched ones). */
     fun runImport(
         zips: List<SaveFileImporter.PickedFile>,
+        parts: Set<BackupPart>,
         saveFiles: List<SaveFileImporter.PickedFile>,
     ) {
         busy = true
         scope.launch {
             zips.forEach { zip ->
                 runCatching {
-                    val result = backupManager.import(zip.uri)
+                    val result = backupManager.import(zip.uri, parts)
                     val (imported, skipped) = saveFileImporter.importLooseSaves(result.looseSaves)
                     skipped.forEach { Timber.i("No game matches save file: $it") }
-                    Triple(result.files, imported, skipped.size)
+                    importedFiles += result.files + imported
+                    skippedFiles += skipped.size
+                    importedParts = importedParts + result.parts + (if (imported > 0) setOf(BackupPart.SAVES) else emptySet())
                 }
-                    .onSuccess { (restored, imported, skipped) ->
-                        importedFiles += restored + imported
-                        skippedFiles += skipped
-                    }
                     .onFailure {
                         Timber.e(it, "Backup import failed for ${zip.name}")
                         toast(context.getString(R.string.backup_card_import_failed_title), "${zip.name}: ${it.message ?: ""}")
@@ -152,7 +175,8 @@ fun BackupSettings(
             exportProgress = 0 to 0
             scope.launch {
                 runCatching {
-                    backupManager.export(uri) { done, total ->
+                    val parts = BackupPart.entries.filter { it.name in exportChoice.split(',') }.toSet()
+                    backupManager.export(uri, parts) { done, total ->
                         scope.launch { if (exportProgress != null) exportProgress = done to total }
                     }
                 }
@@ -161,7 +185,7 @@ fun BackupSettings(
                             context.getString(R.string.backup_card_exported, it.files),
                         ) }
                     .onFailure {
-                        Timber.e(it, "Saves export failed")
+                        Timber.e(it, "Backup export failed")
                         toast(context.getString(R.string.backup_card_export_failed_title), it.message ?: "")
                     }
                 exportProgress = null
@@ -172,15 +196,34 @@ fun BackupSettings(
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isEmpty()) return@rememberLauncherForActivityResult
+            busy = true
             scope.launch {
                 val files = saveFileImporter.describe(uris)
                 val (zips, saveFiles) = files.partition { it.isBackupZip }
                 if (zips.isEmpty()) {
-                    runImport(emptyList(), saveFiles)
+                    runImport(emptyList(), emptySet(), saveFiles)
                 } else {
-                    // Restoring a backup can overwrite many saves, so ask first.
-                    pendingSaveFiles = saveFiles
-                    pendingZips = zips
+                    // Says what is in there and asks what to bring back.
+                    val read =
+                        zips.mapNotNull { zip ->
+                            runCatching { zip to backupManager.contents(zip.uri) }
+                                .onFailure {
+                                    Timber.e(it, "Cannot read ${zip.name}")
+                                    toast(context.getString(R.string.backup_card_import_failed_title), "${zip.name}: ${it.message ?: ""}")
+                                }.getOrNull()
+                        }
+                    busy = false
+                    if (read.isEmpty()) {
+                        if (saveFiles.isNotEmpty()) runImport(emptyList(), emptySet(), saveFiles)
+                    } else {
+                        val all = LinkedHashMap<BackupPart, BackupAmount>()
+                        read.forEach { (_, contents) ->
+                            contents.parts.forEach { (part, amount) -> all[part] = (all[part] ?: BackupAmount()) + amount }
+                        }
+                        pendingSaveFiles = saveFiles
+                        pendingZips = read.map { it.first }
+                        pendingContents = SavesBackupManager.Contents(all, read.singleOrNull()?.second?.date)
+                    }
                 }
             }
         }
@@ -194,7 +237,10 @@ fun BackupSettings(
                 title = { Text(text = stringResource(id = R.string.settings_title_backup_export)) },
                 subtitle = { Text(text = stringResource(id = R.string.settings_description_backup_export)) },
                 enabled = !busy,
-                onClick = { exportLauncher.launch(defaultBackupName()) },
+                onClick = {
+                    choosingExport = true
+                    scope.launch { exportAmounts = backupManager.amounts() }
+                },
             )
         }
         LemuroidSettingsMenuLink(
@@ -206,39 +252,50 @@ fun BackupSettings(
         extra()
     }
 
-    if (pendingZips.isNotEmpty()) {
-        val zips = pendingZips
-        val saveFiles = pendingSaveFiles
-        AlertDialog(
-            onDismissRequest = {
-                pendingZips = emptyList()
-                pendingSaveFiles = emptyList()
+    if (choosingExport) {
+        BackupPartsDialog(
+            title = stringResource(id = R.string.settings_title_backup_export),
+            subtitle = null,
+            available = BackupPart.entries.toSet(),
+            amounts = exportAmounts,
+            chosenAtFirst = BackupPart.entries.filter { it.onAtFirst }.toSet(),
+            importing = false,
+            accent = accent,
+            onDismiss = { choosingExport = false },
+            onConfirm = { parts ->
+                choosingExport = false
+                exportChoice = parts.joinToString(",") { it.name }
+                exportLauncher.launch(defaultBackupName())
             },
-            title = { Text(text = stringResource(id = R.string.backup_import_confirm_title)) },
-            text = {
-                com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
-                Text(text = stringResource(id = R.string.backup_import_confirm_message))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingZips = emptyList()
-                        pendingSaveFiles = emptyList()
-                        runImport(zips, saveFiles)
-                    },
-                ) {
-                    Text(text = stringResource(id = R.string.backup_import_confirm_button))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        pendingZips = emptyList()
-                        pendingSaveFiles = emptyList()
-                    },
-                ) {
-                    Text(text = stringResource(id = android.R.string.cancel))
-                }
+        )
+    }
+
+    val contents = pendingContents
+    if (contents != null) {
+        val close = {
+            pendingZips = emptyList()
+            pendingSaveFiles = emptyList()
+            pendingContents = null
+        }
+        BackupPartsDialog(
+            title = stringResource(id = R.string.settings_title_backup_import),
+            subtitle =
+                contents.date?.let {
+                    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+                    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMM")
+                    stringResource(id = R.string.backup_import_date, SimpleDateFormat(pattern, locale).format(Date(it)))
+                },
+            available = contents.parts.keys,
+            amounts = contents.parts,
+            chosenAtFirst = contents.parts.keys,
+            importing = true,
+            accent = accent,
+            onDismiss = close,
+            onConfirm = { parts ->
+                val zips = pendingZips
+                val saveFiles = pendingSaveFiles
+                close()
+                runImport(zips, parts, saveFiles)
             },
         )
     }
@@ -268,7 +325,14 @@ fun BackupSettings(
     }
 }
 
-/** Shown in place of "Export saves" while an export runs: a live bar with a file count. */
+/** Starts the app again: many settings are read once, when it starts. */
+private fun restartApp(context: android.content.Context) {
+    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component ?: return
+    context.startActivity(android.content.Intent.makeRestartActivityTask(launch))
+    Runtime.getRuntime().exit(0)
+}
+
+/** Shown in place of "Export" while an export runs: a live bar with a file count. */
 @Composable
 private fun ExportProgressRow(
     done: Int,
@@ -371,5 +435,5 @@ private fun GamePickerDialog(
 
 private fun defaultBackupName(): String {
     val date = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
-    return "Lemuroid-saves-$date.zip"
+    return "Lemuroid-backup-$date.zip"
 }

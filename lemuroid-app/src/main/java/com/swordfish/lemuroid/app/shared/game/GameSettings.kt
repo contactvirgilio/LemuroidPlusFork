@@ -33,7 +33,7 @@ object GameSettings {
         val games = database.gameDao().selectAll().associateBy { it.id }
         val editor = preferences.edit()
         old.forEach { (match, key, value) ->
-            games[match.groupValues[2].toIntOrNull()]?.let { editor.putAny(match.groupValues[1] + it.settingsKey(), value) }
+            match.groupValues[2].toIntOrNull()?.let { games[it] }?.let { editor.putAny(match.groupValues[1] + it.settingsKey(), value) }
             editor.remove(key)
         }
         editor.apply()
