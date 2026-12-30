@@ -76,11 +76,12 @@ class LemuroidLibrary(
 
     private suspend fun index(): Boolean {
         val startedAtMs = System.currentTimeMillis()
+        val known = KnownGames(retrogradedb.gameDao().selectAll(), retrogradedb.dataFileDao().selectAll())
         // Games in a folder we cannot reach right now (SD card out) are hidden until it is back.
         val unavailablePrefixes = collectUnavailablePrefixes()
 
         try {
-            indexProviders(startedAtMs)
+            indexProviders(startedAtMs, known)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -106,11 +107,14 @@ class LemuroidLibrary(
     }
 
     @OptIn(FlowPreview::class)
-    private suspend fun indexProviders(startedAtMs: Long) {
+    private suspend fun indexProviders(
+        startedAtMs: Long,
+        known: KnownGames,
+    ) {
         val gameMetadata = gameMetadataProvider.get()
         val enabledProviders = storageProviderRegistry.get().enabledProviders
         enabledProviders.asFlow()
-            .flatMapConcat { indexSingleProvider(it, startedAtMs, gameMetadata) }
+            .flatMapConcat { indexSingleProvider(it, startedAtMs, gameMetadata, known) }
             .collect()
     }
 
@@ -119,13 +123,14 @@ class LemuroidLibrary(
         provider: StorageProvider,
         startedAtMs: Long,
         gameMetadata: GameMetadataProvider,
+        known: KnownGames,
     ): Flow<Unit> {
         return provider.listBaseStorageFiles()
             .flatMapConcat { StorageFilesMerger.mergeDataFiles(provider, it).asFlow() }
             // Pictures, music and videos next to the games: never a game or a BIOS, so not even read.
             .filterNot { it.dataFiles.isEmpty() && it.primaryFile.extension.lowercase() in IGNORED_EXTENSIONS }
             .batchWithSizeAndTime(MAX_BUFFER_SIZE, MAX_TIME)
-            .flatMapMerge { processBatch(it, provider, startedAtMs, gameMetadata) }
+            .flatMapMerge { processBatch(it, provider, startedAtMs, gameMetadata, known) }
     }
 
     private suspend fun processBatch(
@@ -133,8 +138,9 @@ class LemuroidLibrary(
         provider: StorageProvider,
         startedAtMs: Long,
         gameMetadata: GameMetadataProvider,
+        known: KnownGames,
     ) = flow<Unit> {
-        val entries = batch.map { fetchEntriesFromDatabase(it) }
+        val entries = batch.map { buildScanEntry(it, known.byUri[it.primaryFile.uri.toString()]) }
 
         val existingEntries = entries.filterIsInstance<ScanEntry.GameFile>()
         handleExistingEntries(existingEntries, startedAtMs)
@@ -144,12 +150,6 @@ class LemuroidLibrary(
                 .map { buildEntryFromMetadata(it.file, provider, gameMetadata, startedAtMs) }
 
         handleNewEntries(newEntries, startedAtMs, provider)
-    }
-
-    private fun fetchEntriesFromDatabase(storageFile: GroupedStorageFiles): ScanEntry {
-        Timber.d("Retrieving scan entry for uri: ${storageFile.primaryFile}")
-        val game = retrogradedb.gameDao().selectByFileUri(storageFile.primaryFile.uri.toString())
-        return buildScanEntry(storageFile, game)
     }
 
     private fun buildScanEntry(
@@ -424,6 +424,12 @@ class LemuroidLibrary(
     ): RomFiles {
         val provider = storageProviderRegistry.get()
         return provider.getProvider(game).getGameRomFiles(game, dataFiles, allowVirtualFiles)
+    }
+
+    /** The library as it was when the scan began, read once instead of asked about file by file. */
+    private class KnownGames(games: List<Game>, dataFiles: List<DataFile>) {
+        val byUri = games.associateBy { it.fileUri }
+        val dataFiles = dataFiles.groupBy { it.gameId }
     }
 
     private sealed class ScanEntry {
