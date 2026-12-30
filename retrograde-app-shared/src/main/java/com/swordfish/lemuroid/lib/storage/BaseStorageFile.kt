@@ -7,6 +7,8 @@ data class BaseStorageFile(
     val size: Long,
     val uri: Uri,
     val path: String? = null,
+    /** 0 when the storage doesn't tell. */
+    val lastModified: Long = 0L,
 ) {
     val extension: String
         get() = name.substringAfterLast('.', "")

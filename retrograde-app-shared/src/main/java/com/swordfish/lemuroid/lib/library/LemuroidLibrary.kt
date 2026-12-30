@@ -57,6 +57,7 @@ class LemuroidLibrary(
     private val storageProviderRegistry: Lazy<StorageProviderRegistry>,
     private val gameMetadataProvider: Lazy<GameMetadataProvider>,
     private val biosManager: BiosManager,
+    private val unknownFiles: UnknownFiles,
 ) {
     // One scan at a time: a second one would take the first one's games for deleted.
     private val scanning = Mutex()
@@ -64,20 +65,27 @@ class LemuroidLibrary(
     /**
      * Returns whether everything was seen. If not (stopped halfway, a folder that couldn't be read),
      * nothing is removed: a game that wasn't reached is not a game that is gone. [before] and [after]
-     * (only after a complete scan) run with no other scan under way.
+     * (only after a complete scan) run with no other scan under way. [everyFile] also reads again the
+     * files known not to be games.
      */
     suspend fun indexLibrary(
+        everyFile: Boolean = false,
         before: suspend () -> Unit = {},
         after: suspend () -> Unit = {},
     ): Boolean =
         scanning.withLock {
             before()
-            index().also { complete -> if (complete) after() }
+            index(everyFile).also { complete -> if (complete) after() }
         }
 
-    private suspend fun index(): Boolean {
+    private suspend fun index(everyFile: Boolean): Boolean {
         val startedAtMs = System.currentTimeMillis()
-        val known = KnownGames(retrogradedb.gameDao().selectAll(), retrogradedb.dataFileDao().selectAll())
+        val known =
+            KnownGames(
+                retrogradedb.gameDao().selectAll(),
+                retrogradedb.dataFileDao().selectAll(),
+                if (everyFile) emptyMap() else unknownFiles.load(),
+            )
         // Games in a folder we cannot reach right now (SD card out) are hidden until it is back.
         val unavailablePrefixes = collectUnavailablePrefixes()
 
@@ -100,7 +108,10 @@ class LemuroidLibrary(
         kotlin.runCatching { removeDuplicateGames(known) }
             .onFailure { Timber.e(it, "Removing duplicate games failed") }
         currentCoroutineContext().ensureActive()
-        if (complete) cleanUp(startedAtMs, known, unavailablePrefixes)
+        if (complete) {
+            cleanUp(startedAtMs, known, unavailablePrefixes)
+            unknownFiles.save(known.stillNoGame)
+        }
 
         val executionTime = System.currentTimeMillis() - startedAtMs
         Timber.i("Library indexing completed in: $executionTime ms")
@@ -148,6 +159,7 @@ class LemuroidLibrary(
 
         val newEntries =
             entries.filterIsInstance<ScanEntry.File>()
+                .filterNot { known.isNoGame(it.file) }
                 .map { buildEntryFromMetadata(it.file, provider, gameMetadata, startedAtMs) }
 
         handleNewEntries(newEntries, startedAtMs, provider, known)
@@ -208,13 +220,10 @@ class LemuroidLibrary(
             entries
                 .filterIsInstance<ScanEntry.GameFile>()
 
-        val unknownFiles =
-            entries
-                .filterIsInstance<ScanEntry.File>()
-                .flatMap { it.parsedFiles }
+        val unknownEntries = entries.filterIsInstance<ScanEntry.File>()
 
         handleNewGames(gameFiles, startedAtMs, known)
-        handleUnknownFiles(provider, unknownFiles, startedAtMs)
+        handleUnknownFiles(provider, unknownEntries, startedAtMs, known)
     }
 
     private fun handleNewGames(
@@ -253,14 +262,21 @@ class LemuroidLibrary(
 
     private fun handleUnknownFiles(
         provider: StorageProvider,
-        files: List<StorageFile>,
+        entries: List<ScanEntry.File>,
         startedAtMs: Long,
+        known: KnownGames,
     ) {
-        files.forEach { storageFile ->
-            // A file that vanished meanwhile must not stop the scan.
-            runCatching { provider.getInputStream(storageFile.uri) }.getOrNull()?.use {
-                biosManager.tryAddBiosAfter(storageFile, it, startedAtMs)
-            }
+        entries.forEach { entry ->
+            // Null for a file that couldn't be read.
+            val bios =
+                entry.parsedFiles.map { storageFile ->
+                    // A file that vanished meanwhile must not stop the scan.
+                    runCatching { provider.getInputStream(storageFile.uri) }.getOrNull()?.use {
+                        biosManager.tryAddBiosAfter(storageFile, it, startedAtMs)
+                    }
+                }
+            // A BIOS has to be seen by every scan, or it counts as gone.
+            if (bios.isNotEmpty() && bios.all { it == false }) known.rememberNoGame(entry.file)
         }
     }
 
@@ -409,12 +425,28 @@ class LemuroidLibrary(
     }
 
     /** The library as it was when the scan began, read once instead of asked about file by file. */
-    private class KnownGames(games: List<Game>, dataFiles: List<DataFile>) {
+    private class KnownGames(games: List<Game>, dataFiles: List<DataFile>, private val noGame: Map<String, String>) {
         val byUri = games.associateBy { it.fileUri }
         val dataFiles = dataFiles.groupBy { it.gameId }
 
         /** The ids of the games found, known or new; the others are gone. */
         val seen: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+
+        /** Files that are neither a game nor a BIOS, for the next scan (see [UnknownFiles]). */
+        val stillNoGame = ConcurrentHashMap<String, String>()
+
+        fun isNoGame(file: GroupedStorageFiles): Boolean {
+            val uri = file.primaryFile.uri.toString()
+            val mark = noGame[uri] ?: return false
+            if (file.dataFiles.isNotEmpty() || mark != UnknownFiles.mark(file.primaryFile)) return false
+            stillNoGame[uri] = mark
+            return true
+        }
+
+        fun rememberNoGame(file: GroupedStorageFiles) {
+            if (file.dataFiles.isNotEmpty()) return
+            UnknownFiles.mark(file.primaryFile)?.let { stillNoGame[file.primaryFile.uri.toString()] = it }
+        }
     }
 
     private sealed class ScanEntry {

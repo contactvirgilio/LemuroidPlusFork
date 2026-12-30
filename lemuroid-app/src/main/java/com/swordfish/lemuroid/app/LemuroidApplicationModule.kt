@@ -179,7 +179,14 @@ abstract class LemuroidApplicationModule {
             storageProviderRegistry: Lazy<StorageProviderRegistry>,
             gameMetadataProvider: Lazy<GameMetadataProvider>,
             biosManager: BiosManager,
-        ) = LemuroidLibrary(HiddenGamesStash(context), db, storageProviderRegistry, gameMetadataProvider, biosManager)
+        ) = LemuroidLibrary(
+            HiddenGamesStash(context),
+            db,
+            storageProviderRegistry,
+            gameMetadataProvider,
+            biosManager,
+            com.swordfish.lemuroid.lib.library.UnknownFiles(context),
+        )
 
         @Provides
         @PerApp

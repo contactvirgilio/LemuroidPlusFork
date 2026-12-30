@@ -45,6 +45,8 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
                     var looks = AutoScan.look(applicationContext)
                     val complete =
                         lemuroidLibrary.indexLibrary(
+                            // Asked for by hand.
+                            everyFile = true,
                             before = { if (DiscPlaylists.removeBroken(applicationContext, retrogradeDb)) looks = AutoScan.look(applicationContext) },
                             after = { if (DiscPlaylists.make(applicationContext, retrogradeDb).isNotEmpty()) looks = AutoScan.look(applicationContext) },
                         )
