@@ -38,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -120,6 +121,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         if (shoulder != 0 && onShoulder != null) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) onShoulder(shoulder)
             return true
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode in CURSOR_KEYS) {
+            com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelListCursor.restoreIfLost()
         }
         val handled = super.dispatchKeyEvent(event)
         NavigationSounds.onKeyEvent(this, event, handled)
@@ -214,6 +218,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         }
     }
 
+    private val watchCursor =
+        Modifier.onFocusChanged { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelListCursor.present = it.hasFocus }
+
     private val tv by lazy { com.swordfish.lemuroid.app.tv.shared.TVHelper.isTV(this) }
 
     /**
@@ -223,7 +230,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     @Composable
     private fun OnTV(content: @Composable () -> Unit) {
         if (!tv) {
-            Box(modifier = Modifier.fillMaxSize()) { content() }
+            Box(modifier = Modifier.fillMaxSize().then(watchCursor)) { content() }
             return
         }
         val density = androidx.compose.ui.platform.LocalDensity.current
@@ -231,6 +238,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .then(watchCursor)
                     .background(com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelBlack)
                     .padding(horizontal = 24.dp, vertical = 14.dp),
         ) {
@@ -251,7 +259,10 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideStatusBar()
+        if (!hasFocus) return
+        hideStatusBar()
+        // Unlocked: the list shows its cursor again at once, not only from the next press.
+        window.decorView.post { com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelListCursor.restoreIfLost() }
     }
 
     /** The status bar stays out of the way, as in games; swiping down from the top shows it briefly. */
@@ -660,6 +671,20 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
     companion object {
         private const val TV_SCALE = 1.25f
+
+        // Keys that need the cursor somewhere: moving, opening, favourite, options.
+        private val CURSOR_KEYS =
+            setOf(
+                KeyEvent.KEYCODE_DPAD_UP,
+                KeyEvent.KEYCODE_DPAD_DOWN,
+                KeyEvent.KEYCODE_DPAD_LEFT,
+                KeyEvent.KEYCODE_DPAD_RIGHT,
+                KeyEvent.KEYCODE_DPAD_CENTER,
+                KeyEvent.KEYCODE_ENTER,
+                KeyEvent.KEYCODE_BUTTON_A,
+                KeyEvent.KEYCODE_BUTTON_X,
+                KeyEvent.KEYCODE_BUTTON_Y,
+            )
     }
 
     @dagger.Module

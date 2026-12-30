@@ -1074,6 +1074,37 @@ private fun rememberTouching(): Boolean =
     androidx.compose.ui.platform.LocalInputModeManager.current.inputMode == androidx.compose.ui.input.InputMode.Touch
 
 /**
+ * The cursor of the page's list, for when nothing has it: Android drops it when the screen is locked
+ * or touched, and the next press then started at the tabs before the list took it back (owner on the
+ * RPC, 2026-12-30: "the tabs up top flash quickly"). MainActivity puts it back before that press, so
+ * the press already moves from the chosen row.
+ */
+object PixelListCursor {
+    /** Whether anything on screen has the cursor. */
+    var present = false
+
+    internal var restore: (() -> Unit)? = null
+
+    fun restoreIfLost() {
+        if (!present) restore?.let { runCatching(it) }
+    }
+}
+
+@Composable
+private fun RegisterListCursor(
+    enabled: Boolean,
+    requester: FocusRequester,
+) {
+    androidx.compose.runtime.DisposableEffect(enabled, requester) {
+        // Fails while the chosen row is scrolled away: then the press goes its usual way.
+        val restore: () -> Unit = { requester.requestFocus() }
+        if (enabled) PixelListCursor.restore = restore
+        // Not when the next page has already put its own here.
+        onDispose { if (PixelListCursor.restore === restore) PixelListCursor.restore = null }
+    }
+}
+
+/**
  * After touching the screen, the first press on the D-pad brings the cursor to the row chosen by
  * touch, instead of starting at the tabs.
  */
@@ -1576,6 +1607,7 @@ fun PixelGameEntries(
         list = { listModifier ->
             KeepChosenVisible(state, selected)
             FocusChosenAfterTouch(autoFocus, listHasFocus, requester)
+            RegisterListCursor(autoFocus, requester)
             PrefetchNeighbours(selected, count, entryAt)
             val selectedState = androidx.compose.runtime.rememberUpdatedState(selected)
             // Chosen by touch, the row is white too, buttons or not (owner, 2026-12-29).
@@ -1873,6 +1905,7 @@ fun PixelSystemsList(
         modifier = modifier,
         list = { listModifier ->
             FocusChosenAfterTouch(true, listHasFocus, requester)
+            RegisterListCursor(true, requester)
             // Chosen by touch, the row is white too, buttons or not (owner, 2026-12-29).
             val cursorHere = rememberPixelCursorHere(listHasFocus) || rememberTouching()
             val bar = rememberPixelBar(state, selected)
