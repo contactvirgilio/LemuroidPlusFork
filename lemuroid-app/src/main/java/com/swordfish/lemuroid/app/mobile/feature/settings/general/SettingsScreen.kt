@@ -47,7 +47,6 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.MediaViewSetting
 import com.swordfish.lemuroid.app.shared.screenshots.ScreenshotManager
 import com.swordfish.lemuroid.app.shared.game.GameShortcutsSetting
 import com.swordfish.lemuroid.app.shared.game.GameShellSkin
-import com.swordfish.lemuroid.app.shared.game.PadSkinSetting
 import com.swordfish.lemuroid.app.shared.launcher.HomeLauncher
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.sounds.NavigationSounds
@@ -317,8 +316,6 @@ private fun InGameLookSettings() {
             subtitle = { Text(text = stringResource(id = R.string.settings_description_shell_skins)) },
         )
         ShellSkinsPreview(enabled = shellSkins.value)
-        val padOutline = booleanPreferenceState(PadSkinSetting.KEY, true)
-        PadSkinPicker(outline = padOutline.value, onPick = { padOutline.value = it })
         // Pixel only: in-game icons as pixel drawings or the regular ones (moved here from Library
         // look, owner, 2026-12-22).
         // The shared state, so it follows the Theme choice further down at once.

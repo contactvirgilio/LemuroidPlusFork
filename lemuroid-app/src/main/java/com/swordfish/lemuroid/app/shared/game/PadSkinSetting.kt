@@ -1,12 +1,9 @@
 package com.swordfish.lemuroid.app.shared.game
 
-import android.content.Context
-import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
-
-/** Touch pad look: on (default) is the outline pad, off the classic grey pad with coloured buttons when pressed. */
+/**
+ * Touch pad look: always our outline pad (owner, 2026-12-30). The choice left Settings, so a saved
+ * "Original" no longer counts; the code of Lemuroid's grey pad stays.
+ */
 object PadSkinSetting {
-    const val KEY = "pref_key_pad_skin_outline"
-
-    fun isOutline(context: Context): Boolean =
-        SharedPreferencesHelper.getSharedPreferences(context).getBoolean(KEY, true)
+    const val OUTLINE = true
 }

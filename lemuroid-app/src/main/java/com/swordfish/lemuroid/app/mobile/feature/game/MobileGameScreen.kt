@@ -345,7 +345,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
 
                 if (isVisible) {
                     CompositionLocalProvider(
-                        LocalLemuroidPadTheme provides LemuroidPadTheme(outline = PadSkinSetting.isOutline(LocalContext.current)),
+                        LocalLemuroidPadTheme provides LemuroidPadTheme(outline = PadSkinSetting.OUTLINE),
                         // Pixel theme: button labels in the chosen pixel font (owner, 2026-12-22).
                         com.swordfish.touchinput.radial.LocalLemuroidPadLabelFont provides
                             if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
