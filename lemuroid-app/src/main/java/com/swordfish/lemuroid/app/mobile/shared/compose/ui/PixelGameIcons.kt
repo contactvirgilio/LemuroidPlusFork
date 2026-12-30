@@ -563,7 +563,7 @@ object PixelGameIcons {
         )
 
     private const val NUMBER_WIDTH = 24
-    private const val NUMBER_HEIGHT = 22
+    private const val NUMBER_HEIGHT = 19
 
     private val characters =
         mapOf(
@@ -581,30 +581,29 @@ object PixelGameIcons {
             'D' to "#####. ###### ##..## ##..## ##..## ##..## ##..## ###### #####.",
         )
 
-    /** The filter shortcut: a screen on a foot with the filter's number (or HD) in it. */
+    /*
+     * Number over symbol (owner, 2026-12-30): the screen and the four corners around the number came too
+     * close to the edge of the round button.
+     */
+
+    /** The filter shortcut: the filter's number (or HD) over a line of screen dots. */
     fun filter(text: String): List<String> {
         val cells = List(NUMBER_HEIGHT) { BooleanArray(NUMBER_WIDTH) }
-        for (y in 0..17) {
-            for (x in 0..23) {
-                val corner = (y == 0 || y == 17) && (x == 0 || x == 23)
-                cells[y][x] = !corner && (y < 2 || y > 15 || x < 2 || x > 21)
-            }
-        }
-        for (y in 20..21) for (x in 7..16) cells[y][x] = true
-        return withText(cells, text, top = 4)
+        for (dot in 0..3) for (y in 14..16) for (x in 0..2) cells[y][3 + dot * 5 + x] = true
+        return withText(cells, text, top = 0)
     }
 
-    /** The scaling shortcut: the mode's number between four corners. */
+    /** The scaling shortcut: the mode's number over a double arrow. */
     fun scaling(text: String): List<String> {
         val cells = List(NUMBER_HEIGHT) { BooleanArray(NUMBER_WIDTH) }
-        for (y in 0 until NUMBER_HEIGHT) {
-            for (x in 0 until NUMBER_WIDTH) {
-                val fromSide = minOf(x, NUMBER_WIDTH - 1 - x)
-                val fromTop = minOf(y, NUMBER_HEIGHT - 1 - y)
-                cells[y][x] = (fromTop < 2 && fromSide < 5) || (fromSide < 2 && fromTop < 5)
+        for (y in 14..15) for (x in 5..18) cells[y][x] = true
+        for (step in 0..3) {
+            for (y in 14 - step..15 + step) {
+                cells[y][2 + step] = true
+                cells[y][21 - step] = true
             }
         }
-        return withText(cells, text, top = 6)
+        return withText(cells, text, top = 0)
     }
 
     private fun withText(
