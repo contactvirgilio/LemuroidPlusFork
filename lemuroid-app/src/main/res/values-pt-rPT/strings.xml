@@ -156,23 +156,8 @@
     <string name="game_interactory_busy">Um momento, ainda a terminar…</string>
     <string name="game_interactor_notification_permission_required">Ative as notificações (no separador Início) para continuar.</string>
     <string name="mobile_settings_help">Ajuda</string>
-    <string name="lemuroid_help_content"><![CDATA[
-        <b>Os jogos não aparecem?</b><br/>
-        Permita o "Acesso a todos os ficheiros". Descomprima os jogos de consola e coloque cada sistema na sua própria pasta, com nomes como: $SYSTEMS. Depois toque em Procurar jogos.<br/>
-        &#8226; Os jogos de PlayStation também funcionam numa pasta PS, PS1 ou PlayStation.<br/>
-        &#8226; Os jogos de arcada ficam comprimidos, numa pasta Arcade, MAME, FBNeo ou Neo Geo.<br/><br/>
-        <b>A pasta Lemuroid</b><br/>
-        O Lemuroid cria esta pasta no seu aparelho. Lá dentro: saves (o seu progresso), states (estados guardados), bios (ficheiros extra de que alguns sistemas precisam, copiados da consola verdadeira) e Screenshots (as imagens que tira num jogo com Tirar captura; o estilo Capturas mostra-as).<br/><br/>
-        <b>Jogos com mais de um disco</b><br/>
-        Crie um pequeno ficheiro de texto terminado em .m3u com a lista dos ficheiros dos discos, um por linha, e coloque-o junto deles. O jogo aparece só uma vez. Mude de disco em Menu &#8594; Mudar disco.<br/><br/>
-        <b>Truques úteis</b><br/>
-        &#8226; Não vê os botões por cima do jogo? Toque na parte de cima do ecrã.<br/>
-        &#8226; Som desligado? Carregue numa tecla de volume e o botão do som aparece.<br/>
-        &#8226; Mantenha um jogo premido e escolha Recomeçar para jogar desde o início em vez de onde parou.<br/>
-        &#8226; Os filtros Scanlines ficam mais certos com a escala Píxel perfeito.<br/><br/>
-        <b>Cópias de segurança</b><br/>
-        Definições &#8594; Cópia de segurança junta tudo num ficheiro zip. Também traz gravações de outros emuladores (.sav / .srm).
-    ]]></string>
+    <!-- "# " starts a topic, *words* take its colour (HelpContent.kt) -->
+    <string name="help_text"># Faltam jogos?\nPermita o *Acesso a todos os ficheiros*.\nJogos de cartucho: serve *qualquer pasta*.\nJogos de disco: numa pasta chamada *ps2*, *gc*, *psx*, *psp* ou *scd*.\nJogos de arcada: em zip, numa pasta *Arcade*.\n# A pasta Lemuroid\n*saves*: o seu progresso\n*states*: os estados guardados\n*bios*: ficheiros de que alguns sistemas precisam\n*Screenshots*: as suas imagens\n# Mais de um disco?\nEscreva os ficheiros dos discos num ficheiro de texto terminado em *.m3u*, junto deles.\nPara trocar: *Menu → Mudar disco*\n# Dicas\nSem botões? Toque no *topo* do ecrã.\nSem som? Carregue numa *tecla de volume*.\nDo início? Mantenha o jogo premido e escolha *Recomeçar*.\n# Cópia de segurança\n*Definições → Cópia de segurança* junta tudo num zip.\nTambém traz gravações *.sav* e *.srm*.</string>
     <string name="lemuroid_crash_disclamer">O emulador teve um problema e parou. Se continuar a acontecer, experimente:\n• Manter o jogo premido e escolher Recomeçar, para começar do zero em vez da gravação automática\n• Experimentar outro emulador em Definições → Escolher emuladores\n• Limpar a cache da app nas definições do Android\n\nSe nada ajudar, este jogo pode não funcionar com este emulador no seu aparelho.</string>
     <string name="shader_filter_names_auto">Auto</string>
     <string name="shader_filter_names_sharp">Sharp</string>
