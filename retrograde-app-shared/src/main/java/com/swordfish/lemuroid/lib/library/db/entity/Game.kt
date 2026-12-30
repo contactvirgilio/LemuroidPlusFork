@@ -47,6 +47,7 @@ data class Game(
     val developer: String?,
     // Kept only for database compatibility: box art is no longer fetched or shown.
     val coverFrontUrl: String? = null,
+    // When a scan added it; a scan that finds it again writes nothing.
     val lastIndexedAt: Long,
     val lastPlayedAt: Long? = null,
     val isFavorite: Boolean = false,

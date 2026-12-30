@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
+import java.util.concurrent.ConcurrentHashMap
 
 class LemuroidLibrary(
     private val hiddenGamesStash: HiddenGamesStash,
@@ -96,10 +97,10 @@ class LemuroidLibrary(
         } catch (e: Throwable) {
             Timber.e(e, "BIOS folder import failed")
         }
-        kotlin.runCatching { removeDuplicateGames(startedAtMs) }
+        kotlin.runCatching { removeDuplicateGames(known) }
             .onFailure { Timber.e(it, "Removing duplicate games failed") }
         currentCoroutineContext().ensureActive()
-        if (complete) cleanUp(startedAtMs, unavailablePrefixes)
+        if (complete) cleanUp(startedAtMs, known, unavailablePrefixes)
 
         val executionTime = System.currentTimeMillis() - startedAtMs
         Timber.i("Library indexing completed in: $executionTime ms")
@@ -143,13 +144,13 @@ class LemuroidLibrary(
         val entries = batch.map { buildScanEntry(it, known.byUri[it.primaryFile.uri.toString()]) }
 
         val existingEntries = entries.filterIsInstance<ScanEntry.GameFile>()
-        handleExistingEntries(existingEntries, startedAtMs)
+        handleExistingEntries(existingEntries, startedAtMs, known)
 
         val newEntries =
             entries.filterIsInstance<ScanEntry.File>()
                 .map { buildEntryFromMetadata(it.file, provider, gameMetadata, startedAtMs) }
 
-        handleNewEntries(newEntries, startedAtMs, provider)
+        handleNewEntries(newEntries, startedAtMs, provider, known)
     }
 
     private fun buildScanEntry(
@@ -163,41 +164,24 @@ class LemuroidLibrary(
         }
     }
 
+    /** Nothing is written for a game that is as it was, so the lists on screen aren't refreshed for it. */
     private fun handleExistingEntries(
         entries: List<ScanEntry.GameFile>,
         startedAtMs: Long,
+        known: KnownGames,
     ) {
-        updateGames(entries, startedAtMs)
-        updateDataFiles(entries, startedAtMs)
-    }
+        entries.forEach { (storageFile, game) ->
+            known.seen += game.id
+            val before = known.dataFiles[game.id].orEmpty()
+            val now = storageFile.dataFiles.map { it.uri.toString() }
+            if (before.map { it.fileUri }.sorted() == now.sorted()) return@forEach
 
-    private fun updateGames(
-        entries: List<ScanEntry.GameFile>,
-        startedAtMs: Long,
-    ) {
-        val updatedGames =
-            entries
-                .map { it.game.copy(lastIndexedAt = startedAtMs) }
-
-        updatedGames
-            .forEach { Timber.d("Updating game: $it") }
-
-        retrogradedb.gameDao().update(updatedGames)
-    }
-
-    private fun updateDataFiles(
-        entries: List<ScanEntry.GameFile>,
-        startedAtMs: Long,
-    ) {
-        val dataFiles =
-            entries.flatMap { (storageFile, game) ->
-                storageFile.dataFiles.map { convertIntoDataFile(game.id, it, startedAtMs) }
+            Timber.d("Updating data files of: $game")
+            if (before.isNotEmpty()) retrogradedb.dataFileDao().delete(before)
+            if (now.isNotEmpty()) {
+                retrogradedb.dataFileDao().insert(storageFile.dataFiles.map { convertIntoDataFile(game.id, it, startedAtMs) })
             }
-
-        dataFiles
-            .forEach { Timber.d("Updating data file: $it") }
-
-        retrogradedb.dataFileDao().insert(dataFiles)
+        }
     }
 
     private fun convertIntoDataFile(
@@ -218,6 +202,7 @@ class LemuroidLibrary(
         entries: List<ScanEntry>,
         startedAtMs: Long,
         provider: StorageProvider,
+        known: KnownGames,
     ) {
         val gameFiles =
             entries
@@ -228,14 +213,16 @@ class LemuroidLibrary(
                 .filterIsInstance<ScanEntry.File>()
                 .flatMap { it.parsedFiles }
 
-        handleNewGames(gameFiles, startedAtMs)
+        handleNewGames(gameFiles, startedAtMs, known)
         handleUnknownFiles(provider, unknownFiles, startedAtMs)
     }
 
     private fun handleNewGames(
         pairs: List<ScanEntry.GameFile>,
         startedAtMs: Long,
+        known: KnownGames,
     ) {
+        if (pairs.isEmpty()) return
         val games =
             pairs
                 .map { restoreHiddenDetails(it.game) }
@@ -243,6 +230,7 @@ class LemuroidLibrary(
         games.forEach { Timber.d("Insert: $it") }
 
         val gameIds = retrogradedb.gameDao().insert(games)
+        gameIds.forEach { known.seen += it.toInt() }
         val dataFiles =
             pairs
                 .map { it.file.dataFiles }
@@ -253,7 +241,7 @@ class LemuroidLibrary(
                     }
                 }
 
-        retrogradedb.dataFileDao().insert(dataFiles)
+        if (dataFiles.isNotEmpty()) retrogradedb.dataFileDao().insert(dataFiles)
     }
 
     // A game whose folder was out comes back with its favorite, history and custom name.
@@ -316,18 +304,16 @@ class LemuroidLibrary(
         }.getOrDefault(emptyList())
     }
 
-    private fun cleanUp(
+    private suspend fun cleanUp(
         startedAtMs: Long,
+        known: KnownGames,
         unavailablePrefixes: List<String>,
     ) {
         kotlin.runCatching {
             removeDeletedBios(startedAtMs)
         }
         kotlin.runCatching {
-            removeDeletedGames(startedAtMs, unavailablePrefixes)
-        }
-        kotlin.runCatching {
-            removeDeletedDataFiles(startedAtMs)
+            removeDeletedGames(known, unavailablePrefixes)
         }
     }
 
@@ -335,10 +321,10 @@ class LemuroidLibrary(
      * The same game in two places (or two folders of one place) shares one save, so it is listed once.
      * The oldest entry stays, so favorites and play history stay on it; the newest data is merged in.
      */
-    private suspend fun removeDuplicateGames(startedAtMs: Long) {
+    private suspend fun removeDuplicateGames(known: KnownGames) {
         val survivors =
             retrogradedb.gameDao().selectAll()
-                .filter { it.lastIndexedAt >= startedAtMs }
+                .filter { it.id in known.seen }
 
         survivors
             .groupBy { it.systemId to it.fileName.lowercase() }
@@ -397,18 +383,14 @@ class LemuroidLibrary(
         )
     }
 
-    private fun removeDeletedDataFiles(startedAtMs: Long) {
-        Timber.d("Deleting data files from db before: $startedAtMs")
-        val dataFiles = retrogradedb.dataFileDao().selectByLastIndexedAtLessThan(startedAtMs)
-        retrogradedb.dataFileDao().delete(dataFiles)
-    }
-
-    private fun removeDeletedGames(
-        startedAtMs: Long,
+    /** Their data files go with them (foreign key). */
+    private suspend fun removeDeletedGames(
+        known: KnownGames,
         unavailablePrefixes: List<String>,
     ) {
-        Timber.d("Deleting games from db before: $startedAtMs")
-        val games = retrogradedb.gameDao().selectByLastIndexedAtLessThan(startedAtMs)
+        val games = retrogradedb.gameDao().selectAll().filter { it.id !in known.seen }
+        if (games.isEmpty()) return
+        Timber.d("Deleting ${games.size} games that are gone")
 
         // Games of a folder that is out are hidden, with what belongs to them kept for later.
         val hidden = games.filter { game -> unavailablePrefixes.any { game.fileUri.startsWith(it) } }
@@ -430,6 +412,9 @@ class LemuroidLibrary(
     private class KnownGames(games: List<Game>, dataFiles: List<DataFile>) {
         val byUri = games.associateBy { it.fileUri }
         val dataFiles = dataFiles.groupBy { it.gameId }
+
+        /** The ids of the games found, known or new; the others are gone. */
+        val seen: MutableSet<Int> = ConcurrentHashMap.newKeySet()
     }
 
     private sealed class ScanEntry {
