@@ -127,7 +127,7 @@ fun SettingsScreen(
                 )
             }
         }
-        // A card of its own (owner, 2026-12-30), last so its colour isn't next to Home's.
+        // A card of its own (owner, 2026-12-30), last on the page.
         if (cards > 6) {
             BackupSettings(
                 retrogradeDb,
@@ -433,7 +433,7 @@ private object SettingsGroupColors {
     val CONTROLS = Color(0xFF5DCAA5)
     val HOME = Color(0xFFAFA9EC)
     val SYSTEM = Color(0xFFEF9F27)
-    val BACKUP = Color(0xFFB48CE6)
+    val BACKUP = com.swordfish.lemuroid.app.mobile.shared.compose.ui.BackupAccent
 }
 
 @Composable

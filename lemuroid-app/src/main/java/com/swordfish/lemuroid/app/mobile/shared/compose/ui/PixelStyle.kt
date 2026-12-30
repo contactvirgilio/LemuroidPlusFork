@@ -2450,11 +2450,16 @@ fun PixelIcon(
     }
 }
 
+/** The Backup card outside Pixel; [pixelAccent] makes it pink there. */
+val BackupAccent = Color(0xFFB48CE6)
+
 /*
  * Pixel accents (owner, 2026-12-22, option A): one soft retro palette, flat colours only. Any group
  * colour maps to its nearest: soft red, amber, mint, blue or violet (deeper on Light).
  */
 fun pixelAccent(color: Color): Color {
+    // Every colour of the palette is another settings card's: Backup has its own (owner, 2026-12-30, A).
+    if (color == BackupAccent) return Color(if (PixelLightSetting.enabled) 0xFFC04C96 else 0xFFF09AD2)
     val hsv = FloatArray(3)
     android.graphics.Color.colorToHSV(
         android.graphics.Color.rgb((color.red * 255).toInt(), (color.green * 255).toInt(), (color.blue * 255).toInt()),
