@@ -53,11 +53,9 @@ import java.util.Locale
 @Composable
 fun BackupSettings(
     retrogradeDb: RetrogradeDatabase,
-    // Lemuroid Plus: the card is shared with the other System rows, added after the backup ones.
     title: @Composable () -> Unit = { Text(text = stringResource(id = R.string.settings_category_backup)) },
     accent: androidx.compose.ui.graphics.Color? = null,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    extra: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -249,7 +247,6 @@ fun BackupSettings(
             enabled = !busy,
             onClick = { importLauncher.launch(arrayOf("*/*")) },
         )
-        extra()
     }
 
     if (choosingExport) {

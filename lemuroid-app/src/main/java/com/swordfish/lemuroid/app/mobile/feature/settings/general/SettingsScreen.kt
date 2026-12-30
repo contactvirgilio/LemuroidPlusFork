@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.Color
@@ -112,23 +113,33 @@ fun SettingsScreen(
         if (cards > 2) LibraryLookSettings()
         if (cards > 3) InputSettings(navController = navController)
         if (cards > 4) HomeScreenSettings(navController = navController)
-        if (cards > 5) BackupSettings(
-            retrogradeDb,
-            title = { GroupTitle(R.string.settings_group_system) },
-            accent = SettingsGroupColors.SYSTEM,
-            icon = Icons.Outlined.Build,
-        ) {
-            MiscRows(indexingInProgress = indexingInProgress, navController = navController)
-            LemuroidSettingsMenuLink(
-                title = { Text(text = stringResource(id = R.string.settings_title_help)) },
-                subtitle = { Text(text = stringResource(id = R.string.settings_description_help)) },
-                onClick = onHelp,
+        if (cards > 5) {
+            LemuroidCardSettingsGroup(
+                title = { GroupTitle(R.string.settings_group_system) },
+                accent = SettingsGroupColors.SYSTEM,
+                icon = Icons.Outlined.Build,
+            ) {
+                MiscRows(indexingInProgress = indexingInProgress, navController = navController)
+                LemuroidSettingsMenuLink(
+                    title = { Text(text = stringResource(id = R.string.settings_title_help)) },
+                    subtitle = { Text(text = stringResource(id = R.string.settings_description_help)) },
+                    onClick = onHelp,
+                )
+            }
+        }
+        // A card of its own (owner, 2026-12-30), last so its colour isn't next to Home's.
+        if (cards > 6) {
+            BackupSettings(
+                retrogradeDb,
+                title = { GroupTitle(R.string.settings_category_backup) },
+                accent = SettingsGroupColors.BACKUP,
+                icon = Icons.Outlined.Archive,
             )
         }
     }
 }
 
-private const val ALL_CARDS = 6
+private const val ALL_CARDS = 7
 
 /** Lemuroid Plus: use the app as the device's home screen (launcher). */
 @Composable
@@ -422,6 +433,7 @@ private object SettingsGroupColors {
     val CONTROLS = Color(0xFF5DCAA5)
     val HOME = Color(0xFFAFA9EC)
     val SYSTEM = Color(0xFFEF9F27)
+    val BACKUP = Color(0xFFB48CE6)
 }
 
 @Composable
