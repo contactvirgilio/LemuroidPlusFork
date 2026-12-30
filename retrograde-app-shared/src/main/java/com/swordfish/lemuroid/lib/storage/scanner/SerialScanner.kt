@@ -163,7 +163,9 @@ object SerialScanner {
         val detectedSystem =
             MAGIC_NUMBERS
                 .firstOrNull {
-                    header.copyOfRange(it.offset, it.offset + it.numbers.size).contentEquals(it.numbers)
+                    // Small files (most Atari 2600 games) end before that: not a disc, and no reason to fail.
+                    val end = it.offset + it.numbers.size
+                    end <= header.size && header.copyOfRange(it.offset, end).contentEquals(it.numbers)
                 }
                 ?.systemID
 
@@ -339,7 +341,7 @@ object SerialScanner {
     ): ByteArray {
         val readBytes = inputStream.read(byteArray)
         return if (readBytes < byteArray.size) {
-            byteArray.copyOf(readBytes)
+            byteArray.copyOf(readBytes.coerceAtLeast(0))
         } else {
             byteArray
         }

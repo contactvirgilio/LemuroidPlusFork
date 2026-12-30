@@ -244,8 +244,9 @@ object AutoScan {
 
     private const val FILE = "auto_scan"
 
-    /** Goes up when a scan does more than before, so everyone gets one: 2 = games on several discs. */
-    private const val RULES = 2
+    /** Goes up when a scan does more than before, so everyone gets one: 2 = games on several discs,
+     * 3 = small .bin games. */
+    private const val RULES = 3
     private const val SETTLE_MILLIS = 4_000L
     private const val GAP_MILLIS = 60_000L
     private const val RETRY_MILLIS = 30_000L
