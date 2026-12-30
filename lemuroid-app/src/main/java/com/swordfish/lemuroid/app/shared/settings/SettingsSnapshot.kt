@@ -75,7 +75,8 @@ object SettingsSnapshot {
 
         runCatching {
             val json = JSONObject()
-            preferences.all.forEach { (key, value) ->
+            // In order, so the same settings always make the same text.
+            preferences.all.toSortedMap().forEach { (key, value) ->
                 if (key in EXCLUDED_KEYS || value == null) return@forEach
                 val entry =
                     when (value) {
@@ -85,16 +86,20 @@ object SettingsSnapshot {
                         is Float -> JSONObject().put("type", "float").put("value", value.toDouble())
                         is String -> JSONObject().put("type", "string").put("value", value)
                         is Set<*> -> {
-                            val array = JSONArray(value.map { it.toString() })
+                            val array = JSONArray(value.map { it.toString() }.sorted())
                             JSONObject().put("type", "set").put("value", array)
                         }
                         else -> null
                     } ?: return@forEach
                 json.put(key, entry)
             }
+            val text = json.toString(2)
+            // Written only when a setting changed, not each time the app is left.
+            val file = snapshotFile()
+            if (file.isFile && runCatching { file.readText() }.getOrNull() == text) return
             val folder = settingsFolder().apply { mkdirs() }
             val temp = File(folder, "$FILE_NAME.tmp")
-            temp.writeText(json.toString(2))
+            temp.writeText(text)
             if (!temp.renameTo(snapshotFile())) {
                 snapshotFile().delete()
                 temp.renameTo(snapshotFile())
