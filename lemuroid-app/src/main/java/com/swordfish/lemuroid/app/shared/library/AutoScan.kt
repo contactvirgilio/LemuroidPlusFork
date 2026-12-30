@@ -103,10 +103,22 @@ object AutoScan {
         val before =
             known ?: (gameNames(database) + HiddenGamesStash(context).uris().map { nameOf(it) }).also { known = it }
 
-        if (!library.indexLibrary()) return 0
-        remember(context, looks)
+        var now = looks
+        var merged = emptyList<DiscPlaylists.Merged>()
+        val complete =
+            library.indexLibrary(
+                before = { if (DiscPlaylists.removeBroken(context, database)) now = look(context) },
+                after = {
+                    merged = DiscPlaylists.make(context, database)
+                    if (merged.isNotEmpty()) now = look(context)
+                },
+            )
+        if (!complete) return 0
+        remember(context, now)
 
-        val added = (gameNames(database) - before).size
+        // Discs that were there already and became one game aren't a new game.
+        val joined = merged.filter { set -> set.discs.any { it.lowercase() in before } }.map { it.playlist.lowercase() }
+        val added = (gameNames(database) - before - joined.toSet()).size
         if (added > 0) LibraryExtras.applyPending(context, database)
         // Only a system seen for the first time can need an emulator that isn't there yet.
         if ((database.gameDao().selectSystems() - systems).isNotEmpty()) LibraryIndexScheduler.scheduleCoreUpdate(context)
@@ -203,7 +215,7 @@ object AutoScan {
                 moving += file * 31 + stat.st_mtime
             }
         }
-        return if (count == 0) null else Look("$count:$content", moving)
+        return if (count == 0) null else Look("$RULES:$count:$content", moving)
     }
 
     /** Pictures and the like, and what emulators write next to a game: never a reason to scan. */
@@ -231,6 +243,9 @@ object AutoScan {
         setOf("srm", "sav", "rtc", "eep", "fla", "mpk", "mcr", "mcd", "auto", "bak", "log", "cfg", "tmp", "part", "crdownload", "db")
 
     private const val FILE = "auto_scan"
+
+    /** Goes up when a scan does more than before, so everyone gets one: 2 = games on several discs. */
+    private const val RULES = 2
     private const val SETTLE_MILLIS = 4_000L
     private const val GAP_MILLIS = 60_000L
     private const val RETRY_MILLIS = 30_000L

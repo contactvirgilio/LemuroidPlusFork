@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.swordfish.lemuroid.lib.library.DiscNames
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import timber.log.Timber
 import java.io.File
@@ -39,7 +40,9 @@ object PlayActivityLog {
         fun matches(game: com.swordfish.lemuroid.lib.library.db.entity.Game): Boolean =
             systemId == game.systemId &&
                 if (fileName != null) {
-                    fileName == game.fileName
+                    // Played disc by disc before the discs became one game.
+                    fileName == game.fileName ||
+                        (game.fileName.endsWith(".${DiscNames.PLAYLIST}") && DiscNames.playlistFor(fileName) == game.fileName)
                 } else {
                     // An old line's id may be another game's by now; never for a game that wasn't played.
                     gameId == game.id && game.lastPlayedAt != null

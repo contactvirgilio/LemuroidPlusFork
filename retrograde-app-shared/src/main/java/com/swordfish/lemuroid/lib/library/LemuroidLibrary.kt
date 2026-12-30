@@ -63,9 +63,17 @@ class LemuroidLibrary(
 
     /**
      * Returns whether everything was seen. If not (stopped halfway, a folder that couldn't be read),
-     * nothing is removed: a game that wasn't reached is not a game that is gone.
+     * nothing is removed: a game that wasn't reached is not a game that is gone. [before] and [after]
+     * (only after a complete scan) run with no other scan under way.
      */
-    suspend fun indexLibrary(): Boolean = scanning.withLock { index() }
+    suspend fun indexLibrary(
+        before: suspend () -> Unit = {},
+        after: suspend () -> Unit = {},
+    ): Boolean =
+        scanning.withLock {
+            before()
+            index().also { complete -> if (complete) after() }
+        }
 
     private suspend fun index(): Boolean {
         val startedAtMs = System.currentTimeMillis()

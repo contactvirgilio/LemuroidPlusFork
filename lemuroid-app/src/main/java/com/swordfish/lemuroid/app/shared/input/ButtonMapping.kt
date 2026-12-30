@@ -65,6 +65,22 @@ object ButtonMapping {
         temp.renameTo(f)
     }
 
+    /** A game's own buttons and shortcuts for its new file name (its discs became one game). */
+    fun copyGame(
+        context: Context,
+        systemId: String,
+        from: String,
+        to: String,
+    ) {
+        val props = load(context)
+        val old = gameKey(mappingId(systemId, from), from)
+        val new = gameKey(mappingId(systemId, to), to)
+        val copies = listOf(old to new, shortcutsKey(old) to shortcutsKey(new)).mapNotNull { (a, b) -> props.getProperty(a)?.let { b to it } }
+        if (copies.isEmpty()) return
+        copies.forEach { (key, value) -> props.setProperty(key, value) }
+        save(context, props)
+    }
+
     private fun decode(text: String?): Map<Int, Int> =
         text.orEmpty().split(',').mapNotNull { pair ->
             val parts = pair.split(':')

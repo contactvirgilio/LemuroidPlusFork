@@ -42,8 +42,13 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
             withContext(Dispatchers.IO) {
                 kotlin.runCatching {
                     // Auto scan compares with this from now on.
-                    val looks = AutoScan.look(applicationContext)
-                    if (lemuroidLibrary.indexLibrary()) AutoScan.remember(applicationContext, looks)
+                    var looks = AutoScan.look(applicationContext)
+                    val complete =
+                        lemuroidLibrary.indexLibrary(
+                            before = { if (DiscPlaylists.removeBroken(applicationContext, retrogradeDb)) looks = AutoScan.look(applicationContext) },
+                            after = { if (DiscPlaylists.make(applicationContext, retrogradeDb).isNotEmpty()) looks = AutoScan.look(applicationContext) },
+                        )
+                    if (complete) AutoScan.remember(applicationContext, looks)
                     // Imported favorites for games that just showed up.
                     com.swordfish.lemuroid.app.shared.backup.LibraryExtras.applyPending(applicationContext, retrogradeDb)
                 }

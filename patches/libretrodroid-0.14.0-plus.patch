@@ -108,7 +108,7 @@ index b0cb5ed..906222e 100644
      static int32_t roundToEven(int32_t x);
      double computeDynamicBufferConversionFactor(double dt);
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
-index 941de81..2a9b849 100644
+index 941de81..6442d24 100644
 --- a/libretrodroid/src/main/cpp/environment.cpp
 +++ b/libretrodroid/src/main/cpp/environment.cpp
 @@ -30,6 +30,7 @@
@@ -199,7 +199,22 @@ index 941de81..2a9b849 100644
              return true;
          }
  
-@@ -327,6 +366,32 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -299,6 +338,14 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+             return true;
+         }
+ 
++        // Lemuroid Plus: the newer interface (RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE), the only
++        // one ARMSX2 (PS2) and Dolphin offer. It starts with the same functions as the one above.
++        case 58: {
++            LOGD("Called RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE");
++            retro_disk_control_callback = static_cast<struct retro_disk_control_callback*>(data);
++            return true;
++        }
++
+         case RETRO_ENVIRONMENT_GET_PERF_INTERFACE:
+             LOGD("Called RETRO_ENVIRONMENT_GET_PERF_INTERFACE");
+             return false;
+@@ -327,6 +374,32 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
              *((unsigned*) data) = language;
              return true;
  
@@ -232,7 +247,7 @@ index 941de81..2a9b849 100644
          case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VFS_INTERFACE");
              return environment_handle_get_vfs_interface(static_cast<struct retro_vfs_interface_info*>(data));
-@@ -387,6 +452,15 @@ bool Environment::isUseHwAcceleration() const {
+@@ -387,6 +460,15 @@ bool Environment::isUseHwAcceleration() const {
      return useHWAcceleration;
  }
  
@@ -248,7 +263,7 @@ index 941de81..2a9b849 100644
  bool Environment::isUseDepth() const {
      return useDepth;
  }
-@@ -480,3 +554,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
+@@ -480,3 +562,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
  void Environment::setEnableMicrophone(bool value) {
      this->enableMicrophone = value;
  }

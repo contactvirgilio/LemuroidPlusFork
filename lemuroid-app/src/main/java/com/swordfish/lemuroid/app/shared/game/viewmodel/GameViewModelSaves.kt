@@ -422,11 +422,25 @@ class GameViewModelSaves(
     private suspend fun restoreQuickSave(saveState: SaveState): Boolean {
         var times = 10
 
+        switchDisk(saveState)
         while (!loadSaveState(saveState) && times > 0) {
             delay(200)
             times--
         }
         return times > 0
+    }
+
+    /**
+     * The state's disc first. Dolphin takes a second of play to put the new one in, and a state
+     * loaded before that would leave the drive empty.
+     */
+    private suspend fun switchDisk(saveState: SaveState) {
+        if (system.id != com.swordfish.lemuroid.lib.library.SystemID.GC) return
+        val view = retroGameView.retroGameView ?: return
+        val disk = saveState.metadata.diskIndex
+        if (view.getAvailableDisks() <= 1 || view.getCurrentDisk() == disk) return
+        view.changeDisk(disk)
+        delay(DISK_SWAP_MILLIS)
     }
 
     private fun loadSaveState(saveState: SaveState): Boolean {
@@ -464,6 +478,7 @@ class GameViewModelSaves(
 }
 
 private const val SCREENSHOT_ATTEMPTS = 4
+private const val DISK_SWAP_MILLIS = 2_000L
 private const val RAW_FRAME_TIMEOUT_MILLIS = 600L
 
 /** Size of the long side of a screenshot (big enough for the large picture in the List layout). */

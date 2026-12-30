@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.activity.PlayActivityLog
+import com.swordfish.lemuroid.lib.library.DiscNames
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import java.text.DateFormatSymbols
@@ -102,7 +103,11 @@ class ActivityViewModel(
         return entries.map { entry ->
             val id =
                 if (entry.fileName != null) {
-                    byFile[entry.systemId to entry.fileName]?.id
+                    val game =
+                        byFile[entry.systemId to entry.fileName]
+                            // Played disc by disc before the discs became one game.
+                            ?: DiscNames.playlistFor(entry.fileName)?.let { byFile[entry.systemId to it] }
+                    game?.id
                 } else {
                     byId[entry.gameId]?.takeIf { entry.matches(it) }?.id
                 }

@@ -15,6 +15,17 @@ internal object KidsColors {
     // Same game after a rescan keeps its colour, like the hand-picked ones.
     fun key(game: Game) = "${game.systemId}/${game.fileName}"
 
+    /** The colour of [from] for [to] too (its discs became one game). Not on the main thread. */
+    fun copy(
+        context: Context,
+        from: Game,
+        to: Game,
+    ) {
+        val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val color = preferences.getInt(key(from), -1)
+        if (color >= 0) preferences.edit().putInt(key(to), color).apply()
+    }
+
     /** The colour of each of [games], by [key]. Reads and writes a file: not on the main thread. */
     fun forGames(
         context: Context,

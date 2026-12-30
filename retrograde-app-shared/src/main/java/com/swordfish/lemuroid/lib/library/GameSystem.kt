@@ -531,7 +531,8 @@ data class GameSystem(
                             scanBySimilarSerial = true,
                         ),
                     uniqueExtensions = listOf(),
-                    supportedExtensions = listOf("cue", "iso", "chd"),
+                    supportedExtensions = listOf("cue", "iso", "chd", "m3u"),
+                    hasMultiDiskSupport = true,
                 ),
                 GameSystem(
                     SystemID.GG,
@@ -1538,6 +1539,7 @@ data class GameSystem(
                     ),
                     uniqueExtensions = listOf(),
                     supportedExtensions = listOf("iso", "chd", "cso", "zso", "ciso", "gz", "elf", "bin", "img", "mdf", "nrg", "m3u"),
+                    hasMultiDiskSupport = true,
                 ),
                 // GameCube (test, owner, 2026-12-18): Dolphin. GameCube only, no Wii. Games are found by
                 // folder ("gc", "gamecube"...) since .iso is shared with PS2/PSP/PS1 and .rvz with Wii.
@@ -1581,6 +1583,7 @@ data class GameSystem(
                     ),
                     uniqueExtensions = listOf(),
                     supportedExtensions = listOf("iso", "gcm", "gcz", "rvz", "ciso", "wia", "tgc", "dol", "elf", "m3u"),
+                    hasMultiDiskSupport = true,
                 ),
             )
 

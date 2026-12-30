@@ -95,6 +95,17 @@ object ScreenshotManager {
     /** "<ROM file name without extension> [SYSTEM]", e.g. "Tetris [GB]". */
     fun fileNameFor(game: Game): String = "${game.fileName.substringBeforeLast('.')} [${game.systemId.uppercase(Locale.ROOT)}]"
 
+    /** The picture of [from] for [to] too (its discs became one game). Not on the main thread. */
+    fun copyScreenshot(
+        context: Context,
+        from: Game,
+        to: Game,
+    ) {
+        if (findScreenshotFile(context, to) != null) return
+        val file = findScreenshotFile(context, from) ?: return
+        file.copyTo(File(file.parentFile, "${fileNameFor(to)}.${file.extension}"))
+    }
+
     /** Bumped when the library comes back on screen, so tiles pick up screenshots taken in the game. */
     var version by androidx.compose.runtime.mutableIntStateOf(0)
         private set
