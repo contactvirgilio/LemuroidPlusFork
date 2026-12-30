@@ -57,11 +57,31 @@ class CoreUpdateWork(context: Context, workerParams: WorkerParameters) :
                     .toList()
 
             coreUpdater.downloadCores(applicationContext, cores)
+            markUpToDate(applicationContext)
         } catch (e: Throwable) {
             Timber.e(e, "Core update work failed with exception: ${e.message}")
         }
 
         return Result.success()
+    }
+
+    /**
+     * Every emulator in use was there after the last check, and the app is still the same one: opening
+     * it needs no new check (owner, 2026-12-30). New systems and another emulator chosen ask for one.
+     */
+    companion object {
+        private const val PREFS = "core_update"
+        private const val DONE_KEY = "done_for_app_updated"
+
+        fun isUpToDate(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(DONE_KEY, 0L) == appUpdated(context)
+
+        private fun markUpToDate(context: Context) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(DONE_KEY, appUpdated(context)).apply()
+        }
+
+        private fun appUpdated(context: Context): Long =
+            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(-1L)
     }
 
     @dagger.Module(subcomponents = [Subcomponent::class])

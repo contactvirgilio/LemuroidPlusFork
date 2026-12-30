@@ -39,6 +39,8 @@ class PPSSPPAssetsManager : CoreID.AssetsManager {
             handleSuccess(directoriesManager, response, sharedPreferences)
         } catch (e: Throwable) {
             getAssetsDirectory(directoriesManager).deleteRecursively()
+            // Told, so the check runs again next time.
+            throw e
         }
     }
 
