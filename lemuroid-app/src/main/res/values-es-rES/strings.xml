@@ -56,7 +56,7 @@
     <string name="settings_gamepad_category_general">General</string>
     <string name="settings_gamepad_title_reset_bindings">Restaurar los botones originales</string>
     <string name="settings_title_open_cores_selection">Elegir emuladores</string>
-    <string name="settings_description_open_cores_selection">Elige el emulador (el programa que ejecuta el juego) de cada sistema.</string>
+    <string name="settings_description_open_cores_selection">Elige el emulador de cada sistema.</string>
     <string name="settings_core_selection_info">El primer emulador de cada sistema es el predeterminado y funciona con casi todos los juegos. Los demás son opcionales:\n\n• NES – Mesen: el más fiel a la NES real.\n• SNES – bsnes: más fiel que Snes9x, pero necesita un dispositivo más potente.\n• Game Boy / Color – SameBoy: tan bueno como Gambatte, con colores más bonitos.\n• Game Boy Advance – gpSP: mucho más ligero que mGBA, para juegos que van lentos.\n• Genesis / Mega Drive – PicoDrive: más rápido que Genesis Plus GX.\n• PlayStation – SwanStation: más fiel que PCSX ReARMed. Necesita una BIOS de PlayStation (un archivo de la consola real) en Lemuroid/bios.\n• Nintendo DS – DeSmuME: solo para partidas antiguas de DeSmuME. El predeterminado es melonDS.\n\nPaprium usa siempre su propio emulador especial, elijas el que elijas para Genesis.\n\nLos estados solo funcionan con el emulador que los creó. Las partidas guardadas dentro del propio juego funcionan siempre.</string>
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Algunos sistemas necesitan una BIOS: un archivo copiado de la consola real. Pon estos archivos en la carpeta Lemuroid/bios y toca Escanear juegos.</string>

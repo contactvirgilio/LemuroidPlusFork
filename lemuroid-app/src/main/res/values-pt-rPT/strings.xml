@@ -56,7 +56,7 @@
     <string name="settings_gamepad_category_general">Geral</string>
     <string name="settings_gamepad_title_reset_bindings">Repor os botões originais</string>
     <string name="settings_title_open_cores_selection">Escolher emuladores</string>
-    <string name="settings_description_open_cores_selection">Escolha o emulador (o programa que corre o jogo) de cada sistema.</string>
+    <string name="settings_description_open_cores_selection">Escolha o emulador de cada sistema.</string>
     <string name="settings_core_selection_info">O primeiro emulador de cada sistema é o predefinido e corre quase todos os jogos. Os outros são opcionais:\n\n• NES – Mesen: o mais fiel à NES verdadeira.\n• SNES – bsnes: mais fiel do que o Snes9x, mas precisa de um aparelho mais potente.\n• Game Boy / Color – SameBoy: tão bom como o Gambatte, com cores mais bonitas.\n• Game Boy Advance – gpSP: muito mais leve do que o mGBA, para jogos que correm lentos.\n• Genesis / Mega Drive – PicoDrive: mais rápido do que o Genesis Plus GX.\n• PlayStation – SwanStation: mais fiel do que o PCSX ReARMed. Precisa de uma BIOS da PlayStation (um ficheiro da consola verdadeira) em Lemuroid/bios.\n• Nintendo DS – DeSmuME: só para gravações antigas do DeSmuME. O predefinido é o melonDS.\n\nO Paprium usa sempre o seu próprio emulador especial, seja qual for o escolhido para a Genesis.\n\nOs estados só funcionam com o emulador que os criou. As gravações feitas dentro do próprio jogo funcionam sempre.</string>
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Alguns sistemas precisam de uma BIOS: um ficheiro copiado da consola verdadeira. Coloque estes ficheiros na pasta Lemuroid/bios e toque em Procurar jogos.</string>
