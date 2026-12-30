@@ -45,10 +45,15 @@ object CrashLog {
      */
     private fun startFreezeWatch(context: Context) {
         val main = android.os.Handler(android.os.Looper.getMainLooper())
+        val screens = ScreensOnShow().also { (context as? android.app.Application)?.registerActivityLifecycleCallbacks(it) }
         Thread({
             val lastAnswer = java.util.concurrent.atomic.AtomicLong(android.os.SystemClock.uptimeMillis())
             var reported = false
             while (true) {
+                if (screens.waitUntilNeeded()) {
+                    lastAnswer.set(android.os.SystemClock.uptimeMillis())
+                    reported = false
+                }
                 main.post { lastAnswer.set(android.os.SystemClock.uptimeMillis()) }
                 val before = android.os.SystemClock.uptimeMillis()
                 runCatching { Thread.sleep(1_000L) }
@@ -71,6 +76,62 @@ object CrashLog {
             }
         }, "LemuroidPlus-freeze-watch").apply { isDaemon = true }.start()
     }
+
+    /**
+     * Lets the freeze check sleep while the app isn't on screen (owner, 2026-12-30): as the home app it
+     * is nearly always running. It stays awake a while after the last screen, for what closing a game does.
+     */
+    private class ScreensOnShow : android.app.Application.ActivityLifecycleCallbacks {
+        private val lock = Object()
+        private var started = 0
+        private var needed = true
+        private var lastSeen = android.os.SystemClock.uptimeMillis()
+
+        /** Returns true after having slept. */
+        fun waitUntilNeeded(): Boolean =
+            synchronized(lock) {
+                if (started > 0 || android.os.SystemClock.uptimeMillis() - lastSeen < STAY_AWAKE_MILLIS) return false
+                needed = false
+                while (!needed) lock.wait()
+                true
+            }
+
+        private fun wake(more: Int) {
+            synchronized(lock) {
+                started += more
+                lastSeen = android.os.SystemClock.uptimeMillis()
+                needed = true
+                lock.notifyAll()
+            }
+        }
+
+        override fun onActivityCreated(
+            activity: android.app.Activity,
+            savedInstanceState: android.os.Bundle?,
+        ) = wake(0)
+
+        override fun onActivityStarted(activity: android.app.Activity) = wake(1)
+
+        override fun onActivityStopped(activity: android.app.Activity) {
+            synchronized(lock) {
+                started--
+                lastSeen = android.os.SystemClock.uptimeMillis()
+            }
+        }
+
+        override fun onActivityResumed(activity: android.app.Activity) = Unit
+
+        override fun onActivityPaused(activity: android.app.Activity) = Unit
+
+        override fun onActivitySaveInstanceState(
+            activity: android.app.Activity,
+            outState: android.os.Bundle,
+        ) = Unit
+
+        override fun onActivityDestroyed(activity: android.app.Activity) = Unit
+    }
+
+    private const val STAY_AWAKE_MILLIS = 60_000L
 
     private fun writeFreeze(
         context: Context,
