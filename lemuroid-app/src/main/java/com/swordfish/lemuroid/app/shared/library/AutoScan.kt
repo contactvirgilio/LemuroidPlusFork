@@ -139,6 +139,7 @@ object AutoScan {
             )
         if (!complete) return 0
         remember(context, now)
+        NewGames.scanned(context, database)
 
         // Discs that were there already and became one game aren't a new game.
         val joined = merged.filter { set -> set.discs.any { it.lowercase() in before } }.map { it.playlist.lowercase() }

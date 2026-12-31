@@ -1073,7 +1073,7 @@ fun PixelHeart(color: Color) {
     }
 }
 
-/** Shorter list rows (phones held upright). */
+/** Shorter list rows (phones held upright, and Home everywhere). */
 private val LocalPixelCompact = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** A row of a Pixel list: a grey section title, or a game. */
@@ -1261,6 +1261,20 @@ private val recentIcon =
         "..#.....#..",
         "...#####...",
     )
+private val newIcon =
+    listOf(
+        "...#####...",
+        "...#...#...",
+        "...#...#...",
+        "####...####",
+        "#.........#",
+        "#.........#",
+        "#.........#",
+        "####...####",
+        "...#...#...",
+        "...#...#...",
+        "...#####...",
+    )
 private val discoverIcon =
     listOf(
         ".....#.....",
@@ -1286,11 +1300,12 @@ private fun PixelSectionTitle(text: String) {
     val icon =
         when (text) {
             stringResource(R.string.recent) -> recentIcon
+            stringResource(R.string.new_games) -> newIcon
             stringResource(R.string.discover) -> discoverIcon
             else -> null
         }
     val light = rememberPixelLight()
-    val colors = remember(icon, light) { pixelFlowColors(if (icon === discoverIcon) 1 else 3) }
+    val colors = remember(icon, light) { pixelFlowColors(if (icon === discoverIcon) 1 else if (icon === newIcon) 2 else 3) }
     val tick = rememberPixelFlow()
     PixelFlowTitle(
         text = text,
@@ -1436,6 +1451,8 @@ private fun PixelPane(
     modifier: Modifier,
     list: @Composable (Modifier) -> Unit,
     preview: @Composable (Modifier) -> Unit,
+    // Beside the picture too, like on a phone: more rows fit (Home, owner's pick B, 2026-12-31).
+    shortRows: Boolean = false,
 ) {
     val stacked = rememberPixelStacked()
     BoxWithConstraints(modifier = modifier.fillMaxSize().background(PIXEL_BLACK)) {
@@ -1450,7 +1467,8 @@ private fun PixelPane(
             }
         } else if (maxWidth > maxHeight) {
             Row(modifier = Modifier.fillMaxSize()) {
-                list(Modifier.weight(0.55f).fillMaxHeight())
+                val listModifier = Modifier.weight(0.55f).fillMaxHeight()
+                androidx.compose.runtime.CompositionLocalProvider(LocalPixelCompact provides shortRows) { list(listModifier) }
                 preview(Modifier.weight(0.45f).fillMaxHeight().padding(16.dp))
             }
         } else {
@@ -1606,6 +1624,7 @@ fun PixelGameEntries(
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
     indexOfGame: ((Int) -> Int?)? = null,
+    shortRows: Boolean = false,
     // Search: results must not take the focus from the box while you type.
     autoFocus: Boolean = true,
 ) {
@@ -1717,6 +1736,7 @@ fun PixelGameEntries(
             }
             }
         },
+        shortRows = shortRows,
         preview = { previewModifier ->
             val game = (if (selected >= 0) entryAt(selected) as? PixelEntry.Item else null)?.game
             PixelGamePreview(previewModifier, game, launches)
@@ -1889,21 +1909,27 @@ fun PixelGamesList(
     )
 }
 
-/** Sections (Home: Recent, Discover) as one Pixel list with grey titles. */
+/**
+ * Sections (Home: Recent, New games, Discover) as one Pixel list with coloured titles, which never
+ * scrolls (owner, 2026-12-31): [counts] says how many games of each to show, given the pixels the list
+ * has, those a title takes and those a game takes.
+ */
 @Composable
 fun PixelSections(
     modifier: Modifier = Modifier,
     sections: List<Pair<String, List<Game>>>,
+    counts: (height: Int, title: Int, row: Int) -> List<Int>,
     onGameClick: (Game) -> Unit,
     onGameLongClick: (Game) -> Unit,
     onGameFavoriteToggle: ((Game, Boolean) -> Unit)? = null,
 ) {
-    val live =
-        remember(sections) {
-            sections.filter { it.second.isNotEmpty() }.flatMap { (title, games) ->
-                listOf<PixelEntry>(PixelEntry.Title(title)) + games.map { PixelEntry.Item(it) }
-            }
-        }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val stacked = rememberPixelStacked()
+    // Measured, not worked out: the text size can be changed.
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = androidx.compose.material3.LocalTextStyle.current
+    val titleText = measurer.measure("A", style.merge(androidx.compose.ui.text.TextStyle(fontFamily = PixelFont, fontSize = 16.sp))).size.height
+    val rowText = measurer.measure("A", style.merge(androidx.compose.ui.text.TextStyle(fontFamily = PixelFont, fontSize = 18.sp))).size.height
     // Opening a game makes it the most recent, so Recent reorders. Keep the list as it was for a
     // moment, until the game is on screen, so the picture doesn't jump to another game (owner, 2026-12-22).
     var frozen by remember { mutableStateOf<List<PixelEntry>?>(null) }
@@ -1913,19 +1939,37 @@ fun PixelSections(
             frozen = null
         }
     }
-    val entries = frozen ?: live
-    PixelGameEntries(
-        modifier = modifier,
-        count = entries.size,
-        entryAt = { entries.getOrNull(it) },
-        onGameClick = {
-            frozen = entries
-            onGameClick(it)
-        },
-        onGameLongClick = onGameLongClick,
-        onGameFavoriteToggle = onGameFavoriteToggle,
-        indexOfGame = { id -> entries.indexOfFirst { (it as? PixelEntry.Item)?.game?.id == id }.takeIf { it >= 0 } },
-    )
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        // The same parts as PixelPane, PixelSectionTitle and PixelRow with short rows.
+        val wide = constraints.maxWidth > constraints.maxHeight
+        val height =
+            with(density) {
+                val preview = if (!wide) (maxHeight * 0.29f).roundToPx() else if (stacked) (maxHeight * 0.4f).roundToPx() else 0
+                constraints.maxHeight - preview - 2 * 6.dp.roundToPx()
+            }
+        val title = with(density) { 8.dp.roundToPx() + 4.dp.roundToPx() + maxOf(titleText, 13.2.dp.roundToPx()) }
+        val row = with(density) { 2 * 2.dp.roundToPx() + 2 * 6.dp.roundToPx() + maxOf(rowText, 12.dp.roundToPx()) }
+        val live =
+            remember(sections, height, title, row) {
+                sections.zip(counts(height, title, row)).filter { (section, count) -> count > 0 && section.second.isNotEmpty() }
+                    .flatMap { (section, count) ->
+                        listOf<PixelEntry>(PixelEntry.Title(section.first)) + section.second.take(count).map { PixelEntry.Item(it) }
+                    }
+            }
+        val entries = frozen ?: live
+        PixelGameEntries(
+            count = entries.size,
+            entryAt = { entries.getOrNull(it) },
+            onGameClick = {
+                frozen = entries
+                onGameClick(it)
+            },
+            onGameLongClick = onGameLongClick,
+            onGameFavoriteToggle = onGameFavoriteToggle,
+            indexOfGame = { id -> entries.indexOfFirst { (it as? PixelEntry.Item)?.game?.id == id }.takeIf { it >= 0 } },
+            shortRows = true,
+        )
+    }
 }
 
 /** The systems list in the Pixel style. */

@@ -236,7 +236,7 @@ class LemuroidLibrary(
         if (pairs.isEmpty()) return
         val games =
             pairs
-                .map { restoreHiddenDetails(it.game) }
+                .map { restoreHiddenDetails(known.sameAge(it.game)) }
 
         games.forEach { Timber.d("Insert: $it") }
 
@@ -430,6 +430,13 @@ class LemuroidLibrary(
     private class KnownGames(games: List<Game>, dataFiles: List<DataFile>, private val noGame: Map<String, String>) {
         val byUri = games.associateBy { it.fileUri }
         val dataFiles = dataFiles.groupBy { it.gameId }
+
+        private val added =
+            games.groupBy { it.systemId to it.fileName.lowercase() }.mapValues { (_, same) -> same.minOf { it.lastIndexedAt } }
+
+        /** A game that only moved to another folder isn't a new one. */
+        fun sameAge(game: Game): Game =
+            added[game.systemId to game.fileName.lowercase()]?.let { game.copy(lastIndexedAt = it) } ?: game
 
         /** The ids of the games found, known or new; the others are gone. */
         val seen: MutableSet<Int> = ConcurrentHashMap.newKeySet()

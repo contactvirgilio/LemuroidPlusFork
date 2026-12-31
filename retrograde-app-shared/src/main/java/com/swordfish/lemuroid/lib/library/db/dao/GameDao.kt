@@ -64,6 +64,24 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE lastPlayedAt IS NOT NULL ORDER BY lastPlayedAt DESC LIMIT :limit")
     fun selectFirstRecents(limit: Int): Flow<List<Game>>
 
+    /** Games not played yet, added after [since1] in the folder whose files start with [folder1], or the same for the second. */
+    @Query(
+        "SELECT * FROM games WHERE lastPlayedAt IS NULL AND (" +
+            "(lastIndexedAt > :since1 AND substr(fileUri, 1, length(:folder1)) = :folder1) OR " +
+            "(lastIndexedAt > :since2 AND substr(fileUri, 1, length(:folder2)) = :folder2)) " +
+            "ORDER BY lastIndexedAt DESC, title COLLATE NOCASE LIMIT :limit",
+    )
+    fun selectNewGames(
+        folder1: String,
+        since1: Long,
+        folder2: String,
+        since2: Long,
+        limit: Int,
+    ): Flow<List<Game>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM games WHERE substr(fileUri, 1, length(:folder)) = :folder)")
+    fun hasGamesIn(folder: String): Boolean
+
     /** Every game reduced to what Discover needs to pick from; re-emitted when the library changes. */
     @Query("SELECT id, systemId, lastPlayedAt IS NOT NULL AS played FROM games")
     fun selectDiscoveryCandidates(): Flow<List<DiscoveryCandidate>>

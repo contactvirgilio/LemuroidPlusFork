@@ -52,6 +52,7 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
                         )
                     if (complete) {
                         AutoScan.remember(applicationContext, looks)
+                        NewGames.scanned(applicationContext, retrogradeDb)
                         AutoScan.tellToSort(applicationContext)
                     }
                     // Imported favorites for games that just showed up.

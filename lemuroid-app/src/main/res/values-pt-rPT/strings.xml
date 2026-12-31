@@ -7,6 +7,7 @@
     <string name="title_settings">Definições</string>
     <string name="recent">Jogos recentes</string>
     <string name="favorites">Favoritos</string>
+    <string name="new_games">Jogos novos</string>
     <string name="discover">Descobrir</string>
     <string name="rescan">Procurar jogos</string>
     <string name="settings_title_auto_scan">Procura automática</string>

@@ -1,5 +1,5 @@
 import android.content.*;import com.swordfish.lemuroid.lib.library.*;import com.swordfish.lemuroid.lib.library.db.*;import com.swordfish.lemuroid.lib.storage.*;import com.swordfish.lemuroid.lib.bios.*;import com.swordfish.lemuroid.metadata.libretrodb.*;import com.swordfish.lemuroid.metadata.libretrodb.db.*;import com.swordfish.lemuroid.metadata.libretrodb.db.entity.*;import java.io.File;import kotlinx.coroutines.*;import java.util.zip.*
-fun main()=runBlocking{ val root=File("/tmp/cmp/fs");root.deleteRecursively();Io.root=root;val db=RetrogradeDatabase();val p=Prov();val bios=BiosManager();val man=LibretroDBManager();val stash=HiddenGamesStash()
+fun main()=runBlocking{ val root=File("/tmp/cmp/fs");root.deleteRecursively();Io.root=root;val db=RetrogradeDatabase();val p=Prov();val bios=BiosManager();val man=LibretroDBManager();val stash=HiddenGamesStash(man.c)
  fun crc(b:ByteArray)=CRC32().apply{update(b)}.value.let{"%08X".format(it)}
  fun f(path:String,seed:String,size:Int=3000):ByteArray{val b=ByteArray(size){(seed.hashCode()*31+it*7+it/251).toByte()};File(root,path).apply{parentFile.mkdirs();writeBytes(b)};return b}
  fun t(path:String,s:String){File(root,path).apply{parentFile.mkdirs();writeText(s)}}
@@ -32,6 +32,12 @@ fun main()=runBlocking{ val root=File("/tmp/cmp/fs");root.deleteRecursively();Io
  scan("nothing changed");f("ROMs/new/n.sfc","n");File(root,"ROMs/any/a.nes").delete();File(root,"ROMs/gba/b.GBA").renameTo(File(root,"ROMs/gba/b2.gba"));scan("one added, one gone, one renamed")
  t("ROMs/psx/MGS.cue","FILE \"MGS.bin\" BINARY\nFILE \"MGS2.bin\" BINARY\n");f("ROMs/psx/MGS2.bin","m2");scan("cue with one more bin")
  t("ROMs/psx/LoD.m3u","LoD1.chd\n");scan("shorter m3u")
+ if(System.getenv("AGE")!=null){ 
+  suspend fun age():Map<String,Long>{return db.gameDao().selectAll().associate{it.fileName to it.lastIndexedAt}}
+  val a=age()
+  f("ROMs/new/fresh.gba","fresh"); File(root,"ROMs/gb/g7.gb").let{it.copyTo(File(root,"ROMs/moved/g7.gb"));it.delete()}
+  lib.indexLibrary();p.out=setOf("SD");lib.indexLibrary();println("sd out: sd1 listed ${"sd1.gba" in age()}");p.out=setOf();lib.indexLibrary();val b=age()
+  println("moved keeps its date ${a["g7.gb"]==b["g7.gb"]} (now in ${db.g.values.first{it.fileName=="g7.gb"}.fileUri}), sd card games ${a["sd1.gba"]==b["sd1.gba"]&&a["sd2.iso"]==b["sd2.iso"]}, all others ${a.all{(k,v)->b[k]==v}}, new date only for ${b.keys-a.keys}");return@runBlocking }
  p.out=setOf("SD");scan("sd out");p.out=setOf();scan("sd back")
  p.incomplete=true;File(root,"ROMs/gb/g3.gb").delete();scan("incomplete listing");p.incomplete=false;scan("complete again")
  f("SD/copy/g9.gb","g9",500);scan("same game twice");File(root,"SD/ps2/sd2.iso").delete();File(root,"ROMs/psx/MGS2.bin").delete();scan("bin missing");f("ROMs/x/readme.dat","now one the database knows",3001);man.dbInstance.rows+=LibretroRom("Late","Late.bin","md",crc32=crc(File(root,"ROMs/x/readme.dat").readBytes()));scan("a file that was no game becomes one");f("ROMs/any/stray.sav","sv",70000);scan("another stray");scan("last")

@@ -131,10 +131,16 @@ private fun HomeScreen(
                 )
             }
             val recent = stringResource(R.string.recent)
+            val newGames = stringResource(R.string.new_games)
             val discover = stringResource(R.string.discover)
             com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelSections(
                 modifier = Modifier.weight(1f),
-                sections = listOf(recent to state.recentGames, discover to state.discoveryGames),
+                sections = listOf(recent to state.recentGames, newGames to state.newGames, discover to state.discoveryGames),
+                counts = { height, title, row ->
+                    val fit =
+                        HomeFit.fit(height, title, row, state.recentGames.size, state.newGames.size, state.discoveryGames.size)
+                    listOf(fit.recent, fit.new, fit.discover)
+                },
                 onGameClick = onGameClicked,
                 onGameLongClick = onGameLongClick,
                 onGameFavoriteToggle = onGameFavoriteToggle,
@@ -164,9 +170,12 @@ private fun HomeScreen(
 
     // Sections load separately; when one appears above what's on screen the grid would keep its
     // position and hide the "Recents" title. Stay at the top while the user hasn't scrolled.
-    LaunchedEffect(state.recentGames.map { it.id }, state.discoveryGames.map { it.id }) {
+    LaunchedEffect(state.recentGames.map { it.id }, state.newGames.map { it.id }, state.discoveryGames.map { it.id }) {
         if (gridState.firstVisibleItemIndex <= 3) gridState.scrollToItem(0)
     }
+
+    // The same order and numbers as in Pixel with room for all; the tiles still scroll.
+    val counts = HomeFit.all(state.recentGames.size, state.newGames.size, state.discoveryGames.size)
 
     // Home scrolls only up and down: each section is a title followed by a grid of tiles.
     LazyVerticalGrid(
@@ -211,8 +220,9 @@ private fun HomeScreen(
                 )
             }
         }
-        homeSection(R.string.recent, "recent", state.recentGames, mode, onGameClicked, onGameLongClick, onGameFavoriteToggle)
-        homeSection(R.string.discover, "discover", state.discoveryGames, mode, onGameClicked, onGameLongClick, onGameFavoriteToggle)
+        homeSection(R.string.recent, "recent", state.recentGames.take(counts.recent), mode, onGameClicked, onGameLongClick, onGameFavoriteToggle)
+        homeSection(R.string.new_games, "new", state.newGames.take(counts.new), mode, onGameClicked, onGameLongClick, onGameFavoriteToggle)
+        homeSection(R.string.discover, "discover", state.discoveryGames.take(counts.discover), mode, onGameClicked, onGameLongClick, onGameFavoriteToggle)
     }
 }
 

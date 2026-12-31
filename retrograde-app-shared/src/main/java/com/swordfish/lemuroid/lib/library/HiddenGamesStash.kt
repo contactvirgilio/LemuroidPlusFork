@@ -39,6 +39,8 @@ class HiddenGamesStash(context: Context) {
                 customName = if (json.isNull("name")) null else json.getString("name"),
                 customCoverUri = if (json.isNull("cover")) null else json.getString("cover"),
                 coverFrontUrl = if (json.isNull("front")) null else json.getString("front"),
+                // Not a new game. Missing for games put away before 2027.
+                lastIndexedAt = json.optLong("added", 0),
             )
         }.getOrDefault(game)
     }
@@ -51,6 +53,7 @@ class HiddenGamesStash(context: Context) {
             .put("name", game.customName ?: JSONObject.NULL)
             .put("cover", game.customCoverUri ?: JSONObject.NULL)
             .put("front", game.coverFrontUrl ?: JSONObject.NULL)
+            .put("added", game.lastIndexedAt)
             .toString()
 
     companion object {

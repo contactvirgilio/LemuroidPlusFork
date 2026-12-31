@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.swordfish.lemuroid.app.shared.library.NewGames
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import com.swordfish.lemuroid.app.shared.settings.StorageFrameworkPickerLauncher
 import com.swordfish.lemuroid.common.coroutines.combine
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -39,9 +41,8 @@ class HomeViewModel(
     private val coresSelection: CoresSelection,
 ) : ViewModel() {
     companion object {
-        // As many as Discover (owner, 2026-12-31).
-        const val RECENT_MAX_ITEMS = 5
-        const val DISCOVER_MAX_ITEMS = 5
+        // Some to spare: a game in New games isn't shown in Discover too.
+        const val DISCOVER_PICKS = HomeFit.DISCOVER + HomeFit.NEW
         const val DEBOUNCE_TIME = 100L
     }
 
@@ -56,7 +57,7 @@ class HomeViewModel(
     }
 
     data class UIState(
-        val favoritesGames: List<Game> = emptyList(),
+        val newGames: List<Game> = emptyList(),
         val recentGames: List<Game> = emptyList(),
         val discoveryGames: List<Game> = emptyList(),
         val indexInProgress: Boolean = true,
@@ -108,7 +109,7 @@ class HomeViewModel(
     }
 
     private fun buildViewState(
-        favoritesGames: List<Game>,
+        newGames: List<Game>,
         recentGames: List<Game>,
         discoveryGames: List<Game>,
         indexInProgress: Boolean,
@@ -116,12 +117,13 @@ class HomeViewModel(
         showMicrophoneCard: Boolean,
         showDesmumeWarning: Boolean,
     ): UIState {
-        val noGames = recentGames.isEmpty() && favoritesGames.isEmpty() && discoveryGames.isEmpty()
+        val noGames = recentGames.isEmpty() && newGames.isEmpty() && discoveryGames.isEmpty()
+        val newIds = newGames.map { it.id }.toSet()
 
         return UIState(
-            favoritesGames = favoritesGames,
+            newGames = newGames,
             recentGames = recentGames,
-            discoveryGames = discoveryGames,
+            discoveryGames = discoveryGames.filterNot { it.id in newIds }.take(HomeFit.DISCOVER),
             indexInProgress = indexInProgress,
             showNoNotificationPermissionCard = !notificationsPermissionEnabled,
             showNoMicrophonePermissionCard = showMicrophoneCard,
@@ -137,8 +139,8 @@ class HomeViewModel(
         viewModelScope.launch {
             val uiStatesFlow =
                 combine(
-                    // Favorites have their own tab, so Home only shows Recent and Discover.
-                    flowOf(emptyList<Game>()),
+                    // Favorites have their own tab, so Home only shows Recent, New games and Discover.
+                    newGames(appContext, retrogradeDb),
                     recentGames(retrogradeDb),
                     discoveryGames(retrogradeDb),
                     indexingInProgress(appContext),
@@ -171,14 +173,23 @@ class HomeViewModel(
         combine(retrogradeDb.gameDao().selectDiscoveryCandidates(), currentDay()) { candidates, day ->
             candidates to day
         }.map { (candidates, day) ->
-            val ids = discoverPicker.pick(candidates, DISCOVER_MAX_ITEMS, day)
+            val ids = discoverPicker.pick(candidates, DISCOVER_PICKS, day)
             val games = retrogradeDb.gameDao().selectByIds(ids).associateBy { it.id }
             ids.mapNotNull { games[it] }
         }
 
+    private fun newGames(
+        appContext: Context,
+        retrogradeDb: RetrogradeDatabase,
+    ): Flow<List<Game>> =
+        flow {
+            NewGames.prepare(appContext, retrogradeDb)
+            emitAll(NewGames.games(appContext, retrogradeDb, currentDay(), HomeFit.NEW))
+        }.flowOn(Dispatchers.IO)
+
     private fun recentGames(retrogradeDb: RetrogradeDatabase) =
         retrogradeDb.gameDao().selectFirstRecents(
-            RECENT_MAX_ITEMS,
+            HomeFit.RECENT,
         )
 
     private fun dsGamesCount(retrogradeDb: RetrogradeDatabase): Flow<Int> {
