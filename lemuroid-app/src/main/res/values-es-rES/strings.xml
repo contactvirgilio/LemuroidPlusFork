@@ -483,6 +483,7 @@
     <string name="cartridge_color_three_tone">Tres colores</string>
     <string name="cartridge_color_tones">Tonos de un color</string>
     <string name="cartridge_color_moving">En movimiento</string>
+    <string name="cartridge_color_genres">Géneros</string>
     <string name="cartridge_color_blocks">Bloques</string>
     <string name="cartridge_color_gradients">Degradados</string>
     <string name="settings_title_pixel_system_icons">Iconos de sistemas</string>

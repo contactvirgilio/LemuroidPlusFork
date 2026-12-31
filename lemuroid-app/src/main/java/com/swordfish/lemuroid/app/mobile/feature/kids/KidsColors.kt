@@ -7,8 +7,8 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 /**
  * Kids mode: every game gets a random colour the first time it shows and keeps it for good, so a
- * child who can't read yet finds a game by its colour (owner, 2026-12-29). All of the palette is
- * used, and none comes back before every other one of its kind has been used as often.
+ * child who can't read yet finds a game by its colour (owner, 2026-12-29). All of the palette but
+ * the genres is used, and none comes back before every other one of its kind has been used as often.
  */
 internal object KidsColors {
     private const val PREFS = "kids_colors"
@@ -29,10 +29,13 @@ internal object KidsColors {
 
     private val blocks = CartridgePalette.group(CartridgePalette.Group.BLOCKS)
     private val specials = CartridgePalette.group(CartridgePalette.Group.SPECIALS) + CartridgePalette.group(CartridgePalette.Group.MOVING)
-    private val others = CartridgePalette.paints.indices - blocks.toSet() - specials.toSet()
 
-    /** One game in five: each special then comes up about half as often as any other colour. */
-    private const val SPECIALS_SHARE = 0.2f
+    // Left out: by hand only, or any game could be marked as horror.
+    private val genres = CartridgePalette.group(CartridgePalette.Group.GENRES)
+    private val others = CartridgePalette.paints.indices - blocks.toSet() - specials.toSet() - genres.toSet()
+
+    /** One game in four: each special then comes up about half as often as any other colour. */
+    private const val SPECIALS_SHARE = 0.25f
 
     /** The colour of each of [games], by [key]. Reads and writes a file: not on the main thread. */
     fun forGames(

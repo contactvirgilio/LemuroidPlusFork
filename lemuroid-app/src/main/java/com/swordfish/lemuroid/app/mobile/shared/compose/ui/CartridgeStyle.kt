@@ -172,10 +172,32 @@ object CartridgePalette {
             CartridgePaint(PaintKind.MOVING, Color(0xFFF0A92E), art = MovingArt.BLOCK_TOWER),
             CartridgePaint(PaintKind.MOVING, Color(0xFF9A5CE8), art = MovingArt.BLOCK_SPIRAL),
             CartridgePaint(PaintKind.MOVING, Color(0xFF8FE0FF), art = MovingArt.NEON_BLOCKS),
+            // In the mood of old games (139-147), and one for each genre (148-159).
+            CartridgePaint(PaintKind.MOVING, Color(0xFFC8602A), art = MovingArt.DUNGEON),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFC83A7A), art = MovingArt.CRYSTAL),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFF08A7A), art = MovingArt.SKY_ISLANDS),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF6AA0C0), art = MovingArt.SNOW_RALLY),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFD83A8A), art = MovingArt.STAR_BATTLE),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF20E0D0), art = MovingArt.SPEED_TUNNEL),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF2F68C0), art = MovingArt.LOW_POLY_PLANET),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF5A6A58), art = MovingArt.DARK_HALLWAY),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF2AE08A), art = MovingArt.RADAR),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF5A34A0), art = MovingArt.GENRE_RPG),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF268A66), art = MovingArt.GENRE_ADVENTURE),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFEA661E), art = MovingArt.GENRE_ACTION),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFC02A34), art = MovingArt.GENRE_FIGHTING),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF0F68AE), art = MovingArt.GENRE_SHOOTERS),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF48A8E4), art = MovingArt.GENRE_PLATFORM),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFD87222), art = MovingArt.GENRE_PUZZLE),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF3F7A6A), art = MovingArt.GENRE_STRATEGY),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFE6B020), art = MovingArt.GENRE_RACING),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF329844), art = MovingArt.GENRE_SPORTS),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF221A30), art = MovingArt.GENRE_HORROR),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFD03698), art = MovingArt.GENRE_MUSIC),
         )
 
     /** The picker's sections, in order. */
-    enum class Group { COLOURS, SHADES, TWO_TONE, THREE_TONE, TONES, GRADIENTS, SPECIALS, MOVING, BLOCKS }
+    enum class Group { COLOURS, SHADES, TWO_TONE, THREE_TONE, TONES, GRADIENTS, SPECIALS, MOVING, GENRES, BLOCKS }
 
     /**
      * What each section shows, sorted by colour (owner, 2026-12-31): red, orange, yellow, green, teal,
@@ -197,9 +219,10 @@ object CartridgePalette {
             Group.SPECIALS to listOf(23, 29, 18, 27, 20, 30, 26, 32, 22, 34, 19, 31, 21, 28, 33, 24, 25, 35),
             Group.MOVING to
                 listOf(
-                    106, 120, 112, 131, 109, 126, 129, 130, 132, 105, 115, 121, 122, 124, 123, 119, 118, 104,
-                    125, 128, 111, 110, 133, 108, 107, 113, 114, 116, 117, 127,
+                    106, 120, 112, 131, 139, 141, 109, 126, 129, 130, 147, 132, 144, 105, 115, 142, 121, 122, 145,
+                    124, 123, 119, 118, 104, 125, 128, 143, 140, 146, 111, 110, 133, 108, 107, 113, 114, 116, 117, 127,
                 ),
+            Group.GENRES to listOf(151, 150, 154, 156, 157, 149, 155, 153, 152, 148, 159, 158),
             Group.BLOCKS to (134 until 139).toList(),
         )
 

@@ -1,8 +1,9 @@
 """Compares MovingArt.kt with the mocks. compare.py <folder with moving_specials.py> <file from Main.kt>"""
 import sys;sys.path.insert(0,sys.argv[1])
-import numpy as np,moving_blocks as B
+import numpy as np,moving_blocks as B,moving_eras as E,moving_genres_alt as G
+PICKS=[(r[0],(r[1],r[3],r[4])['ABC'.index(k)]) for r,k in zip(G.AL,'ACABBACAAAAA')]   # the owner's, 2026-12-31
 d=np.fromfile(sys.argv[2],'>i4').astype(np.int64);at=0;bad=0
-for n,f in B.FX+B.BL:
+for n,f in B.FX+B.BL+E.ER+PICKS:
     worst=0
     for w,h in((37,33),(27,25),(29,15),(4,38),(20,30)):
         Y,X=np.mgrid[:h,:w].astype(float)

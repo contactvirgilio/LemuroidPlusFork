@@ -148,6 +148,7 @@ fun CartridgeColorDialog(
                             CartridgePalette.Group.GRADIENTS -> R.string.cartridge_color_gradients
                             CartridgePalette.Group.SPECIALS -> R.string.cartridge_color_specials
                             CartridgePalette.Group.MOVING -> R.string.cartridge_color_moving
+                            CartridgePalette.Group.GENRES -> R.string.cartridge_color_genres
                             CartridgePalette.Group.BLOCKS -> R.string.cartridge_color_blocks
                         } to items
                     }

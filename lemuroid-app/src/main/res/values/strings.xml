@@ -534,6 +534,7 @@
     <string name="cartridge_color_three_tone">Three-tone</string>
     <string name="cartridge_color_tones">One colour, tones</string>
     <string name="cartridge_color_moving">Moving</string>
+    <string name="cartridge_color_genres">Genres</string>
     <string name="cartridge_color_blocks">Blocks</string>
     <string name="cartridge_color_gradients">Gradients</string>
     <string name="settings_title_pixel_system_icons">System icons</string>
