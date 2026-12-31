@@ -195,6 +195,9 @@ fun CartridgeColorDialog(
                                         .then(
                                             if (color == index) {
                                                 Modifier.border(BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface), shape)
+                                            } else if (CartridgePalette.paints[index].art != null) {
+                                                // Dark ones got lost on the black window (owner, 2026-12-31).
+                                                Modifier.border(BorderStroke(1.dp, Color(0xFF5C5C64)), shape)
                                             } else {
                                                 Modifier
                                             },
