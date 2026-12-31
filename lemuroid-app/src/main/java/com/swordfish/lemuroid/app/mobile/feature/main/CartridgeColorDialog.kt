@@ -138,7 +138,10 @@ fun CartridgeColorDialog(
                 }
                 // 9 a row. A null title has no heading.
                 val sections: List<Pair<Int?, List<Int>>> =
-                    CartridgePalette.groups.filter { it.first != CartridgePalette.Group.BLOCKS || tetris }.map { (group, items) ->
+                    // Genres wait (owner, 2026-12-31: "Genres are on hold"); blocks are for Tetris games.
+                    CartridgePalette.groups.filter { (group, _) ->
+                        group != CartridgePalette.Group.GENRES && (group != CartridgePalette.Group.BLOCKS || tetris)
+                    }.map { (group, items) ->
                         when (group) {
                             CartridgePalette.Group.COLOURS -> null
                             CartridgePalette.Group.SHADES -> R.string.cartridge_color_shades
