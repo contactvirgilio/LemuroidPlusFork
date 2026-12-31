@@ -21,7 +21,8 @@ import kotlin.math.sqrt
  * Cartridge labels that move (owner, 2026-12-31: swirls, flowing, scenes, five made of blocks for Tetris
  * games, scenes in the mood of old games, and one for each genre). Each is drawn from its phase, 0 to 1, pixel by pixel at the label's own
  * size on the 48 px carts, and ends where it began. Ported from mocks/moving_specials.py,
- * moving_blocks.py, moving_eras.py and moving_genres(_alt).py, which tools/moving-art compares with.
+ * moving_blocks.py, moving_eras.py and moving_genres(_alt).py, which tools/moving-art compares
+ * with; spine.py has the ones for the strip on a disc's case.
  */
 enum class MovingArt {
     VORTEX,
@@ -185,7 +186,11 @@ private class MovingPainter(private val w: Int, private val h: Int, private val 
 
     private fun c(text: String) = palette(text)[0]
 
-    fun draw(art: MovingArt) =
+    fun draw(art: MovingArt) {
+        if (w != 4 || h < 20 || !drawSpine(art)) drawLabel(art)
+    }
+
+    private fun drawLabel(art: MovingArt) =
         when (art) {
             MovingArt.VORTEX -> vortex()
             MovingArt.WHIRLPOOL -> whirlpool()
@@ -1582,6 +1587,381 @@ private class MovingPainter(private val w: Int, private val h: Int, private val 
             }
             done("4a0a3a")
         }
+
+    // The strip on a disc's case, 4 x 38: scenes redrawn so that the action runs up and down (mocks/spine.py).
+
+    /** Draws [art]'s own version for the strip; false if it has none and the usual one does. */
+    private fun drawSpine(art: MovingArt): Boolean {
+        when (art) {
+            MovingArt.BLACK_HOLE -> spineBlackHole()
+            MovingArt.WARP -> spineWarp()
+            MovingArt.COMET -> spineComet()
+            MovingArt.FIREWORKS -> spineFireworks()
+            MovingArt.CODE_RAIN -> spineCodeRain()
+            MovingArt.CIRCUIT -> spineCircuit()
+            MovingArt.HEARTBEAT -> spineHeartbeat()
+            MovingArt.LAVA_LAMP -> spineLavaLamp()
+            MovingArt.LINE_CLEAR -> spineLineClear()
+            MovingArt.BLOCK_SPIRAL -> spineBlockSpiral()
+            MovingArt.NEON_BLOCKS -> spineNeonBlocks()
+            MovingArt.DUNGEON -> spineDungeon()
+            MovingArt.CRYSTAL -> spineCrystal()
+            MovingArt.STAR_BATTLE -> spineStarBattle()
+            MovingArt.SPEED_TUNNEL -> spineSpeedTunnel()
+            MovingArt.DARK_HALLWAY -> spineDarkHallway()
+            MovingArt.RADAR -> spineRadar()
+            MovingArt.STORM -> spineStorm()
+            MovingArt.PETALS -> spinePetals()
+            MovingArt.LOW_POLY_PLANET -> {
+                // A slice of the whole picture.
+                val whole = MovingPainter(h, h, p).apply { lowPolyPlanet() }.pixels
+                for (y in 0 until h) for (x in 0 until w) pixels[y * w + x] = whole[y * h + (h - w) / 2 + x]
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun spineBlackHole() {
+        val disc = palette("5a1a0a a83a10 ff7a1a ffc24a fff2c0")
+        fill { x, y ->
+            val d = abs(y - cy)
+            when {
+                d <= 2.6 -> c("000000")
+                d <= 3.7 -> c("fff2c0")
+                d < 15 -> disc.at((1.15 - (d - 3) / 13) * (0.45 + 0.55 * mod(sqrt(d + 1) * 1.1 + p * 2 + x * 0.09 * sign(y - cy))))
+                else -> c("05030f")
+            }
+        }
+        for (i in 0 until 6) {
+            val b = chance(i, 1, 71)
+            if (mod(p + b) < 0.7) dot((chance(i, 0, 71) * w).toInt(), (if (i % 2 == 1) b * 5 else h - 1 - b * 5).toInt(), c("9a92c8"))
+        }
+    }
+
+    private fun spineWarp() {
+        val colors = palette("3a3a78 7a86d8 bcd4ff ffffff")
+        fill { _, _ -> c("04040f") }
+        for (i in 0 until 14) {
+            val q = mod(p * (1 + i % 2) + chance(i, 1, 72))
+            val far = q * q * (cy + 5)
+            val length = 1 + q * q * 7
+            val up = i % 2 == 0
+            val head = if (up) cy - far else cy + far
+            put(colors[min(3, (q * 4).toInt())]) { x, y ->
+                x == (i % w).toDouble() && if (up) y <= head && y > head - length else y >= head && y < head + length
+            }
+        }
+    }
+
+    private fun spineComet() {
+        val sky = palette("0a0a2e 161650 2a1f6a")
+        val tail = palette("ffffff fff0b0 7ff0ff 3aa8ff 3a5ae0 33309a")
+        fill { _, y -> sky.at(y / h) }
+        for (i in 0 until 9) {
+            if (mod(p * 2 + chance(i, 2, 73)) < 0.75) dot((chance(i, 0, 73) * w).toInt(), (chance(i, 1, 73) * h).toInt(), c("c8c8ff"))
+        }
+        change { x, y, now ->
+            val d = p * (h + 18) - 1 - y
+            val wide = if (d < 2) 1.2 else if (d < 8) 2.1 - d * 0.12 else 0.6
+            if (d >= 0 && d < 17 && abs(x - 1.5) < wide) tail.at(d / 17) else now
+        }
+    }
+
+    private fun spineFireworks() {
+        val night = palette("060818 0b1030 141a48")
+        fill { _, y -> night.at(y / h) }
+        listOf(0.3 to "ff5c7a", 0.62 to "ffd23f", 0.16 to "4df0ff").forEachIndexed { i, (at, color) ->
+            val q = mod(p + i / 3.0)
+            val top = h * at
+            if (q < 0.3) {
+                put(c("fff2c0")) { x, y -> x == (1 + i % 2).toDouble() && abs(y - (h - (h - top) * q / 0.3)) < 1.4 }
+            } else if (q < 0.95) {
+                val z = (q - 0.3) / 0.65
+                val r = 9 * (1 - square(1 - z))
+                put(c(if (z < 0.15) "ffffff" else color)) { x, y ->
+                    abs(y - top) <= r && abs(y - top) > r * z - 1 && ((x + y).toInt() + if (z > 0.5) step else 0) % 2 == 0
+                }
+            }
+        }
+    }
+
+    private fun spineCodeRain() {
+        val green = palette("d8ffe0 5cff7a 2ad84a 179a34 0c5a20 063512")
+        fill { x, y ->
+            val i = x.toInt()
+            val length = doubleArrayOf(13.0, 9.0, 16.0, 8.0)[i % 4]
+            val d = mod(p * (1 + i % 2) + doubleArrayOf(0.0, 0.55, 0.3, 0.8)[i % 4]) * (h + 12) - y
+            if (d >= 0 && d < length && chance(i, y.toInt(), 2) > 0.15) green.at(d / length) else c("020a04")
+        }
+    }
+
+    private fun spineCircuit() {
+        fill { px, py ->
+            val x = px.toInt()
+            val y = py.toInt()
+            val left = y / 8 % 2 == 0
+            val d = mod(p * 2 * h - y, h.toDouble())
+            when {
+                y % 8 == 4 && x == (if (left) 3 else 0) -> c("e8c04a")
+                y % 8 == 4 && x == (if (left) 2 else 1) -> c("14523e")
+                x == (if (left) 1 else 2) || (y % 8 == 0 && (x == 1 || x == 2)) ->
+                    c(if (d < 2) "eafff4" else if (d < 5) "4dffb0" else if (d < 8) "1fae78" else "14523e")
+                else -> c("06241c")
+            }
+        }
+    }
+
+    private fun spineHeartbeat() {
+        fun line(y: Double): Double {
+            val u = y / h
+            val beat = 2.2 * exp(-square((u - 0.42) * 16)) - 1.4 * exp(-square((u - 0.52) * 18)) + 0.9 * exp(-square((u - 0.75) * 12))
+            return round(1 + beat).coerceIn(0.0, 3.0)
+        }
+        fill { x, y ->
+            val a = line(y)
+            val b = line(y - 1)
+            val d = mod(p * (h + 6) - y, h + 6.0)
+            if (x >= min(a, b) && x <= max(a, b)) {
+                c(if (d < 2) "f0fff6" else if (d < 10) "3dffa0" else if (d < 18) "1fae6a" else "115a3a")
+            } else {
+                c(if (y.toInt() % 5 == 0) "0c2a20" else "061410")
+            }
+        }
+    }
+
+    private fun spineLavaLamp() {
+        val colors = palette("2a0a3a 4a0f4f 8a1650 e0392f ff7a1f ffd23f")
+        val sizes = doubleArrayOf(3.4, 2.6, 2.2, 1.8)
+        val starts = doubleArrayOf(0.0, 0.45, 0.2, 0.75)
+        fill { x, y ->
+            var f = 0.0
+            for (i in 0 until 4) {
+                val top = h * (0.5 + 0.56 * cos(T * (p * (if (i == 2) 2 else 1) + starts[i])))
+                f += square(sizes[i]) / (square(x - 1.5 - 0.7 * sin(T * (p + starts[i]))) + square(y - top) + 1)
+            }
+            colors.at((f - 0.35) * 0.75)
+        }
+    }
+
+    /** A block of 2 x 2, its corner lit. */
+    private fun smallBlock(
+        x: Int,
+        y: Int,
+        colors: IntArray,
+    ) {
+        for (v in 0..1) for (u in 0..1) dot(x + u, y + v, if (u + v == 0) colors[0] else colors[1])
+    }
+
+    private fun spineLineClear() {
+        val back = palette("10203a 16304e")
+        fill { _, y -> back.at(y / h) }
+        val gone = step >= 20
+        val drop = if (!gone) 0 else if (step < 25) min(2, step - 20) else max(0, 2 - (step - 24))
+        for (r in 0 until 7) {
+            for (column in 0 until w / 2) {
+                if ((r == 6 && ((gone && step < 25) || column == 1)) || (r == 0 && column == 1)) continue
+                smallBlock(column * 2, h - 14 + r * 2 + drop, blockColors[(column * 3 + r * 5) % 7])
+            }
+        }
+        if (!gone) smallBlock(2, round(-2 + min(1.0, step / 11.0) * h).toInt(), blockColors[1])
+        if (step in 12..19) put(c(if (step % 2 == 1) "ffffff" else "fff0a0")) { _, y -> y >= h - 2 }
+    }
+
+    /** Two strands of blocks winding round each other. */
+    private fun spineBlockSpiral() {
+        val back = palette("160a2e 220f44 2e155a")
+        fill { _, y -> back.at(abs(y / h - 0.5) * 2) }
+        for (strand in 0..1) {
+            val way = if (strand == 1) 1 else -1
+            for (i in 0 until h / 2) {
+                val a = T * (i / 9.5 - p * 2)
+                val x = round(1 + 1.2 * sin(a) * way).toInt()
+                val colors = blockColors[(i / 2 + strand * 3) % 7]
+                if (cos(a) * way > 0) smallBlock(x, i * 2, colors) else dot(x, i * 2, colors[2])
+            }
+        }
+    }
+
+    private fun spineNeonBlocks() {
+        fill { _, _ -> c("05060f") }
+        for (i in 0 until 5) {
+            val top = round((h + 8) * (1 - mod(p + i / 5.0)) - 6).toInt()
+            val high = intArrayOf(4, 6, 4, 5, 4)[i]
+            val colors = blockColors[i * 2 % 7]
+            val glow = 0.8 + 0.2 * sin(T * (p * 2 + i / 5.0))
+            for (y in top until top + high) {
+                for (x in 0 until w) {
+                    val edge = x == 0 || x == w - 1 || y == top || y == top + high - 1
+                    dot(x, y, if (edge) lit(colors[0], glow) else lit(colors[2], 0.45))
+                }
+            }
+        }
+    }
+
+    private fun spineDungeon() {
+        val bricks = palette("4a3a58 5a4868")
+        fill { x, y ->
+            val row = y.toInt() / 3
+            val along = x.toInt() + row % 2 * 2
+            var light = 0.0
+            for (i in 0..1) light += exp(-square((y - (8 + 19 * i)) / (7 + 1.2 * sin(T * (p * 3 + i * 0.4)))))
+            val wall = if (y.toInt() % 3 == 2 || along % 4 == 3) c("1a1428") else bricks.at(chance(along / 4, row, 4))
+            mix(wall, 0.3 + 1.1 * light, c("602808"), light)
+        }
+        for (i in 0..1) {
+            val top = 9 + 19 * i
+            put(c("8a5a2a")) { x, y -> (x == 1.0 || x == 2.0) && y >= top && y < top + 4 }
+
+            fun flame(
+                x: Double,
+                y: Double,
+                high: Double,
+                wide: Double,
+                more: Double,
+            ): Boolean {
+                val t = (top - y) / (6 + 1.3 * sin(T * (p * 3 + i * 0.4)))
+                return t > 0 && t < high && abs(x - 1.5 - 0.9 * t * sin(T * (p * 2 + i * 0.5) + y * 0.6)) < wide * (1 - t) + more
+            }
+            put(c("ff7a1a")) { x, y -> flame(x, y, 1.0, 2.0, 0.3) }
+            put(c("ffe07a")) { x, y -> flame(x, y, 0.6, 1.1, 0.0) }
+        }
+    }
+
+    private fun spineCrystal() {
+        val back = palette("0a1230 182a66 101c48 0a1230")
+        val facets = palette("8a1f5a c83a7a ff7aa0 ffe0e4 ff7aa0 c83a7a")
+        fill { x, py ->
+            val y = (py - cy) / 13
+            val u = (x - 1.5) / max((if (y < -0.3) (y + 1) / 0.7 else (1 - y) / 1.3) * 2.4, 0.01)
+            if (abs(y) < 1 && abs(u) <= 1) {
+                facets.at(mod(floor((asin(u) / T + p) * 6 + if (y > -0.3) 0.5 else 0.0), 6.0) / 6 + 0.01)
+            } else {
+                back.at(py / h)
+            }
+        }
+        for (i in 0 until 5) {
+            if (mod(p + chance(i, 2, 75)) < 0.35) dot((chance(i, 0, 75) * w).toInt(), ((i / 5.0 + 0.08) * h).toInt(), c("ffffff"))
+        }
+    }
+
+    private fun spineStarBattle() {
+        val sky = palette("08061c 100a30 1a1040")
+        fill { _, y -> sky.at(y / h) }
+        for (i in 0 until 8) {
+            dot((chance(i, 0, 76) * w).toInt(), (mod(chance(i, 1, 76) + p * (1 + i % 2)) * h).toInt(), c(if (i % 2 == 0) "4a4a80" else "8a8ac0"))
+        }
+        val foes = listOf(5 to 0.3, 14 to 0.63, 23 to 0.96)
+        foes.forEachIndexed { i, (at, time) ->
+            val top = at + round(sin(T * (p + i * 0.3)))
+            val hit = mod(p - time)
+            if (hit < 0.14) {
+                put(c(if (hit < 0.07) "ffd23f" else "ff8a3a")) { x, y -> hypot(x - 1.5, y - top).let { it < 1 + hit * 26 && it > hit * 18 - 0.5 } }
+            } else if (hit > 0.4) {
+                put(palette("d83a8a 9a5ce8 3aa0e0")[i]) { x, y -> abs(y - top) <= 1 && !(y == top + 1 && (x == 1.0 || x == 2.0)) }
+                put(c("ffe0f0")) { x, y -> y == top && (x == 1.0 || x == 2.0) }
+            }
+        }
+        // The shots stop at the nearest one.
+        val nearest = foes.filter { mod(p - it.second) > 0.4 }.maxOfOrNull { it.first } ?: -5
+        for (i in 0 until 3) {
+            val top = h - 6 - mod(p * 3 + i / 3.0) * h
+            put(c("7affd0")) { x, y -> (x == 1.0 || x == 2.0) && abs(y - top) < 1.2 && y > nearest + 1 }
+        }
+        val ship = h - 5
+        for (y in ship until h) {
+            for (x in 0 until 4) {
+                val inside = x == 1 || x == 2
+                if (inside && y < ship + 4) dot(x, y, c("d0e4f0"))
+                if (inside && y == ship + 4 && step % 2 == 0) dot(x, y, c("ff9a3a"))
+                if (!inside && y >= ship + 2 && y < ship + 4) dot(x, y, c("2aa0a0"))
+            }
+        }
+    }
+
+    private fun spineSpeedTunnel() {
+        val walls = palette("1a0a4a 2a1478 1a0a4a 0f0630")
+        fill { _, y ->
+            val d = abs(y - cy) + 0.6
+            val v = ln(d) * 1.25 - p * 2
+            val dim = (d / 7).coerceIn(0.35, 1.0)
+            when {
+                d < 1.7 -> c("f0fff8")
+                mod(v) < 0.28 -> lit(c(if (mod(floor(v), 2.0) == 0.0) "ff9a2a" else "20e0d0"), dim)
+                else -> lit(walls.at(mod(floor((9 / d + p) * 4), 4.0) / 4 + 0.01), dim * (d / 9).coerceIn(0.3, 1.0))
+            }
+        }
+    }
+
+    private fun spineDarkHallway() {
+        val out = step in intArrayOf(6, 7, 9, 19, 22, 23)
+        fill { px, y ->
+            val x = px.toInt()
+            val side = x == 0 || x == 3
+            val color =
+                when {
+                    y > h * 0.62 -> if ((x / 2 + y.toInt() / 3) % 2 == 0) "4a3a34" else "6a5444"
+                    y > h * 0.3 -> if (side || y < h * 0.3 + 1) "2a1410" else "6a2a24"
+                    else -> "5a6a58"
+                }
+            when {
+                step in 10..18 && side && y == floor(h * 0.8) -> c("ff4a3a")
+                y >= 1 && y < 3 -> c(if (out) "6a7058" else "f4ffd8")
+                else -> lit(c(color), (1.1 - 1.1 * y / h).coerceIn(0.12, 1.0) * if (out) 0.35 else 1.0)
+            }
+        }
+    }
+
+    private fun spineRadar() {
+        fill { x, y ->
+            val d = mod(p * h - y, h.toDouble())
+            val back = if (y.toInt() % 6 == 4 && x == 0.0) "1f8a5a" else if (y.toInt() % 6 == 1) "0f3a28" else "04140e"
+            if (d < 1) c("c8ffe0") else mix(c(back), 1.0, c("2ae08a"), 0.8 * exp(-d / 7))
+        }
+        for ((left, top) in listOf(2 to 6, 1 to 17, 2 to 29)) {
+            val s = mod(p - top / h.toDouble())
+            if (s >= 0.75) continue
+            val r = if (s < 0.3) 1 else 0
+            put(c(if (s < 0.12) "fff0a0" else if (s < 0.45) "ff8a3a" else "8a5a2a")) { x, y -> abs(x - left) <= r && abs(y - top) <= r }
+        }
+    }
+
+    private fun spineStorm() {
+        val flash =
+            when (step) {
+                in 6..9 -> doubleArrayOf(1.0, 0.5, 0.9, 0.25)[step - 6]
+                in 20..21 -> doubleArrayOf(0.9, 0.4)[step - 20]
+                else -> 0.0
+            }
+        val clouds = palette("0d0f22 171a36 242a52 38406e")
+        fill { x, y -> clouds.at(0.35 + (sin(y * 0.35 + T * p) + sin(y * 0.18 - T * p + 2) + 0.5 * sin(x * 0.9)) * 0.16 + flash * 0.35) }
+        for (i in 0 until 7) {
+            val top = mod(p * 3 + chance(i, 1, 78)) * (h + 4) - 4
+            put(c("5a6aa8")) { x, y -> x == (i % w).toDouble() && y > top && y < top + 3 }
+        }
+        if (flash > 0.2) {
+            put(c(if (flash > 0.6) "ffffff" else "c8b8ff")) { x, y ->
+                val z = mod(y + if (p < 0.5) 0 else 5, 10.0)
+                abs(x - round((if (z < 5) z else 10 - z) * 0.75)) <= (if (flash > 0.6) 0.9 else 0.4)
+            }
+        }
+    }
+
+    private fun spinePetals() {
+        val sky = palette("ffe3ee ffd0e2 f9b8d4 e89cc4")
+        fill { x, y -> if (abs(x - (1.5 + 1.6 * sin(y * 0.17 + 0.6))) < 0.7) c("8a5060") else sky.at(y / h) }
+        for ((x, y) in listOf(0 to 3, 2 to 9, 1 to 19, 2 to 30)) {
+            for (v in 0..1) for (u in 0..1) dot(x + u, y + v, c(if (u + v == 0) "fff2a8" else "ff8ab8"))
+        }
+        for (i in 0 until 6) {
+            val x = round(1.5 + 1.6 * sin(T * (p * 2 + i * 0.23))).toInt()
+            val y = round(mod(p + chance(i, 1, 79)) * (h + 3) - 2).toInt()
+            val flat = sin(T * (p * 2 + i * 0.4)) > 0
+            val color = c(if (i % 3 != 0) "ff3d8a" else "ffffff")
+            dot(x, y, color)
+            if (flat) dot(x + 1, y, color) else dot(x, y + 1, color)
+        }
+    }
 
     private companion object {
         val RINGS = doubleArrayOf(0.34, 0.67, 1.0)

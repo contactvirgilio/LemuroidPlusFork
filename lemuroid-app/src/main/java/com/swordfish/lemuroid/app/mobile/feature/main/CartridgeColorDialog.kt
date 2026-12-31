@@ -1,6 +1,5 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -42,11 +42,14 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgePalette
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyle
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyles
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.GameMediaImage
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.finishesFor
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.MovingArt
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.TetrisGames
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.finishesFor
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * Pick a cartridge's (or disc's) color from 16 predefined colors; cartridges also have a Sparkly on/off switch,
@@ -261,18 +264,27 @@ private fun swatchBrush(
         CartridgeFinish.MATTE -> Brush.linearGradient(listOf(color, color))
     }
 
-/** A small still of a moving label; the picture above shows it move once it's chosen. */
+/** A small still of a moving label, in whole drawn pixels; the picture above shows it move once it's chosen. */
 @Composable
 private fun MovingSwatch(art: MovingArt) {
-    val picture =
-        remember(art) {
-            android.graphics.Bitmap.createBitmap(art.frame(24, 24, MovingArt.STILL), 24, 24, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
-        }
-    androidx.compose.foundation.Image(
-        bitmap = picture,
-        contentDescription = null,
-        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-        filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
+    androidx.compose.foundation.layout.Spacer(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .drawWithCache {
+                    val step = (size.width / 24f).roundToInt().coerceAtLeast(1)
+                    val side = ceil(size.width / step).toInt().coerceAtLeast(1)
+                    val still = art.frame(side, side, MovingArt.STILL)
+                    val picture = android.graphics.Bitmap.createBitmap(still, side, side, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+                    onDrawBehind {
+                        drawImage(
+                            image = picture,
+                            dstSize = androidx.compose.ui.unit.IntSize(side * step, side * step),
+                            filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
+                        )
+                    }
+                },
     )
 }
 
