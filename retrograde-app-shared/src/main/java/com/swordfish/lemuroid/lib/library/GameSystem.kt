@@ -1554,8 +1554,8 @@ data class GameSystem(
                             CoreID.DOLPHIN,
                             controllerConfigs =
                                 hashMapOf(
-                                    0 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK.copy(libretroDescriptor = null)),
-                                    1 to arrayListOf(ControllerConfigs.PSX_DUALSHOCK.copy(libretroDescriptor = null)),
+                                    0 to arrayListOf(ControllerConfigs.GAMECUBE),
+                                    1 to arrayListOf(ControllerConfigs.GAMECUBE),
                                 ),
                             defaultSettings =
                                 listOf(

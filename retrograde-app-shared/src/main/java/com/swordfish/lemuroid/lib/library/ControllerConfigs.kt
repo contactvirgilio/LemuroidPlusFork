@@ -192,6 +192,22 @@ object ControllerConfigs {
                 ),
         )
 
+    val GAMECUBE =
+        ControllerConfig(
+            "gamecube",
+            R.string.controller_gamecube,
+            TouchControllerID.GAMECUBE,
+            allowTouchRotation = true,
+            tiltConfigurations =
+                listOf(
+                    TILT_CONFIGURATION_DISABLED,
+                    TILT_CONFIGURATION_CROSS,
+                    TILT_CONFIGURATION_ANALOG_LEFT,
+                    TILT_CONFIGURATION_ANALOG_RIGHT,
+                    TILT_CONFIGURATION_L2_R2,
+                ),
+        )
+
     val PSP =
         ControllerConfig(
             "default",

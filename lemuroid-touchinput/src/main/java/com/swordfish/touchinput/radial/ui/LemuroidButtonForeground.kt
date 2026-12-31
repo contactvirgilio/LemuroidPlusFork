@@ -127,7 +127,7 @@ private fun BoxWithConstraintsScope.LemuroidButtonForegroundIcon(
 }
 
 @Composable
-private fun BoxWithConstraintsScope.LemuroidButtonForegroundLabel(
+internal fun BoxWithConstraintsScope.LemuroidButtonForegroundLabel(
     label: String?,
     scale: Float,
     pressedState: State<Boolean>,
