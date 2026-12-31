@@ -78,7 +78,7 @@
 
     <string name="settings_title_open_cores_selection">Choose emulators</string>
     <string name="settings_description_open_cores_selection">Pick which emulator runs each system.</string>
-    <string name="settings_core_selection_info">The first emulator for each system is the default and plays almost every game. The others are optional:\n\n• NES – Mesen: the most faithful to the real NES.\n• SNES – bsnes: more faithful than Snes9x, but needs a stronger device.\n• Game Boy / Color – SameBoy: as good as Gambatte, with nicer colours.\n• Game Boy Advance – gpSP: much lighter than mGBA, for games that run slowly.\n• Genesis / Mega Drive – PicoDrive: faster than Genesis Plus GX.\n• PlayStation – SwanStation: more faithful than PCSX ReARMed. It needs a PlayStation BIOS (a file from the real console) in Lemuroid/bios.\n• Nintendo DS – DeSmuME: only for old DeSmuME saves. melonDS is the default.\n\nPaprium always uses its own special emulator, whatever you pick for Genesis.\n\nSave slots only work with the emulator that made them. Saves made inside the game itself always carry over.</string>
+    <string name="settings_core_selection_info">The first emulator for each system is the default and plays almost every game. The others are optional:\n\n• NES – Mesen: the most faithful to the real NES.\n• SNES – bsnes: more faithful than Snes9x, but needs a stronger device.\n• Game Boy / Color – SameBoy: as good as Gambatte, with nicer colors.\n• Game Boy Advance – gpSP: much lighter than mGBA, for games that run slowly.\n• Genesis / Mega Drive – PicoDrive: faster than Genesis Plus GX.\n• PlayStation – SwanStation: more faithful than PCSX ReARMed. It needs a PlayStation BIOS (a file from the real console) in Lemuroid/bios.\n• Nintendo DS – DeSmuME: only for old DeSmuME saves. melonDS is the default.\n\nPaprium always uses its own special emulator, whatever you pick for Genesis.\n\nSave slots only work with the emulator that made them. Saves made inside the game itself always carry over.</string>
 
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Some systems need a BIOS: a file copied from the real console. Put these files in the Lemuroid/bios folder, then tap Scan for games.</string>
@@ -410,7 +410,7 @@
     <string name="game_menu_state_auto">Auto</string>
     <string name="game_menu_state_auto_title">Auto-save</string>
     <string name="settings_title_shell_skins">Shell skins</string>
-    <string name="settings_description_shell_skins">Colour frames around the game, like the shell of a handheld. In a game, tap the dotted button to switch between them.</string>
+    <string name="settings_description_shell_skins">Color frames around the game, like the shell of a handheld. In a game, tap the dotted button to switch between them.</string>
     <string name="settings_pad_skin_1">Skin 1 · Original</string>
     <string name="settings_pad_skin_2">Skin 2 · Outline</string>
     <string name="settings_title_pad_skin">On-screen buttons look</string>
@@ -421,7 +421,7 @@
     <string name="settings_group_system">System</string>
     <string name="games_view_carousel">Carousel</string>
     <string name="settings_title_layout">Layout</string>
-    <string name="settings_title_colours">Colours</string>
+    <string name="settings_title_colours">Colors</string>
     <string name="settings_colours_original">Original</string>
     <string name="settings_colours_pastel">Pastel</string>
     <string name="settings_title_system_icons">Icons</string>
@@ -466,8 +466,8 @@
     <string name="game_overlay_loaded_title">Loaded from</string>
     <string name="game_filter_sunlit_bright">Sunlit bright</string>
     <string name="game_filter_lcd_sunlit_bright">LCD + Sunlit bright</string>
-    <string name="settings_title_selection_color">Selection colour</string>
-    <string name="settings_description_selection_color">The colour that shows which item is selected.</string>
+    <string name="settings_title_selection_color">Selection color</string>
+    <string name="settings_description_selection_color">The color that shows which item is selected.</string>
     <string name="settings_game_style_screenshots">Screenshots</string>
     <string name="settings_game_style_text">Names</string>
     <string name="text_style_never_played">Never played</string>
