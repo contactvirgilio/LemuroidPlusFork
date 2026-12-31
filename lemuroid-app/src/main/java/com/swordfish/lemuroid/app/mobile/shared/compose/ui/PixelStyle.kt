@@ -2450,8 +2450,8 @@ fun PixelIcon(
     }
 }
 
-/** The Backup card outside Pixel; [pixelAccent] makes it pink there. */
-val BackupAccent = Color(0xFFB48CE6)
+/** The Backup card outside Pixel; [pixelAccent] makes it pink there. Green here, as pink is Library's and violet Home's. */
+val BackupAccent = Color(0xFF97C459)
 
 /*
  * Pixel accents (owner, 2026-12-22, option A): one soft retro palette, flat colours only. Any group

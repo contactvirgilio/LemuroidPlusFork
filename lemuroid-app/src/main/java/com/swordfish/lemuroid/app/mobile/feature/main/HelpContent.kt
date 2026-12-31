@@ -24,7 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.BackupAccent
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelAccent
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelPalette
 
 /** One topic of the help: its heading and its lines, where `*words*` take the topic's colour. */
@@ -60,7 +62,13 @@ fun HelpContent() {
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         topics.forEachIndexed { index, topic ->
-            val color = if (pixel) pixelPalette(index) else LEMUROID_COLOURS[index % LEMUROID_COLOURS.size]
+            val color =
+                when {
+                    // The last one is Backup, in the colour of its card in Settings.
+                    index == topics.lastIndex -> if (pixel) pixelAccent(BackupAccent) else BackupAccent
+                    pixel -> pixelPalette(index)
+                    else -> LEMUROID_COLOURS[index % LEMUROID_COLOURS.size]
+                }
             Column(
                 modifier =
                     Modifier
