@@ -39,7 +39,8 @@ class HomeViewModel(
     private val coresSelection: CoresSelection,
 ) : ViewModel() {
     companion object {
-        const val CAROUSEL_MAX_ITEMS = 12
+        // As many as Discover (owner, 2026-12-31).
+        const val RECENT_MAX_ITEMS = 5
         const val DISCOVER_MAX_ITEMS = 5
         const val DEBOUNCE_TIME = 100L
     }
@@ -177,7 +178,7 @@ class HomeViewModel(
 
     private fun recentGames(retrogradeDb: RetrogradeDatabase) =
         retrogradeDb.gameDao().selectFirstRecents(
-            CAROUSEL_MAX_ITEMS,
+            RECENT_MAX_ITEMS,
         )
 
     private fun dsGamesCount(retrogradeDb: RetrogradeDatabase): Flow<Int> {
