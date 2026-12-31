@@ -469,7 +469,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..8bbfc8f 100644
+index 60640c4..c45f8a3 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,12 +19,15 @@
@@ -510,7 +510,7 @@ index 60640c4..8bbfc8f 100644
      Environment::getInstance().updateVariable(variable.key, variable.value);
  }
  
-@@ -141,6 +152,8 @@ std::vector<std::vector<struct Controller>> LibretroDroid::getControllers() {
+@@ -141,12 +152,16 @@ std::vector<std::vector<struct Controller>> LibretroDroid::getControllers() {
  }
  
  void LibretroDroid::setControllerType(unsigned int port, unsigned int type) {
@@ -519,7 +519,15 @@ index 60640c4..8bbfc8f 100644
      core->retro_set_controller_port_device(port, type);
  }
  
-@@ -201,9 +214,22 @@ void LibretroDroid::onSurfaceCreated() {
+ bool LibretroDroid::unserializeState(int8_t *data, size_t size) {
+     std::lock_guard<std::mutex> lock(coreLock);
+ 
++    // Lemuroid Plus: its first pictures after this can be plain purple.
++    if (isDolphin && video) video->watchForUnsetPicture();
+     return core->retro_unserialize(data, size);
+ }
+ 
+@@ -201,9 +216,23 @@ void LibretroDroid::onSurfaceCreated() {
          Environment::getInstance().isUseDepth(),
          Environment::getInstance().isUseStencil(),
          openglESVersion,
@@ -531,9 +539,10 @@ index 60640c4..8bbfc8f 100644
 +    // Lemuroid Plus: Dolphin's OpenGL state has to be put aside while we draw, see GLStateGuard.
 +    struct retro_system_info system_info {};
 +    core->retro_get_system_info(&system_info);
-+    guardGLState = Environment::getInstance().isUseHwAcceleration() && !Environment::getInstance().isUseVulkan() &&
-+        openglESVersion >= 3 && system_info.library_name != nullptr &&
++    isDolphin = openglESVersion >= 3 && system_info.library_name != nullptr &&
 +        strncmp(system_info.library_name, "dolphin", 7) == 0;
++    guardGLState = isDolphin && Environment::getInstance().isUseHwAcceleration() &&
++        !Environment::getInstance().isUseVulkan();
 +
 +    // Lemuroid Plus: a Vulkan core gets its device before its context_reset runs.
 +    if (Environment::getInstance().isUseVulkan() && !VulkanContext::get().create()) {
@@ -543,7 +552,7 @@ index 60640c4..8bbfc8f 100644
      auto newVideo = new Video(
          renderingOptions,
          fragmentShaderConfig,
-@@ -217,6 +243,8 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -217,6 +246,8 @@ void LibretroDroid::onSurfaceCreated() {
      );
  
      video = std::unique_ptr<Video>(newVideo);
@@ -552,7 +561,7 @@ index 60640c4..8bbfc8f 100644
  
      if (Environment::getInstance().getHwContextReset() != nullptr) {
          Environment::getInstance().getHwContextReset()();
-@@ -417,6 +445,8 @@ void LibretroDroid::destroy() {
+@@ -417,6 +448,8 @@ void LibretroDroid::destroy() {
      core->retro_deinit();
  
      video = nullptr;
@@ -561,7 +570,7 @@ index 60640c4..8bbfc8f 100644
      core = nullptr;
      rumble = nullptr;
      fpsSync = nullptr;
-@@ -448,6 +478,7 @@ void LibretroDroid::step() {
+@@ -448,6 +481,7 @@ void LibretroDroid::step() {
  
      LOGD("Stepping into retro_run()");
  
@@ -569,7 +578,7 @@ index 60640c4..8bbfc8f 100644
      unsigned frames = 1;
      if (fpsSync) {
          unsigned requestedFrames = fpsSync->advanceFrames();
-@@ -463,6 +494,15 @@ void LibretroDroid::step() {
+@@ -463,6 +497,15 @@ void LibretroDroid::step() {
          video->renderFrame();
      }
  
@@ -585,7 +594,7 @@ index 60640c4..8bbfc8f 100644
      if (fpsSync) {
          fpsSync->wait();
      }
-@@ -479,6 +519,8 @@ void LibretroDroid::step() {
+@@ -479,6 +522,8 @@ void LibretroDroid::step() {
              Environment::getInstance().getGameGeometryWidth(),
              Environment::getInstance().getGameGeometryHeight()
          );
@@ -594,7 +603,7 @@ index 60640c4..8bbfc8f 100644
  
          dirtyVideo = true;
      }
-@@ -490,6 +532,11 @@ void LibretroDroid::step() {
+@@ -490,6 +535,11 @@ void LibretroDroid::step() {
      }
  }
  
@@ -606,7 +615,7 @@ index 60640c4..8bbfc8f 100644
  float LibretroDroid::getAspectRatio() {
      float gameAspectRatio = Environment::getInstance().retrieveGameSpecificAspectRatio();
      return gameAspectRatio > 0 ? gameAspectRatio : defaultAspectRatio;
-@@ -530,6 +577,15 @@ void LibretroDroid::handleVideoRefresh(
+@@ -530,6 +580,15 @@ void LibretroDroid::handleVideoRefresh(
      size_t pitch
  ) {
      if (video) {
@@ -622,7 +631,7 @@ index 60640c4..8bbfc8f 100644
          video->onNewFrame(data, width, height, pitch);
  
          if (video->rendersInVideoCallback()) {
-@@ -606,6 +662,7 @@ void LibretroDroid::afterGameLoad() {
+@@ -606,6 +665,7 @@ void LibretroDroid::afterGameLoad() {
      core->retro_get_system_av_info(&system_av_info);
  
      fpsSync = std::make_unique<FPSSync>(system_av_info.timing.fps, screenRefreshRate);
@@ -630,7 +639,7 @@ index 60640c4..8bbfc8f 100644
  
      double inputSampleRate = system_av_info.timing.sample_rate * fpsSync->getTimeStretchFactor();
  
-@@ -618,6 +675,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -618,6 +678,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -645,7 +654,7 @@ index 60640c4..8bbfc8f 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +708,90 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +711,90 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
@@ -737,7 +746,7 @@ index 60640c4..8bbfc8f 100644
      this-> viewportAlignment = viewportAlignment;
  
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.h b/libretrodroid/src/main/cpp/libretrodroid.h
-index b507aee..28753e9 100644
+index b507aee..ea7ee09 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.h
 +++ b/libretrodroid/src/main/cpp/libretrodroid.h
 @@ -26,6 +26,7 @@
@@ -790,11 +799,12 @@ index b507aee..28753e9 100644
      unsigned int frameSpeed = 1;
      bool audioEnabled = true;
      bool preferLowLatencyAudio = false;
-@@ -169,11 +191,16 @@ private:
+@@ -169,11 +191,17 @@ private:
      unsigned int viewportAlignment = V_ALIGN_CENTER;
      float screenRefreshRate = 60.0;
      int openglESVersion = 2;
 +    bool guardGLState = false; // Lemuroid Plus: see GLStateGuard
++    bool isDolphin = false;
      bool skipDuplicateFrames = false;
      bool immersiveModeEnabled = false;
 +    bool immersivePlus = false;
@@ -807,7 +817,7 @@ index b507aee..28753e9 100644
      bool dirtyVideo = false;
  
      std::mutex coreLock;
-@@ -182,8 +209,17 @@ private:
+@@ -182,8 +210,17 @@ private:
      std::unique_ptr<Audio> audio;
      std::unique_ptr<Video> video;
      std::unique_ptr<FPSSync> fpsSync;
@@ -1217,10 +1227,17 @@ index eaa2343..36060ea 100644
  
  Renderer::PassData ImageRendererES3::getPassData(unsigned int layer) {
 diff --git a/libretrodroid/src/main/cpp/renderers/renderer.h b/libretrodroid/src/main/cpp/renderers/renderer.h
-index dc8e5a9..4f748d1 100644
+index dc8e5a9..2ddabf4 100644
 --- a/libretrodroid/src/main/cpp/renderers/renderer.h
 +++ b/libretrodroid/src/main/cpp/renderers/renderer.h
-@@ -50,6 +50,8 @@ public:
+@@ -45,11 +45,15 @@ public:
+     virtual bool rendersInVideoCallback() = 0;
+     virtual void setShaders(ShaderManager::Chain shaders) = 0;
+     virtual PassData getPassData(unsigned int layer) = 0;
++    // Lemuroid Plus: goes back to the picture before the newest one; false when it isn't kept.
++    virtual bool dropNewestFrame() { return false; }
+ 
+     virtual ~Renderer() = default;
  
  public:
      std::pair<int, int> lastFrameSize;
@@ -2077,10 +2094,10 @@ index 0000000..fd01f8b
 +#endif //LIBRETRODROID_VULKANCONTEXT_H
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp
 new file mode 100644
-index 0000000..6ea33d9
+index 0000000..e5d8877
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.cpp
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,340 @@
 +/*
 + * Lemuroid Plus: see vulkanrenderer.h.
 + */
@@ -2298,6 +2315,8 @@ index 0000000..6ea33d9
 +    for (auto& target : targets) destroyTarget(target);
 +    targets.clear();
 +    current = 0;
++    hasPrevious = false;
++    shownFrames = 0;
 +    targetWidth = 0;
 +    targetHeight = 0;
 +}
@@ -2362,10 +2381,24 @@ index 0000000..6ea33d9
 +        int fenceFd = -1;
 +        if (!vk.copyFrameTo(target.vkImage, width, height, &fenceFd)) return;
 +        if (!waitOnGpu(fenceFd)) vk.waitForCopy();
++        previous = current;
++        hasPrevious = shownFrames > 0;
 +        current = next;
 +    }
 +
++    if (shownFrames < 1) shownFrames++;
 +    Renderer::onNewFrame(data, width, height, pitch);
++}
++
++bool VulkanRenderer::dropNewestFrame() {
++    if (!hasPrevious) {
++        // The one being shown is no good to go back to either.
++        shownFrames = 0;
++        return false;
++    }
++    current = previous;
++    hasPrevious = false;
++    return true;
 +}
 +
 +uintptr_t VulkanRenderer::getTexture() {
@@ -2407,10 +2440,10 @@ index 0000000..6ea33d9
 +}
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h
 new file mode 100644
-index 0000000..29fc6bb
+index 0000000..30492ae
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkanrenderer.h
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,77 @@
 +/*
 + * Lemuroid Plus: renderer for Vulkan cores. Holds an AHardwareBuffer seen both as a Vulkan image
 + * (the core's frame is copied into it) and as an OpenGL texture (the shader passes read it).
@@ -2447,6 +2480,7 @@ index 0000000..29fc6bb
 +    bool rendersInVideoCallback() override;
 +    void setShaders(ShaderManager::Chain shaders) override;
 +    PassData getPassData(unsigned int layer) override;
++    bool dropNewestFrame() override;
 +
 +private:
 +    // One shared picture: an AHardwareBuffer as Vulkan image and OpenGL texture.
@@ -2474,6 +2508,9 @@ index 0000000..29fc6bb
 +private:
 +    std::vector<Target> targets;
 +    size_t current = 0;
++    size_t previous = 0;
++    bool hasPrevious = false;
++    int shownFrames = 0; // 1 once a target holds a real picture
 +    unsigned int targetWidth = 0;
 +    unsigned int targetHeight = 0;
 +
@@ -2831,10 +2868,18 @@ index 4407e8b..7783e67 100644
      static const std::string cutUpscaleVertex;
      static const std::string cutUpscaleFragment;
 diff --git a/libretrodroid/src/main/cpp/video.cpp b/libretrodroid/src/main/cpp/video.cpp
-index a75dbaf..25a544f 100644
+index a75dbaf..f35576d 100644
 --- a/libretrodroid/src/main/cpp/video.cpp
 +++ b/libretrodroid/src/main/cpp/video.cpp
-@@ -29,6 +29,7 @@
+@@ -20,6 +20,7 @@
+ #include <cstdlib>
+ #include <string>
+ #include <cmath>
++#include <algorithm>
+ #include <utility>
+ #include <sstream>
+ 
+@@ -29,6 +30,7 @@
  #include "renderers/es3/framebufferrenderer.h"
  #include "renderers/es3/imagerendereres3.h"
  #include "renderers/es2/imagerendereres2.h"
@@ -2842,7 +2887,7 @@ index a75dbaf..25a544f 100644
  
  namespace libretrodroid {
  
-@@ -131,6 +132,8 @@ void Video::updateProgram() {
+@@ -131,6 +133,8 @@ void Video::updateProgram() {
  
          shader.gScreenDensityHandle = glGetUniformLocation(shader.gProgram, "screenDensity");
  
@@ -2851,7 +2896,7 @@ index a75dbaf..25a544f 100644
          shadersChain.push_back(shader);
      });
  
-@@ -139,7 +142,26 @@ void Video::updateProgram() {
+@@ -139,13 +143,33 @@ void Video::updateProgram() {
  
  void Video::renderFrame() {
      if (skipDuplicateFrames && !isDirty) return;
@@ -2878,7 +2923,14 @@ index a75dbaf..25a544f 100644
  
      glDisable(GL_DEPTH_TEST);
  
-@@ -197,6 +219,11 @@ void Video::renderFrame() {
+     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+     glClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
++    if (drawBlack) return;
+ 
+     if (immersiveModeEnabled) {
+         immersiveMode.renderBackground(
+@@ -197,6 +221,11 @@ void Video::renderFrame() {
  
          glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
  
@@ -2890,7 +2942,7 @@ index a75dbaf..25a544f 100644
          glDrawArrays(GL_TRIANGLES, 0, 6);
  
          glDisableVertexAttribArray(shader.gvPositionHandle);
-@@ -217,6 +244,63 @@ float Video::getScreenDensity() {
+@@ -217,6 +246,63 @@ float Video::getScreenDensity() {
      return std::min(videoLayout.getScreenWidth() / getTextureWidth(), videoLayout.getScreenHeight() / getTextureHeight());
  }
  
@@ -2954,12 +3006,55 @@ index a75dbaf..25a544f 100644
  float Video::getTextureWidth() {
      return renderer->lastFrameSize.first;
  }
-@@ -229,11 +313,14 @@ void Video::onNewFrame(const void *data, unsigned width, unsigned height, size_t
+@@ -228,12 +314,57 @@ float Video::getTextureHeight() {
+ void Video::onNewFrame(const void *data, unsigned width, unsigned height, size_t pitch) {
      if (data != nullptr) {
          renderer->onNewFrame(data, width, height, pitch);
++        drawBlack = false;
++        if (unsetWatch > 0) hideUnsetPicture();
          isDirty = true;
 +        hasFrame = true;
++    }
++}
++
++// Lemuroid Plus: Dolphin fills a picture it doesn't have with purple (Y=1, U=V=254, see its
++// UninitializeXFBMemory). Right after a state is loaded it has none, so the game's screen was purple
++// for half a second (owner's recording, 2026-12-31). Until the game draws again the picture from
++// before stays, or black where it isn't kept. Only looked for in the moments after a load.
++void Video::hideUnsetPicture() {
++    unsetWatch--;
++    if (!isUnsetPicture()) return;
++    if (++unsetHidden > UNSET_MAX_HIDDEN) {
++        unsetWatch = 0;
++        return;
++    }
++    unsetWatch = std::max(unsetWatch, UNSET_WATCH_AFTER);
++    drawBlack = !renderer->dropNewestFrame();
++}
++
++bool Video::isUnsetPicture() {
++    int width = renderer->lastFrameSize.first;
++    int height = renderer->lastFrameSize.second;
++    if (width < 8 || height < 8) return false;
++
++    GLint previous = 0;
++    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previous);
++    GLuint fbo = 0;
++    glGenFramebuffers(1, &fbo);
++    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
++    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, (GLuint) renderer->getTexture(), 0);
++    bool unset = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
++    const int points[5][2] = { {4, 4}, {2, 2}, {6, 2}, {2, 6}, {6, 6} }; // in eighths
++    for (auto& point : points) {
++        if (!unset) break;
++        uint8_t rgba[4] = {0, 0, 0, 0};
++        glReadPixels(width * point[0] / 8, height * point[1] / 8, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
++        // About 184, 0, 237.
++        unset = rgba[0] >= 160 && rgba[0] <= 208 && rgba[1] <= 24 && rgba[2] >= 212;
      }
++    glBindFramebuffer(GL_FRAMEBUFFER, previous);
++    glDeleteFramebuffers(1, &fbo);
++    return unset;
  }
  
  void Video::updateScreenSize(unsigned width, unsigned height) {
@@ -2969,7 +3064,7 @@ index a75dbaf..25a544f 100644
  }
  
  void Video::updateViewportSize(Rect viewportRect) {
-@@ -270,6 +357,8 @@ Video::Video(
+@@ -270,6 +401,8 @@ Video::Video(
      immersiveMode(immersiveModeConfig),
      videoLayout(bottomLeftOrigin, rotation, viewportRect, viewportAlignment) {
  
@@ -2978,7 +3073,7 @@ index a75dbaf..25a544f 100644
      printGLString("Version", GL_VERSION);
      printGLString("Vendor", GL_VENDOR);
      printGLString("Renderer", GL_RENDERER);
-@@ -292,7 +381,9 @@ void Video::updateShaderType(ShaderManager::Config shaderConfig) {
+@@ -292,7 +425,9 @@ void Video::updateShaderType(ShaderManager::Config shaderConfig) {
  void Video::initializeRenderer(RenderingOptions renderingOptions) {
      auto shaders = ShaderManager::getShader(requestedShaderConfig);
  
@@ -2989,7 +3084,7 @@ index a75dbaf..25a544f 100644
          renderer = new FramebufferRenderer(
              renderingOptions.width,
              renderingOptions.height,
-@@ -316,4 +407,19 @@ void Video::updateAspectRatio(float aspectRatio) {
+@@ -316,4 +451,19 @@ void Video::updateAspectRatio(float aspectRatio) {
      videoLayout.updateAspectRatio(aspectRatio);
  }
  
@@ -3010,7 +3105,7 @@ index a75dbaf..25a544f 100644
 +
  } //namespace libretrodroid
 diff --git a/libretrodroid/src/main/cpp/video.h b/libretrodroid/src/main/cpp/video.h
-index 05bd6b6..eb43862 100644
+index 05bd6b6..d316bbf 100644
 --- a/libretrodroid/src/main/cpp/video.h
 +++ b/libretrodroid/src/main/cpp/video.h
 @@ -18,6 +18,7 @@
@@ -3052,20 +3147,27 @@ index 05bd6b6..eb43862 100644
      void updateScreenSize(unsigned screenWidth, unsigned screenHeight);
      void updateViewportSize(Rect viewportRect);
      void updateViewportAlignment(unsigned int viewportAlignment);
-@@ -76,6 +87,8 @@ public:
+@@ -76,6 +87,13 @@ public:
      void updateShaderType(ShaderManager::Config shaderConfig);
  
      void renderFrame();
 +    // Lemuroid Plus: at the end of every step, so no buffer is shown undrawn.
 +    void finishStep();
++    // Lemuroid Plus: a Dolphin state is about to be loaded, see hideUnsetPicture.
++    void watchForUnsetPicture() {
++        unsetWatch = UNSET_WATCH_FRAMES;
++        unsetHidden = 0;
++    }
  
      void onNewFrame(const void *data, unsigned width, unsigned height, size_t pitch);
  
-@@ -89,14 +102,17 @@ public:
+@@ -89,14 +107,19 @@ public:
  
  private:
      void updateProgram();
 +    void drawFrame();
++    bool isUnsetPicture();
++    void hideUnsetPicture();
  
      float getScreenDensity();
 +    std::pair<float, float> getScreenDensityXY();
@@ -3079,13 +3181,21 @@ index 05bd6b6..eb43862 100644
      ShaderManager::Config requestedShaderConfig = ShaderManager::Config {
          ShaderManager::Type::SHADER_DEFAULT
      };
-@@ -105,6 +121,12 @@ private:
+@@ -105,6 +128,20 @@ private:
      bool isDirty = false;
      bool skipDuplicateFrames = false;
  
 +    // Lemuroid Plus: see finishStep. Android uses three or four buffers; a little to spare.
 +    static constexpr int MAX_REPEATED_FRAMES = 5;
 +    bool hasFrame = false;
++
++    // See hideUnsetPicture. Pictures still to look at, and how many may be hidden in all.
++    static constexpr int UNSET_WATCH_FRAMES = 60;
++    static constexpr int UNSET_WATCH_AFTER = 10;
++    static constexpr int UNSET_MAX_HIDDEN = 300;
++    int unsetWatch = 0;
++    int unsetHidden = 0;
++    bool drawBlack = false;
 +    bool drawnInStep = false;
 +    int repeatedFrames = 0;
 +
