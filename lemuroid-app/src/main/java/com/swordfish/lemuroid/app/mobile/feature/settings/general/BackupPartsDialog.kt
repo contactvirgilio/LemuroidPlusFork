@@ -200,7 +200,7 @@ private fun amountText(amount: BackupAmount): String? =
 
 /** Outlined, or filled with [fill]. */
 @Composable
-private fun RowScope.DialogButton(
+internal fun RowScope.DialogButton(
     text: String,
     fill: Color?,
     enabled: Boolean,

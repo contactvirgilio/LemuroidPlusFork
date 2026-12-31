@@ -23,6 +23,10 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             .sortedByDescending { it.length }
     }
 
+    override fun scanStarted() = ovgdbManager.scanStarted()
+
+    override fun scanFinished(unread: Set<String>) = ovgdbManager.scanFinished(unread)
+
     override fun retrieveByFolder(storageFile: StorageFile): GameMetadata? =
         findPs2ByFolder(storageFile) ?: findByFolderOnly(storageFile, SystemID.GC)
 
@@ -225,7 +229,8 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
 
     /**
      * A disc that couldn't be read, in a folder that doesn't tell the system: by its name, if only one
-     * system it can be has a game called that (376 GameCube games are on the PS2 too).
+     * system it can be has a game called that (376 GameCube games are on the PS2 too). The others wait
+     * for an answer, see UnsureDiscs.
      */
     private fun findByDiscName(file: StorageFile): GameMetadata? {
         val extension = file.extension.lowercase(Locale.ROOT)
@@ -234,7 +239,12 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             (file.discSystems ?: SYSTEMS_WITH_DISCS).filter { extension in GameSystem.findById(it.dbname).supportedExtensions }
         if (possible.isEmpty()) return null
         val named = ovgdbManager.systemsWithDisc(DiscTitles.key(file.extensionlessName))
-        val system = possible.singleOrNull { it.dbname in named } ?: return null
+        // Without a known name, only what the disc itself left open is worth a question.
+        val choices = possible.filter { it.dbname in named }.ifEmpty { if (file.discSystems != null) possible else emptyList() }
+        val system =
+            choices.singleOrNull()
+                ?: ovgdbManager.answerForDisc(file.name)?.takeIf { it in choices }
+                ?: return null.also { if (choices.size > 1) ovgdbManager.askAboutDisc(file, choices) }
         return GameMetadata(name = file.extensionlessName, romName = file.name, system = system.dbname, developer = null)
     }
 

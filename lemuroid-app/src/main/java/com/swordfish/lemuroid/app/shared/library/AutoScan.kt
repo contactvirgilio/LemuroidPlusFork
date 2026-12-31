@@ -14,6 +14,7 @@ import com.swordfish.lemuroid.app.shared.game.GameProcessLock
 import com.swordfish.lemuroid.app.shared.ui.CenterCards
 import com.swordfish.lemuroid.lib.library.HiddenGamesStash
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
+import com.swordfish.lemuroid.lib.library.UnsureDiscs
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
@@ -79,16 +80,39 @@ object AutoScan {
         if (look(context) != looks) return false
 
         val added = withContext(Dispatchers.IO) { scan(context, library, database, looks) }
-        if (added > 0) {
+        val toSort = UnsureDiscs.takeNew(context)
+        if (added > 0 || toSort > 0) {
             // Never on top of a question or another message.
             while (CenterCards.choices.value != null || CenterCards.messages.value != null) delay(500)
             CenterCards.show(
                 context.getString(R.string.auto_scan_card_title),
-                context.resources.getQuantityString(R.plurals.auto_scan_new_games, added, added),
+                found(context, added, toSort),
                 CARD_MILLIS,
             )
         }
         return true
+    }
+
+    /** "2 new games", "1 disc to sort" or "2 new games · 1 to sort". */
+    private fun found(
+        context: Context,
+        added: Int,
+        toSort: Int,
+    ): String {
+        if (added == 0) return toSortText(context, toSort)
+        val games = context.resources.getQuantityString(R.plurals.auto_scan_new_games, added, added)
+        return if (toSort == 0) games else "$games · " + context.getString(R.string.auto_scan_to_sort_short, toSort)
+    }
+
+    private fun toSortText(
+        context: Context,
+        count: Int,
+    ) = context.resources.getQuantityString(R.plurals.auto_scan_to_sort, count, count)
+
+    /** After a scan by hand, which tells nothing else. */
+    fun tellToSort(context: Context) {
+        val count = UnsureDiscs.takeNew(context)
+        if (count > 0) CenterCards.show(context.getString(R.string.auto_scan_card_title), toSortText(context, count), CARD_MILLIS)
     }
 
     /** How many games are new. Moved, renamed-folder and SD card games coming back don't count. */
@@ -245,8 +269,8 @@ object AutoScan {
     private const val FILE = "auto_scan"
 
     /** Goes up when a scan does more than before, so everyone gets one: 2 = games on several discs,
-     * 3 = small .bin games. */
-    private const val RULES = 3
+     * 3 = small .bin games, 4 = discs of several systems in one folder. */
+    private const val RULES = 4
     private const val SETTLE_MILLIS = 4_000L
     private const val GAP_MILLIS = 60_000L
     private const val RETRY_MILLIS = 30_000L

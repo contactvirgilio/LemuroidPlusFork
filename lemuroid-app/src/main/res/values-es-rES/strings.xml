@@ -17,6 +17,22 @@
         <item quantity="many">%d juegos nuevos</item>
         <item quantity="other">%d juegos nuevos</item>
     </plurals>
+    <plurals name="auto_scan_to_sort">
+        <item quantity="one">%d disco por clasificar</item>
+        <item quantity="many">%d discos por clasificar</item>
+        <item quantity="other">%d discos por clasificar</item>
+    </plurals>
+    <string name="auto_scan_to_sort_short">%d por clasificar</string>
+    <string name="settings_title_discs_to_sort">Discos por clasificar</string>
+    <plurals name="settings_description_discs_to_sort">
+        <item quantity="one">%d disco podría ser de más de un sistema.</item>
+        <item quantity="many">%d discos podrían ser de más de un sistema.</item>
+        <item quantity="other">%d discos podrían ser de más de un sistema.</item>
+    </plurals>
+    <string name="which_system_title">¿Qué sistema?</string>
+    <string name="which_system_why">No se puede leer el archivo, y el nombre no basta para saberlo.</string>
+    <string name="which_system_count">%1$d de %2$d</string>
+    <string name="which_system_not_now">Ahora no</string>
     <string name="stop">Detener</string>
     <string name="none">Ninguno</string>
     <string name="directory">Carpeta de juegos</string>

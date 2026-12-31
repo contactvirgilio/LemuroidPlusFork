@@ -15,6 +15,20 @@
         <item quantity="one">%d new game</item>
         <item quantity="other">%d new games</item>
     </plurals>
+    <plurals name="auto_scan_to_sort">
+        <item quantity="one">%d disc to sort</item>
+        <item quantity="other">%d discs to sort</item>
+    </plurals>
+    <string name="auto_scan_to_sort_short">%d to sort</string>
+    <string name="settings_title_discs_to_sort">Discs to sort</string>
+    <plurals name="settings_description_discs_to_sort">
+        <item quantity="one">%d disc could be from more than one system.</item>
+        <item quantity="other">%d discs could be from more than one system.</item>
+    </plurals>
+    <string name="which_system_title">Which system?</string>
+    <string name="which_system_why">The file can\'t be read, and its name isn\'t enough to tell.</string>
+    <string name="which_system_count">%1$d of %2$d</string>
+    <string name="which_system_not_now">Not now</string>
     <string name="stop">Stop</string>
     <string name="none">None</string>
     <string name="directory">Game folder</string>

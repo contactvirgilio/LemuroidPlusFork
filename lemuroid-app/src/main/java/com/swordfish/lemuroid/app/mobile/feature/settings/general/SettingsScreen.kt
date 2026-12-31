@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.Lifecycle
@@ -467,6 +468,31 @@ private fun folderName(
     return name
 }
 
+/** Only there while a disc waits for its system (owner, 2026-12-31, B of mocks/which_system.py). */
+@Composable
+private fun DiscsToSort(enabled: Boolean) {
+    val context = LocalContext.current
+    val questions = remember { com.swordfish.lemuroid.lib.library.UnsureDiscs.questions(context) }.collectAsState().value.orEmpty()
+    var asking by remember { mutableStateOf(false) }
+    if (questions.isNotEmpty()) {
+        LemuroidSettingsMenuLink(
+            title = { Text(text = stringResource(id = R.string.settings_title_discs_to_sort)) },
+            subtitle = { Text(text = pluralStringResource(R.plurals.settings_description_discs_to_sort, questions.size, questions.size)) },
+            onClick = { asking = true },
+            enabled = enabled,
+        )
+    }
+    if (asking) {
+        WhichSystemDialog(
+            questions = remember { questions },
+            onDone = { answered ->
+                asking = false
+                if (answered) LibraryIndexScheduler.scheduleLibrarySync(context)
+            },
+        )
+    }
+}
+
 @Composable
 private fun RomsSettings(
     state: SettingsViewModel.State,
@@ -522,6 +548,7 @@ private fun RomsSettings(
                 enabled = !indexingInProgress,
             )
         }
+        DiscsToSort(enabled = !indexingInProgress)
         LemuroidSettingsSwitch(
             state = booleanPreferenceState(R.string.pref_key_auto_scan, true),
             title = { Text(text = stringResource(id = R.string.settings_title_auto_scan)) },

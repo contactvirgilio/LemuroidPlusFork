@@ -50,7 +50,10 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
                             before = { if (DiscPlaylists.removeBroken(applicationContext, retrogradeDb)) looks = AutoScan.look(applicationContext) },
                             after = { if (DiscPlaylists.make(applicationContext, retrogradeDb).isNotEmpty()) looks = AutoScan.look(applicationContext) },
                         )
-                    if (complete) AutoScan.remember(applicationContext, looks)
+                    if (complete) {
+                        AutoScan.remember(applicationContext, looks)
+                        AutoScan.tellToSort(applicationContext)
+                    }
                     // Imported favorites for games that just showed up.
                     com.swordfish.lemuroid.app.shared.backup.LibraryExtras.applyPending(applicationContext, retrogradeDb)
                 }

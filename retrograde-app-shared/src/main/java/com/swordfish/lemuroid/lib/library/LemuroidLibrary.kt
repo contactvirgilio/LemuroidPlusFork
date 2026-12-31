@@ -89,6 +89,7 @@ class LemuroidLibrary(
         // Games in a folder we cannot reach right now (SD card out) are hidden until it is back.
         val unavailablePrefixes = collectUnavailablePrefixes()
 
+        gameMetadataProvider.get().scanStarted()
         try {
             indexProviders(startedAtMs, known)
         } catch (e: CancellationException) {
@@ -111,6 +112,7 @@ class LemuroidLibrary(
         if (complete) {
             cleanUp(startedAtMs, known, unavailablePrefixes)
             unknownFiles.save(known.stillNoGame)
+            gameMetadataProvider.get().scanFinished(known.stillNoGame.keys)
         }
 
         val executionTime = System.currentTimeMillis() - startedAtMs

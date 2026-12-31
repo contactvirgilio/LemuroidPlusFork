@@ -29,4 +29,9 @@ interface GameMetadataProvider {
     fun retrieveByFolder(storageFile: StorageFile): GameMetadata? = null
 
     suspend fun retrieveMetadata(storageFile: StorageFile): GameMetadata?
+
+    fun scanStarted() {}
+
+    /** Only after a complete scan. [unread] are the addresses of the files it skipped as known to be no game. */
+    fun scanFinished(unread: Set<String>) {}
 }

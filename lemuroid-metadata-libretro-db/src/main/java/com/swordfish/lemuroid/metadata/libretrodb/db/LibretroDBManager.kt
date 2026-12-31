@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.swordfish.lemuroid.lib.library.SystemID
+import com.swordfish.lemuroid.lib.library.UnsureDiscs
+import com.swordfish.lemuroid.lib.storage.StorageFile
 import timber.log.Timber
 
 class LibretroDBManager(private val context: Context) {
@@ -46,6 +49,17 @@ class LibretroDBManager(private val context: Context) {
                 }
             }.getOrNull()?.substringAfter('\t')?.split(' ').orEmpty()
         }
+
+    fun answerForDisc(fileName: String): SystemID? = UnsureDiscs.answerFor(context, fileName)
+
+    fun askAboutDisc(
+        file: StorageFile,
+        systems: List<SystemID>,
+    ) = UnsureDiscs.ask(context, file.uri.toString(), file.name, systems)
+
+    fun scanStarted() = UnsureDiscs.scanStarted()
+
+    fun scanFinished(unread: Set<String>) = UnsureDiscs.scanFinished(context, unread)
 
     /** Titles of PS1 games by serial, for those the database doesn't have. */
     val morePsxTitles: Map<String, String> by lazy {

@@ -23,6 +23,11 @@ fun main()=runBlocking{ val root=File("/tmp/cmp/fs");root.deleteRecursively();Io
  suspend fun scan(m:String){Io.bytes=0;Ops.queries=0;Ops.writes=0;Thread.sleep(5);val ok=lib.indexLibrary();println("== $m complete=$ok bios=${bios.found}");db.g.values.sortedBy{it.fileUri}.filter{"/gb/g" !in it.fileUri||it.isFavorite}.forEach{x->println("${x.fileName}|${x.fileUri}|${x.title}|${x.systemId}|${x.isFavorite}|${x.lastPlayedAt}|${x.customName}|${db.d.values.filter{it.gameId==x.id}.map{it.fileName+it.fileUri+it.path}.sorted()}")};println("total ${db.g.size} data ${db.d.size}");println("#cost $m: bytes=${Io.bytes} queries=${Ops.queries} writes=${Ops.writes}")}
  fun ch(n:String,k:(com.swordfish.lemuroid.lib.library.db.entity.Game)->com.swordfish.lemuroid.lib.library.db.entity.Game){val x=db.g.values.first{it.fileName==n};db.g[x.id]=k(x)}
  println("systems ${GameSystem.count()}")
+ if(discs.isDirectory&&System.getenv("ASK")!=null){ val u=UnsureDiscs; fun q()=u.questions(man.c).value!!.map{it.key+it.systems}
+  put("ps1_zstd.chd","ROMs/Mixed/Fantastic Four (Disc 1).chd");put("ps1_flac.chd","ROMs/Mixed/Fantastic Four (Disc 2).chd");put("ps1_flac.chd","ROMs/Mixed/Nobody Knows.chd");put("junk.bin","ROMs/Mixed/Odd.chd")
+  lib.indexLibrary();println("asks ${q()} new ${u.takeNew(man.c)} then ${u.takeNew(man.c)}");lib.indexLibrary();println("again ${q()} new ${u.takeNew(man.c)}")
+  u.answer(man.c,u.questions(man.c).value!!.first{it.key=="Fantastic Four"},SystemID.PS2);println("after answer ${q()}");lib.indexLibrary(everyFile=true);println("${q()} "+db.g.values.filter{"Fantastic" in it.fileName}.map{it.fileName+" "+it.systemId})
+  File(root,"ROMs/Mixed/Nobody Knows.chd").delete();lib.indexLibrary();println("file gone ${q()}");return@runBlocking }
  scan("first");ch("g7.gb"){it.copy(isFavorite=true,lastPlayedAt=5)};ch("sd1.gba"){it.copy(isFavorite=true,lastPlayedAt=9,customName="My SD")};ch("XS.chd"){it.copy(lastPlayedAt=3)}
  scan("nothing changed");f("ROMs/new/n.sfc","n");File(root,"ROMs/any/a.nes").delete();File(root,"ROMs/gba/b.GBA").renameTo(File(root,"ROMs/gba/b2.gba"));scan("one added, one gone, one renamed")
  t("ROMs/psx/MGS.cue","FILE \"MGS.bin\" BINARY\nFILE \"MGS2.bin\" BINARY\n");f("ROMs/psx/MGS2.bin","m2");scan("cue with one more bin")
