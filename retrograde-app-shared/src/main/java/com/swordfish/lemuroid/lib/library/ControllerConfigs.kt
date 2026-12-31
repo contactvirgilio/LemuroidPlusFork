@@ -198,6 +198,8 @@ object ControllerConfigs {
             R.string.controller_gamecube,
             TouchControllerID.GAMECUBE,
             allowTouchRotation = true,
+            // Dolphin has nothing plugged in until it is told (owner, 2026-12-31: Start did nothing).
+            libretroDescriptor = "GameCube Controller",
             tiltConfigurations =
                 listOf(
                     TILT_CONFIGURATION_DISABLED,

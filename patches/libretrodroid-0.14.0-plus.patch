@@ -469,7 +469,7 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..168ffa7 100644
+index 60640c4..8bbfc8f 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
 @@ -19,12 +19,15 @@
@@ -510,7 +510,16 @@ index 60640c4..168ffa7 100644
      Environment::getInstance().updateVariable(variable.key, variable.value);
  }
  
-@@ -201,9 +212,22 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -141,6 +152,8 @@ std::vector<std::vector<struct Controller>> LibretroDroid::getControllers() {
+ }
+ 
+ void LibretroDroid::setControllerType(unsigned int port, unsigned int type) {
++    // Lemuroid Plus: not in the middle of a frame; Dolphin sets its whole pad up again here.
++    std::lock_guard<std::mutex> lock(coreLock);
+     core->retro_set_controller_port_device(port, type);
+ }
+ 
+@@ -201,9 +214,22 @@ void LibretroDroid::onSurfaceCreated() {
          Environment::getInstance().isUseDepth(),
          Environment::getInstance().isUseStencil(),
          openglESVersion,
@@ -534,7 +543,7 @@ index 60640c4..168ffa7 100644
      auto newVideo = new Video(
          renderingOptions,
          fragmentShaderConfig,
-@@ -217,6 +241,8 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -217,6 +243,8 @@ void LibretroDroid::onSurfaceCreated() {
      );
  
      video = std::unique_ptr<Video>(newVideo);
@@ -543,7 +552,7 @@ index 60640c4..168ffa7 100644
  
      if (Environment::getInstance().getHwContextReset() != nullptr) {
          Environment::getInstance().getHwContextReset()();
-@@ -417,6 +443,8 @@ void LibretroDroid::destroy() {
+@@ -417,6 +445,8 @@ void LibretroDroid::destroy() {
      core->retro_deinit();
  
      video = nullptr;
@@ -552,7 +561,7 @@ index 60640c4..168ffa7 100644
      core = nullptr;
      rumble = nullptr;
      fpsSync = nullptr;
-@@ -448,6 +476,7 @@ void LibretroDroid::step() {
+@@ -448,6 +478,7 @@ void LibretroDroid::step() {
  
      LOGD("Stepping into retro_run()");
  
@@ -560,7 +569,7 @@ index 60640c4..168ffa7 100644
      unsigned frames = 1;
      if (fpsSync) {
          unsigned requestedFrames = fpsSync->advanceFrames();
-@@ -463,6 +492,15 @@ void LibretroDroid::step() {
+@@ -463,6 +494,15 @@ void LibretroDroid::step() {
          video->renderFrame();
      }
  
@@ -576,7 +585,7 @@ index 60640c4..168ffa7 100644
      if (fpsSync) {
          fpsSync->wait();
      }
-@@ -479,6 +517,8 @@ void LibretroDroid::step() {
+@@ -479,6 +519,8 @@ void LibretroDroid::step() {
              Environment::getInstance().getGameGeometryWidth(),
              Environment::getInstance().getGameGeometryHeight()
          );
@@ -585,7 +594,7 @@ index 60640c4..168ffa7 100644
  
          dirtyVideo = true;
      }
-@@ -490,6 +530,11 @@ void LibretroDroid::step() {
+@@ -490,6 +532,11 @@ void LibretroDroid::step() {
      }
  }
  
@@ -597,7 +606,7 @@ index 60640c4..168ffa7 100644
  float LibretroDroid::getAspectRatio() {
      float gameAspectRatio = Environment::getInstance().retrieveGameSpecificAspectRatio();
      return gameAspectRatio > 0 ? gameAspectRatio : defaultAspectRatio;
-@@ -530,6 +575,15 @@ void LibretroDroid::handleVideoRefresh(
+@@ -530,6 +577,15 @@ void LibretroDroid::handleVideoRefresh(
      size_t pitch
  ) {
      if (video) {
@@ -613,7 +622,7 @@ index 60640c4..168ffa7 100644
          video->onNewFrame(data, width, height, pitch);
  
          if (video->rendersInVideoCallback()) {
-@@ -606,6 +660,7 @@ void LibretroDroid::afterGameLoad() {
+@@ -606,6 +662,7 @@ void LibretroDroid::afterGameLoad() {
      core->retro_get_system_av_info(&system_av_info);
  
      fpsSync = std::make_unique<FPSSync>(system_av_info.timing.fps, screenRefreshRate);
@@ -621,7 +630,7 @@ index 60640c4..168ffa7 100644
  
      double inputSampleRate = system_av_info.timing.sample_rate * fpsSync->getTimeStretchFactor();
  
-@@ -618,6 +673,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -618,6 +675,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -636,7 +645,7 @@ index 60640c4..168ffa7 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +706,90 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +708,90 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
