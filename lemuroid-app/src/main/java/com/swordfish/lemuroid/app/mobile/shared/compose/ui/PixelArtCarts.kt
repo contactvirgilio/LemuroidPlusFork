@@ -109,9 +109,30 @@ internal object PixelArtCarts {
         cell: Int,
         style: CartridgeStyle?,
     ): Bitmap {
-        val pixels = read(context, R.drawable.pixel_carts, cell)
         // Red: the coloured part. Green / blue: how much its light / shaded pixels lean to white / dark.
+        return paint(cell, style, read(context, R.drawable.pixel_carts, cell), read(context, R.drawable.pixel_carts_areas, cell), MovingArt.STILL)
+    }
+
+    /** Every step of a moving label, or null for one that stands still. Off the main thread. */
+    fun frames(
+        context: Context,
+        cell: Int,
+        style: CartridgeStyle?,
+    ): List<Bitmap>? {
+        if (style == null || CartridgePalette.paints.getOrNull(style.color)?.art == null) return null
+        val picture = read(context, R.drawable.pixel_carts, cell)
         val areas = read(context, R.drawable.pixel_carts_areas, cell)
+        return List(MovingArt.STEPS) { paint(cell, style, picture.copyOf(), areas, it / MovingArt.STEPS.toDouble()) }
+    }
+
+    /** Paints on [pixels], the plain picture. [phase] is for the labels that move. */
+    private fun paint(
+        cell: Int,
+        style: CartridgeStyle?,
+        pixels: IntArray,
+        areas: IntArray,
+        phase: Double,
+    ): Bitmap {
         val inside = areas.indices.filter { (areas[it] shr 16) and 0xFF > 127 }
         if (inside.isNotEmpty() && masks[cell] == null) {
             val alpha = IntArray(CELL * CELL)
@@ -126,6 +147,7 @@ internal object PixelArtCarts {
             val minY = inside.minOf { it / CELL }
             val spanX = (inside.maxOf { it % CELL } - minX).coerceAtLeast(1).toFloat()
             val spanY = (inside.maxOf { it / CELL } - minY).coerceAtLeast(1).toFloat()
+            val moving = paint.art?.frame(spanX.toInt() + 1, spanY.toInt() + 1, phase)
             // Smooth fades run in wavy flat steps, like spilled oil; the rest get it as light and shade.
             val flows = paint.kind == PaintKind.FADE || paint.kind == PaintKind.DIAGONAL || paint.kind == PaintKind.STOPS
             for (i in inside) {
@@ -138,7 +160,9 @@ internal object PixelArtCarts {
                 val fy = if (flows) (Math.round((straight + (wave - 0.5f) * 0.3f) * 8f) / 8f).coerceIn(0f, 1f) else straight
                 val t = if (flows) 0.72f + 0.04f * step else 0.5f + 0.11f * step
                 val color =
-                    if (paint.kind == PaintKind.DOTS) {
+                    if (moving != null) {
+                        Color(moving[(y - minY) * (spanX.toInt() + 1) + x - minX])
+                    } else if (paint.kind == PaintKind.DOTS) {
                         // Whole drawn pixels, or the dots come out uneven at this size.
                         val c = if (x % 4 < 2 && y % 4 < 2) paint.b else paint.a
                         val k = 0.8f + 0.2f * t

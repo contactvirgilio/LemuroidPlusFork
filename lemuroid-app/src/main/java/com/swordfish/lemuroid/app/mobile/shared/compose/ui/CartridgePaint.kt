@@ -33,6 +33,9 @@ enum class PaintKind {
 
     /** A smooth fade through two to four colours, top to bottom (gradients, 2026-12-27). */
     STOPS,
+
+    /** A drawing that moves on the pixel art carts and stands still elsewhere ([MovingArt], 2026-12-31). */
+    MOVING,
 }
 
 /**
@@ -46,6 +49,8 @@ data class CartridgePaint(
     val b: Color = a,
     /** [PaintKind.BANDS] and [PaintKind.STOPS]: the colours, top to bottom. */
     val stops: List<Color> = emptyList(),
+    /** [PaintKind.MOVING]: which. */
+    val art: MovingArt? = null,
 ) {
     val special: Boolean get() = kind != PaintKind.SOLID
 
@@ -53,7 +58,7 @@ data class CartridgePaint(
     val base: Color
         get() =
             when (kind) {
-                PaintKind.SOLID, PaintKind.DOTS, PaintKind.NEON, PaintKind.GLITCH -> a
+                PaintKind.SOLID, PaintKind.DOTS, PaintKind.NEON, PaintKind.GLITCH, PaintKind.MOVING -> a
                 PaintKind.LAVA -> b
                 PaintKind.BANDS, PaintKind.STOPS -> stops[stops.size / 2]
                 else -> androidx.compose.ui.graphics.lerp(a, b, 0.5f)
@@ -135,6 +140,7 @@ data class CartridgePaint(
                 val band = floor(fy * 30f).toInt() % 5 == 0
                 scaled(if (band) b else a, 0.6f + 0.4f * tc)
             }
+            PaintKind.MOVING -> Color(stillPixel(fx, fy, aspect)).let { scaled(it, 0.8f + 0.2f * tc) }
             PaintKind.BANDS -> ramp(stops[(fy * stops.size).toInt().coerceIn(0, stops.size - 1)], tc, dark, lift)
             PaintKind.STOPS -> {
                 val p = fy.coerceIn(0f, 1f) * (stops.size - 1)
@@ -143,6 +149,26 @@ data class CartridgePaint(
             }
         }
     }
+
+    /** On a picture with small pixels: still, in drawn pixels of about a pixel art cart's size. */
+    private fun stillPixel(
+        fx: Float,
+        fy: Float,
+        aspect: Float,
+    ): Int {
+        val w = if (aspect >= 1f) 36 else (36 * aspect).toInt().coerceAtLeast(4)
+        val h = if (aspect >= 1f) (36 / aspect).toInt().coerceAtLeast(4) else 36
+        val kept = lastStill
+        val still =
+            if (kept != null && kept.art == art && kept.width == w && kept.pixels.size == w * h) {
+                kept
+            } else {
+                Still(art!!, w, art.frame(w, h, MovingArt.STILL)).also { lastStill = it }
+            }
+        return still.pixels[(fy * h).toInt().coerceIn(0, h - 1) * w + (fx * w).toInt().coerceIn(0, w - 1)]
+    }
+
+    private class Still(val art: MovingArt, val width: Int, val pixels: IntArray)
 
     /** Swatch for the colour picker. */
     fun swatch(): Brush =
@@ -172,6 +198,10 @@ data class CartridgePaint(
         }
 
     companion object {
+        // A picture is asked for pixel by pixel: the one being painted is kept.
+        @Volatile
+        private var lastStill: Still? = null
+
         private val DMG_GREENS = listOf(Color(0xFF0F380F), Color(0xFF306230), Color(0xFF8BAC0F), Color(0xFF9BBC0F))
 
         private fun ramp(

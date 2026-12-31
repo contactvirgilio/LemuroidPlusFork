@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyle
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyles
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.GameMediaImage
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.finishesFor
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.MovingArt
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
@@ -132,21 +134,21 @@ fun CartridgeColorDialog(
                 } else {
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(12.dp))
                 }
-                // Colours, the new groups (2026-12-27), then Specials, 9 a row. A null row is a heading.
+                // 9 a row. A null title has no heading.
                 val sections: List<Pair<Int?, List<Int>>> =
-                    listOf<Pair<Int?, List<Int>>>(null to (0 until CartridgePalette.COLOURS).toList()) +
-                        CartridgePalette.groups.map { (group, range) ->
-                            val title =
-                                when (group) {
-                                    CartridgePalette.Group.SHADES -> R.string.cartridge_color_shades
-                                    CartridgePalette.Group.TWO_TONE -> R.string.cartridge_color_two_tone
-                                    CartridgePalette.Group.THREE_TONE -> R.string.cartridge_color_three_tone
-                                    CartridgePalette.Group.TONES -> R.string.cartridge_color_tones
-                                    CartridgePalette.Group.GRADIENTS -> R.string.cartridge_color_gradients
-                                }
-                            title to range.toList()
-                        } +
-                        listOf(R.string.cartridge_color_specials to (CartridgePalette.COLOURS until 36).toList())
+                    CartridgePalette.groups.map { (group, items) ->
+                        when (group) {
+                            CartridgePalette.Group.COLOURS -> null
+                            CartridgePalette.Group.SHADES -> R.string.cartridge_color_shades
+                            CartridgePalette.Group.TWO_TONE -> R.string.cartridge_color_two_tone
+                            CartridgePalette.Group.THREE_TONE -> R.string.cartridge_color_three_tone
+                            CartridgePalette.Group.TONES -> R.string.cartridge_color_tones
+                            CartridgePalette.Group.GRADIENTS -> R.string.cartridge_color_gradients
+                            CartridgePalette.Group.SPECIALS -> R.string.cartridge_color_specials
+                            CartridgePalette.Group.MOVING -> R.string.cartridge_color_moving
+                            CartridgePalette.Group.BLOCKS -> R.string.cartridge_color_blocks
+                        } to items
+                    }
                 sections.flatMap { (title, items) -> listOfNotNull(title?.let { Heading(it) }) + items.chunked(9).map { Swatches(it) } }.forEach { line ->
                     if (line is Heading) {
                         Text(
@@ -191,7 +193,9 @@ fun CartridgeColorDialog(
                                         // Shows which swatch a controller is on.
                                         .focusHighlight(shape = shape, zoom = 1.1f)
                                         .clickable { color = index },
-                            )
+                            ) {
+                                CartridgePalette.paints[index].art?.let { MovingSwatch(it) }
+                            }
                         }
                     }
                 }
@@ -250,6 +254,21 @@ private fun swatchBrush(
             Brush.linearGradient(listOf(color, lerp(color, Color(0xFF6BC8FF), 0.35f), lerp(color, Color(0xFFFF6B6B), 0.35f)))
         CartridgeFinish.MATTE -> Brush.linearGradient(listOf(color, color))
     }
+
+/** A small still of a moving label; the picture above shows it move once it's chosen. */
+@Composable
+private fun MovingSwatch(art: MovingArt) {
+    val picture =
+        remember(art) {
+            android.graphics.Bitmap.createBitmap(art.frame(24, 24, MovingArt.STILL), 24, 24, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+        }
+    androidx.compose.foundation.Image(
+        bitmap = picture,
+        contentDescription = null,
+        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+        filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
+    )
+}
 
 /** Picker lines: a group heading or a row of up to 9 swatches. */
 private sealed interface PickerLine

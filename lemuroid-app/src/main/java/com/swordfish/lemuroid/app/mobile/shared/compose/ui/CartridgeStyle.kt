@@ -136,25 +136,74 @@ object CartridgePalette {
             CartridgePaint(PaintKind.STOPS, Color(0xFF38E07B), Color(0xFF0B1A12), listOf(Color(0xFF38E07B), Color(0xFF0B1A12))),
             CartridgePaint(PaintKind.STOPS, Color(0xFFB070F5), Color(0xFF66F0B8), listOf(Color(0xFFB070F5), Color(0xFF8FB8FA), Color(0xFF66F0B8))),
             CartridgePaint(PaintKind.STOPS, Color(0xFF1D2671), Color(0xFFF05A9D), listOf(Color(0xFF1D2671), Color(0xFFF05A9D))),
+            // Moving (owner, 2026-12-31); the last five are made of blocks, for Tetris games.
+            CartridgePaint(PaintKind.MOVING, Color(0xFF6A35D8), art = MovingArt.VORTEX),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF0A86A4), art = MovingArt.WHIRLPOOL),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFFF3D6E), art = MovingArt.LOLLIPOP),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFC73FA2), art = MovingArt.OIL),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF9BF6FF), art = MovingArt.CANDY_RIVER),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFF2BC3A), art = MovingArt.GOLD),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF92A8C0), art = MovingArt.MERCURY),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFF4F4F0), art = MovingArt.OP_ART),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFFF7A1F), art = MovingArt.LAVA_LAMP),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFFF2A8A), art = MovingArt.PLASMA),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFFF9A3D), art = MovingArt.KALEIDOSCOPE),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF35AED0), art = MovingArt.RIPPLES),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF4DF0A0), art = MovingArt.AURORA),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFFF7A1A), art = MovingArt.BLACK_HOLE),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF7A86D8), art = MovingArt.WARP),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF3AA8FF), art = MovingArt.COMET),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFF0540F), art = MovingArt.FIRE),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF2C8AB8), art = MovingArt.SEA),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF3B5674), art = MovingArt.RAIN),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF38406E), art = MovingArt.STORM),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF6A8CC0), art = MovingArt.SNOW),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFF9B8D4), art = MovingArt.PETALS),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF9ADF3A), art = MovingArt.FIREFLIES),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFFFD23F), art = MovingArt.FIREWORKS),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFE84A7A), art = MovingArt.SYNTHWAVE),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF2AD84A), art = MovingArt.CODE_RAIN),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF1FAE78), art = MovingArt.CIRCUIT),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFFF8A2A), art = MovingArt.SODA),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF3DFFA0), art = MovingArt.HEARTBEAT),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFB0B0BA), art = MovingArt.STATIC),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF5A58A0), art = MovingArt.BLOCK_RAIN),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF3AA0E0), art = MovingArt.LINE_CLEAR),
+            CartridgePaint(PaintKind.MOVING, Color(0xFFF0A92E), art = MovingArt.BLOCK_TOWER),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF9A5CE8), art = MovingArt.BLOCK_SPIRAL),
+            CartridgePaint(PaintKind.MOVING, Color(0xFF8FE0FF), art = MovingArt.NEON_BLOCKS),
         )
 
-    /** How many plain colours come first; the rest are specials. */
-    const val COLOURS = 18
+    /** The picker's sections, in order. */
+    enum class Group { COLOURS, SHADES, TWO_TONE, THREE_TONE, TONES, GRADIENTS, SPECIALS, MOVING, BLOCKS }
 
     /**
-     * Groups of the picker after Colours (0-17) and before Specials (18-35). New entries are added
-     * at the end so saved colours keep their index.
+     * What each section shows, sorted by colour (owner, 2026-12-31): red, orange, yellow, green, teal,
+     * blue, purple, pink, greys, then those of many colours. Only this order: a saved colour is its place
+     * in [paints], so new ones go at the end there.
      */
-    enum class Group { SHADES, TWO_TONE, THREE_TONE, TONES, GRADIENTS }
-
-    val groups: List<Pair<Group, IntRange>> =
+    val groups: List<Pair<Group, List<Int>>> =
         listOf(
-            Group.SHADES to (36 until 48),
-            Group.TWO_TONE to (48 until 54),
-            Group.THREE_TONE to (54 until 60),
-            Group.TONES to (60 until 68),
-            Group.GRADIENTS to (68 until 104),
+            Group.COLOURS to listOf(13, 0, 15, 9, 1, 2, 16, 3, 12, 4, 6, 5, 7, 14, 17, 8, 10, 11),
+            Group.SHADES to listOf(37, 41, 40, 39, 38, 46, 36, 47, 42, 43, 44, 45),
+            Group.TWO_TONE to listOf(49, 53, 50, 52, 48, 51),
+            Group.THREE_TONE to listOf(59, 56, 54, 58, 57, 55),
+            Group.TONES to listOf(63, 62, 67, 61, 65, 60, 64, 66),
+            Group.GRADIENTS to
+                listOf(
+                    99, 80, 73, 94, 98, 85, 69, 78, 101, 92, 91, 71, 83, 100, 72, 90, 70, 81,
+                    74, 89, 82, 84, 75, 88, 68, 79, 96, 95, 103, 93, 97, 102, 77, 86, 76, 87,
+                ),
+            Group.SPECIALS to listOf(23, 29, 18, 27, 20, 30, 26, 32, 22, 34, 19, 31, 21, 28, 33, 24, 25, 35),
+            Group.MOVING to
+                listOf(
+                    106, 120, 112, 131, 109, 126, 129, 130, 132, 105, 115, 121, 122, 124, 123, 119, 118, 104,
+                    125, 128, 111, 110, 133, 108, 107, 113, 114, 116, 117, 127,
+                ),
+            Group.BLOCKS to (134 until 139).toList(),
         )
+
+    fun group(group: Group): List<Int> = groups.first { it.first == group }.second
 
     /** Base colour of each entry, for places that need a single colour (arcade, motion effects). */
     val colors: List<Color> = paints.map { it.base }

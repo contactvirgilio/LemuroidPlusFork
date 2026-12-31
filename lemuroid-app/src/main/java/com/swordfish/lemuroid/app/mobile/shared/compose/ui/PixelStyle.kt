@@ -593,6 +593,8 @@ internal object PixelCarts {
                 }
                 val spanX = (maxX - minX).coerceAtLeast(1).toFloat()
                 val spanY = (maxY - minY).coerceAtLeast(1).toFloat()
+                // A moving label stands still on these.
+                val still = paint.art?.frame(spanX.toInt() + 1, spanY.toInt() + 1, MovingArt.STILL)
                 for (y in 0 until height) {
                     for (x in 0 until width) {
                         val i = y * width + x
@@ -606,7 +608,11 @@ internal object PixelCarts {
                         val base =
                             if (paint.special) {
                                 val t = (shade - 0.45f) / 0.55f
-                                Color(paint.shade((x - minX) / spanX, (y - minY) / spanY, spanX / spanY, t, x, y))
+                                if (still != null) {
+                                    Color(still[(y - minY) * (spanX.toInt() + 1) + x - minX])
+                                } else {
+                                    Color(paint.shade((x - minX) / spanX, (y - minY) / spanY, spanX / spanY, t, x, y))
+                                }
                             } else {
                                 color
                             }
@@ -945,6 +951,19 @@ private fun PixelArtMedia(
             null
         }
     val phase = if (stars != null) rememberMotionPhase(2600, "twinkle") else null
+    // A moving label (owner, 2026-12-31): only on the big picture, drawn beforehand, ten steps a second.
+    val frames by
+        androidx.compose.runtime.produceState<List<androidx.compose.ui.graphics.ImageBitmap>?>(null, cell, style?.color, animate) {
+            value = null
+            if (!animate) return@produceState
+            // Not for each one passed by while scrolling.
+            delay(150)
+            value =
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    runCatching { PixelArtCarts.frames(context, cell, style)?.map { it.asImageBitmap() } }.getOrNull()
+                }
+        }
+    val tick = if (frames != null) rememberPixelFlow() else null
     val spin = LocalDiscSpin.current
     val turner = remember(bitmap) { if (spin == null) null else PixelArtCarts.discFor(cell)?.let { PixelDiscTurner(it, bitmap.asAndroidBitmap()) } }
     Canvas(modifier = modifier) {
@@ -954,7 +973,11 @@ private fun PixelArtMedia(
         val left = ((size.width - side) / 2f).toInt()
         val top = ((size.height - side) / 2f).toInt()
         drawImage(
-            if (turner != null && turned != 0f) turner.at(turned).asImageBitmap() else bitmap,
+            if (turner != null && turned != 0f) {
+                turner.at(turned).asImageBitmap()
+            } else {
+                frames?.let { it[((tick?.value ?: 0) + STILL_STEP) % it.size] } ?: bitmap
+            },
             dstOffset = androidx.compose.ui.unit.IntOffset(left, top),
             dstSize = androidx.compose.ui.unit.IntSize(side, side),
             filterQuality = FilterQuality.None,
@@ -962,6 +985,9 @@ private fun PixelArtMedia(
         if (stars != null && phase != null) drawTwinkles(stars, bitmap, Offset(left.toFloat(), top.toFloat()), step, phase.value)
     }
 }
+
+/** Where a moving label starts: as it looks while still. */
+private const val STILL_STEP = 8
 
 /*
  * Light Pixel with normal cartridges (owner, 2026-12-22): a see-through layer that lifts the
