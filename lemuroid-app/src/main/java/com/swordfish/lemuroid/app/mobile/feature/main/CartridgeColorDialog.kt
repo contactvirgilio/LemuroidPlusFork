@@ -44,6 +44,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeStyles
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.GameMediaImage
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.finishesFor
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.MovingArt
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.TetrisGames
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
@@ -60,6 +61,7 @@ fun CartridgeColorDialog(
     val context = LocalContext.current
     val disc = remember(game.id) { isDiscMedia(game) }
     val finishes = remember(game.id) { finishesFor(game) }
+    val tetris = remember(game.id) { TetrisGames.isOne(game) }
     val saved = remember(game.id) { CartridgeStyles.get(game) }
     var color by remember { mutableStateOf(saved?.color) }
     var finish by remember { mutableStateOf(saved?.finish?.takeIf { it in finishes } ?: finishes.first()) }
@@ -136,7 +138,7 @@ fun CartridgeColorDialog(
                 }
                 // 9 a row. A null title has no heading.
                 val sections: List<Pair<Int?, List<Int>>> =
-                    CartridgePalette.groups.map { (group, items) ->
+                    CartridgePalette.groups.filter { it.first != CartridgePalette.Group.BLOCKS || tetris }.map { (group, items) ->
                         when (group) {
                             CartridgePalette.Group.COLOURS -> null
                             CartridgePalette.Group.SHADES -> R.string.cartridge_color_shades

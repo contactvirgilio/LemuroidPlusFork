@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.kids
 
 import android.content.Context
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgePalette
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.TetrisGames
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 /**
@@ -33,9 +34,6 @@ internal object KidsColors {
     /** One game in five: each special then comes up about half as often as any other colour. */
     private const val SPECIALS_SHARE = 0.2f
 
-    private fun isTetris(game: Game) =
-        listOfNotNull(game.title, game.fileName, game.customName).any { it.contains("tetris", ignoreCase = true) }
-
     /** The colour of each of [games], by [key]. Reads and writes a file: not on the main thread. */
     fun forGames(
         context: Context,
@@ -52,7 +50,7 @@ internal object KidsColors {
             // Owner, 2026-12-31: the block ones only for Tetris games, and specials a little rarer.
             val choices =
                 when {
-                    isTetris(game) -> blocks
+                    TetrisGames.isOne(game) -> blocks
                     kotlin.random.Random.nextFloat() < SPECIALS_SHARE -> specials
                     else -> others
                 }
