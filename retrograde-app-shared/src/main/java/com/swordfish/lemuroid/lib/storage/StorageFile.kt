@@ -31,6 +31,8 @@ data class StorageFile(
     val uri: Uri,
     val path: String? = null,
     val systemID: SystemID? = null,
+    // For a disc: the systems it can be (DiscIdentifier.Disc); null when nothing is known.
+    val discSystems: List<SystemID>? = null,
 ) {
     val extension: String
         get() = FileUtils.extractExtension(name)

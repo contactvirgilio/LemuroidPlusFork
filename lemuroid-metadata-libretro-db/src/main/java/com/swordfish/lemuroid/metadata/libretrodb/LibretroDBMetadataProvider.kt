@@ -8,6 +8,7 @@ import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadata
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadataProvider
 import com.swordfish.lemuroid.lib.storage.StorageFile
+import com.swordfish.lemuroid.lib.storage.scanner.DiscIdentifier
 import com.swordfish.lemuroid.metadata.libretrodb.db.LibretroDBManager
 import com.swordfish.lemuroid.metadata.libretrodb.db.LibretroDatabase
 import com.swordfish.lemuroid.metadata.libretrodb.db.entity.LibretroRom
@@ -49,6 +50,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
                     ?: findByUniqueExtension(storageFile)
                     ?: findByKnownSystem(storageFile)
                     ?: findByPathAndSupportedExtension(storageFile)
+                    ?: findByDiscName(storageFile)
             }.getOrElse {
                 Timber.e("Error in retrieving $storageFile metadata: $it... Skipping.")
                 null
@@ -210,13 +212,36 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         file: StorageFile,
         db: LibretroDatabase,
     ): GameMetadata? {
-        if (file.serial == null) return null
-        return db.gameDao().findBySerial(file.serial!!)
-            ?.let { convertToGameMetadata(it) }
+        val serial = file.serial ?: return null
+        val system = file.systemID
+        // A compressed disc in its system's folder keeps its file name as title, as it always did.
+        if (isCompressedDisc(file) && system != null && parentContainsSystem(file.path, system.dbname)) return null
+        db.gameDao().findBySerial(serial)?.let { return convertToGameMetadata(it) }
+        if (system != SystemID.PSX) return null
+        return ovgdbManager.morePsxTitles[serial]?.let { GameMetadata(name = it, romName = file.name, system = SystemID.PSX.dbname, developer = null) }
+    }
+
+    private fun isCompressedDisc(file: StorageFile) = file.extension.lowercase(Locale.ROOT) in DiscIdentifier.COMPRESSED
+
+    /**
+     * A disc that couldn't be read, in a folder that doesn't tell the system: by its name, if only one
+     * system it can be has a game called that (376 GameCube games are on the PS2 too).
+     */
+    private fun findByDiscName(file: StorageFile): GameMetadata? {
+        val extension = file.extension.lowercase(Locale.ROOT)
+        if (file.systemID != null || extension !in DISC_EXTENSIONS) return null
+        val possible =
+            (file.discSystems ?: SYSTEMS_WITH_DISCS).filter { extension in GameSystem.findById(it.dbname).supportedExtensions }
+        if (possible.isEmpty()) return null
+        val named = ovgdbManager.systemsWithDisc(DiscTitles.key(file.extensionlessName))
+        val system = possible.singleOrNull { it.dbname in named } ?: return null
+        return GameMetadata(name = file.extensionlessName, romName = file.name, system = system.dbname, developer = null)
     }
 
     private fun findByKnownSystem(file: StorageFile): GameMetadata? {
         if (file.systemID == null) return null
+        // A kind of file its emulator doesn't open (a PSP game as .chd).
+        if (isCompressedDisc(file) && file.extension.lowercase(Locale.ROOT) !in GameSystem.findById(file.systemID!!.dbname).supportedExtensions) return null
 
         return GameMetadata(
             name = file.extensionlessName,
@@ -251,6 +276,11 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
     }
 
     companion object {
+        private val SYSTEMS_WITH_DISCS = listOf(SystemID.PSX, SystemID.PS2, SystemID.PSP, SystemID.SEGACD, SystemID.GC)
+
+        // Not .bin: cartridge games have it too.
+        private val DISC_EXTENSIONS = setOf("chd", "cso", "zso", "ciso", "rvz", "gcz", "wia", "iso", "gcm")
+
         /** Folder names recognized for systems that are detected by folder ("psx" works anywhere in the path). */
         private val WHOLE_NAME_ONLY = setOf(SystemID.GC.dbname)
 

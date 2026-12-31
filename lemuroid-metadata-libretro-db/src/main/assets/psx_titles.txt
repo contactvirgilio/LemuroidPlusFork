@@ -1,0 +1,261 @@
+SCED-00287	Point Blank [Demo]
+SCED-00966	Demo CD
+SCED-01146	Tekken 3 OUKPSM Collector's Edition
+SCED-02146	Everybody's Golf 2 (Hot Shots Golf 2)
+SCED-02147	Demo
+SCED-02742	Suikoden II [Demo]
+SCED-03516	C-12 - Final Resistance [Demo]
+SCES-00432	Ridge Racer Revolution
+SCES-00558	Descent 2
+SCES-00793	Discworld II
+SCES-00833	Spice World
+SCES-01249	In Cold Blood
+SCES-01832	Ridge Racer Turbo
+SCES-02062	Final Fantasy VII [Bonus Disc - Final Fantasy 8 Demo]
+SCES-02453	Ghoul Panic
+SCES-02982	Le Petit Dinosaur Retour Vers La Grande Vallee
+SCPS-45192	Overblood 2 [Disc2of2]
+SCPS-45258	Dynamite Soccer '98
+SCPS-45319	Metal Gear Solid [Disc3of3]
+SCPS-45361	Densya de Go! (Let's Go By Train! 2)
+SCPS-45440	Koudelka [Disc1of4]
+SCPS-85006	Doko Demo Issyo [Calpis Water Version]
+SCUS-94196	Intelligent Qube [Demo]
+SCUS-94253	Hot Shots Golf [Demo]
+SCUS-94255	Tomba! [Demo]
+SCUS-94257	Gran Turismo [Demo]
+SCUS-94265	Cardinal Syn [Demo]
+SCUS-94271	NFL Xtreme [Demo]
+SCUS-94285	NFL Gameday '99 [Demo]
+SCUS-94291	MediEvil [Demo]
+SCUS-94354	Formula 1
+SCUS-94362	Syphon Filter [Demo]
+SCUS-94364	MLB 2000 [Demo]
+SCUS-94365	3Xtreme [Demo]
+SCUS-94366	Legend of Legaia [Demo]
+SCUS-94372	NHL Faceoff '99 [Demo]
+SCUS-94373	Running Wild [Demo]
+SCUS-94374	Cool Boarders 3 [Demo]
+SCUS-94375	NCAA Gamebreaker '99 [Demo]
+SCUS-94376	Bust-A-Groove [Demo]
+SCUS-94377	Rally Cross 2 [Demo]
+SCUS-94378	Twisted Metal III [Demo]
+SCUS-94380	Contender [Demo]
+SCUS-94383	NFL Xtreme 2 [Demo]
+SCUS-94384	Jet Moto 3 [Demo]
+SCUS-94385	NFL Gameday 2000 [Demo]
+SCUS-94386	NCAA Gamebreaker 2000 [Demo]
+SCUS-94387	NHL Faceoff 2000 [Demo]
+SCUS-94388	Cool Boarders 4 [Demo]
+SCUS-94389	Twisted Metal 4 [Demo]
+SCUS-94391	NCAA Final Four 2000 [Demo]
+SCUS-94393	Syphon Filter 2 [Demo]
+SCUS-94396	Supercross Circuit [Demo]
+SCUS-94398	Um Jammer Lammy [Demo]
+SCUS-94459	Crash Team Racing [Demo]
+SCUS-94460	Spyro the Dragon 2 - Ripto's Rage! [Demo]
+SCUS-94464	Tomba! 2 - The Evil Swine Return [Demo]
+SCUS-94473	Official U.S. PlayStation Magazine 26 - Nov. '99 (SCUS-94434 on case) [Demo]
+SCUS-94479	MLB 2001 [Demo]
+SCUS-94493	Gran Turismo 2 [Demo]
+SCUS-94495	Hot Shots Golf 2 [Demo - Individual]
+SCUS-94572	Speed Punks [Demo]
+SCUS-94574	NCAA Gamebreaker 2001 [Demo]
+SCUS-94576	NFL Gameday 2001 [Demo]
+SCUS-94578	NHL Faceoff 2001 [Demo]
+SCUS-94582	NBA Shootout 2001 [Demo]
+SCUS-94592	Wild Arms 2 [Demo]
+SCUS-94598	Grind Session [Demo]
+SCUS-94615	Spyro - Year of the Dragon [Demo - Individual]
+SCUS-94616	Crash Bash [Demo - Individual]
+SCUS-94625	Cool Boarders 2001 [Demo]
+SCUS-94648	MLB 2002 [Demo]
+SCUS-94654	Crash Bash & Spyro - Year of the Dragon [Demo]
+SCUS-94660	NBA Shootout 2002 [Demo]
+SCUS-94661	Syphon Filter 3 [Demo]
+SCUS-94672	MLB 2003 [Demo]
+SCUS-94952	PlayStation Picks (Purple) [Demo]
+SCUS-94952	PlayStation Picks (Purple) [Demo] (SCUS-94952)
+SIPS-60009	MLB Pennant Race
+SIPS-60013	Adidas Power Soccer '97
+SIPS-60025	Cart World Series
+SIPS-60029	Jet Moto '98
+SLAS-00000	Hybrid
+SLBM-00001	Battle for Saint
+SLED-00038	Croc - Legend of the Gobbos
+SLED-00355	Resident Evil [Preview]
+SLED-00594	Disruptor
+SLED-00725	Oddworld - Abe's Oddysee [Trial Edition]
+SLED-01112	Gex - Enter the Gecko [Demo]
+SLED-01263	Forsaken Demo
+SLED-01270	Command & Conquer - Alarmstufe Rot & Bloody Roar [Demo]
+SLED-01329	Tommi Makinen Rally [Demo]
+SLED-01381	Colin McRae Rally Demo
+SLED-01413	Ninja - Shadow of Darkness [Demo]
+SLED-01735	Metal Gear Solid [Bonus Disc - Silent Hill Trial Version]
+SLED-01817	Driver [Demo]
+SLED-02043	Exclusive PlayStation Racing Demos
+SLEH-00021	Beatmania
+SLES-00002	Battle Arena Toshinden
+SLES-00004	Rapid Reload
+SLES-00121	Lone Soldier
+SLES-00273	Steel Harbinger
+SLES-00288	Alien Trilogy [Demo]
+SLES-00336	Worms
+SLES-00378	TOCA - Touring Car Championship
+SLES-00389	Hyper Final Match Tennis
+SLES-00426	Hybrid
+SLES-00657	Time Crisis
+SLES-00797	K-1 The Arena Fighters
+SLES-00883	Spice World
+SLES-00958	TOCA Touring Car Championship
+SLES-00977	Resident Evil - Director's Cut [Bonus Disc]
+SLES-01023	Steel Reign
+SLES-01045	Jet Rider 2
+SLES-01171	Wild Arms
+SLES-01224	Blasto
+SLES-01232	Spice World
+SLES-01295	World Cup '98
+SLES-01337	Thrill Kill
+SLES-01431	Disney's Tarzan
+SLES-01444	Jackie Chan Stuntmaster
+SLES-01489	Disney's A Bug's Life
+SLES-01513	Big Air
+SLES-01564	Ape Escape
+SLES-01614	NFL Blitz
+SLES-01681	Shanghai - True Valor
+SLES-01771	Destrega
+SLES-01979	Formula One '99
+SLES-02174	Defi au Tetris Magique
+SLES-02389	Mike Tyson Boxing
+SLES-02508	Street Scooters
+SLES-02621	Ducati - World Racing Challenge
+SLES-02676	Kirikou
+SLES-02783	Street Sk8er 2
+SLES-02829	Technomage
+SLES-02872	Monster Rancher
+SLES-02930	Aqua GT
+SLES-03037	Moto Racer World Tour
+SLES-03090	Muppet Monster Adventure
+SLES-03094	Donald Duck - Quack Attack
+SLES-03404	Guy Roux Manager 2001
+SLES-03705	Disney's Party Time with Winnie the Pooh
+SLES-03745	Disney's Party mit Winnie Puh
+SLES-03746	DragonBall Z
+SLES-03769	Pro Evolution Soccer
+SLES-03984	Disney's Evail avec Winnie l'Ourson
+SLES-12824	RC Revenge [Disc2of2]
+SLES-13499	You Don't Know Jack [Disc2of2]
+SLES-32098	Capcom Generations 4
+SLPM-80001	Toshinden Ota no Shimihan
+SLPM-80008	Zero Divide
+SLPM-80027	BioHazard [Demo]
+SLPM-80030	Pandora Project
+SLPM-80051	Bastard!!
+SLPM-80052	Aubird Force
+SLPM-86348	World Cup Golf
+SLPM-86522	Swing
+SLPM-86732	Chess 2000 [Reprint]
+SLPM-97171	Dr. Rin Ni Kiitemite!
+SLPS-00126	FEDA
+SLPS-00289	Baiabbu Machi (Pairuappu Machi)
+SLPS-00464	Battle Bugs
+SLPS-00724	Return Fire
+SLPS-00889	Simulation Zoo [Reprint]
+SLPS-01654	Cardinal Syn
+SLPS-01979	S.C.A.R.S.
+SLPS-02129	Click Manga - Marie no Atelier
+SLPS-02302	Simple 1500 Series Vol.016 - The Pachisuro
+SLPS-02311	Knights of Genesis
+SLPS-02622	Lunar Wing
+SLPS-02823	Pitball [PlayStation The Best]
+SLPS-02879	Colin Mcrae - The Rally 2 [Disc2of2]
+SLPS-04534	Shanghai - The Great Wall
+SLPS-04535	Shanghai - The Great Wall
+SLPS-86769	Beatmania - The Sound of Tokyo
+SLPS-91016	Hermie Hopperhead [PlayStation The Best]
+SLPS-91081	Ruroni Kenshin - Meiji Kenkaku Romantan - Ishingekitouhen
+SLPS-91209	Tekken 3
+SLPS-91432	Colin Mcrae - The Rally [PSone Books]
+SLUS-00069	Goal Storm
+SLUS-00212	Iron & Blood - Warriors of Ravenloft [Demo]
+SLUS-00286	Clay Fighter Extreme
+SLUS-00322	Lone Soldier
+SLUS-00349	Bedlam
+SLUS-00527	Jersey Devil
+SLUS-00588	Tiny Tank - Up Your Arsenal
+SLUS-00712	Superman
+SLUS-00901	Motocross Madness
+SLUS-00944	Panzer General 3D
+SLUS-01050	NASCAR Racers
+SLUS-01095	Backyard Football
+SLUS-01211	Worms Pinball
+SLUS-01220	Rescue Heroes - Molten Menace
+SLUS-01310	Puzzle, The
+SLUS-01350	Pro-Wrestling
+SLUS-01390	Lego Stunt Rally
+SLUS-01405	Backyard Soccer
+SLUS-01424	Blaster Master - Blasting Again
+SLUS-01432	Capcom Generations 1
+SLUS-01433	Capcom Generations 2
+SLUS-01434	Capcom Generations 4
+SLUS-01505	Silent Tactics
+SLUS-01580	Disney's Lilo & Stitch
+SLUS-01581	Disney-Pixar's Monsters Inc.
+SLUS-01582	Disney's Treasure Planet
+SLUS-01718	Attack of the Saucerman
+SLUS-02727	Victory Boxing Challenger
+SLUS-12345	Thrill Kill
+SLUS-80518	Nuclear Strike [Demo - Trade]
+SLUS-80715	Akuji - The Heartless [Demo - Trade]
+SLUS-80889	Pong 3D - The Next Level
+SLUS-84111	Rat Attack!
+SLUS-84261	Wreckin' Crew
+SLUS-90002	Burning Road [Demo]
+SLUS-90004	Oddworld - Abe's Oddysee [Demo]
+SLUS-90006	Nuclear Strike [Demo - Regular]
+SLUS-90011	Nightmare Creatures [Demo]
+SLUS-90013	Shipwreckers! [Demo]
+SLUS-90015	Rascal [Demo]
+SLUS-90017	Pitfall 3D - Beyond the Jungle [Demo]
+SLUS-90020	Crime Killer [Demo]
+SLUS-90021	X-360 - Surrounding Your World with Sound [Demo]
+SLUS-90022	Vigilante 8 [Demo]
+SLUS-90030	Unholy War, The [Demo]
+SLUS-90031	Shadow Madness [Demo]
+SLUS-90034	Future Cop - L.A.P.D. [Demo]
+SLUS-90035	Metal Gear Solid [Demo]
+SLUS-90036	Duke Nukem - Time to Kill [Demo - Regular]
+SLUS-90037	Psygnosis '98 & Colony Wars Vengeance [Demo]
+SLUS-90039	Pro Pinball Timeshock [Demo]
+SLUS-90041	Kagero - Deception II [Demo]
+SLUS-90043	O.D.T. [Demo]
+SLUS-90044	Rogue Trip - Vacation 2012 [Demo - Regular]
+SLUS-90050	Silent Hill [Demo - Regular]
+SLUS-90053	Driver - You Are the Wheelman [Demo]
+SLUS-90054	Jade Cocoon - Story of the Tamamayu [Demo]
+SLUS-90055	Lunar - Silver Star Story Complete [Demo]
+SLUS-90056	Croc 2 [Demo]
+SLUS-90057	Pac-Man World [Demo]
+SLUS-90058	Bugs Bunny - Lost in Time [Demo]
+SLUS-90059	Thousand Arms [Demo]
+SLUS-90060	Tail Concerto [Demo]
+SLUS-90061	You Don't Know Jack [Demo]
+SLUS-90062	Metal Gear Solid VR Missions [Demo]
+SLUS-90063	Wipeout 3 [Demo]
+SLUS-90066	Dino Crisis [Demo]
+SLUS-90067	Skate & Destroy [Demo]
+SLUS-90071	Monster Rancher 2 [Demo]
+SLUS-90077	Galerians [Demo]
+SLUS-90078	Mega Man Legends 2 [Demo]
+SLUS-90080	Ms. Pac-Man Maze Madness [Demo]
+SLUS-90082	Titan A.E. [Demo]
+SLUS-90083	Lunar 2 - Eternal Blue Complete [Demo]
+SLUS-90085	Tyco RC - Assault with a Battery [Demo]
+SLUS-90086	Tony Hawk's Pro Skater 2 [Demo]
+SLUS-90088	Star Wars - Demolition [Demo]
+SLUS-90089	MTV Sports Pureride [Demo]
+SLUS-90092	Destruction Derby Raw [Demo]
+SLUS-90094	Driver 2 [Demo]
+SLUS-90095	Rayman 2 - The Great Escape [Demo]
+SLUS-90098	Scooby-Doo & The Cyber Chase [Demo]

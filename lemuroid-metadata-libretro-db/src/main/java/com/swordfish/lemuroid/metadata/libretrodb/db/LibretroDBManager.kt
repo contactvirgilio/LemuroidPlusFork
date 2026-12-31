@@ -10,6 +10,8 @@ class LibretroDBManager(private val context: Context) {
     companion object {
         private const val DB_NAME = "libretro-db"
         private const val ARCADE_MAP_ASSET = "arcade_map.txt"
+        private const val DISC_NAMES_ASSET = "disc_names.txt"
+        private const val PSX_TITLES_ASSET = "psx_titles.txt"
         private const val NOCASE_INDEX_SQL =
             "CREATE INDEX IF NOT EXISTS lemuroidplus_games_romName_nocase ON games(romName COLLATE NOCASE)"
     }
@@ -26,6 +28,30 @@ class LibretroDBManager(private val context: Context) {
                         val (fileName, title) = line.split('\t', limit = 2)
                         fileName.trim().lowercase() to title.trim()
                     }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    /**
+     * The systems that have a disc game of this title (DiscTitles.key), from the owner's lists and the
+     * database (tools/disc_names.py). Read from the file each time: it is hardly ever needed.
+     */
+    fun systemsWithDisc(key: String): List<String> =
+        if (key.length < 2) {
+            emptyList()
+        } else {
+            runCatching {
+                context.assets.open(DISC_NAMES_ASSET).bufferedReader().useLines { lines ->
+                    lines.firstOrNull { it.startsWith(key) && it.getOrNull(key.length) == '\t' }
+                }
+            }.getOrNull()?.substringAfter('\t')?.split(' ').orEmpty()
+        }
+
+    /** Titles of PS1 games by serial, for those the database doesn't have. */
+    val morePsxTitles: Map<String, String> by lazy {
+        runCatching {
+            context.assets.open(PSX_TITLES_ASSET).bufferedReader().useLines { lines ->
+                lines.filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
             }
         }.getOrDefault(emptyMap())
     }
