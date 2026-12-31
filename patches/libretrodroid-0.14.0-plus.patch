@@ -1,5 +1,5 @@
 diff --git a/libretrodroid/src/main/cpp/CMakeLists.txt b/libretrodroid/src/main/cpp/CMakeLists.txt
-index 5a845df..b419bad 100644
+index 5a845df..3ac0624 100644
 --- a/libretrodroid/src/main/cpp/CMakeLists.txt
 +++ b/libretrodroid/src/main/cpp/CMakeLists.txt
 @@ -4,6 +4,8 @@ cmake_minimum_required(VERSION 3.13.2)
@@ -11,7 +11,15 @@ index 5a845df..b419bad 100644
  
  # Let's include oboe
  set (OBOE_DIR oboe)
-@@ -45,6 +47,10 @@ add_library(libretrodroid SHARED
+@@ -39,12 +41,18 @@ add_library(libretrodroid SHARED
+         renderers/renderer.cpp
+         renderers/es3/es3utils.h
+         renderers/es3/es3utils.cpp
++        renderers/es3/glstateguard.h
++        renderers/es3/glstateguard.cpp
+         renderers/es3/framebufferrenderer.h
+         renderers/es3/framebufferrenderer.cpp
+         renderers/es2/imagerendereres2.h
          renderers/es2/imagerendereres2.cpp
          renderers/es3/imagerendereres3.h
          renderers/es3/imagerendereres3.cpp
@@ -22,7 +30,7 @@ index 5a845df..b419bad 100644
          audio.h
          audio.cpp
          resamplers/resampler.h
-@@ -93,6 +99,14 @@ add_library(libretrodroid SHARED
+@@ -93,6 +101,14 @@ add_library(libretrodroid SHARED
  target_link_options(libretrodroid PRIVATE "-Wl,-z,max-page-size=16384")
  
  # add lib dependencies
@@ -461,18 +469,26 @@ index 50f066e..7634c65 100644
      int blendFramebufferCurrent = 0;
  };
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.cpp b/libretrodroid/src/main/cpp/libretrodroid.cpp
-index 60640c4..9f442b3 100644
+index 60640c4..168ffa7 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.cpp
 +++ b/libretrodroid/src/main/cpp/libretrodroid.cpp
-@@ -19,6 +19,7 @@
+@@ -19,12 +19,15 @@
  
  #include <EGL/egl.h>
  
 +#include <cmath>
++#include <cstring>
  #include <string>
  #include <utility>
  #include <vector>
-@@ -40,6 +41,7 @@
+ #include <unordered_set>
+ 
+ #include "libretrodroid.h"
++#include "renderers/es3/glstateguard.h"
+ #include "utils/libretrodroidexception.h"
+ #include "log.h"
+ #include "core.h"
+@@ -40,6 +43,7 @@
  #include "renderers/es3/framebufferrenderer.h"
  #include "renderers/es2/imagerendereres2.h"
  #include "renderers/es3/imagerendereres3.h"
@@ -480,7 +496,7 @@ index 60640c4..9f442b3 100644
  #include "utils/utils.h"
  #include "utils/rect.h"
  #include "errorcodes.h"
-@@ -129,6 +131,13 @@ void LibretroDroid::changeDisk(unsigned int index) {
+@@ -129,6 +133,13 @@ void LibretroDroid::changeDisk(unsigned int index) {
  }
  
  void LibretroDroid::updateVariable(const Variable& variable) {
@@ -494,7 +510,7 @@ index 60640c4..9f442b3 100644
      Environment::getInstance().updateVariable(variable.key, variable.value);
  }
  
-@@ -201,9 +210,15 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -201,9 +212,22 @@ void LibretroDroid::onSurfaceCreated() {
          Environment::getInstance().isUseDepth(),
          Environment::getInstance().isUseStencil(),
          openglESVersion,
@@ -503,6 +519,13 @@ index 60640c4..9f442b3 100644
 +        Environment::getInstance().isUseVulkan()
      };
  
++    // Lemuroid Plus: Dolphin's OpenGL state has to be put aside while we draw, see GLStateGuard.
++    struct retro_system_info system_info {};
++    core->retro_get_system_info(&system_info);
++    guardGLState = Environment::getInstance().isUseHwAcceleration() && !Environment::getInstance().isUseVulkan() &&
++        openglESVersion >= 3 && system_info.library_name != nullptr &&
++        strncmp(system_info.library_name, "dolphin", 7) == 0;
++
 +    // Lemuroid Plus: a Vulkan core gets its device before its context_reset runs.
 +    if (Environment::getInstance().isUseVulkan() && !VulkanContext::get().create()) {
 +        LOGE("Vulkan device could not be created");
@@ -511,7 +534,7 @@ index 60640c4..9f442b3 100644
      auto newVideo = new Video(
          renderingOptions,
          fragmentShaderConfig,
-@@ -217,6 +232,8 @@ void LibretroDroid::onSurfaceCreated() {
+@@ -217,6 +241,8 @@ void LibretroDroid::onSurfaceCreated() {
      );
  
      video = std::unique_ptr<Video>(newVideo);
@@ -520,7 +543,7 @@ index 60640c4..9f442b3 100644
  
      if (Environment::getInstance().getHwContextReset() != nullptr) {
          Environment::getInstance().getHwContextReset()();
-@@ -417,6 +434,8 @@ void LibretroDroid::destroy() {
+@@ -417,6 +443,8 @@ void LibretroDroid::destroy() {
      core->retro_deinit();
  
      video = nullptr;
@@ -529,7 +552,7 @@ index 60640c4..9f442b3 100644
      core = nullptr;
      rumble = nullptr;
      fpsSync = nullptr;
-@@ -448,6 +467,7 @@ void LibretroDroid::step() {
+@@ -448,6 +476,7 @@ void LibretroDroid::step() {
  
      LOGD("Stepping into retro_run()");
  
@@ -537,7 +560,7 @@ index 60640c4..9f442b3 100644
      unsigned frames = 1;
      if (fpsSync) {
          unsigned requestedFrames = fpsSync->advanceFrames();
-@@ -463,6 +483,14 @@ void LibretroDroid::step() {
+@@ -463,6 +492,15 @@ void LibretroDroid::step() {
          video->renderFrame();
      }
  
@@ -546,13 +569,14 @@ index 60640c4..9f442b3 100644
 +        std::chrono::steady_clock::now() - workStart).count();
 +
 +    if (video) {
++        GLStateGuard guard(guardGLState);
 +        video->finishStep();
 +    }
 +
      if (fpsSync) {
          fpsSync->wait();
      }
-@@ -479,6 +507,8 @@ void LibretroDroid::step() {
+@@ -479,6 +517,8 @@ void LibretroDroid::step() {
              Environment::getInstance().getGameGeometryWidth(),
              Environment::getInstance().getGameGeometryHeight()
          );
@@ -561,7 +585,7 @@ index 60640c4..9f442b3 100644
  
          dirtyVideo = true;
      }
-@@ -490,6 +520,11 @@ void LibretroDroid::step() {
+@@ -490,6 +530,11 @@ void LibretroDroid::step() {
      }
  }
  
@@ -573,7 +597,7 @@ index 60640c4..9f442b3 100644
  float LibretroDroid::getAspectRatio() {
      float gameAspectRatio = Environment::getInstance().retrieveGameSpecificAspectRatio();
      return gameAspectRatio > 0 ? gameAspectRatio : defaultAspectRatio;
-@@ -530,6 +565,14 @@ void LibretroDroid::handleVideoRefresh(
+@@ -530,6 +575,15 @@ void LibretroDroid::handleVideoRefresh(
      size_t pitch
  ) {
      if (video) {
@@ -585,10 +609,11 @@ index 60640c4..9f442b3 100644
 +        if (softwareFrameRequested.load() && data != nullptr && data != RETRO_HW_FRAME_BUFFER_VALID) {
 +            copySoftwareFrame(data, width, height, pitch);
 +        }
++        GLStateGuard guard(guardGLState);
          video->onNewFrame(data, width, height, pitch);
  
          if (video->rendersInVideoCallback()) {
-@@ -606,6 +649,7 @@ void LibretroDroid::afterGameLoad() {
+@@ -606,6 +660,7 @@ void LibretroDroid::afterGameLoad() {
      core->retro_get_system_av_info(&system_av_info);
  
      fpsSync = std::make_unique<FPSSync>(system_av_info.timing.fps, screenRefreshRate);
@@ -596,7 +621,7 @@ index 60640c4..9f442b3 100644
  
      double inputSampleRate = system_av_info.timing.sample_rate * fpsSync->getTimeStretchFactor();
  
-@@ -618,6 +662,14 @@ void LibretroDroid::afterGameLoad() {
+@@ -618,6 +673,14 @@ void LibretroDroid::afterGameLoad() {
      updateAudioSampleRateMultiplier();
  
      defaultAspectRatio = findDefaultAspectRatio(system_av_info);
@@ -611,7 +636,7 @@ index 60640c4..9f442b3 100644
  }
  
  float LibretroDroid::findDefaultAspectRatio(const retro_system_av_info& system_av_info) {
-@@ -643,6 +695,89 @@ void LibretroDroid::setViewport(Rect viewportRect) {
+@@ -643,6 +706,90 @@ void LibretroDroid::setViewport(Rect viewportRect) {
      }
  }
  
@@ -687,6 +712,7 @@ index 60640c4..9f442b3 100644
 +bool LibretroDroid::captureRawFrame(std::vector<int32_t>& argb, int& width, int& height, int& quarterTurns) {
 +    if (!video) return false;
 +    quarterTurns = video->getQuarterTurns();
++    GLStateGuard guard(guardGLState);
 +    return video->captureRawFrame(argb, width, height);
 +}
 +
@@ -702,7 +728,7 @@ index 60640c4..9f442b3 100644
      this-> viewportAlignment = viewportAlignment;
  
 diff --git a/libretrodroid/src/main/cpp/libretrodroid.h b/libretrodroid/src/main/cpp/libretrodroid.h
-index b507aee..82b267a 100644
+index b507aee..28753e9 100644
 --- a/libretrodroid/src/main/cpp/libretrodroid.h
 +++ b/libretrodroid/src/main/cpp/libretrodroid.h
 @@ -26,6 +26,7 @@
@@ -755,8 +781,11 @@ index b507aee..82b267a 100644
      unsigned int frameSpeed = 1;
      bool audioEnabled = true;
      bool preferLowLatencyAudio = false;
-@@ -171,9 +193,13 @@ private:
+@@ -169,11 +191,16 @@ private:
+     unsigned int viewportAlignment = V_ALIGN_CENTER;
+     float screenRefreshRate = 60.0;
      int openglESVersion = 2;
++    bool guardGLState = false; // Lemuroid Plus: see GLStateGuard
      bool skipDuplicateFrames = false;
      bool immersiveModeEnabled = false;
 +    bool immersivePlus = false;
@@ -769,7 +798,7 @@ index b507aee..82b267a 100644
      bool dirtyVideo = false;
  
      std::mutex coreLock;
-@@ -182,8 +208,17 @@ private:
+@@ -182,8 +209,17 @@ private:
      std::unique_ptr<Audio> audio;
      std::unique_ptr<Video> video;
      std::unique_ptr<FPSSync> fpsSync;
@@ -964,6 +993,175 @@ index 67d009c..50dcc4e 100644
      }
  }
  
+diff --git a/libretrodroid/src/main/cpp/renderers/es3/glstateguard.cpp b/libretrodroid/src/main/cpp/renderers/es3/glstateguard.cpp
+new file mode 100644
+index 0000000..830ddfe
+--- /dev/null
++++ b/libretrodroid/src/main/cpp/renderers/es3/glstateguard.cpp
+@@ -0,0 +1,103 @@
++/*
++ * Lemuroid Plus: see glstateguard.h.
++ */
++
++#include "glstateguard.h"
++
++#include <cstring>
++
++namespace libretrodroid {
++
++namespace {
++// GL_EXT_clip_cull_distance; not in the plain ES 3.0 headers.
++constexpr GLenum CLIP_DISTANCE0 = 0x3000;
++constexpr GLenum CLIP_DISTANCE1 = 0x3001;
++}
++
++const std::array<GLenum, GLStateGuard::SWITCHES>& GLStateGuard::switches() {
++    // The clip distances last: they are left out where they don't exist.
++    static const std::array<GLenum, SWITCHES> all = {
++        GL_SCISSOR_TEST, GL_BLEND, GL_CULL_FACE, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_DITHER,
++        GL_RASTERIZER_DISCARD, GL_POLYGON_OFFSET_FILL, GL_SAMPLE_ALPHA_TO_COVERAGE, GL_SAMPLE_COVERAGE,
++        CLIP_DISTANCE0, CLIP_DISTANCE1
++    };
++    return all;
++}
++
++bool GLStateGuard::hasClipDistances() {
++    static const bool has = [] {
++        GLint count = 0;
++        glGetIntegerv(GL_NUM_EXTENSIONS, &count);
++        for (GLint i = 0; i < count; i++) {
++            auto name = reinterpret_cast<const char*>(glGetStringi(GL_EXTENSIONS, (GLuint) i));
++            if (name != nullptr && strcmp(name, "GL_EXT_clip_cull_distance") == 0) return true;
++        }
++        return false;
++    }();
++    return has;
++}
++
++GLStateGuard::GLStateGuard(bool active) : active(active) {
++    if (!active) return;
++
++    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
++    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
++    glGetIntegerv(GL_RENDERBUFFER_BINDING, &renderbuffer);
++    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
++    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vertexArray);
++    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &arrayBuffer);
++    glGetIntegerv(GL_VIEWPORT, viewport.data());
++    glGetBooleanv(GL_COLOR_WRITEMASK, colorMask.data());
++    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
++    glGetFloatv(GL_COLOR_CLEAR_VALUE, clearColor.data());
++
++    glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
++    for (int i = 0; i < UNITS; i++) {
++        glActiveTexture(GL_TEXTURE0 + i);
++        glGetIntegerv(GL_TEXTURE_BINDING_2D, &textures[i]);
++        glGetIntegerv(GL_SAMPLER_BINDING, &samplers[i]);
++        glBindSampler((GLuint) i, 0);
++    }
++    glActiveTexture(GL_TEXTURE0);
++
++    int count = hasClipDistances() ? SWITCHES : SWITCHES - 2;
++    for (int i = 0; i < count; i++) {
++        enabled[i] = glIsEnabled(switches()[i]);
++        if (enabled[i]) glDisable(switches()[i]);
++    }
++
++    // Our drawing hands over its corners from memory, which needs both of these at 0.
++    glBindVertexArray(0);
++    glBindBuffer(GL_ARRAY_BUFFER, 0);
++    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
++    glDepthMask(GL_TRUE);
++}
++
++GLStateGuard::~GLStateGuard() {
++    if (!active) return;
++
++    int count = hasClipDistances() ? SWITCHES : SWITCHES - 2;
++    for (int i = 0; i < count; i++) {
++        if (enabled[i]) glEnable(switches()[i]); else glDisable(switches()[i]);
++    }
++
++    for (int i = 0; i < UNITS; i++) {
++        glActiveTexture(GL_TEXTURE0 + i);
++        glBindTexture(GL_TEXTURE_2D, (GLuint) textures[i]);
++        glBindSampler((GLuint) i, (GLuint) samplers[i]);
++    }
++    glActiveTexture((GLenum) activeTexture);
++
++    glClearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
++    glDepthMask(depthMask);
++    glColorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
++    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
++    glBindVertexArray((GLuint) vertexArray);
++    glBindBuffer(GL_ARRAY_BUFFER, (GLuint) arrayBuffer);
++    glUseProgram((GLuint) program);
++    glBindRenderbuffer(GL_RENDERBUFFER, (GLuint) renderbuffer);
++    glBindFramebuffer(GL_READ_FRAMEBUFFER, (GLuint) readFramebuffer);
++    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, (GLuint) drawFramebuffer);
++}
++
++}
+diff --git a/libretrodroid/src/main/cpp/renderers/es3/glstateguard.h b/libretrodroid/src/main/cpp/renderers/es3/glstateguard.h
+new file mode 100644
+index 0000000..398ac7a
+--- /dev/null
++++ b/libretrodroid/src/main/cpp/renderers/es3/glstateguard.h
+@@ -0,0 +1,54 @@
++/*
++ * Lemuroid Plus: Dolphin draws the game with this same OpenGL context and remembers what it set.
++ * It wants a context of its own (RETRO_ENVIRONMENT_SET_HW_SHARED_CONTEXT); without one, our drawing
++ * used its vertex arrays, samplers and scissor (black or repeated pieces of the game's textures,
++ * owner's recording, 2026-12-31). While a guard lives, the state is the plain one our drawing
++ * expects; afterwards it is as the core left it.
++ */
++
++#ifndef LIBRETRODROID_GLSTATEGUARD_H
++#define LIBRETRODROID_GLSTATEGUARD_H
++
++#include <array>
++
++#include "GLES3/gl3.h"
++
++namespace libretrodroid {
++
++class GLStateGuard {
++public:
++    // With active false it does nothing at all.
++    explicit GLStateGuard(bool active);
++    ~GLStateGuard();
++
++    GLStateGuard(const GLStateGuard&) = delete;
++    GLStateGuard& operator=(const GLStateGuard&) = delete;
++
++private:
++    // Our shaders read from these two units.
++    static constexpr int UNITS = 2;
++    static constexpr int SWITCHES = 12;
++
++    static const std::array<GLenum, SWITCHES>& switches();
++    static bool hasClipDistances();
++
++    bool active;
++    GLint drawFramebuffer = 0;
++    GLint readFramebuffer = 0;
++    GLint renderbuffer = 0;
++    GLint program = 0;
++    GLint vertexArray = 0;
++    GLint arrayBuffer = 0;
++    GLint activeTexture = GL_TEXTURE0;
++    std::array<GLint, UNITS> textures {};
++    std::array<GLint, UNITS> samplers {};
++    std::array<GLint, 4> viewport {};
++    std::array<GLboolean, SWITCHES> enabled {};
++    std::array<GLboolean, 4> colorMask {};
++    GLboolean depthMask = GL_TRUE;
++    std::array<GLfloat, 4> clearColor {};
++};
++
++}
++
++#endif //LIBRETRODROID_GLSTATEGUARD_H
 diff --git a/libretrodroid/src/main/cpp/renderers/es3/imagerendereres3.cpp b/libretrodroid/src/main/cpp/renderers/es3/imagerendereres3.cpp
 index eaa2343..36060ea 100644
 --- a/libretrodroid/src/main/cpp/renderers/es3/imagerendereres3.cpp
@@ -1024,10 +1222,10 @@ index dc8e5a9..4f748d1 100644
  }
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
 new file mode 100644
-index 0000000..af38d1d
+index 0000000..2c77a15
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.cpp
-@@ -0,0 +1,578 @@
+@@ -0,0 +1,661 @@
 +/*
 + * Lemuroid Plus: see vulkancontext.h.
 + */
@@ -1048,6 +1246,17 @@ index 0000000..af38d1d
 +
 +namespace {
 +constexpr uint32_t SYNC_INDEX_COUNT = 2;
++
++// libmediandk (Android 7), looked up at run time since the library also runs on older ones.
++typedef int32_t (*ReaderNewFn)(int32_t width, int32_t height, int32_t format, int32_t maxImages, void** reader);
++typedef int32_t (*ReaderGetWindowFn)(void* reader, ANativeWindow** window);
++typedef void (*ReaderDeleteFn)(void* reader);
++constexpr int32_t READER_RGBA_8888 = 1;
++
++void* mediaLibrary() {
++    static void* library = dlopen("libmediandk.so", RTLD_NOW | RTLD_LOCAL);
++    return library;
++}
 +}
 +
 +VulkanContext& VulkanContext::get() {
@@ -1166,9 +1375,15 @@ index 0000000..af38d1d
 +            if (app.apiVersion < VK_API_VERSION_1_1) app.apiVersion = VK_API_VERSION_1_1;
 +        }
 +    }
++    wantsSurface = app.pApplicationName != nullptr && strcmp(app.pApplicationName, "Dolphin-Emu") == 0;
++
++    std::vector<const char*> extensions;
++    if (wantsSurface) wantsSurface = enableSurfaceExtensions(extensions);
 +
 +    VkInstanceCreateInfo info { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
 +    info.pApplicationInfo = &app;
++    info.enabledExtensionCount = (uint32_t) extensions.size();
++    info.ppEnabledExtensionNames = extensions.empty() ? nullptr : extensions.data();
 +
 +    if (vkCreateInstance(&info, nullptr, &instance) != VK_SUCCESS) {
 +        LOGE("Vulkan: vkCreateInstance failed");
@@ -1184,7 +1399,71 @@ index 0000000..af38d1d
 +    LOAD_INSTANCE(vkCreateDevice)
 +    LOAD_INSTANCE(vkGetDeviceProcAddr)
 +#undef LOAD_INSTANCE
++    if (wantsSurface) createHiddenSurface();
 +    return true;
++}
++
++bool VulkanContext::enableSurfaceExtensions(std::vector<const char*>& extensions) {
++    auto enumerate = (PFN_vkEnumerateInstanceExtensionProperties)
++        vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceExtensionProperties");
++    if (enumerate == nullptr) return false;
++    uint32_t count = 0;
++    enumerate(nullptr, &count, nullptr);
++    std::vector<VkExtensionProperties> available(count);
++    enumerate(nullptr, &count, available.data());
++    auto has = [&](const char* name) {
++        for (auto& e : available) if (strcmp(e.extensionName, name) == 0) return true;
++        return false;
++    };
++    if (!has(VK_KHR_SURFACE_EXTENSION_NAME) || !has(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME)) {
++        LOGE("Vulkan: no surfaces on this device");
++        return false;
++    }
++    extensions.push_back(VK_KHR_SURFACE_EXTENSION_NAME);
++    extensions.push_back(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME);
++    return true;
++}
++
++void VulkanContext::createHiddenSurface() {
++    auto createSurface = (PFN_vkCreateAndroidSurfaceKHR) vkGetInstanceProcAddr(instance, "vkCreateAndroidSurfaceKHR");
++    vkDestroySurfaceKHR = (PFN_vkDestroySurfaceKHR) vkGetInstanceProcAddr(instance, "vkDestroySurfaceKHR");
++    void* media = mediaLibrary();
++    auto newReader = media ? (ReaderNewFn) dlsym(media, "AImageReader_new") : nullptr;
++    auto getWindow = media ? (ReaderGetWindowFn) dlsym(media, "AImageReader_getWindow") : nullptr;
++    if (!createSurface || !vkDestroySurfaceKHR || !newReader || !getWindow) {
++        LOGE("Vulkan: missing functions for a hidden surface");
++        return;
++    }
++
++    ANativeWindow* window = nullptr;
++    if (newReader(640, 480, READER_RGBA_8888, 2, &imageReader) != 0 || imageReader == nullptr ||
++        getWindow(imageReader, &window) != 0 || window == nullptr) {
++        LOGE("Vulkan: no hidden window");
++        destroyHiddenSurface();
++        return;
++    }
++
++    VkAndroidSurfaceCreateInfoKHR info { VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR };
++    info.window = window;
++    VkResult result = createSurface(instance, &info, nullptr, &surface);
++    if (result != VK_SUCCESS) {
++        LOGE("Vulkan: hidden surface failed (%d)", result);
++        surface = VK_NULL_HANDLE;
++        destroyHiddenSurface();
++        return;
++    }
++    LOGI("Vulkan: hidden surface ready");
++}
++
++void VulkanContext::destroyHiddenSurface() {
++    if (surface != VK_NULL_HANDLE && vkDestroySurfaceKHR) vkDestroySurfaceKHR(instance, surface, nullptr);
++    surface = VK_NULL_HANDLE;
++    if (imageReader != nullptr) {
++        // The window belongs to the reader.
++        auto deleteReader = (ReaderDeleteFn) dlsym(mediaLibrary(), "AImageReader_delete");
++        if (deleteReader) deleteReader(imageReader);
++        imageReader = nullptr;
++    }
 +}
 +
 +bool VulkanContext::pickGpu() {
@@ -1225,7 +1504,7 @@ index 0000000..af38d1d
 +        retro_vulkan_context context {};
 +        VkPhysicalDeviceFeatures features {};
 +        bool created = negotiation->create_device(
-+            &context, instance, gpu, VK_NULL_HANDLE, vkGetInstanceProcAddr,
++            &context, instance, gpu, surface, vkGetInstanceProcAddr,
 +            extensions.data(), (unsigned) extensions.size(), nullptr, 0, &features
 +        );
 +        if (created && context.device != VK_NULL_HANDLE) {
@@ -1534,6 +1813,7 @@ index 0000000..af38d1d
 +            if (destroyDevice) destroyDevice(device, nullptr);
 +        }
 +    }
++    destroyHiddenSurface();
 +    if (instance != VK_NULL_HANDLE && vkDestroyInstance) {
 +        vkDestroyInstance(instance, nullptr);
 +    }
@@ -1550,6 +1830,7 @@ index 0000000..af38d1d
 +    instance = VK_NULL_HANDLE;
 +    negotiation = nullptr;
 +    coreMadeDevice = false;
++    wantsSurface = false;
 +    hasImage = false;
 +    waitSemaphores.clear();
 +    waitStages.clear();
@@ -1608,10 +1889,10 @@ index 0000000..af38d1d
 +}
 diff --git a/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
 new file mode 100644
-index 0000000..0968c77
+index 0000000..fd01f8b
 --- /dev/null
 +++ b/libretrodroid/src/main/cpp/renderers/vulkan/vulkancontext.h
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,173 @@
 +/*
 + * Lemuroid Plus: Vulkan support for libretro cores that render with Vulkan (Azahar).
 + *
@@ -1693,6 +1974,12 @@ index 0000000..0968c77
 +    void createExportSemaphore();
 +    void fillInterface();
 +
++    // Dolphin only hands over frames when it has a surface, though it never draws on it (it puts its
++    // own pictures in the place of the swapchain's): it gets one of a window nobody sees.
++    bool enableSurfaceExtensions(std::vector<const char*>& extensions);
++    void createHiddenSurface();
++    void destroyHiddenSurface();
++
 +    // libretro callbacks (handle is this object)
 +    static void cbSetImage(void* handle, const retro_vulkan_image* image, uint32_t numSemaphores,
 +                           const VkSemaphore* semaphores, uint32_t srcQueueFamily);
@@ -1719,6 +2006,9 @@ index 0000000..0968c77
 +    VkQueue queue = VK_NULL_HANDLE;
 +    uint32_t queueFamily = 0;
 +    bool hasForeignQueue = false;
++    bool wantsSurface = false;
++    VkSurfaceKHR surface = VK_NULL_HANDLE;
++    void* imageReader = nullptr; // AImageReader, owner of the surface's window
 +    bool hasSemaphoreFd = false;
 +
 +    VkCommandPool commandPool = VK_NULL_HANDLE;
@@ -1746,6 +2036,7 @@ index 0000000..0968c77
 +    PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr = nullptr;
 +    PFN_vkCreateInstance vkCreateInstance = nullptr;
 +    PFN_vkDestroyInstance vkDestroyInstance = nullptr;
++    PFN_vkDestroySurfaceKHR vkDestroySurfaceKHR = nullptr;
 +    PFN_vkEnumeratePhysicalDevices vkEnumeratePhysicalDevices = nullptr;
 +    PFN_vkGetPhysicalDeviceQueueFamilyProperties vkGetPhysicalDeviceQueueFamilyProperties = nullptr;
 +    PFN_vkEnumerateDeviceExtensionProperties vkEnumerateDeviceExtensionProperties = nullptr;
