@@ -122,6 +122,8 @@ internal object PixelArtCarts {
         if (style == null || CartridgePalette.paints.getOrNull(style.color)?.art == null) return null
         val picture = read(context, R.drawable.pixel_carts, cell)
         val areas = read(context, R.drawable.pixel_carts_areas, cell)
+        // 3DS and PSP take no colour.
+        if (areas.none { (it shr 16) and 0xFF > 127 }) return null
         return List(MovingArt.STEPS) { paint(cell, style, picture.copyOf(), areas, it / MovingArt.STEPS.toDouble()) }
     }
 

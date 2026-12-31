@@ -952,8 +952,9 @@ private fun PixelArtMedia(
         }
     val phase = if (stars != null) rememberMotionPhase(2600, "twinkle") else null
     // A moving label (owner, 2026-12-31): only on the big picture, drawn beforehand, ten steps a second.
-    val frames by
-        androidx.compose.runtime.produceState<List<androidx.compose.ui.graphics.ImageBitmap>?>(null, cell, style?.color, animate) {
+    val moving = Triple(cell, style?.color, animate)
+    val drawn by
+        androidx.compose.runtime.produceState<Pair<Any, List<androidx.compose.ui.graphics.ImageBitmap>>?>(null, moving) {
             value = null
             if (!animate) return@produceState
             // Not for each one passed by while scrolling.
@@ -961,8 +962,10 @@ private fun PixelArtMedia(
             value =
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                     runCatching { PixelArtCarts.frames(context, cell, style)?.map { it.asImageBitmap() } }.getOrNull()
-                }
+                }?.let { moving to it }
         }
+    // The one before stays in there for a moment after a change: not to be shown.
+    val frames = drawn?.takeIf { it.first == moving }?.second
     val tick = if (frames != null) rememberPixelFlow() else null
     val spin = LocalDiscSpin.current
     val turner = remember(bitmap) { if (spin == null) null else PixelArtCarts.discFor(cell)?.let { PixelDiscTurner(it, bitmap.asAndroidBitmap()) } }

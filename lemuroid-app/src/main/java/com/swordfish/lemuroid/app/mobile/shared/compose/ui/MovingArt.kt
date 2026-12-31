@@ -88,7 +88,16 @@ enum class MovingArt {
         width: Int,
         height: Int,
         phase: Double,
-    ): IntArray = MovingPainter(width, height, phase % 1.0).apply { draw(this@MovingArt) }.pixels
+    ): IntArray {
+        // The strip on a disc's case is wider on the 80 px and normal pictures: its versions grow with it.
+        if (width > SPINE_WIDTH && height > width * 4 && this in SPINES) {
+            val small = frame(SPINE_WIDTH, SPINE_HEIGHT, phase)
+            return IntArray(width * height) { i ->
+                small[i / width * SPINE_HEIGHT / height * SPINE_WIDTH + i % width * SPINE_WIDTH / width]
+            }
+        }
+        return MovingPainter(width, height, phase % 1.0).apply { draw(this@MovingArt) }.pixels
+    }
 
     companion object {
         /** Steps of one round, ten a second. */
@@ -96,6 +105,18 @@ enum class MovingArt {
 
         /** The step shown where nothing moves. */
         const val STILL = 8.0 / STEPS
+
+        /** The strip on a disc's case, on the pixel art discs. */
+        const val SPINE_WIDTH = 4
+        const val SPINE_HEIGHT = 38
+
+        /** Those redrawn for it. */
+        private val SPINES by lazy {
+            setOf(
+                BLACK_HOLE, WARP, COMET, FIREWORKS, CODE_RAIN, CIRCUIT, HEARTBEAT, LAVA_LAMP, LINE_CLEAR, BLOCK_SPIRAL,
+                NEON_BLOCKS, DUNGEON, CRYSTAL, STAR_BATTLE, SPEED_TUNNEL, DARK_HALLWAY, RADAR, STORM, PETALS, LOW_POLY_PLANET,
+            )
+        }
     }
 }
 
@@ -187,7 +208,7 @@ private class MovingPainter(private val w: Int, private val h: Int, private val 
     private fun c(text: String) = palette(text)[0]
 
     fun draw(art: MovingArt) {
-        if (w != 4 || h < 20 || !drawSpine(art)) drawLabel(art)
+        if (w != MovingArt.SPINE_WIDTH || h < 20 || !drawSpine(art)) drawLabel(art)
     }
 
     private fun drawLabel(art: MovingArt) =

@@ -27,14 +27,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -42,14 +43,18 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgeFinish
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.CartridgePalette
@@ -62,8 +67,11 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.finishesFor
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.ceil
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -127,7 +135,7 @@ fun CartridgeColorDialog(
                         style = choice,
                     )
                 }
-                Column(modifier = Modifier.weight(1f, fill = false).scrollFade(scroll).verticalScroll(scroll)) {
+                Column(modifier = Modifier.weight(1f, fill = false).scrollFade(scroll).padding(horizontal = SIDE).verticalScroll(scroll)) {
                 if (CartridgeFinish.SPARKLY in finishes) {
                     // Centered on/off switch (owner, 2026-12-03).
                     Row(
@@ -287,7 +295,13 @@ private fun swatchBrush(
 
 /** The list fades out where more of it follows (owner's pick A, 2026-12-31: the edge looked like the end). */
 private fun Modifier.scrollFade(scroll: ScrollState): Modifier =
-    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+    // A layer of its own is cut off at its sides: a bit wider, so that the chosen colour of a controller,
+    // which grows, stays whole.
+    layout { measurable, constraints ->
+        val side = SIDE.roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = side * 2))
+        layout((placeable.width - side * 2).coerceAtLeast(0), placeable.height) { placeable.place(-side, 0) }
+    }.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
         drawContent()
         if (scroll.maxValue == Int.MAX_VALUE) return@drawWithContent
         val soft = 24.dp.toPx()
@@ -302,7 +316,8 @@ private fun Modifier.scrollFade(scroll: ScrollState): Modifier =
             )
         }
         if (below > 0f) {
-            val high = 48.dp.toPx()
+            // Less on a low screen, or it would dim half of what shows.
+            val high = min(48.dp.toPx(), size.height * 0.3f)
             drawRect(
                 brush =
                     Brush.verticalGradient(
@@ -317,6 +332,8 @@ private fun Modifier.scrollFade(scroll: ScrollState): Modifier =
         }
     }
 
+private val SIDE = 8.dp
+
 private val ARROW = listOf("#.......#", "##.....##", ".##...##.", "..##.##..", "...###...", "....#....")
 
 /** An arrow that bobs under the list until its end; a tap goes on by most of a screen. */
@@ -326,32 +343,33 @@ private fun MoreBelow(scroll: ScrollState) {
     val pixel = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
     val more by remember(scroll) { derivedStateOf { scroll.value < scroll.maxValue } }
     Box(modifier = Modifier.fillMaxWidth().height(24.dp), contentAlignment = Alignment.TopCenter) {
-        if (!more) return@Box
-        val color = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelPalette(1) else MaterialTheme.colorScheme.onSurfaceVariant
-        val tick = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFlow()
-        androidx.compose.foundation.Canvas(
-            modifier =
-                Modifier
-                    .width(96.dp)
-                    .height(24.dp)
-                    // Touch only: a controller moves through the colours, and the list follows.
-                    .pointerInput(scroll) {
-                        detectTapGestures { scope.launch { scroll.animateScrollBy(scroll.viewportSize * 0.8f) } }
-                    },
-        ) {
-            val dot = 2.dp.toPx().roundToInt().coerceAtLeast(1).toFloat()
-            // 60 ticks a round, so steps of 10 end where they began.
-            val down = BOB[tick.value % BOB.size] * dot
-            val left = ((size.width - ARROW[0].length * dot) / 2).roundToInt().toFloat()
-            val top = dot + down
-            if (pixel) {
-                ARROW.forEachIndexed { y, row ->
-                    row.forEachIndexed { x, c -> if (c == '#') drawRect(color, Offset(left + x * dot, top + y * dot), Size(dot, dot)) }
+        if (more) {
+            val color = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelPalette(1) else MaterialTheme.colorScheme.onSurfaceVariant
+            val tick = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFlow()
+            androidx.compose.foundation.Canvas(
+                modifier =
+                    Modifier
+                        .width(96.dp)
+                        .height(24.dp)
+                        // Touch only: a controller moves through the colours, and the list follows.
+                        .pointerInput(scroll) {
+                            detectTapGestures { scope.launch { scroll.animateScrollBy(scroll.viewportSize * 0.8f) } }
+                        },
+            ) {
+                val dot = 2.dp.toPx().roundToInt().coerceAtLeast(1).toFloat()
+                // 60 ticks a round, so steps of 10 end where they began.
+                val down = BOB[tick.value % BOB.size] * dot
+                val left = ((size.width - ARROW[0].length * dot) / 2).roundToInt().toFloat()
+                val top = dot + down
+                if (pixel) {
+                    ARROW.forEachIndexed { y, row ->
+                        row.forEachIndexed { x, c -> if (c == '#') drawRect(color, Offset(left + x * dot, top + y * dot), Size(dot, dot)) }
+                    }
+                } else {
+                    val tip = Offset(size.width / 2, top + 5 * dot)
+                    drawLine(color, Offset(left, top), tip, strokeWidth = dot, cap = StrokeCap.Round)
+                    drawLine(color, Offset(size.width - left, top), tip, strokeWidth = dot, cap = StrokeCap.Round)
                 }
-            } else {
-                val tip = Offset(size.width / 2, top + 5 * dot)
-                drawLine(color, Offset(left, top), tip, strokeWidth = dot, cap = StrokeCap.Round)
-                drawLine(color, Offset(size.width - left, top), tip, strokeWidth = dot, cap = StrokeCap.Round)
             }
         }
     }
@@ -362,25 +380,28 @@ private val BOB = intArrayOf(0, 0, 0, 1, 1, 2, 2, 2, 1, 1)
 /** A small still of a moving label, in whole drawn pixels; the picture above shows it move once it's chosen. */
 @Composable
 private fun MovingSwatch(art: MovingArt) {
-    androidx.compose.foundation.layout.Spacer(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .drawWithCache {
-                    val step = (size.width / 24f).roundToInt().coerceAtLeast(1)
-                    val side = ceil(size.width / step).toInt().coerceAtLeast(1)
-                    val still = art.frame(side, side, MovingArt.STILL)
-                    val picture = android.graphics.Bitmap.createBitmap(still, side, side, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
-                    onDrawBehind {
-                        drawImage(
-                            image = picture,
-                            dstSize = androidx.compose.ui.unit.IntSize(side * step, side * step),
-                            filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
-                        )
-                    }
-                },
-    )
+    var width by remember { mutableIntStateOf(0) }
+    val step = (width / 24f).roundToInt().coerceAtLeast(1)
+    // Some forty of them when the window opens: not on the main thread.
+    val still by
+        produceState<ImageBitmap?>(null, art, width) {
+            if (width == 0) return@produceState
+            val side = ceil(width / step.toFloat()).toInt()
+            value =
+                withContext(Dispatchers.Default) {
+                    val pixels = art.frame(side, side, MovingArt.STILL)
+                    android.graphics.Bitmap.createBitmap(pixels, side, side, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+                }
+        }
+    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxWidth().aspectRatio(1f).onSizeChanged { width = it.width }) {
+        still?.let {
+            drawImage(
+                image = it,
+                dstSize = androidx.compose.ui.unit.IntSize(it.width * step, it.height * step),
+                filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
+            )
+        }
+    }
 }
 
 /** Picker lines: a group heading or a row of up to 9 swatches. */

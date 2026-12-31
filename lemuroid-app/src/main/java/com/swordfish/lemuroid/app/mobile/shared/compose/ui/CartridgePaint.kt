@@ -156,8 +156,9 @@ data class CartridgePaint(
         fy: Float,
         aspect: Float,
     ): Int {
-        val w = if (aspect >= 1f) 36 else (36 * aspect).toInt().coerceAtLeast(4)
-        val h = if (aspect >= 1f) (36 / aspect).toInt().coerceAtLeast(4) else 36
+        val spine = aspect < 0.25f
+        val w = if (spine) MovingArt.SPINE_WIDTH else if (aspect >= 1f) 36 else (36 * aspect).toInt()
+        val h = if (spine) MovingArt.SPINE_HEIGHT else if (aspect >= 1f) (36 / aspect).toInt().coerceAtLeast(4) else 36
         val kept = lastStill
         val still =
             if (kept != null && kept.art == art && kept.width == w && kept.pixels.size == w * h) {
