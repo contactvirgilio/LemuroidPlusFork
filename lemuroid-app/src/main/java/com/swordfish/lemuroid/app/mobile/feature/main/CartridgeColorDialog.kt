@@ -1,9 +1,12 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -21,18 +25,28 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -48,6 +62,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.finishesFor
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.focusHighlight
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.isDiscMedia
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -90,6 +105,7 @@ fun CartridgeColorDialog(
             com.swordfish.lemuroid.app.mobile.shared.compose.ui.KeepStatusBarHidden()
             // The picture stays in view while the colours scroll under it (2026-12-27: with 88
             // colours it scrolled away and only its bottom edge showed).
+            val scroll = rememberScrollState()
             Column {
                 if (com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()) {
                     com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelGameMedia(
@@ -111,7 +127,7 @@ fun CartridgeColorDialog(
                         style = choice,
                     )
                 }
-                Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.weight(1f, fill = false).scrollFade(scroll).verticalScroll(scroll)) {
                 if (CartridgeFinish.SPARKLY in finishes) {
                     // Centered on/off switch (owner, 2026-12-03).
                     Row(
@@ -212,6 +228,8 @@ fun CartridgeColorDialog(
                     }
                 }
                 }
+                // Only where it does scroll; its place stays, so nothing jumps at the end.
+                if (scroll.maxValue in 1 until Int.MAX_VALUE) MoreBelow(scroll)
             }
         },
         confirmButton = {
@@ -266,6 +284,80 @@ private fun swatchBrush(
             Brush.linearGradient(listOf(color, lerp(color, Color(0xFF6BC8FF), 0.35f), lerp(color, Color(0xFFFF6B6B), 0.35f)))
         CartridgeFinish.MATTE -> Brush.linearGradient(listOf(color, color))
     }
+
+/** The list fades out where more of it follows (owner's pick A, 2026-12-31: the edge looked like the end). */
+private fun Modifier.scrollFade(scroll: ScrollState): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+        drawContent()
+        if (scroll.maxValue == Int.MAX_VALUE) return@drawWithContent
+        val soft = 24.dp.toPx()
+        val above = (scroll.value / soft).coerceIn(0f, 1f)
+        val below = ((scroll.maxValue - scroll.value) / soft).coerceIn(0f, 1f)
+        if (above > 0f) {
+            val high = 24.dp.toPx()
+            drawRect(
+                brush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 1f - above), Color.Black), startY = 0f, endY = high),
+                size = Size(size.width, high),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        if (below > 0f) {
+            val high = 48.dp.toPx()
+            drawRect(
+                brush =
+                    Brush.verticalGradient(
+                        listOf(Color.Black, Color.Black.copy(alpha = 1f - below)),
+                        startY = size.height - high,
+                        endY = size.height,
+                    ),
+                topLeft = Offset(0f, size.height - high),
+                size = Size(size.width, high),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
+
+private val ARROW = listOf("#.......#", "##.....##", ".##...##.", "..##.##..", "...###...", "....#....")
+
+/** An arrow that bobs under the list until its end; a tap goes on by most of a screen. */
+@Composable
+private fun MoreBelow(scroll: ScrollState) {
+    val scope = rememberCoroutineScope()
+    val pixel = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelStyle()
+    val more by remember(scroll) { derivedStateOf { scroll.value < scroll.maxValue } }
+    Box(modifier = Modifier.fillMaxWidth().height(24.dp), contentAlignment = Alignment.TopCenter) {
+        if (!more) return@Box
+        val color = if (pixel) com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelPalette(1) else MaterialTheme.colorScheme.onSurfaceVariant
+        val tick = com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFlow()
+        androidx.compose.foundation.Canvas(
+            modifier =
+                Modifier
+                    .width(96.dp)
+                    .height(24.dp)
+                    // Touch only: a controller moves through the colours, and the list follows.
+                    .pointerInput(scroll) {
+                        detectTapGestures { scope.launch { scroll.animateScrollBy(scroll.viewportSize * 0.8f) } }
+                    },
+        ) {
+            val dot = 2.dp.toPx().roundToInt().coerceAtLeast(1).toFloat()
+            // 60 ticks a round, so steps of 10 end where they began.
+            val down = BOB[tick.value % BOB.size] * dot
+            val left = ((size.width - ARROW[0].length * dot) / 2).roundToInt().toFloat()
+            val top = dot + down
+            if (pixel) {
+                ARROW.forEachIndexed { y, row ->
+                    row.forEachIndexed { x, c -> if (c == '#') drawRect(color, Offset(left + x * dot, top + y * dot), Size(dot, dot)) }
+                }
+            } else {
+                val tip = Offset(size.width / 2, top + 5 * dot)
+                drawLine(color, Offset(left, top), tip, strokeWidth = dot, cap = StrokeCap.Round)
+                drawLine(color, Offset(size.width - left, top), tip, strokeWidth = dot, cap = StrokeCap.Round)
+            }
+        }
+    }
+}
+
+private val BOB = intArrayOf(0, 0, 0, 1, 1, 2, 2, 2, 1, 1)
 
 /** A small still of a moving label, in whole drawn pixels; the picture above shows it move once it's chosen. */
 @Composable
