@@ -1263,13 +1263,25 @@ private fun PixelSectionTitle(text: String) {
     val light = rememberPixelLight()
     val colors = remember(icon, light) { pixelFlowColors(if (icon === discoverIcon) 1 else 3) }
     val tick = rememberPixelFlow()
-    Row(
-        modifier =
-            Modifier
-                .padding(start = 26.dp, top = if (LocalPixelCompact.current) 8.dp else 14.dp, bottom = 4.dp)
-                .pixelFlow(colors, tick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    PixelFlowTitle(
+        text = text,
+        icon = icon,
+        colors = colors,
+        tick = tick,
+        modifier = Modifier.padding(start = 26.dp, top = if (LocalPixelCompact.current) 8.dp else 14.dp, bottom = 4.dp),
+    )
+}
+
+/** A title with an 11 x 11 icon, both in slowly flowing [colors]: Home's sections and the topics of Help. */
+@Composable
+internal fun PixelFlowTitle(
+    text: String,
+    icon: List<String>?,
+    colors: List<Color>,
+    tick: androidx.compose.runtime.State<Int>,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier.pixelFlow(colors, tick), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Canvas(modifier = Modifier.padding(end = 8.dp).size(13.2.dp)) {
                 val cell = size.width / icon.size
@@ -1329,6 +1341,17 @@ fun pixelFlowColors(index: Int): List<Color> {
         )
     val colors = (if (PixelLightSetting.enabled) light else dark)[index.mod(5)]
     // Ends where it starts, so it goes round without a seam.
+    return (colors + colors.first()).map { Color(it) }
+}
+
+/** The same around Backup's pink, which isn't in the palette. */
+fun pixelBackupFlowColors(): List<Color> {
+    val colors =
+        if (PixelLightSetting.enabled) {
+            listOf(0xFFC04C96, 0xFFC04C6A, 0xFFC04C96, 0xFF9A50B8, 0xFFA83A80)
+        } else {
+            listOf(0xFFF09AD2, 0xFFF08CA8, 0xFFF09AD2, 0xFFD09AF0, 0xFFF8B8E0)
+        }
     return (colors + colors.first()).map { Color(it) }
 }
 

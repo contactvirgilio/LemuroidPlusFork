@@ -25,9 +25,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.BackupAccent
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelFlowTitle
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.PixelStyleSetting
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelAccent
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelBackupFlowColors
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelFlowColors
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.pixelPalette
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.rememberPixelFlow
 
 /** One topic of the help: its heading and its lines, where `*words*` take the topic's colour. */
 private class HelpTopic(val title: String, val lines: List<String>)
@@ -57,6 +61,8 @@ fun HelpContent() {
     val topics = remember(text) { helpTopics(text) }
     val pixel = PixelStyleSetting.enabled
     val plain = MaterialTheme.colorScheme.onSurface
+    // Titles like Home's Recent games and Discover (owner, 2026-12-31): all move together.
+    val flow = if (pixel) rememberPixelFlow() else null
     Column(
         modifier = Modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -90,12 +96,17 @@ fun HelpContent() {
                         .padding(start = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Text(
-                    text = topic.title,
-                    color = color,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = if (pixel) null else FontWeight.Bold,
-                )
+                if (flow != null) {
+                    val colors = if (index == topics.lastIndex) pixelBackupFlowColors() else pixelFlowColors(index)
+                    PixelFlowTitle(topic.title, TOPIC_ICONS.getOrNull(index), colors, flow)
+                } else {
+                    Text(
+                        text = topic.title,
+                        color = color,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 topic.lines.forEach { line ->
                     val shown = remember(line, color) { coloured(line, color) }
                     Text(text = shown, style = MaterialTheme.typography.bodyMedium, color = plain.copy(alpha = 0.85f))
@@ -104,6 +115,95 @@ fun HelpContent() {
         }
     }
 }
+
+/** The topics' icons, 11 x 11 and in the order of the text. */
+private val TOPIC_ICONS =
+    listOf(
+        // where to put games
+        listOf(
+            "...........",
+            ".####......",
+            "#....#.....",
+            "#.....#####",
+            "#.........#",
+            "#....#....#",
+            "#....#....#",
+            "#..#####..#",
+            "#...###...#",
+            "#....#....#",
+            "###########",
+        ),
+        // games missing
+        listOf(
+            "...####....",
+            "..#....#...",
+            ".#......#..",
+            ".#......#..",
+            ".#......#..",
+            ".#......#..",
+            "..#....#...",
+            "...#####...",
+            ".......##..",
+            "........##.",
+            ".........##",
+        ),
+        // the Lemuroid folder
+        listOf(
+            "...........",
+            ".####......",
+            "######.....",
+            "###########",
+            "###########",
+            "###########",
+            "###########",
+            "###########",
+            "###########",
+            "###########",
+            "...........",
+        ),
+        // more than one disc
+        listOf(
+            "...#####...",
+            "..#.....#..",
+            ".#...##..#.",
+            "#......#..#",
+            "#...###...#",
+            "#...#.#...#",
+            "#...###...#",
+            "#.........#",
+            ".#.......#.",
+            "..#.....#..",
+            "...#####...",
+        ),
+        // tips
+        listOf(
+            "...#####...",
+            "..#.....#..",
+            ".#.......#.",
+            ".#...#...#.",
+            ".#..#.#..#.",
+            "..#..#..#..",
+            "...#.#.#...",
+            "...#####...",
+            "...........",
+            "...#####...",
+            "....###....",
+        ),
+        // backup
+        listOf(
+            "###########",
+            "#.........#",
+            "###########",
+            ".#.......#.",
+            ".#.......#.",
+            ".#..###..#.",
+            ".#.......#.",
+            ".#.......#.",
+            ".#.......#.",
+            ".#.......#.",
+            ".#########.",
+        ),
+    )
 
 /** The settings cards' colours, in the same order as the Pixel palette. */
 private val LEMUROID_COLOURS =
