@@ -1440,8 +1440,11 @@ data class GameSystem(
                                         R.string.setting_citra_layout_option,
                                     ),
                                 ),
-                            // Azahar supports save states (owner wants them on, 2026-11-26).
+                            // Azahar supports save states (owner wants them on, 2026-11-26), but only
+                            // loads those made by the same version: one more here with each new one
+                            // in build.yml. 1: 2127.1.1.
                             statesSupported = true,
+                            statesVersion = 1,
                             supportsLibretroVFS = true,
                             supportedOnlyArchitectures = setOf("arm64-v8a"),
                         ),

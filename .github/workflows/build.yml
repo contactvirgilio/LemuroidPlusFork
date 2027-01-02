@@ -52,7 +52,9 @@ jobs:
             cp "$so" "$JNI/lib${core}_libretro_android.so"
           done
           # Azahar (3DS) is not on the build server: it comes from Azahar's own release (pinned).
-          AZ=2126.2
+          # Its save states only load in the version that made them: with a new one here, raise
+          # statesVersion of AZAHAR in GameSystem.kt by one.
+          AZ=2127.1.1
           curl -fsSL --retry 3 -o /tmp/azahar.zip "https://github.com/azahar-emu/azahar/releases/download/${AZ}/azahar-libretro-android-arm64-v8a-${AZ}.zip"
           unzip -o -q /tmp/azahar.zip -d /tmp/azahar
           so=$(find /tmp/azahar -name '*.so' | head -n 1)
@@ -122,6 +124,11 @@ jobs:
           else
             echo "::warning::ParaLLEl N64 core not found"
           fi
+          # Since December 2026 the lemuroid-cores pack has its own Azahar, ARMSX2 and Dolphin. Two
+          # files with one name stop the build, so ours win; where ours is missing, the pack's is used.
+          for so in "$JNI"/*.so; do
+            rm -fv lemuroid-cores/bundled-cores/src/main/jniLibs/*/"$(basename "$so")"
+          done
           ls -l "$JNI" lemuroid-app/src/bundle/assets
 
       # Mesen is built from source: it uses its emulator object in the callback setters, which
@@ -176,7 +183,7 @@ jobs:
           tar -xf /tmp/rgbds.tar.xz -C /tmp/rgbds
           SRC=/tmp/sameboy
           git clone --quiet https://github.com/LIJI32/SameBoy "$SRC"
-          git -C "$SRC" checkout --quiet 19a7b14cfb10bb20b0f931b3d77359c11f866e17
+          git -C "$SRC" checkout --quiet ea667ad79aa28409f034b1fd6da7304e1844750d # 1.0.5
           sed -i 's|GB_set_sample_rate(&gameboy\[i\], GB_get_clock_rate(&gameboy\[i\]) / 2);|GB_set_sample_rate(\&gameboy[i], 48000);|' "$SRC/libretro/libretro.c"
           grep -q 'GB_set_sample_rate(&gameboy\[i\], 48000);' "$SRC/libretro/libretro.c"
           make -C "$SRC" bootroms RGBDS=/tmp/rgbds/

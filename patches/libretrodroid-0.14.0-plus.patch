@@ -1,5 +1,5 @@
 diff --git a/libretrodroid/src/main/cpp/CMakeLists.txt b/libretrodroid/src/main/cpp/CMakeLists.txt
-index 5a845df..3ac0624 100644
+index 5a845df..6485f84 100644
 --- a/libretrodroid/src/main/cpp/CMakeLists.txt
 +++ b/libretrodroid/src/main/cpp/CMakeLists.txt
 @@ -4,6 +4,8 @@ cmake_minimum_required(VERSION 3.13.2)
@@ -30,7 +30,15 @@ index 5a845df..3ac0624 100644
          audio.h
          audio.cpp
          resamplers/resampler.h
-@@ -93,6 +101,14 @@ add_library(libretrodroid SHARED
+@@ -78,6 +86,7 @@ add_library(libretrodroid SHARED
+         errorcodes.cpp
+         vfs/vfs.h
+         vfs/vfs.cpp
++        vfs/vfsinterfacenegotiation.h
+         vfs/vfsfile.h
+         vfs/vfsfile.cpp
+         vfs/fdwrapper.h
+@@ -93,6 +102,14 @@ add_library(libretrodroid SHARED
  target_link_options(libretrodroid PRIVATE "-Wl,-z,max-page-size=16384")
  
  # add lib dependencies
@@ -116,18 +124,21 @@ index b0cb5ed..906222e 100644
      static int32_t roundToEven(int32_t x);
      double computeDynamicBufferConversionFactor(double dt);
 diff --git a/libretrodroid/src/main/cpp/environment.cpp b/libretrodroid/src/main/cpp/environment.cpp
-index 941de81..6442d24 100644
+index 941de81..008a57e 100644
 --- a/libretrodroid/src/main/cpp/environment.cpp
 +++ b/libretrodroid/src/main/cpp/environment.cpp
-@@ -30,6 +30,7 @@
+@@ -28,8 +28,10 @@
+ #include "../../libretro-common/include/libretro.h"
+ #include "log.h"
  #include "environment.h"
++#include "vfs/vfsinterfacenegotiation.h"
  #include "vfs/vfs.h"
  #include "microphone/microphoneinterface.h"
 +#include "renderers/vulkan/vulkancontext.h"
  
  void Environment::initialize(
      const std::string &requiredSystemDirectory,
-@@ -47,6 +48,7 @@ void Environment::deinitialize() {
+@@ -47,6 +49,7 @@ void Environment::deinitialize() {
      hw_context_destroy = nullptr;
  
      retro_disk_control_callback = nullptr;
@@ -135,7 +146,7 @@ index 941de81..6442d24 100644
  
      savesDirectory = std::string();
      systemDirectory = std::string();
-@@ -54,6 +56,7 @@ void Environment::deinitialize() {
+@@ -54,6 +57,7 @@ void Environment::deinitialize() {
  
      pixelFormat = RETRO_PIXEL_FORMAT_RGB565;
      useHWAcceleration = false;
@@ -143,7 +154,7 @@ index 941de81..6442d24 100644
      useDepth = false;
      useStencil = false;
      bottomLeftOrigin = false;
-@@ -146,6 +149,27 @@ bool Environment::environment_handle_set_controller_info(const struct retro_cont
+@@ -146,6 +150,27 @@ bool Environment::environment_handle_set_controller_info(const struct retro_cont
  }
  
  bool Environment::environment_handle_set_hw_render(struct retro_hw_render_callback* hw_render_callback) {
@@ -171,7 +182,28 @@ index 941de81..6442d24 100644
      useHWAcceleration = true;
      useDepth = hw_render_callback->depth;
      useStencil = hw_render_callback->stencil;
-@@ -236,9 +260,18 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -160,13 +185,13 @@ bool Environment::environment_handle_set_hw_render(struct retro_hw_render_callba
+ }
+ 
+ bool Environment::environment_handle_get_vfs_interface(struct retro_vfs_interface_info* vfsInterfaceInfo) {
+-    if (!useVirtualFileSystem) {
+-        return false;
+-    }
+-
+-    vfsInterfaceInfo->required_interface_version = libretrodroid::VFS::SUPPORTED_VERSION;
+-    vfsInterfaceInfo->iface = libretrodroid::VFS::getInterface();
+-    return true;
++    // Lemuroid Plus: from LibretroDroid after 0.14.0 (683652f, 7e3f6a7, 4cb4349, Filippo Scognamiglio).
++    return libretrodroid::negotiateVFSInterface(
++        vfsInterfaceInfo,
++        useVirtualFileSystem,
++        libretrodroid::VFS::SUPPORTED_VERSION,
++        libretrodroid::VFS::getInterface()
++    );
+ }
+ 
+ bool Environment::environment_handle_get_microphone_interface(struct retro_microphone_interface* microphone_interface) {
+@@ -236,9 +261,18 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
              return true;
          }
  
@@ -192,7 +224,7 @@ index 941de81..6442d24 100644
  
          case RETRO_ENVIRONMENT_GET_VARIABLE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VARIABLE");
-@@ -257,7 +290,13 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -257,7 +291,13 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
  
          case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: {
              LOGD("Called RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER");
@@ -207,7 +239,7 @@ index 941de81..6442d24 100644
              return true;
          }
  
-@@ -299,6 +338,14 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -299,6 +339,14 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
              return true;
          }
  
@@ -222,7 +254,7 @@ index 941de81..6442d24 100644
          case RETRO_ENVIRONMENT_GET_PERF_INTERFACE:
              LOGD("Called RETRO_ENVIRONMENT_GET_PERF_INTERFACE");
              return false;
-@@ -327,6 +374,32 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
+@@ -327,6 +375,32 @@ bool Environment::handle_callback_environment(unsigned cmd, void *data) {
              *((unsigned*) data) = language;
              return true;
  
@@ -255,7 +287,7 @@ index 941de81..6442d24 100644
          case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:
              LOGD("Called RETRO_ENVIRONMENT_GET_VFS_INTERFACE");
              return environment_handle_get_vfs_interface(static_cast<struct retro_vfs_interface_info*>(data));
-@@ -387,6 +460,15 @@ bool Environment::isUseHwAcceleration() const {
+@@ -387,6 +461,15 @@ bool Environment::isUseHwAcceleration() const {
      return useHWAcceleration;
  }
  
@@ -271,7 +303,7 @@ index 941de81..6442d24 100644
  bool Environment::isUseDepth() const {
      return useDepth;
  }
-@@ -480,3 +562,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
+@@ -480,3 +563,7 @@ void Environment::setEnableVirtualFileSystem(bool value) {
  void Environment::setEnableMicrophone(bool value) {
      this->enableMicrophone = value;
  }
@@ -2867,6 +2899,269 @@ index 4407e8b..7783e67 100644
      static const std::unordered_map<std::string, std::string> cutUpscaleParams;
      static const std::string cutUpscaleVertex;
      static const std::string cutUpscaleFragment;
+diff --git a/libretrodroid/src/main/cpp/vfs/vfs.cpp b/libretrodroid/src/main/cpp/vfs/vfs.cpp
+index 493c5cd..1a75c30 100644
+--- a/libretrodroid/src/main/cpp/vfs/vfs.cpp
++++ b/libretrodroid/src/main/cpp/vfs/vfs.cpp
+@@ -18,7 +18,10 @@
+ #include "vfs.h"
+ 
+ #include <unistd.h>
++#include <cstddef>
++#include <filesystem>
+ #include <optional>
++#include <sys/stat.h>
+ 
+ #include "vfs/vfs_implementation.h"
+ #include "../log.h"
+@@ -91,8 +94,92 @@ int64_t VFS::truncate(struct retro_vfs_file_handle* stream, int64_t length) {
+     return retro_vfs_file_truncate_impl(stream, length);
+ }
+ 
++int VFS::stat(const char *path, int32_t *size) {
++    LOGV("VFS Calling stat: %s", path);
++
++    int64_t virtualSize = 0;
++    int virtualResult = VFS::getInstance().virtualStat(path, &virtualSize);
++    if (virtualResult != 0) {
++        if (size != nullptr) {
++            *size = static_cast<int32_t>(virtualSize);
++        }
++        return virtualResult;
++    }
++
++    return retro_vfs_stat_impl(path, size);
++}
++
++int VFS::mkdir(const char *dir) {
++    LOGV("VFS Calling mkdir: %s", dir);
++    return retro_vfs_mkdir_impl(dir);
++}
++
++struct retro_vfs_dir_handle* VFS::opendir(const char *dir, bool include_hidden) {
++    LOGV("VFS Calling opendir: %s", dir);
++    return retro_vfs_opendir_impl(dir, include_hidden);
++}
++
++bool VFS::readdir(struct retro_vfs_dir_handle *dirstream) {
++    LOGV("VFS Calling readdir");
++    return retro_vfs_readdir_impl(dirstream);
++}
++
++const char* VFS::direntGetName(struct retro_vfs_dir_handle *dirstream) {
++    LOGV("VFS Calling dirent_get_name");
++    return retro_vfs_dirent_get_name_impl(dirstream);
++}
++
++bool VFS::direntIsDir(struct retro_vfs_dir_handle *dirstream) {
++    LOGV("VFS Calling dirent_is_dir");
++    return retro_vfs_dirent_is_dir_impl(dirstream);
++}
++
++int VFS::closedir(struct retro_vfs_dir_handle *dirstream) {
++    LOGV("VFS Calling closedir");
++    return retro_vfs_closedir_impl(dirstream);
++}
++
++int VFS::stat64(const char *path, int64_t *size) {
++    LOGV("VFS Calling stat_64: %s", path);
++
++    int virtualResult = VFS::getInstance().virtualStat(path, size);
++    if (virtualResult != 0) {
++        return virtualResult;
++    }
++
++    if (path == nullptr || *path == '\0') {
++        return 0;
++    }
++
++    struct stat statBuffer {};
++    if (::stat(path, &statBuffer) < 0) {
++        return 0;
++    }
++
++    if (size != nullptr) {
++        *size = static_cast<int64_t>(statBuffer.st_size);
++    }
++
++    int result = RETRO_VFS_STAT_IS_VALID;
++    if (S_ISDIR(statBuffer.st_mode)) {
++        result |= RETRO_VFS_STAT_IS_DIRECTORY;
++    }
++    if (S_ISCHR(statBuffer.st_mode)) {
++        result |= RETRO_VFS_STAT_IS_CHARACTER_SPECIAL;
++    }
++    return result;
++}
++
+ retro_vfs_interface * VFS::getInterface() {
+-    return new retro_vfs_interface {
++    using retro_vfs_stat_64_t = int (RETRO_CALLCONV *)(const char*, int64_t*);
++    struct retro_vfs_interface_v4 {
++        retro_vfs_interface v3;
++        retro_vfs_stat_64_t stat_64;
++    };
++    static_assert(offsetof(retro_vfs_interface_v4, stat_64) == sizeof(retro_vfs_interface));
++
++    static retro_vfs_interface_v4 interface {
++      {
+         /* Introduced in VFS API v1 */
+         &VFS::path,
+         &VFS::open,
+@@ -107,8 +194,23 @@ retro_vfs_interface * VFS::getInterface() {
+         &VFS::rename,
+ 
+         /* Introduced in VFS API v2 */
+-        &VFS::truncate
++        &VFS::truncate,
++
++        /* Introduced in VFS API v3 */
++        &VFS::stat,
++        &VFS::mkdir,
++        &VFS::opendir,
++        &VFS::readdir,
++        &VFS::direntGetName,
++        &VFS::direntIsDir,
++        &VFS::closedir
++      },
++
++        /* Introduced in VFS API v4 */
++        &VFS::stat64
+     };
++
++    return &interface.v3;
+ }
+ 
+ void VFS::initialize(std::vector<VFSFile> files) {
+@@ -136,9 +238,9 @@ struct retro_vfs_file_handle* VFS::virtualOpen(const char *path, unsigned int mo
+     FILE* file = fdopen(duplicateFD, "rb");
+     size_t size = Utils::getFileSize(file);
+ 
+-    LOGV("VFS Virtual file size: %i", size);
++    LOGV("VFS Virtual file size: %zu", size);
+ 
+-    stream->fd = duplicateFD;
++    stream->fd = 0;
+     stream->hints = hints;
+     stream->size = size;
+     stream->buf = nullptr;
+@@ -152,13 +254,36 @@ struct retro_vfs_file_handle* VFS::virtualOpen(const char *path, unsigned int mo
+     return stream;
+ }
+ 
++int VFS::virtualStat(const char *path, int64_t *size) {
++    if (path == nullptr || *path == '\0') {
++        return 0;
++    }
++
++    VFSFile *virtualFile = findVirtualFile(path);
++    if (virtualFile == nullptr) {
++        return 0;
++    }
++
++    struct stat statBuffer {};
++    if (fstat(virtualFile->getFD(), &statBuffer) < 0) {
++        return 0;
++    }
++
++    if (size != nullptr) {
++        *size = static_cast<int64_t>(statBuffer.st_size);
++    }
++    return RETRO_VFS_STAT_IS_VALID;
++}
++
+ VFSFile* VFS::findVirtualFile(const char *path) {
++    if (path == nullptr) return nullptr;
++    const std::filesystem::path requestedPath(path);
+     for (auto& virtualFile : virtualFiles) {
+-        if (strcmp(path, virtualFile.getFileName().data()) == 0) {
++        if (requestedPath == std::filesystem::path(virtualFile.getFileName())) {
+             return &virtualFile;
+         }
+     }
+     return nullptr;
+ }
+ 
+-} // namespace libretrodroid
+\ No newline at end of file
++} // namespace libretrodroid
+diff --git a/libretrodroid/src/main/cpp/vfs/vfs.h b/libretrodroid/src/main/cpp/vfs/vfs.h
+index d2be68c..745528c 100644
+--- a/libretrodroid/src/main/cpp/vfs/vfs.h
++++ b/libretrodroid/src/main/cpp/vfs/vfs.h
+@@ -33,7 +33,7 @@ namespace libretrodroid {
+ 
+ class VFS {
+ public:
+-    static const int SUPPORTED_VERSION = 2;
++    static constexpr uint32_t SUPPORTED_VERSION = 4;
+     static VFS& getInstance()
+     {
+         static VFS instance;
+@@ -50,6 +50,7 @@ private:
+     VFS() {}
+ 
+     struct retro_vfs_file_handle* virtualOpen(const char *path, unsigned mode, unsigned hints);
++    int virtualStat(const char *path, int64_t *size);
+ 
+     VFSFile* findVirtualFile(const char* path);
+ 
+@@ -69,6 +70,15 @@ public:
+ 
+     static int64_t truncate(struct retro_vfs_file_handle *stream, int64_t length);
+ 
++    static int stat(const char *path, int32_t *size);
++    static int mkdir(const char *dir);
++    static struct retro_vfs_dir_handle* opendir(const char *dir, bool include_hidden);
++    static bool readdir(struct retro_vfs_dir_handle *dirstream);
++    static const char* direntGetName(struct retro_vfs_dir_handle *dirstream);
++    static bool direntIsDir(struct retro_vfs_dir_handle *dirstream);
++    static int closedir(struct retro_vfs_dir_handle *dirstream);
++    static int stat64(const char *path, int64_t *size);
++
+ private:
+     std::vector<VFSFile> virtualFiles;
+ 
+diff --git a/libretrodroid/src/main/cpp/vfs/vfsinterfacenegotiation.h b/libretrodroid/src/main/cpp/vfs/vfsinterfacenegotiation.h
+new file mode 100644
+index 0000000..2b7a477
+--- /dev/null
++++ b/libretrodroid/src/main/cpp/vfs/vfsinterfacenegotiation.h
+@@ -0,0 +1,34 @@
++/*
++ *     Copyright (C) 2026  Filippo Scognamiglio
++ *
++ *     This program is free software: you can redistribute it and/or modify
++ *     it under the terms of the GNU General Public License as published by
++ *     the Free Software Foundation, either version 3 of the License, or
++ *     (at your option) any later version.
++ */
++
++#ifndef LIBRETRODROID_VFS_INTERFACE_NEGOTIATION_H
++#define LIBRETRODROID_VFS_INTERFACE_NEGOTIATION_H
++
++#include "libretro.h"
++
++namespace libretrodroid {
++
++inline bool negotiateVFSInterface(
++    retro_vfs_interface_info *info,
++    bool enabled,
++    uint32_t supportedVersion,
++    retro_vfs_interface *interface
++) {
++    if (!enabled || info == nullptr || info->required_interface_version > supportedVersion) {
++        return false;
++    }
++
++    info->required_interface_version = supportedVersion;
++    info->iface = interface;
++    return true;
++}
++
++} // namespace libretrodroid
++
++#endif // LIBRETRODROID_VFS_INTERFACE_NEGOTIATION_H
 diff --git a/libretrodroid/src/main/cpp/video.cpp b/libretrodroid/src/main/cpp/video.cpp
 index a75dbaf..f35576d 100644
 --- a/libretrodroid/src/main/cpp/video.cpp

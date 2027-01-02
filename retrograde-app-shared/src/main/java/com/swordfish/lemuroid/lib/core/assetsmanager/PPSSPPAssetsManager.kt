@@ -102,7 +102,8 @@ class PPSSPPAssetsManager : CoreID.AssetsManager {
     }
 
     companion object {
-        const val PPSSPP_ASSETS_VERSION = "1.15"
+        // Goes with the PPSSPP in lemuroid-cores: a new core needs its own files unpacked again.
+        const val PPSSPP_ASSETS_VERSION = "1.18"
 
         val PPSSPP_ASSETS_URL: Uri =
             Uri.parse("https://github.com/Swordfish90/LemuroidCores/")
